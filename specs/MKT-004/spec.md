@@ -6,10 +6,11 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 34개, 예시 16행, 미결 질문 6개
-- 추정 항목: R9의 AC23(선택 행의 색 외 표시 방법), 6장 "게이트가 하나도 없음"의 빈 표 표시
+- 크기: 요구사항 12개, AC 36개, 예시 16행, 미결 질문 13개
+- 추정 항목: AC23(`aria-current`, 선택 표시 모양은 Q7), AC35(컨트롤 고정 id 이름), 6장 "`gates`가 빈 목록"의 빈 표 표시(Q13)
 - 기획 문서 안에서 서로 다른 곳
-  - Sync 상태: 화면 설명 B는 "Synced · Pending · Out of sync" 3가지, 범위 목록은 "Synced, Out of sync", 프로토타입 `vGates`는 Synced · Out of sync · `—`만 만든다. 고르지 않고 Q2로 올렸다. 본문은 프로토타입 규칙으로 적고 Q2 답에 따라 고친다.
+  - Sync 상태: 화면 설명 B는 "Synced · Pending · Out of sync" 3가지, 범위 목록은 "Synced, Out of sync", 프로토타입 `vGates`는 Synced · Out of sync · `—`만 만든다. 기획 문서의 우선 규칙(화면 설명 우선)에 따라 본문(R6, AC14, AC25)은 3가지로 적고, Pending과 Out of sync를 가르는 조건은 Q2로 올렸다. EX2 · EX9의 Sync와 [Retry sync] 값은 Q2 답 뒤 확정한다.
+  - 명단 카드의 동기화 상태: 화면 설명 C는 게이트를 누르면 "명단 · 동기화 상태"를 보인다고 하나 프로토타입 명단 카드에는 동기화 상태 요소가 없다. Q12로 올렸다.
   - 청산자 명단: 범위 제외와 공통 문서 2장은 "게이트별 청산자 명단 분리"를 2단계로 두는데, 1단계로 그리는 프로토타입은 청산자를 게이트별로 거르고(`lGate`) "added and removed per gate" 설명을 보인다. Q3으로 올렸다.
   - 목록 제목 수: 프로토타입은 제목 `Gates · n`을 Registered 게이트만 세고, 표에는 모든 게이트를 그린다. Registered가 아닌 게이트가 있으면 둘이 달라진다. Q4로 올렸다.
   - Enter 게이트 Members 수: 프로토타입이 EG-01만 기본 인원 211을 코드에 직접 적었다. 화면 결과를 바꾸지 않도록 예시 데이터에 `base` 필드를 더하는 것으로 옮겼다(5.2).
@@ -18,6 +19,7 @@
   - [+ Register gate] 모달: MKT-006이 맡는다. 이 스펙은 버튼 위치와 모달 연결만 정한다.
   - 게이트 Remove 버튼과 게이트 Status의 "Removal pending" 표시(`gate_remove` 요청): 게이트 해제는 2단계다(프로토타입 class `p2`, `T2`). 1단계에서는 `gate_remove` 요청이 생기지 않는다.
   - Dashboard의 Out of sync 게이트 수 집계: DASH-001 범위다.
+  - 마켓 상세 · 볼트 상세 Overview의 게이트 표시와 마켓 · 볼트 등록 확인(화면 설명 A): MKT-007, EARN-004, MKT-003, EARN-003 범위다(00-common 3장).
   - 화면 머리(H1 Markets, [+ Register market])와 탭 줄(Markets · Gates): MKT-001이 제공한다.
   - 명단 자동 동기화 · 초기 적재 · 동기화 재시도 자체의 처리: 이 스펙은 데이터에 담긴 결과를 보여 주기만 한다.
 
@@ -42,6 +44,7 @@
 - [+ Register gate] 모달의 내용(MKT-006)
 - 게이트 해제(Remove 버튼, Removal pending 상태)와 게이트별 청산자 명단 분리(2단계). 다만 청산자 명단의 게이트별 거름은 Q3 답에 따른다
 - Dashboard 집계(DASH-001)
+- 화면 설명 A의 마켓 상세 · 볼트 상세 Overview의 게이트 표시(MKT-007, EARN-004)와 마켓 · 볼트 등록 확인이 등록 게이트인지 보는 것(MKT-003, EARN-003): 00-common 3장이 그 화면을 다른 스펙에 나눴다
 - 화면 머리, 탭 줄, 화면 틀, 메뉴, 역할 전환, 공통 부품(표, 배지, 버튼, 카드)(FND-001, MKT-001)
 
 ## 3. 요구사항
@@ -53,22 +56,23 @@
 | R3 | Members: Enter · Vault 게이트는 게이트의 `base`(없으면 0)에 그 게이트 명단 행 중 상태가 `Member`인 행 수를 더한 값, Liquidator 게이트는 그 게이트 청산자 중 상태가 `Member`인 수 | [기획] 프로토타입 `gMembers` |
 | R4 | Pending / Failed: Enter · Vault 게이트는 `<명단 행 중 상태에 "pending"이 든 수> / <"failed"가 든 수>`(대소문자 무시). Liquidator 게이트는 `<그 게이트의 검토 중 청산자 요청 수> / 0` | [기획] 프로토타입 `vGates`의 `pf` |
 | R5 | Used by: Vault 게이트는 그 게이트를 쓰고 상태가 Deactivated가 아닌 볼트 수, Enter · Liquidator 게이트는 그 게이트를 Enter 또는 Liquidator 게이트로 쓰면서 마켓 상태 표시가 Active 또는 Pending이거나 Active 포지션이 있는 마켓 수. `<수> vault(s)` 또는 `<수> market(s)`로 보인다 | [기획] 화면 설명 B "Used by", 프로토타입 `gateUse`, `useLbl` |
-| R6 | Sync: 게이트 `st`가 Registered가 아니면 `—`. Registered인 Enter · Vault 게이트는 명단 행 중 상태가 `Member`도 `Removed`도 아닌 행이 하나 이상이면 Out of sync(경고 배지), 없으면 Synced(정상 배지). Liquidator 게이트는 Registered이면 Synced. Out of sync 행은 행 전체를 경고 강조한다 | [기획] 프로토타입 `gOut`, `vGates` (Pending 상태는 Q2) |
+| R6 | Sync: 게이트 `st`가 Registered가 아니면 `—`. Registered인 Enter · Vault 게이트는 Synced · Pending · Out of sync 중 하나다. 명단 행 중 상태가 `Member`도 `Removed`도 아닌 행이 없으면 Synced(정상 배지), 하나 이상이면 Pending 또는 Out of sync이고, 둘을 가르는 조건은 Q2 답변으로 확정한다. Liquidator 게이트는 Registered이면 Synced. Out of sync 행은 행 전체를 경고 강조한다 | [기획] 화면 설명 B "Synced · Pending · Out of sync", 범위 "셋이 서로 다르면 기획서 본문(화면 설명)을 우선", 프로토타입 `gOut` |
 | R7 | Basis: Enter · Vault 게이트는 `Auto · KYC · PC classification · POA · AML`, Liquidator 게이트는 `Approval · KYB + address designation letter` | [기획] 1단계 화면, 프로토타입 `vGates` |
 | R8 | Status: 게이트 `st`를 배지로 보인다. Registered는 정상 색조, 그 밖은 중립 색조 | [기획] 프로토타입 `vGates`(Removal pending 분기는 2단계라 제외) |
 | R9 | 게이트 선택: 처음에는 Registered인 첫 게이트를 선택한다. 행을 누르면 그 게이트를 선택하고 목록 카드 아래의 명단 카드를 그 게이트로 바꾼다. 선택된 행은 다른 행과 구분해 표시한다 | [기획] 화면 설명 C "게이트 행을 누르면", 프로토타입 `vGates`의 `sel` |
 | R10 | 선택한 게이트가 Enter 또는 Vault이면 명단 카드를 보인다: 제목 `Members · <게이트 이름>`, [Retry sync] 버튼(R6의 Out of sync 조건일 때만 활성), 유형별 자동 동기화 설명, Vault이면 결정 대기 배너, 게이트에 `initial`이 참이면 초기 적재 배너, 명단 표(Investor, Wallet, Status, Reason, Requested, On-chain), 표 아래 전체 인원 문구 | [기획] 화면 설명 C · D, 1단계 화면, 프로토타입 `vGates` |
 | R11 | 선택한 게이트가 Liquidator이면 명단 카드를 보인다: 제목 `Members · <게이트 이름>`, [+ Add liquidator] 버튼, 설명, 청산자 표(Liquidator, Address, Status, Added, Liquidations (30d), Last liquidation, 이름 없는 열). 상태가 Member이고 해제 요청이 검토 중이 아닌 청산자 행에만 [Remove] 버튼을 둔다 | [기획] 화면 설명 E, 프로토타입 `vGates` |
-| R12 | [+ Register gate]는 MKT-006의 Register gate 모달을, [+ Add liquidator]는 MKT-005의 청산자 추가 모달을 연다. [Retry sync]와 [Remove]를 눌렀을 때의 동작은 MKT-005가 정한다 | [기획] 범위 "이번 범위에서 빼는 것", 00-common 3장 스펙 사이의 경계 |
+| R12 | [+ Register gate]는 MKT-006의 Register gate 모달을, [+ Add liquidator]는 MKT-005의 청산자 추가 모달을 연다. [Retry sync]와 [Remove]를 눌렀을 때의 동작은 MKT-005가 정한다. 연결의 형태와 두 스펙이 구현되기 전의 동작은 Q11 답변으로 확정한다 | [기획] 범위 "이번 범위에서 빼는 것", 00-common 3장 스펙 사이의 경계 |
 
 ## 4. 수용 기준 (AC)
 
 용어
 
-- "게이트의 명단 행": 데이터 `enter`의 행 중 `gate`가 그 게이트의 `id`인 행. `gate`가 없는 행은 `EG-01`의 행으로 본다(00-common 8장 `eGate`).
-- "게이트의 청산자": 데이터 `liqs`의 행 중 `gate`가 그 게이트의 `id`인 행. `gate`가 없는 행은 `LG-01`의 행으로 본다(00-common 8장 `lGate`). Q3 답에 따라 바뀔 수 있다.
+- "게이트의 명단 행": 데이터 `enter`의 행 중 `gate`가 그 게이트의 `id`인 행. `gate`가 없거나 `null`이거나 빈 문자열인 행은 `EG-01`의 행으로 본다(00-common 8장 `eGate`의 `||`).
+- "게이트의 청산자": 데이터 `liqs`의 행 중 `gate`가 그 게이트의 `id`인 행. `gate`가 없거나 `null`이거나 빈 문자열인 행은 `LG-01`의 행으로 본다(00-common 8장 `lGate`의 `||`). Q3 답에 따라 바뀔 수 있다.
 - "자동 게이트": `kind`가 Enter 또는 Vault인 게이트.
 - "마켓 상태 표시": 00-common 8장 `mStatus`. 기준 시각은 데이터 `today`.
+- "행 경고 강조": 표 행에 class `hl-warn`이 있다. "행 오류 강조": 표 행에 class `hl-bad`가 있다(프로토타입 `vGates`의 행 class). 두 class의 모양은 FND-001 공통 부품이 정한다.
 
 | ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
 |---|---|---|---|---|---|
@@ -77,15 +81,15 @@
 | AC3 | R1 | Gates 탭을 연다 | 화면을 그린다 | 카드 제목 오른쪽에 [+ Register gate] 버튼이 있고, 표 아래에 4.1 EX12의 설명 문구가 있다 | [기획] 1단계 화면 |
 | AC4 | R2 | 게이트 행 하나 | 화면을 그린다 | 헤더가 R2의 10개 열 순서와 같고, Gate · Type · Contract 칸이 각각 `name`, `kind`, `addr` 값과 같다 | [기획] 1단계 화면 |
 | AC5 | R2 | 모든 게이트 행 | 화면을 그린다 | 마지막 열 칸에 버튼이나 글자가 없다 | [기획] 프로토타입 Remove `p2` · `T2` |
-| AC6 | R3 | 자동 게이트 | Members를 계산한다 | 값 = 게이트 `base`(없으면 0) + 게이트의 명단 행 중 `st`가 `Member`인 행 수 | [기획] 프로토타입 `gMembers` |
+| AC6 | R3 | 자동 게이트 | Members를 계산한다 | 값 = 게이트 `base`(없으면 0) + 게이트의 명단 행 중 `st`가 `Member`인 행 수. 천 단위 구분 여부는 Q10 답변으로 확정한다 | [기획] 프로토타입 `gMembers` |
 | AC7 | R3 | Liquidator 게이트 | Members를 계산한다 | 값 = 게이트의 청산자 중 `st`가 `Member`인 수. `Member`가 아닌 청산자는 세지 않는다 | [기획] 프로토타입 `gMembers` |
 | AC8 | R4 | 자동 게이트 | Pending / Failed를 계산한다 | `<p> / <f>` 형식. p = 명단 행 중 `st`에 "pending"이 든 수, f = "failed"가 든 수, 둘 다 대소문자를 가리지 않는다 | [기획] 프로토타입 `pf` |
-| AC9 | R4 | Liquidator 게이트 | Pending / Failed를 계산한다 | `<p> / 0` 형식. p = `requests` 중 `type`이 `liq_`로 시작하고 `status`가 In Review이며 `payload.gate`(없으면 `LG-01`)가 그 게이트 `id`인 요청 수 | [기획] 프로토타입 `pf` |
+| AC9 | R4 | Liquidator 게이트 | Pending / Failed를 계산한다 | `<p> / 0` 형식. p = `requests` 중 `type`이 `liq_`로 시작하고 `status`가 In Review이며 `payload.gate`(없거나 `null`이거나 빈 문자열이면 `LG-01`)가 그 게이트 `id`인 요청 수 | [기획] 프로토타입 `pf` |
 | AC10 | R5 | Vault 게이트 | Used by를 계산한다 | 수 = `vaults` 중 볼트 게이트 주소(`vg`, 값이 없으면 `DEF_VG`)가 게이트 `addr`와 같고 `status`가 Deactivated가 아닌 볼트 수 | [기획] 프로토타입 `gateUse`, 00-common 8장 `vVG` |
 | AC11 | R5 | Enter 또는 Liquidator 게이트 | Used by를 계산한다 | 수 = `markets` 중 Enter 게이트 주소(`eg`, 없으면 `DEF_EG`) 또는 Liquidator 게이트 주소(`lg`, 없으면 `DEF_LG`)가 게이트 `addr`와 같고, 마켓 상태 표시가 Active 또는 Pending이거나 그 마켓에 `status`가 Active인 포지션이 있는 마켓 수 | [기획] 프로토타입 `gateUse`, 00-common 8장 `mEG` · `mLG` · `mStatus` |
 | AC12 | R5 | Used by 수 n | 표시한다 | Vault 게이트는 `n vault`, Enter · Liquidator 게이트는 `n market`이고, n이 1이 아니면 끝에 `s`를 붙인다 | [기획] 00-common 8장 `useLbl` |
 | AC13 | R6 | 게이트 `st`가 Registered가 아님 | Sync를 판정한다 | 칸에 `—`만 보인다 | [기획] 프로토타입 `vGates` |
-| AC14 | R6 | Registered 자동 게이트, 명단 행 중 `st`가 `Member`도 `Removed`도 아닌 행이 1개 이상 | Sync를 판정한다 | 칸에 경고 색조 배지 `Out of sync`, 그 행 전체가 경고 강조된다 | [기획] 프로토타입 `gOut` |
+| AC14 | R6 | Registered 자동 게이트, 명단 행 중 `st`가 `Member`도 `Removed`도 아닌 행이 1개 이상 | Sync를 판정한다 | Sync는 Pending 또는 Out of sync다. 둘을 가르는 조건과 Pending의 배지 색조 · 행 강조는 Q2 답변으로 확정한다. Out of sync이면 칸에 경고 색조 배지 `Out of sync`가 있고 그 행에 행 경고 강조가 있다 | [기획] 화면 설명 B, 프로토타입 `gOut` |
 | AC15 | R6 | Registered 자동 게이트, AC14 조건의 행이 0개 | Sync를 판정한다 | 칸에 정상 색조 배지 `Synced`, 행 경고 강조가 없다 | [기획] 프로토타입 `gOut` |
 | AC16 | R6 | Registered Liquidator 게이트 | Sync를 판정한다 | 명단 내용과 관계없이 정상 색조 배지 `Synced`, 행 경고 강조가 없다 | [기획] 프로토타입 `gOut`(자동 게이트만 셈) |
 | AC17 | R7 | 게이트 행 | Basis를 표시한다 | 자동 게이트는 `Auto · KYC · PC classification · POA · AML`, Liquidator 게이트는 `Approval · KYB + address designation letter` | [기획] 1단계 화면 |
@@ -94,18 +98,20 @@
 | AC20 | R9 | 게이트 목록 표 | 다른 게이트 행을 누른다 | 누른 게이트가 선택되고 명단 카드가 그 게이트의 것으로 바뀐다. 명단 카드는 항상 1개만 보인다 | [기획] 화면 설명 C, 프로토타입 `onclick` |
 | AC21 | R9 | 선택 게이트 id가 `gates`에 없음 | 화면을 그린다 | AC19와 같이 Registered인 첫 게이트가 선택된다 | [기획] 프로토타입 `sel` |
 | AC22 | R9 | 선택 게이트 id가 `gates`에 없고 Registered 게이트도 없음 | 화면을 그린다 | 게이트 목록 카드만 보이고 명단 카드는 없다 | [기획] 프로토타입 `if(!sel)return h` |
-| AC23 | R9 | 게이트가 선택됨 | 화면을 그린다 | 선택된 행에만 `aria-current="true"`가 있고 선택 강조가 적용된다. 다른 행에는 둘 다 없다 | [추정] |
+| AC23 | R9 | 게이트가 선택됨 | 화면을 그린다 | 선택된 행에만 `aria-current="true"`가 있고 선택 강조가 적용된다. 다른 행에는 둘 다 없다. 선택 강조의 모양(색 외 구분 방법, 행 경고 강조와 겹칠 때 보이는 쪽)은 Q7 답변으로 확정한다 | [추정] |
 | AC24 | R10 | 자동 게이트 선택 | 명단 카드를 그린다 | 제목이 `Members · <게이트 name>`이고 오른쪽에 [Retry sync] 버튼이 있다 | [기획] 1단계 화면 |
-| AC25 | R10 | 자동 게이트 선택 | [Retry sync]를 그린다 | AC14 조건(Out of sync)일 때만 활성, 그 밖에는 비활성이다. `st`가 Registered가 아닌 게이트에서는 비활성이다 | [기획] 프로토타입 `out?"":"disabled"` |
+| AC25 | R10 | 자동 게이트 선택 | [Retry sync]를 그린다 | 게이트의 Sync가 Out of sync일 때 활성이다. Synced이거나 `st`가 Registered가 아니면 비활성이다. Sync가 Pending일 때의 활성 여부는 Q2, 비활성의 형태(속성, 키보드 포커스)는 Q9 답변으로 확정한다 | [기획] 프로토타입 `out?"":"disabled"` |
 | AC26 | R10 | 자동 게이트 선택 | 설명 문구를 그린다 | Enter 게이트는 4.1 EX13의 Enter 문구, Vault 게이트는 EX13의 Vault 문구를 보인다 | [기획] 프로토타입 `isV` 분기 |
 | AC27 | R10 | Vault 게이트 선택 | 명단 카드를 그린다 | 중립 색조 배너로 4.1 EX13의 결정 대기 문구를 보인다. Enter 게이트에서는 이 배너가 없다 | [기획] 프로토타입 `isV` 배너 |
 | AC28 | R10 | 자동 게이트 선택, 게이트 `initial`이 참 | 명단 카드를 그린다 | 경고 색조 배너로 4.1 EX13의 초기 적재 문구를 보인다. `initial`이 없거나 거짓이면 배너가 없다 | [기획] 화면 설명 C "초기 적재", 프로토타입 `sel.initial` |
 | AC29 | R10 | 자동 게이트 선택 | 명단 표를 그린다 | 게이트의 명단 행을 데이터 순서대로 모두 그린다. 열 값은 Investor=`inv`, Wallet=`wallet`, Status=`st` 배지, Reason=`reason`, Requested=`req`, On-chain=`chain`. 행이 없으면 `No changes`를 보인다 | [기획] 프로토타입 `gRows`, `table(...,"No changes")` |
-| AC30 | R10 | 명단 행 | Status 배지와 행 강조를 정한다 | `Member` 정상, `Removed` 중립, "failed"가 든 상태는 오류 배지와 행 오류 강조, 그 밖(예: "pending"이 든 상태)은 경고 배지이고 "pending"이 든 상태만 행 경고 강조 | [기획] 프로토타입 명단 행 class와 `B()` 색조 |
+| AC30 | R10 | 명단 행 | Status 배지와 행 강조를 정한다 | 배지: `Member` 정상, `Removed` 중립, 그 밖에서 "failed"가 든 상태는 오류, 나머지는 경고. 행 강조: "failed"가 든 상태는("pending"이 함께 들어도) 행 오류 강조만, "failed"가 없고 "pending"이 든 상태는 행 경고 강조, 그 밖은 강조 없음. 두 판정 모두 대소문자를 가리지 않는다 | [기획] 프로토타입 명단 행 class(`/failed/i`를 먼저 봄)와 `B()` 색조 |
 | AC31 | R10 | 자동 게이트 선택 | 표 아래 문구를 그린다 | `Showing recent changes and exceptions. <n> members in total.` n은 AC6의 Members 값과 같다 | [기획] 1단계 화면 |
 | AC32 | R11 | Liquidator 게이트 선택 | 명단 카드를 그린다 | 제목 `Members · <게이트 name>`, 오른쪽에 [+ Add liquidator] 버튼(주 버튼 아님), 4.1 EX13의 Liquidator 설명, 청산자 표가 있다. 표는 게이트의 청산자를 데이터 순서대로 그리고 열 값은 Liquidator=`n`, Address=`addr`, Added=`added`, Liquidations (30d)=`n30`, Last liquidation=`last`. 청산자가 없으면 `No liquidators in this gate` | [기획] 프로토타입 `vGates` else 분기 |
-| AC33 | R11 | 청산자 행 | Status와 [Remove]를 정한다 | `requests` 중 `type`이 `liq_remove`, `payload.addr`가 청산자 `addr`, `payload.gate`(없으면 `LG-01`)가 선택 게이트 `id`, `status`가 In Review인 요청이 있으면 경고 배지 `Removal pending`이고 [Remove]가 없다. 없으면 `st` 배지(`Member` 정상, 그 밖 중립)이고, `st`가 `Member`일 때만 [Remove]가 있다 | [기획] 프로토타입 `pd` |
-| AC34 | R12 | 목록 카드와 Liquidator 명단 카드 | [+ Register gate] 또는 [+ Add liquidator]를 누른다 | 각각 MKT-006의 Register gate 모달, MKT-005의 청산자 추가 모달(대상 게이트 = 선택 게이트)을 여는 연결을 호출한다. 행 선택은 바뀌지 않는다 | [기획] 00-common 3장 스펙 사이의 경계 |
+| AC33 | R11 | 청산자 행 | Status와 [Remove]를 정한다 | `requests` 중 `type`이 `liq_remove`, `payload.addr`가 청산자 `addr`, `payload.gate`(없거나 `null`이거나 빈 문자열이면 `LG-01`)가 선택 게이트 `id`, `status`가 In Review인 요청이 있으면 경고 배지 `Removal pending`이고 [Remove]가 없다. 없으면 `st` 배지(`Member` 정상, 그 밖 중립)이고, `st`가 `Member`일 때만 [Remove]가 있다 | [기획] 프로토타입 `pd` |
+| AC34 | R12 | 목록 카드와 Liquidator 명단 카드 | [+ Register gate] 또는 [+ Add liquidator]를 누른다 | 각각 MKT-006의 Register gate 모달, MKT-005의 청산자 추가 모달(대상 게이트 = 선택 게이트 `id`)을 연다. 행 선택은 바뀌지 않는다. 여는 연결의 형태(호출 이름과 인자)와 대상 스펙이 구현되기 전에 눌렀을 때의 동작은 Q11 답변으로 확정한다 | [기획] 00-common 3장 스펙 사이의 경계, 프로토타입 `registerGate()` · `addLiq(sel.id)`(선택 상태를 바꾸지 않음) |
+| AC35 | R1, R9, R10, R11 | Gates 탭을 그린다 | 컨트롤의 id를 확인한다 | [+ Register gate] `gate-register`, 게이트를 선택하는 컨트롤(형태는 Q8) `gate-select-<게이트 id>`, [Retry sync] `gate-retry-sync`, [+ Add liquidator] `gate-add-liquidator`, 청산자 행의 [Remove] `liq-remove-<청산자 표 안 행 순번, 1부터>`. 같은 화면 안에서 id가 겹치지 않는다 | [추정] |
+| AC36 | R1, R10, R11 | 현재 역할이 `ops`, `appr`, `co` 중 하나 | 화면을 그린다 | 게이트 목록, 명단 카드, 네 버튼([+ Register gate], [Retry sync], [+ Add liquidator], [Remove])의 표시와 활성 조건이 역할에 따라 달라지지 않는다 | [기획] 프로토타입 `vGates`(역할 조건 없음), 00-common 4장 역할 |
 
 ### 4.1 예시
 
@@ -114,19 +120,19 @@
 | ID | 입력 | 기대 결과 | 관련 AC |
 |---|---|---|---|
 | EX1 | 기본 데이터, Gates 탭을 처음 엶 | 제목 `Gates · 3`. 표 행 순서 DAP Enter Gate 01, DAP Liquidator Gate 01, DAP Vault Gate 01. 선택 게이트 EG-01, 명단 카드 제목 `Members · DAP Enter Gate 01` | AC1, AC2, AC19, AC24 |
-| EX2 | 기본 데이터, EG-01 행 | Type `Enter`, Contract `0xe61a…07c1`, Members `212`(base 211 + Member 1), Pending / Failed `2 / 1`, Used by `5 markets`, Sync `Out of sync`(행 경고 강조), Basis `Auto · KYC · PC classification · POA · AML`, Status `Registered` | AC4, AC6, AC8, AC11, AC12, AC14, AC17, AC18 |
+| EX2 | 기본 데이터, EG-01 행 | Type `Enter`, Contract `0xe61a…07c1`, Members `212`(base 211 + Member 1), Pending / Failed `2 / 1`, Used by `5 markets`, Sync는 AC14 조건의 행 3개(Add failed 1, Removal pending 2)로 Pending 또는 Out of sync(Q2 답 뒤 확정, 프로토타입 규칙이면 `Out of sync`와 행 경고 강조), Basis `Auto · KYC · PC classification · POA · AML`, Status `Registered` | AC4, AC6, AC8, AC11, AC12, AC14, AC17, AC18 |
 | EX3 | 기본 데이터, LG-01 행 | Type `Liquidator`, Contract `0x1d0c…a4e2`, Members `2`, Pending / Failed `0 / 0`, Used by `5 markets`, Sync `Synced`, Basis `Approval · KYB + address designation letter`, Status `Registered` | AC7, AC9, AC11, AC16, AC17 |
 | EX4 | 기본 데이터, VG-01 행 | Type `Vault`, Contract `0x5a7e…c310`, Members `184`(base 182 + Member 2), Pending / Failed `0 / 0`, Used by `2 vaults`, Sync `Synced`, Status `Registered` | AC6, AC8, AC10, AC12, AC15 |
 | EX5 | 기본 데이터, EG-01이 세는 마켓 | MKT-T1231, MKT-1120, MKT-1209, MKT-0309A, MKT-0309B의 5개. MKT-1031(Matured, Active 포지션 없음), MKT-0909(Unregistered, 검토 중 등록 요청 없음), MKT-0612(Unregistered, `eg` 0x4f4f…0a0a)는 세지 않는다 | AC11 |
 | EX6 | 기본 데이터에 `requests` 추가: `{type:"mkt_register", payload:{id:"MKT-0909"}, status:"In Review"}` | EG-01 · LG-01 Used by `6 markets` | AC11 |
 | EX7 | 기본 데이터에 `positions` 추가: `{mkt:"MKT-1031", status:"Active"}` | EG-01 · LG-01 Used by `6 markets` | AC11 |
 | EX8 | 기본 데이터에서 VLT-002의 `status`를 Deactivated로 바꿈 | VG-01 Used by `1 vault` | AC10, AC12 |
-| EX9 | 기본 데이터, EG-01 선택 | [Retry sync] 활성. 명단 행 순서와 Status: INV-0201 · Investor B `Add failed`(오류 배지, 행 오류 강조), INV-0240 · Investor D `Removal pending`(경고 배지, 행 경고 강조), INV-L002 · Institution B `Removal pending`(경고, 행 경고 강조), INV-0233 · Investor C `Member`(정상, 강조 없음). INV-0233 행 Requested `10-30 09:00`, On-chain `10-30 09:02`. 표 아래 `Showing recent changes and exceptions. 212 members in total.` | AC25, AC29, AC30, AC31 |
+| EX9 | 기본 데이터, EG-01 선택 | [Retry sync]는 EX2의 Sync가 Out of sync이면 활성(Pending이면 Q2). 명단 행 순서와 Status: INV-0201 · Investor B `Add failed`(오류 배지, 행 오류 강조), INV-0240 · Investor D `Removal pending`(경고 배지, 행 경고 강조), INV-L002 · Institution B `Removal pending`(경고, 행 경고 강조), INV-0233 · Investor C `Member`(정상, 강조 없음). INV-0233 행 Requested `10-30 09:00`, On-chain `10-30 09:02`. 표 아래 `Showing recent changes and exceptions. 212 members in total.` | AC25, AC29, AC30, AC31 |
 | EX10 | 기본 데이터에서 EG-01의 명단 행 3개(Add failed, Removal pending 2개)의 `st`를 모두 `Member`로 바꿈 | EG-01 Members `215`, Pending / Failed `0 / 0`, Sync `Synced`(행 강조 없음), 선택 시 [Retry sync] 비활성 | AC6, AC8, AC15, AC25 |
 | EX11 | 기본 데이터, VG-01 행을 누름 | 명단 카드 제목 `Members · DAP Vault Gate 01`, [Retry sync] 비활성, Vault 설명과 결정 대기 배너가 있고 초기 적재 배너는 없다. 행 INV-0176 · Investor A, INV-0233 · Investor C(둘 다 `Member`). 표 아래 `Showing recent changes and exceptions. 184 members in total.` | AC20, AC25, AC26, AC27, AC28, AC29, AC31 |
 | EX12 | 목록 카드 설명 문구 | `Click a gate to see and manage its members — each gate has its own on-chain list. STK fixes a gate into each market when creating it, so DAP does not pick a gate per market; market registration checks that both gates of the market are registered here. A vault gate is set on the vault by STK (Curator): DAP hands over the contract address and interface, and vault registration checks that the vault's gate is registered here. A gate used by any active, pending or open-position market, or by a registered vault, cannot be removed.` | AC3 |
 | EX13 | 명단 카드 문구 | Enter 설명: `Auto-sync: an investor is added when the 4 KYC items are complete and removed when any one expires, fails or hits. The rule is the same for every Enter gate; each gate keeps its own on-chain list and sync status.` Vault 설명: `Auto-sync: an investor is added when the 4 KYC items are complete — the same basis as the Enter gate. Vaults that use this gate check the list when shares are received (deposit) or sent. Each gate keeps its own on-chain list and sync status.` 결정 대기 배너: `Decision pending — when to remove a depositor. If this gate also guards sending shares, a removed depositor may be unable to withdraw.` 초기 적재 배너: `Initial load — every eligible investor is being added to this new gate. Retry sync once to push the remaining adds.` Liquidator 설명: `Liquidators are added and removed per gate, so a liquidator can serve some gates and not others (for example, where an external issuer allows only named liquidators).` | AC26, AC27, AC28, AC32 |
-| EX14 | 기본 데이터에서 VG-01에 `initial: true` 추가, VG-01 선택 | 결정 대기 배너와 초기 적재 배너가 모두 보인다 | AC27, AC28 |
+| EX14 | 기본 데이터에서 VG-01에 `initial: true` 추가, VG-01 선택 | 결정 대기 배너와 초기 적재 배너가 모두 보인다. VG-01은 Synced이므로 [Retry sync]는 비활성이다(초기 적재 배너와 별개로 판정) | AC25, AC27, AC28 |
 | EX15 | 기본 데이터, LG-01 행을 누름 | 명단 카드 제목 `Members · DAP Liquidator Gate 01`, [+ Add liquidator] 있음. 행 1: `Liquidator A · SPV manager`, `0x0c3e…19d4`, `Member`, `2026-10-28`, `3`, `11-02 16:40`, [Remove]. 행 2: `Liquidator B`, `0x77ab…e012`, `Member`, `2026-11-05`, `0`, `—`, [Remove] | AC32, AC33 |
 | EX16 | 기본 데이터에 `requests` 추가: `{type:"liq_remove", payload:{addr:"0x77ab…e012"}, status:"In Review"}` | LG-01 Pending / Failed `1 / 0`. LG-01 선택 시 Liquidator B Status `Removal pending`(경고), [Remove] 없음. Liquidator A는 그대로 `Member`와 [Remove] | AC9, AC33 |
 
@@ -150,7 +156,8 @@ API, DB, 이벤트, 컨트랙트 변경은 없다. 데이터는 `web/data/sample
 
 - 보장하는 곳: Q1 답변으로 확정한다. 현재 앞단 검증 단계는 없고 화면 함수가 `SAMPLE`을 그대로 받는다(`web/app.js`).
 - 실제로 들어올 수 있는 형식 이탈
-  - 선택 필드 누락: `enter[].gate`, `liqs[].gate`, `requests[].payload.gate`(각각 EG-01, LG-01, LG-01로 본다), `markets[].eg`, `markets[].lg`, `vaults[].vg`(기본 게이트 주소로 본다), `gates[].base`(0으로 본다), `gates[].initial`(거짓으로 본다)
+  - 선택 필드 누락: `enter[].gate`, `liqs[].gate`, `requests[].payload.gate`(각각 EG-01, LG-01, LG-01로 본다), `markets[].eg`, `markets[].lg`(기본 게이트 주소로 본다), `vaults[].vg`(기본 게이트 주소로 본다), `gates[].base`(0으로 본다), `gates[].initial`(거짓으로 본다)
+  - `enter[].gate`, `liqs[].gate`, `requests[].payload.gate`, `markets[].eg`, `markets[].lg`가 `null`이거나 빈 문자열: 누락과 같이 기본값으로 본다(00-common 8장 `eGate` · `lGate` · `mEG` · `mLG`와 프로토타입 `pf` · `pd`의 `||`)
   - 빈 목록: `gates`, `enter`, `liqs`, `requests`, `positions`, `vaults`
   - 볼트 `vg`가 `null`: 어느 게이트도 쓰지 않는 볼트로 본다(AC10은 `undefined`일 때만 `DEF_VG`로 바꾼다)
 
@@ -159,13 +166,14 @@ API, DB, 이벤트, 컨트랙트 변경은 없다. 데이터는 `web/data/sample
 | 대상 | 필드 | 형식 | 뜻 | 값 |
 |---|---|---|---|---|
 | `SAMPLE.gates`의 `EG-01` | `base` | 0 이상의 정수 | 명단 표에 행으로 나오지 않는 기존 회원 수. `VG-01`의 `base`와 같은 뜻 | 211 (프로토타입 `gMembers`의 EG-01 상수) |
-| `SAMPLE.gates`의 항목 | `initial` | boolean, 선택 | 새 게이트의 초기 적재가 진행 중인지. 값을 넣고 지우는 쪽은 MKT-005 · MKT-006 | 예시 데이터에는 넣지 않는다 |
+| `SAMPLE.gates`의 항목 | `initial` | boolean, 선택 | 새 게이트의 초기 적재가 진행 중인지. 이 스펙은 읽기만 한다. 값을 지우는 동작은 MKT-005의 Retry sync(기획 mkt-gates-actions 프로토타입 `retrySync`의 `g.initial=false`)이고, 값을 넣는 쪽은 이 스펙에서 정하지 않는다 | 예시 데이터에는 넣지 않는다 |
 
 ## 6. 엣지 케이스·오류 처리
 
 | 상황 | 기대 동작 |
 |---|---|
-| `gates`가 빈 목록 | 제목 `Gates · 0`, 표는 FND-001 표 부품의 빈 표 표시를 따른다, 명단 카드 없음 [추정] |
+| `gates`가 빈 목록 | 제목 `Gates · 0`, 명단 카드 없음. 표는 FND-001 표 부품의 빈 표 표시를 따른다 [추정]. 빈 표에 보일 문구는 Q13 답변으로 확정한다 |
+| 게이트의 `Member` 청산자가 1명뿐임 | 그 청산자 행에도 AC33대로 [Remove]가 보인다. 마지막 1명의 해제를 막는 것은 MKT-005가 버튼을 눌렀을 때 정한다 [기획] 프로토타입 `vGates`(인원 조건 없음), mkt-gates-actions "마지막 한 명은 해제 불가" · `rmLiq` |
 | Registered가 아닌 게이트만 있음 | 목록 표에 그 게이트들이 보이고 Sync는 `—`, 기본 선택이 없어 명단 카드가 없다(AC22). 행을 누르면 그 게이트가 선택되어 명단 카드가 보이고 [Retry sync]는 비활성(AC25) [기획] 프로토타입 `sel` |
 | 이미 선택된 행을 다시 누름, 행을 빠르게 두 번 누름 | 선택이 그대로 유지되고 명단 카드는 1개만 보인다(AC20) |
 | 존재하지 않는 게이트 id로 선택 | AC21 |
@@ -174,15 +182,22 @@ API, DB, 이벤트, 컨트랙트 변경은 없다. 데이터는 `web/data/sample
 | 게이트 이름, 투자자, 사유 등 데이터 값에 `<`, `&`, `"` 같은 문자가 있음 | 글자 그대로 보이고 HTML로 해석되지 않는다(CLAUDE.md `esc()` 규칙) |
 | `lp` 역할 | Admin Portal의 Markets 화면에 들어올 수 없다. 화면 접근은 FND-001이 정한다 |
 | 외부 호출 실패 | 이 스펙은 외부 호출을 하지 않는다. 데이터는 `SAMPLE`에서 읽는다 |
-| [Retry sync], [Remove] 클릭 | 이 스펙은 동작을 정하지 않는다(MKT-005). 버튼의 표시와 활성 조건만 AC25, AC33을 따른다 |
+| [Retry sync], [Remove] 클릭 | 이 스펙은 동작을 정하지 않는다(MKT-005). 버튼의 표시와 활성 조건만 AC25, AC33을 따른다. MKT-005가 구현되기 전에 눌렀을 때의 동작은 Q11 답변으로 확정한다 |
 
 ## 7. 미결 질문
 
 | 번호 | 질문 | 답변 |
 |---|---|---|
-| Q1 | 입력 계약: 이 화면이 받는 데이터(`SAMPLE`, 이후 백엔드 응답)의 형식을 누가 보장하는가? (가) 앞단에서 검증한다 — 형식 이탈은 이 스펙에서 다루지 않는다, 검증 위치는? (나) 이 화면이 처리한다 — 5.1의 선택 필드 누락은 기본값으로 보고, 그 밖에 읽을 수 없는 값(예: 숫자가 아닌 `base`, 없는 `kind`)은 어떻게 보이는가? |  |
-| Q2 | Sync 상태: 화면 설명 B는 Synced · Pending · Out of sync 3가지인데 범위 목록과 프로토타입은 2가지(그리고 Registered가 아니면 `—`)다. 프로토타입은 "pending" 행만 있어도 Out of sync로 본다. 1단계에서 Pending 상태를 두는가? 둔다면 Pending과 Out of sync를 가르는 조건(예: failed 행이 있으면 Out of sync, pending 행만 있으면 Pending)과 [Retry sync] 활성 조건은? |  |
+| Q1 | 입력 계약: 이 화면이 받는 데이터(`SAMPLE`, 이후 백엔드 응답)의 형식을 누가 보장하는가? (가) 앞단에서 검증한다 — 형식 이탈은 이 스펙에서 다루지 않는다, 검증 위치는? (나) 이 화면이 처리한다 — 5.1의 선택 필드 누락은 기본값으로 보고, 그 밖에 읽을 수 없는 값은 어떻게 보이는가? 5.1 밖에서 정해지지 않은 것: 최상위 목록(`gates`, `enter`, `liqs`, `markets`, `positions`, `vaults`, `requests`)이 없거나 배열이 아님, 필수 필드(`gates[].id` · `kind` · `name` · `addr` · `st`, `enter[]` · `liqs[]`의 표시 필드) 누락이나 빈 문자열, `requests[].payload` 누락(프로토타입은 예외 발생), `kind`가 세 값 밖(프로토타입은 Liquidator로 그림), `base`가 음수 · 소수 · 문자열, `initial`이 boolean 아님, `today` · `markets[].mat`을 읽을 수 없음(Matured로 판정되지 않아 Used by에 셈), `gates`에 같은 `id`나 같은 `addr`가 둘 이상(선택은 첫 항목, Used by는 두 게이트 모두 셈), `markets`에 같은 `id`가 둘 이상 |  |
+| Q2 | Sync 상태: 화면 설명 B는 Synced · Pending · Out of sync 3가지인데 범위 목록과 프로토타입은 2가지(그리고 Registered가 아니면 `—`)다. 기획 문서의 우선 규칙에 따라 본문(R6, AC14)은 3가지로 적고, Pending과 Out of sync를 가르는 조건을 비워 두었다. 프로토타입은 "pending" 행만 있어도 Out of sync로 본다. 1단계에서 Pending 상태를 두는가? 둔다면 (1) Pending과 Out of sync를 가르는 조건(예: failed 행이 있으면 Out of sync, pending 행만 있으면 Pending) (2) Pending 배지의 색조와 행 강조 (3) Pending일 때 [Retry sync] 활성 여부는? 두지 않는다면 프로토타입대로 AC14 조건이면 Out of sync로 확정한다 |  |
 | Q3 | 청산자 명단: "게이트별 청산자 명단 분리"는 2단계로 제외되었는데, 1단계로 그린 프로토타입은 청산자를 게이트별로 거르고(`gate` 없으면 LG-01) "Liquidators are added and removed per gate…" 설명을 보이며 Pending / Failed도 게이트별로 센다. 1단계에서 Liquidator 게이트가 둘 이상이면 (가) 게이트별로 거른 명단을 보이는가 (나) 모든 Liquidator 게이트에 같은 명단을 보이는가? 설명 문구는 그대로 두는가? |  |
 | Q4 | 목록 제목 `Gates · n`은 Registered 게이트만 세고 표는 모든 게이트를 그린다(프로토타입). 1단계에 Registered가 아닌 게이트(예: 등록 승인 대기)가 목록에 들어올 수 있는가? 들어온다면 제목 수는 표의 행 수와 같아야 하는가? |  |
 | Q5 | 선택한 게이트를 화면 주소에 담아, 새로고침이나 다른 메뉴에서 돌아왔을 때 선택을 유지하는가? 유지하지 않으면 항상 Registered인 첫 게이트로 돌아간다 |  |
-| Q6 | 결정 대기 항목 중 이 화면에 걸리는 것을 1단계에 어떻게 두는가? (1) 볼트 게이트 제외 기준 — Vault 명단 카드의 "Decision pending" 배너를 그대로 보이는가 (2) Enter 게이트별 다른 대상 — Basis 열을 모든 Enter 게이트에 같은 문구로 고정해도 되는가 (3) 명단 반영 주체 · 서명 지갑 — 화면 표시에는 영향이 없다고 보고 이 스펙에서 다루지 않아도 되는가 |  |
+| Q6 | 결정 대기 항목 중 이 화면에 걸리는 것을 1단계에 어떻게 두는가? (1) 볼트 게이트 제외 기준 — Vault 명단 카드의 "Decision pending" 배너를 그대로 보이는가 (2) Enter 게이트별 다른 대상 — Basis 열을 모든 Enter 게이트에 같은 문구로 고정해도 되는가 (3) 명단 반영 주체 · 서명 지갑 — 화면 표시에는 영향이 없다고 보고 이 스펙에서 다루지 않아도 되는가 (4) [확인 필요] 볼트 게이트 4종 중 DAP 게이트를 쓸 범위와 인출 때 검사되는 게이트 — Vault 명단 카드 설명(EX13 "check the list when shares are received (deposit) or sent")과 결정 대기 배너를 확인 결과 전에도 그대로 보이는가 |  |
+| Q7 | 선택 행 표시: 프로토타입은 선택 행에 왼쪽 막대와 배경색만 쓰고(인라인 색), 그 배경이 Out of sync 행의 경고 강조 배경을 덮는다. 레포 지침은 토큰 색만 쓰고 색만으로 상태를 구분하지 말라고 한다. (가) 왼쪽 막대 + 배경, 겹치면 선택이 우선(기본 화면에서 EG-01의 경고 강조가 안 보인다) (나) 막대만 선택 표시, 배경은 경고 강조 유지 (다) 글자 표식(예: Gate 칸 앞 기호)을 더한다 — 중 어느 것인가? AC23의 `aria-current="true"`([추정])를 그대로 두어도 되는가? |  |
+| Q8 | 게이트 행을 키보드로 어떻게 선택하는가? (가) 행에 포커스(tabindex)와 Enter · Space 처리 (나) Gate 칸의 이름을 버튼이나 링크로 만들어 그것으로 선택 (다) 둘 다. 선택 뒤 포커스는 누른 컨트롤에 남는가, 명단 카드로 옮기는가? |  |
+| Q9 | 비활성 [Retry sync]의 형태: (가) `disabled` 속성 — Tab 포커스가 가지 않는다(프로토타입) (나) `aria-disabled="true"` — 포커스는 가고 눌러도 아무 일도 없다. 비활성 이유(예: In sync)를 글자나 `title`로 보이는가? |  |
+| Q10 | 숫자 표시 형식: Members, 표 아래 `<n> members in total`, 제목 `Gates · <n>`, Used by의 n에 천 단위 구분을 쓰는가? (가) 그대로 `1234`(프로토타입) (나) `1,234`(00-common `fmt(n,0)`). 예시 데이터에서는 차이가 없고 1,000 이상에서 달라진다 |  |
+| Q11 | 버튼 연결: MKT-005 · MKT-006이 이 스펙 뒤에 구현된다. (1) [+ Register gate] · [+ Add liquidator] · [Retry sync] · [Remove]가 부를 연결의 형태(호출 이름과 인자: 선택 게이트 id, 청산자 주소)를 이 스펙이 정하는가, MKT-005 · MKT-006이 정하는가? (2) 대상 스펙이 구현되기 전에 버튼을 누르면 (가) 아무 일도 없음 (나) 안내 문구 (다) 버튼을 숨기거나 비활성 — 중 무엇인가? AC34의 판정 방법이 답에 따라 정해진다 |  |
+| Q12 | 화면 설명 C는 "게이트 행을 누르면 그 게이트의 명단 · 동기화 상태"를 보인다고 하는데, 프로토타입 명단 카드에는 동기화 상태 요소가 없다(목록 표의 Sync 칸과 [Retry sync] 활성 여부뿐). 기획 문서의 우선 규칙상 본문을 따라야 하나 무엇을 보일지 정해져 있지 않다. 명단 카드에 동기화 상태(예: Sync 배지)를 따로 보이는가? 보인다면 위치와 문구는? |  |
+| Q13 | `gates`가 빈 목록일 때 게이트 표에 보일 문구: 프로토타입은 게이트 표에 빈 표 문구를 주지 않는다. 6장은 FND-001 표 부품의 빈 표 표시를 따른다고 [추정]으로 적었다. 이대로 두는가, 따로 문구(예: `No gates`)를 두는가? |  |
