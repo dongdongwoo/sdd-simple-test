@@ -1,0 +1,171 @@
+# MKT-007: Markets › Market Detail — Overview · History
+
+- 상태: 초안
+- 기획 문서: docs/planning/mkt-market-detail.md (공통 문서 docs/planning/00-common.md 포함)
+- 작성일: 2026-12-15
+
+## 0. 검토 요약
+
+- 크기: 요구사항 12개, AC 30개, 예시 14행, 미결 질문 10개
+- 추정 항목: AC4(존재하지 않는 탭 값은 Overview로 연다), AC24(History 표의 정렬은 감사 기록의 저장 순서를 따른다), 6장 "탭 값이 대소문자만 다름" 행
+- 기획 문서 안에서 서로 다른 곳
+  - 화면 설명 "Grade 분포 → Borrow 마켓 필터"는 Grade 분포에서 Borrow로 가는 연결로 읽히지만, 프로토타입은 Grade 배지에 연결이 없고 [Open in Borrow] 버튼 하나만 Grade 필터 All로 연다. 프로토타입을 따르고 Q5에 올렸다.
+  - 공통 문서 9장 개발 요구사항은 "오라클 지연 시 마지막 Grade 유지"인데 공통 계산 `gradeOf`는 현재 가격으로 바로 계산한다. Borrowing 카드의 Grade 분포가 달라질 수 있어 Q7에 올렸다.
+  - 화면 설명은 History를 "등록 신청 · 등록 · 노출 · 차단 이력"이라고 하지만 프로토타입은 등록 관련 두 행을 모든 마켓에 같은 값으로 고정해 붙인다(Unregistered 마켓에도 "Registered" 행이 보인다). Q4에 올렸다.
+  - 마켓 데이터에 `borrowed`(백만 USDC)가 있지만 프로토타입의 Borrowed는 포지션 `debt` 합계로 계산한다(MKT-1120: 0.41M 대 15,350.50). 프로토타입을 따르고 Q6에 올렸다.
+  - 1단계 플로우 지도의 목록에는 이 화면이 없지만 시뮬레이터 1단계 범위에서 열리고 2단계 표시가 없다. 1단계로 보고 썼으며 Q2에 올렸다.
+- 범위에서 뺀 것
+  - Maturity 탭: 2단계(공통 문서 2장, 기획 문서 "이번 범위에서 빼는 것")
+  - LP Supply 탭: 기획 문서 "이번 범위에서 빼는 것"
+  - 토글 버튼을 눌렀을 때의 사유 입력, 즉시 반영, 승인 요청: MKT-002가 맡는다
+  - 화면 틀, 메뉴, 화면 주소 형식, 페이지 머리 부품, 배지 부품, 위치 표시(Home / Markets / …): FND-001이 맡는다
+  - Market List 행에서 이 화면으로 오는 연결: MKT-001이 맡는다
+  - Borrow 포지션 목록 화면과 필터 동작: BRW-001이 맡는다
+
+## 1. 목적
+
+운영자가 Market List에서 마켓 하나를 열어 온체인 조건, 차입 현황, 등록 · 노출 · 차단 이력을 읽기 전용으로 확인하게 한다.
+
+## 2. 범위
+
+### 포함
+
+- 화면 주소 `market`(마켓 ID, 탭)로 여는 Market Detail 화면
+- 머리: [← Markets], 마켓 이름, 상태 배지, Exposed · Hidden 배지, New borrow blocked 배지, 주소 · 대출 토큰 · LLTV · 만기(D-day) 줄
+- 머리의 토글 버튼 2개의 글자와 비활성 표시, 승인 대기 배너
+- 탭 2개: Overview, History
+- Overview: On-chain terms 카드, Borrowing 카드, [Open in Borrow]
+- History: 마켓 이력 표
+
+### 제외
+
+- Maturity 탭(2단계), LP Supply 탭
+- 토글 버튼을 눌렀을 때의 동작(MKT-002)
+- 화면 틀, 페이지 머리 부품, 배지 부품, 화면 주소 형식, 위치 표시(FND-001)
+- Borrow 포지션 목록의 필터 동작(BRW-001)
+- 백엔드 연동과 실제 체인 조회(공통 문서 7장)
+
+## 3. 요구사항
+
+| ID | 요구사항 | 근거 |
+|---|---|---|
+| R1 | 화면 주소 `market`에 마켓 ID와 탭을 받아 해당 마켓의 상세 화면을 그린다. 탭 기본값은 Overview다. 머리 왼쪽 위의 [← Markets]는 Market List(Markets 탭)로 이동한다 | [기획] 프로토타입 `vMarket` (`UI.route.tab||"Overview"`, `["Markets","go('markets')"]`), 공통 문서 3장 route `market` |
+| R2 | 머리 제목은 마켓 이름 `담보 · 만기일`이다. 제목 옆에 상태 배지, 노출 배지(Exposed 또는 Hidden), 신규 차입 차단 배지(차단일 때만 New borrow blocked)를 보인다 | [기획] 이번 범위 "머리", 프로토타입 `ph(mname(m),…,[B(mStatus(m)…),B(m.exposed?…),m.blocked?…])` |
+| R3 | 상태 배지 값은 공통 판정 `mStatus`를 따른다 | [기획] 공통 문서 8장 "마켓 상태 표시" |
+| R4 | 제목 아래 줄에 `주소 · USDC · LLTV n% · matures 만기일 (D-day)`를 보인다. D-day는 기준 시각(`today`)으로 공통 함수 `dday`, `ddl`의 규칙을 따른다 | [기획] 1단계 화면 머리 줄, 공통 문서 8장 `dday` `ddl` |
+| R5 | 머리에 토글 버튼 2개를 보인다. 글자는 현재 상태의 반대 조작이다. 이 마켓을 대상으로 승인 대기 요청이 있으면 두 버튼을 비활성으로 보인다. 누르면 MKT-002가 정한 조작이 열린다 | [기획] 이번 범위 "토글 버튼 조작(MKT-002) … 버튼 표시만", 프로토타입 `acts` |
+| R6 | 이 마켓을 대상으로 승인 대기 요청이 있으면 탭 위에 경고 배너 `Pending 요청 ID · 요약`을 보인다 | [기획] 프로토타입 `vMarket` `(pd?`<div class="banner warn">Pending …`)` |
+| R7 | 탭은 Overview, History 두 개만 보인다. Maturity, LP Supply 탭은 보이지 않고, 탭 값이 Maturity나 LP Supply로 들어오면 Overview를 보인다 | [기획] 이번 범위, 1단계 화면 `<tabs>`, 프로토타입 `if(tab==="LP Supply"||(UI.phase==="p1"&&tab==="Maturity"))tab="Overview"` |
+| R8 | Overview의 On-chain terms 카드에 대출 토큰, 담보, LLTV, 청산 인센티브, 오라클, 만기, 만기 처리 규칙, Enter 게이트, Liquidator 게이트를 읽기 전용으로 보인다 | [기획] 화면 설명 A "온체인 조건(읽기 전용)", 프로토타입 On-chain terms 카드 |
+| R9 | Overview의 Borrowing 카드에 이 마켓의 활성 포지션 수와 차입 총액을 보인다 | [기획] 화면 설명 A "포지션 수 · 차입 총액", 프로토타입 `act` |
+| R10 | Borrowing 카드에 활성 포지션의 Grade 분포(Safe, Normal, Caution, Liquidatable 건수)를 Grade별 배지로 보인다 | [기획] 화면 설명 A "Grade 분포", 프로토타입 `["Safe","Normal","Caution","Liquidatable"].map(…)`, 공통 문서 8장 Grade |
+| R11 | Borrowing 카드에 Loss factor 행을 보인다. 값의 산식과 출처는 Q3 답변으로 확정한다 | [기획] 화면 설명 A "loss factor", 1단계 화면 "Loss factor 0.00%" |
+| R12 | Borrowing 카드의 [Open in Borrow]는 Borrow 포지션 목록을 이 마켓으로 거른 상태로 연다. History 탭은 이 마켓을 대상으로 한 감사 기록을 표로 보인다 | [기획] 화면 설명 A "→ Borrow 마켓 필터", B "등록 신청 · 등록 · 노출 · 차단 이력", 프로토타입 `Open in Borrow`, `if(tab==="History")` |
+
+## 4. 수용 기준 (AC)
+
+| ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
+|---|---|---|---|---|---|
+| AC1 | R1 | 데이터에 있는 마켓 ID, 탭 값 없음 | 화면 주소 `market`으로 연다 | 그 마켓의 머리와 Overview 탭 내용이 그려지고 Overview 탭이 선택 상태다 | [기획] 프로토타입 `UI.route.tab||"Overview"` |
+| AC2 | R1 | 탭 값 History | 화면 주소 `market`으로 연다 | History 탭이 선택 상태이고 History 표가 그려진다. On-chain terms, Borrowing 카드는 없다 | [기획] 프로토타입 `if(tab==="History")` |
+| AC3 | R1 | Market Detail 화면 | [← Markets]를 누른다 | Market List 화면의 Markets 탭으로 이동한다 | [기획] 프로토타입 `["Markets","go('markets')"]` |
+| AC4 | R1 | 탭 값이 Overview, History, Maturity, LP Supply 어느 것도 아니다 | 화면 주소 `market`으로 연다 | Overview 탭을 보인다 | [추정] |
+| AC5 | R2 | 마켓 하나 | 머리를 그린다 | 제목이 `col · mat` 형식이다 | [기획] 공통 문서 8장 `mname` |
+| AC6 | R2 | `exposed`가 참 | 머리를 그린다 | 노출 배지 글자가 `Exposed`이고 성공 색조다 | [기획] 프로토타입 `B(m.exposed?"Exposed":"Hidden",m.exposed?"ok":"neu")` |
+| AC7 | R2 | `exposed`가 거짓 | 머리를 그린다 | 노출 배지 글자가 `Hidden`이고 중립 색조다 | [기획] 프로토타입 같은 구절 |
+| AC8 | R2 | `blocked`가 참 | 머리를 그린다 | `New borrow blocked` 배지가 경고 색조로 보인다. `blocked`가 거짓이면 이 배지가 없다 | [기획] 프로토타입 `m.blocked?B("New borrow blocked","warn"):""` |
+| AC9 | R3 | `status`가 Unregistered이고 `requests`에 유형 `mkt_register`, `payload.id`가 이 마켓 ID, 상태 In Review인 요청이 있다 | 머리를 그린다 | 상태 배지 글자가 `Pending`이다 | [기획] 공통 문서 8장 `mStatus` |
+| AC10 | R3 | `status`가 Active이고 `dday(mat)`가 0보다 작다 | 머리를 그린다 | 상태 배지 글자가 `Matured`다 | [기획] 공통 문서 8장 `mStatus` |
+| AC11 | R3 | AC9, AC10에 해당하지 않는다 | 머리를 그린다 | 상태 배지 글자가 `status` 값 그대로다 | [기획] 공통 문서 8장 `mStatus` |
+| AC12 | R4 | 마켓 하나 | 머리를 그린다 | 제목 아래 줄이 `addr · USDC · LLTV lltv% · matures mat (ddl(mat))`이다. `ddl`은 `dday`가 0 이상이면 `D-n`, 음수면 `D+n`이고 `dday`는 (만기일 00:00 UTC − `today`) ÷ 1일을 반올림한 값이다 | [기획] 1단계 화면 머리 줄, 공통 문서 8장 `dday` `ddl` |
+| AC13 | R5 | `exposed`가 참 / 거짓 | 머리를 그린다 | 첫 버튼 글자가 각각 `Exposed OFF` / `Exposed ON`이다 | [기획] 프로토타입 `m.exposed?"Exposed OFF":"Exposed ON"` |
+| AC14 | R5 | `blocked`가 참 / 거짓 | 머리를 그린다 | 둘째 버튼 글자가 각각 `New Borrow Blocked OFF` / `New Borrow Blocked ON`이다 | [기획] 프로토타입 `m.blocked?…` |
+| AC15 | R5 | `requests`에 상태 In Review이고 `target`이 이 마켓 ID인 요청이 있다 | 머리를 그린다 | 두 토글 버튼이 모두 비활성(`disabled`)이다. 그런 요청이 없으면 두 버튼 모두 활성이다 | [기획] 프로토타입 `${pd?"disabled":""}`, 공통 문서 8장 `pendingFor` |
+| AC16 | R5 | 활성 토글 버튼 | 버튼을 누른다 | MKT-002가 정한 해당 토글 조작(Exposed 또는 New Borrow Blocked)이 열린다. 이 스펙은 데이터를 바꾸지 않는다 | [기획] 공통 문서 3장 "스펙 사이의 경계" |
+| AC17 | R6 | AC15의 승인 대기 요청이 있다 | 화면을 그린다 | 머리와 탭 사이에 경고 배너 `Pending {요청 id} · {요청 summary}`가 보인다. 요청이 없으면 배너가 없다 | [기획] 프로토타입 `banner warn` |
+| AC18 | R7 | 어떤 탭이든 | 화면을 그린다 | 탭 줄에 `Overview`, `History` 두 탭만 이 순서로 있다 | [기획] 1단계 화면 `<tabs>` |
+| AC19 | R7 | 탭 값 Maturity 또는 LP Supply | 화면 주소 `market`으로 연다 | Overview 탭을 선택 상태로 보이고 Overview 내용을 그린다 | [기획] 프로토타입 탭 보정 구절 |
+| AC20 | R8 | 마켓 하나 | Overview를 그린다 | On-chain terms 카드에 다음 라벨과 값이 이 순서로 있다: `Loan token` USDC, `Collateral` `col`, `LLTV` `lltv%`, `Liquidation incentive` `inc%`, `Oracle` 담보 목록(`collat`)에서 `a`가 `col`인 항목의 `oracle`, `Maturity` `mat 00:00 UTC`, `At maturity` `Unpaid debt can be liquidated in full`, `Enter gate`, `Liquidator gate`. 카드에 입력 컨트롤이 없다 | [기획] 프로토타입 On-chain terms 카드, 화면 설명 "읽기 전용" |
+| AC21 | R8 | 마켓의 `eg`(Enter) 또는 `lg`(Liquidator)가 없다 | Overview를 그린다 | 각각 기본 게이트 주소 `DEF_EG`, `DEF_LG`를 쓴다 | [기획] 공통 문서 8장 `mEG` `mLG` |
+| AC22 | R8 | 게이트 주소 하나 | Overview를 그린다 | 게이트 값이 `{게이트 이름} · {주소}`다. 게이트 이름은 `gates`에서 `addr`가 같은 항목의 `name`이고, 없으면 `{주소} (not registered)`다 | [기획] 프로토타입 `gname(mEG(m))`, 공통 문서 8장 `gname` |
+| AC23 | R9 | 마켓 하나 | Overview를 그린다 | `Active positions`는 `positions` 중 `mkt`가 이 마켓 ID, `status`가 Active, `debt`가 0보다 큰 포지션(이하 활성 포지션) 수다. `Borrowed`는 `USDC ` 뒤에 활성 포지션 `debt` 합계를 천 단위 구분, 소수 둘째 자리(`fmt`)로 붙인 값이다 | [기획] 프로토타입 `act`, `fmt(act.reduce(…))` |
+| AC24 | R12 | 감사 기록에 이 마켓 ID를 `target`으로 한 기록이 여러 건 | History를 그린다 | 표 열은 `Time`, `Event`, `By`, `Detail`이고 각 행은 기록의 `at`, `action`, `who`, `reason`이다. 행 순서는 감사 기록 목록의 순서(최신이 앞)를 따른다. `target`이 다른 기록은 없다 | [기획] 프로토타입 `S.audit.filter(a=>a.target===m.id)`; 순서는 [추정] |
+| AC25 | R10 | 활성 포지션이 있다 | Overview를 그린다 | `Grade` 행에 배지 4개가 `S n`, `N n`, `C n`, `L n` 순서로 있다. n은 활성 포지션 중 공통 Grade 판정이 각각 Safe, Normal, Caution, Liquidatable인 건수이고, 배지 색조는 `GT`를 따른다 | [기획] 프로토타입 Grade 행, 공통 문서 8장 Grade, `GT` |
+| AC26 | R9, R10 | 활성 포지션이 없다 | Overview를 그린다 | `Active positions` 0, `Borrowed` `USDC 0.00`, Grade 배지 `S 0` `N 0` `C 0` `L 0` | [기획] 프로토타입 `act` 계산 |
+| AC27 | R11 | 마켓 하나 | Overview를 그린다 | Borrowing 카드 마지막 행 라벨이 `Loss factor`다. 값은 Q3 답변으로 확정한다 | [기획] 1단계 화면 Borrowing 카드 |
+| AC28 | R12 | Overview | [Open in Borrow]를 누른다 | Borrow 포지션 목록 화면으로 이동하고, 마켓 필터가 이 마켓 이름(`col · mat`), 검색어와 투자자 필터가 빈 값, Grade 필터와 상태 필터가 All이다 | [기획] 프로토타입 `UI.f.b={q:'',inv:'',mk:mname(m),gr:'All',st:'All'};go('borrow')` |
+| AC29 | R12 | History 탭 | History를 그린다 | 등록 신청 · 등록 이력 행의 출처와 값은 Q4 답변으로 확정한다 | [기획] 화면 설명 B, 프로토타입 고정 2행 |
+| AC30 | R2, R8, R12 | 감사 기록 `reason`이나 마켓 값에 `<`, `&`, `"` 같은 문자가 있다 | 화면을 그린다 | 문자가 HTML로 해석되지 않고 글자 그대로 보인다 | [코드] CLAUDE.md "화면 규칙" `esc()` |
+
+### 4.1 예시
+
+기준 시각은 `SAMPLE.today` = 2026-11-17T08:00:00Z, 데이터는 `web/data/sample.js` 초기값이다. 따로 적지 않은 입력은 초기값 그대로다.
+
+| ID | 입력 | 기대 결과 | 관련 AC |
+|---|---|---|---|
+| EX1 | MKT-1120, 탭 없음 | 제목 `ACRED · 2026-11-20`, 배지 `Active` `Exposed`, New borrow blocked 배지 없음, 아래 줄 `0x3c4d…77e0 · USDC · LLTV 55% · matures 2026-11-20 (D-3)`, 버튼 `Exposed OFF` `New Borrow Blocked ON` 둘 다 활성, 배너 없음, Overview 선택 | AC1, AC5, AC6, AC8, AC12, AC13, AC14, AC15, AC17 |
+| EX2 | MKT-1120 Overview | On-chain terms: Loan token `USDC`, Collateral `ACRED`, LLTV `55%`, Liquidation incentive `4.2%`, Oracle `Chainlink NAV`, Maturity `2026-11-20 00:00 UTC`, At maturity `Unpaid debt can be liquidated in full`, Enter gate `DAP Enter Gate 01 · 0xe61a…07c1`, Liquidator gate `DAP Liquidator Gate 01 · 0x1d0c…a4e2` | AC20, AC21, AC22 |
+| EX3 | MKT-1120 Overview | Active positions `2`(POS-0061, POS-0066. POS-0070은 Repaid라 빠짐), Borrowed `USDC 15,350.50`(12,040 + 3,310.50), Grade `S 0` `N 0` `C 2` `L 0`(LTV 50.78%, 51.86%는 Alert 1 45% 이상, LLTV 55% 미만) | AC23, AC25 |
+| EX4 | MKT-1209 Overview | Active positions `2`, Borrowed `USDC 7,304.30`, Grade `S 0` `N 0` `C 1` `L 1`(POS-0091 LTV 56.93% ≥ LLTV 55% → Liquidatable, POS-0084 LTV 50.49% → Caution) | AC23, AC25 |
+| EX5 | MKT-0309A Overview | Active positions `1`, Borrowed `USDC 1,000.00`, Grade `S 1` `N 0` `C 0` `L 0`(POS-0102 LTV 36.55% ≤ Max Borrow LTV 40%) | AC23, AC25 |
+| EX6 | MKT-1031 Overview | Active positions `0`, Borrowed `USDC 0.00`, Grade `S 0` `N 0` `C 0` `L 0` | AC26 |
+| EX7 | MKT-1031 머리 | 상태 배지 `Matured`, 아래 줄 끝 `(D+17)` | AC10, AC12 |
+| EX8 | MKT-0309B 머리 | 배지 `Active` `Exposed` `New borrow blocked`, 아래 줄 `0x7e8f…b210 · USDC · LLTV 50% · matures 2027-03-09 (D-112)`, 둘째 버튼 `New Borrow Blocked OFF` | AC8, AC12, AC14 |
+| EX9 | MKT-0612 머리와 Overview | 배지 `Unregistered` `Hidden`, 첫 버튼 `Exposed ON`, 아래 줄 끝 `(D-207)`, Enter gate `0x4f4f…0a0a (not registered) · 0x4f4f…0a0a`, Liquidator gate `DAP Liquidator Gate 01 · 0x1d0c…a4e2` | AC7, AC11, AC13, AC21, AC22 |
+| EX10 | MKT-0909, `requests`에 `{type:"mkt_register", payload:{id:"MKT-0909"}, status:"In Review", …}` 추가 | 상태 배지 `Pending` | AC9 |
+| EX11 | MKT-1120, `requests`에 `{id:"REQ-L-0013", target:"MKT-1120", summary:"Exposed ON · ACRED · 2026-11-20", status:"In Review", …}` 추가 | 배너 `Pending REQ-L-0013 · Exposed ON · ACRED · 2026-11-20`, 두 토글 버튼 비활성 | AC15, AC17 |
+| EX12 | MKT-1120, 탭 값 Maturity | Overview 선택, 탭 줄 `Overview` `History` | AC18, AC19 |
+| EX13 | MKT-1120 Overview에서 [Open in Borrow] | Borrow 포지션 목록, 마켓 필터 `ACRED · 2026-11-20`, Grade · 상태 필터 All | AC28 |
+| EX14 | MKT-1120, `audit` = [{at:"11-17 08:30", who:"Ops Lee", action:"Exposed OFF", target:"MKT-1120", reason:"Oracle issue · <b>check</b>"}, {at:"11-17 08:20", who:"Ops Lee", action:"Exposed OFF", target:"MKT-1209", reason:"Other"}], 탭 History | 감사 기록 행은 1개: `11-17 08:30` · `Exposed OFF` · `Ops Lee` · `Oracle issue · <b>check</b>`(글자 그대로). MKT-1209 기록은 없음 | AC24, AC30 |
+
+## 5. 인터페이스·데이터 변경
+
+- 화면 주소: route `market`, 매개변수 마켓 ID(`markets[].id`)와 탭(`Overview`, `History`). 주소 문자열 형식은 FND-001이 정한다.
+- 읽는 데이터(`web/data/sample.js`, 이름 그대로): `today`, `markets`(`id`, `addr`, `col`, `mat`, `lltv`, `inc`, `status`, `exposed`, `blocked`, `eg`, `lg`), `collat`(`a`, `oracle`, `max`, `a1`), `price`, `positions`(`mkt`, `status`, `debt`, `qty`), `gates`(`addr`, `name`), `requests`(`id`, `type`, `target`, `payload.id`, `summary`, `status`), `audit`(`at`, `action`, `who`, `target`, `reason`), 상수 `GT`, `DEF_EG`, `DEF_LG`.
+- 쓰는 데이터: 없음.
+- 연결: [Open in Borrow]가 Borrow 포지션 목록에 넘기는 필터 값(마켓 이름, Grade All, 상태 All, 검색어 · 투자자 빈 값). 넘기는 방식은 Q9 답변으로 확정한다.
+- 추가 필드: Q3(Loss factor), Q4(등록 이력), Q8(대출 토큰, 만기 처리 규칙) 답변에 따라 정한다. 지금은 없음.
+- API, DB 스키마, 이벤트: 없음.
+
+### 5.1 입력 계약
+
+- 보장하는 곳: Q1 답변으로 확정한다.
+- 실제로 들어올 수 있는 형식 이탈
+  - 화면 주소의 마켓 ID가 `markets`에 없다(주소를 직접 입력한 경우). Q10
+  - 탭 값이 정해진 값이 아니다. AC4
+  - 마켓의 `eg`, `lg`가 없다. AC21(기본 게이트)
+  - 게이트 주소가 `gates`에 없다. AC22(`(not registered)`)
+  - 이 마켓의 포지션, 감사 기록, 승인 요청이 없다(빈 목록). AC26, Q4
+  - 마켓의 `col`이 `collat`에 없거나 `price`에 담보 가격이 없다. Q1
+
+## 6. 엣지 케이스·오류 처리
+
+| 상황 | 기대 동작 |
+|---|---|
+| 화면 주소의 마켓 ID가 데이터에 없다 | Q10 답변으로 확정한다 |
+| 탭 값이 대소문자만 다르다(예: `history`) | 정해진 값과 다르므로 AC4대로 Overview를 보인다 [추정] |
+| 탭 값이 Maturity, LP Supply | AC19대로 Overview를 보인다 |
+| 마켓의 담보가 `collat`에 없다 | Oracle 값은 `—`로 보인다(프로토타입 `col(m.col)?…:"—"`). Grade 계산은 Q1 답변으로 확정한다 |
+| 담보 가격이 없거나 0이라 LTV가 계산되지 않는다 | Q1 답변으로 확정한다(공통 `gradeOf`를 그대로 쓰면 만기 전에는 Safe로 센다) |
+| 오라클이 지연 또는 정지 상태다 | Grade 분포 계산은 Q7 답변으로 확정한다 |
+| 이 마켓 대상 승인 대기 요청이 있는 동안 토글 버튼을 누르려 한다 | 버튼이 비활성이라 조작이 열리지 않는다(AC15) |
+| 같은 토글 조작이 동시에 들어온다 | MKT-002와 공통 문서 5장 "동시에 들어온 변경은 거절" 규칙이 처리한다. 이 화면은 데이터를 바꾸지 않는다 |
+| `lp` 역할로 화면 주소를 연다 | FND-001이 정한 역할별 접근 규칙(`lp`는 LP Console만)을 따른다 |
+| 외부 호출 실패 | 이 스펙의 화면은 `web/data/` 모듈만 읽고 외부 호출이 없다. 해당 없음 |
+| 감사 기록, 등록 이력이 모두 없다 | History 표의 빈 상태는 Q4 답변으로 확정한다 |
+| 감사 기록의 `reason`이 빈 문자열이다 | `Detail` 칸을 비워 둔다(프로토타입 `esc(a.reason)`) |
+
+## 7. 미결 질문
+
+| 번호 | 질문 | 답변 |
+|---|---|---|
+| Q1 | 입력 계약: 이 화면이 받는 데이터(`web/data/sample.js`, 나중에 백엔드 응답)의 형식을 누가 보장하는가? (가) 앞단(데이터 모듈 또는 FND-001의 로딩 단계)에서 검증하고 이 화면은 형식이 맞는 입력만 받는다, (나) 이 화면이 처리한다 — 이때 담보가 `collat`에 없거나 가격이 없어 LTV를 계산할 수 없는 포지션을 Grade 분포에서 어떻게 셀지(빼는가, 별도 표시인가)도 함께 정해 달라 | |
+| Q2 | 이 화면(MKT-OV)은 1단계 플로우 지도의 목록에 없지만 시뮬레이터 1단계 범위에서 Market List 행으로 열리고 2단계 표시가 없다. 1단계에 포함하는가? | |
+| Q3 | Borrowing 카드의 Loss factor는 무엇을 어떤 산식으로 보이는가? 프로토타입은 모든 마켓에 `0.00%`를 고정으로 보이고, 예시 데이터에는 해당 필드가 없다(볼트 이력에 "market shortfall · −0.3%", LP 공급 행에 `loss`가 있다). 출처 필드와 표시 형식을 정해 달라 | |
+| Q4 | History의 등록 신청 · 등록 이력은 어디서 가져오는가? 프로토타입은 모든 마켓에 `10-01 09:00 Registered · Exposed ON · System · Approved request`, `09-30 18:20 Registration requested · Ops Lee · Market ID from STK` 두 행을 고정으로 붙여 Unregistered 마켓에도 "Registered"가 보인다. 예시 데이터에 마켓별 등록 이력 필드가 없다. 출처(필드 추가 또는 감사 기록만 사용), Unregistered · Pending 마켓에서의 표시, 기록이 하나도 없을 때의 빈 상태 표시를 정해 달라 | |
+| Q5 | 화면 설명 "Grade 분포 → Borrow 마켓 필터"는 Grade 배지를 누르면 그 Grade로 거른 Borrow 목록이 열린다는 뜻인가? 프로토타입은 Grade 배지에 연결이 없고 [Open in Borrow] 버튼이 Grade 필터 All로만 연다 | |
+| Q6 | Borrowed 값은 포지션 `debt` 합계(프로토타입, MKT-1120에서 USDC 15,350.50)인가, 마켓 데이터의 `borrowed`(백만 USDC, MKT-1120에서 0.41)인가? 두 값이 다르므로 Market List와 이 화면이 같은 마켓에 다른 차입액을 보일 수 있다 | |
+| Q7 | 공통 문서 9장 개발 요구사항은 "오라클 지연 시 마지막 Grade 유지"인데 공통 계산 `gradeOf`는 현재 가격으로 바로 계산한다. Borrowing 카드의 Grade 분포는 어느 쪽을 따르는가? 마지막 Grade를 유지한다면 그 값을 어디에 보관하는가(예시 데이터에 필드 없음)? 예: MKT-0309B(BUIDL, 지연), MKT-T1231(tAAPL, 정지) | |
+| Q8 | On-chain terms의 `Loan token`(USDC)과 `At maturity`(Unpaid debt can be liquidated in full)는 프로토타입에서 고정 문구다. 레포 규칙은 화면 코드에 데이터 값을 직접 적지 않는 것이다. 마켓 데이터에 필드(예: 대출 토큰, 만기 처리 규칙)를 추가하는가, 아니면 모든 마켓 공통 상수로 `web/data/`에 두는가? 머리 줄의 `USDC`도 같은 기준을 따른다 | |
+| Q9 | [Open in Borrow]가 Borrow 포지션 목록(BRW-001)에 마켓 필터를 넘기는 방식(화면 주소 매개변수 또는 공유 상태)과 이름은 무엇인가? BRW-001은 이 스펙의 선행 스펙이 아니므로 어느 스펙이 이 인터페이스를 정하는지도 정해 달라 | |
+| Q10 | 화면 주소의 마켓 ID가 데이터에 없을 때 무엇을 보이는가(예: Market List로 이동, "Market not found" 안내)? 프로토타입은 이 경우를 다루지 않는다 | |
