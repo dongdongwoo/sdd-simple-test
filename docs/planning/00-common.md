@@ -204,6 +204,7 @@ const pausedNow=a=>!!(S.oraclePaused&&S.oraclePaused[a]);
 const oracleIssue=a=>pausedNow(a)||delayCounted(a);
 const AC=()=>UI.phase!=="p1";function acT(rows){return `<div class="p2">${table(["Auto check"+T2,"Result"],rows)}</div>`}
 const T2='<span class="tg2">2단계</span>',TD='<span class="tgd">결정 따라</span>';
+let PREV={},PREVA={};const alv=p=>{const l=ltv(p),c=col(mkt(p.mkt).col);return !l||p.status!=="Active"?0:l>=c.a2?2:l>=c.a1?1:0};
 function snapGrades(){S.positions.forEach(p=>{PREV[p.id]=gradeOf(p);PREVA[p.id]=alv(p)})}
 function recalcGrades(src){const msgs=[];S.positions.forEach(p=>{const g=gradeOf(p),o=PREV[p.id],a=alv(p),ao=PREVA[p.id]||0,c=col(mkt(p.mkt).col);const ev=(S.posEvents[p.id]=S.posEvents[p.id]||[]);
   if(g&&o&&g!==o)ev.unshift([now(),"DAP",`Grade ${o} → ${g}`,`LTV ${fmt(ltv(p),1)}% · source: ${src}`]);
