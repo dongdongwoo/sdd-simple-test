@@ -6,13 +6,16 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 18개, AC 29개, 예시 27행, 미결 질문 7개
+- 크기: 요구사항 19개, AC 31개, 예시 29행, 미결 질문 10개
 - 추정 항목: 없음 (요구사항·AC·엣지 케이스 기준). 5.2의 모듈 경로(`web/lib/settings.js`)와 `state` 인자 형식만 `[추정]`이다. 이름과 위치는 어느 쪽으로 정해도 사용자가 보는 결과가 같다.
 - 기획 문서 안에서 서로 다른 곳
   - "이번 범위"의 "해당 항목 잠금 표시"와 1단계 화면·프로토타입(배너 문구 "only … is locked"만 있고 행별 잠금 표시 없음). 고르지 않고 Q3에 올렸다.
   - "이번 범위"의 "Approved collateral 표(열 8개)"(8번째 칸 = Remove)와 "빼는 것"의 "[+ Add collateral], [Remove](LST-003)". 공통 문서 3장 경계 규칙(버튼 위치와 연결은 화면 스펙이 정한다)과도 겹친다. Q2에 올렸다.
   - 본문 C의 저장 검증 "Min Borrow ≤ 가장 낮은 1인 한도"와 본문 E·공통 문서 2장·7장(대출 한도 = 2단계). Q4에 올렸다.
   - 본문 A의 Request change 탭 "수수료(Borrower Fee · 수령 주소)"와 본문 C의 Lender Fee 변경 요청, 프로토타입 settingsCheck의 Lender Fee 요율 검사. Q7에 올렸다.
+  - 본문 C의 "등록된 DAP 수수료 지갑(BitGo)만 허용"과 프로토타입 `AMATCH`(앞 6자 비교). 기획 문서의 우선 규칙대로 본문을 따라 전체 주소 비교로 고쳤고(AC17, AC25, 6절, EX28, EX29) Q8에 올렸다.
+- 검토 리포트 반영(spec-review.md, spec-review-2.md): 3-1은 위와 같이 고쳤다. 4-8(리포트 1, `g`에 다른 키)은 Q9, 4-8(리포트 2, LTV 값 범위)은 Q10으로 올렸다. 리포트 2의 `g.fee=null` 통과 문제는 형식 이탈이므로 Q1에 더했다. 4-9(배너 색조, 칸 강조)는 프로토타입에 있으므로 R19, AC30, AC31로 넣었다. 5-1(AC6 문장), 5-2·5-3(AC28 대상)은 고쳤다. 리포트 2의 5-1(AC1·AC6과 Q2의 모순)은 AC1 근거를 보강하고 Q2를 [+ Add collateral]·[Remove]의 유무와 세 버튼의 동작으로 좁혀, EX5~EX7의 Remove 버튼을 Q2 조건부로 고쳤다.
+- 공통 기준 B22("API가 있는 변경" 절)를 이 화면에 적용하는지는 이 스펙에서 정하지 않았다. 사람이 정한다.
 - 범위에서 뺀 것
   - [Request change] 모달의 내용, 저장 검증 결과 표시, 영향 미리보기: LST-002 범위
   - [+ Add collateral], [Remove]의 동작과 모달: LST-003 범위
@@ -70,17 +73,18 @@
 | R16 | `mins` 검사: 두 최소 금액이 0보다 크다. 1인 한도와의 비교는 Q4에 따른다 | [기획] 프로토타입 `settingsCheck` `mins`, 본문 C "Min Borrow ≤ 가장 낮은 1인 한도" |
 | R17 | 화면에 넣는 데이터 값은 모두 `esc()`를 거친다 | [코드] CLAUDE.md 화면 규칙 |
 | R18 | 2단계 요소(Borrow limits 카드)는 그리지 않는다 | [기획] 프로토타입 설명 "class `p2` … 2단계이므로 범위 밖", 이번 범위 "Borrow limits(2단계)" |
+| R19 | 승인 대기 배너의 색조와 표 칸의 강조(굵게, 고정폭)를 프로토타입대로 둔다 | [기획] 프로토타입 `vSettings`의 `banner info`, class `b`, `mono` |
 
 ## 4. 수용 기준 (AC)
 
 | ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
 |---|---|---|---|---|---|
-| AC1 | R1 | 아무 데이터 | 화면 함수 호출 | h1 글자가 "Lending Settings"이고, 글자가 "Request change"인 버튼이 1개 있다 | [기획] 1단계 화면 |
+| AC1 | R1 | 아무 데이터 | 화면 함수 호출 | h1 글자가 "Lending Settings"이고, 글자가 "Request change"인 버튼이 1개 있다. 누를 때의 동작은 AC2를 따른다 | [기획] 1단계 화면, 빼는 것 "[Request change] 모달(LST-002)"(버튼이 아니라 모달만 뺀다), 공통 3장 "버튼의 위치 … 만 정한다" |
 | AC2 | R1 | 화면이 열려 있다 | [Request change]를 누른다 | Q2 답변으로 확정한다 | [기획] 공통 3장 "스펙 사이의 경계" |
 | AC3 | R2 | `requests`에 `type`이 `settings`이고 `status`가 `In Review`인 요청이 n건 | 화면 함수 호출 | 배너가 n개이고 `requests` 배열 순서를 따른다. 각 배너 글자는 `Pending {id} · {summary} — only {target} is locked until it is resolved`이다 | [기획] 1단계 화면 배너 문구, 프로토타입 `vSettings` |
 | AC4 | R2 | 요청의 `type`이 `settings`가 아니거나 `status`가 `In Review`가 아니다 | 화면 함수 호출 | 그 요청으로는 배너를 만들지 않는다 | [기획] 프로토타입 `pds` 조건 |
 | AC5 | R2 | 대기 중인 `settings` 요청이 있다 | 화면 함수 호출 | 배너 외의 잠금 표시 여부는 Q3 답변으로 확정한다 | [기획] 이번 범위 "해당 항목 잠금 표시" |
-| AC6 | R3 | `collat`에 n개 | 화면 함수 호출 | 카드 제목 "Approved collateral". 표 머리 열은 순서대로 Collateral, Issuer type, Max Borrow LTV, Alert 1 LTV, Alert 2 LTV, Markets, Status, 빈 머리 칸 8개다. 본문 행은 n개이고 `collat` 배열 순서를 따른다. Collateral 칸은 `a`다 | [기획] 1단계 화면 표, 프로토타입 `vSettings` |
+| AC6 | R3 | `collat`에 n개 | 화면 함수 호출 | 카드 제목 "Approved collateral". 표 머리 칸은 모두 8개이고, 순서대로 Collateral, Issuer type, Max Borrow LTV, Alert 1 LTV, Alert 2 LTV, Markets, Status, 글자가 없는 8번째 칸이다. 본문 행은 n개이고 `collat` 배열 순서를 따른다. Collateral 칸은 `a`다 | [기획] 1단계 화면 표, 프로토타입 `vSettings` |
 | AC7 | R3 | 아무 데이터 | 화면 함수 호출 | 승인 담보 카드 머리에 글자가 "+ Add collateral"인 버튼을 둘지와 누를 때의 동작은 Q2 답변으로 확정한다 | [기획] 1단계 화면, 이번 범위 "빼는 것" |
 | AC8 | R4 | 담보의 `issuer`가 빈 문자열이 아니다 | 화면 함수 호출 | Issuer type 칸은 `{type} · {issuer}`이다 | [기획] 프로토타입 `vSettings` |
 | AC9 | R4 | 담보의 `issuer`가 빈 문자열이거나 없다 | 화면 함수 호출 | Issuer type 칸은 `{type}`이다 | [기획] 프로토타입 `vSettings` |
@@ -91,19 +95,21 @@
 | AC14 | R8 | 아무 데이터 | 화면 함수 호출 | 카드 제목 "Fees". 표 머리 열은 Fee, Rate, Charged on, Paid by 4개. 행은 2개이고 첫 행 Fee "Borrower Fee (arrangement)", Charged on "Borrow amount · deducted from proceeds at take", Paid by "Borrower", 둘째 행 Fee "Lender Fee", Charged on "Fixed interest of the taken amount · at take", Paid by "LP (LP Console offers) · Earn vaults excluded"이다 | [기획] 1단계 화면 Fees 표 |
 | AC15 | R8 | 아무 데이터 | 화면 함수 호출 | 첫 행 Rate는 `globals.fee`를 소수 2자리 `fmt`로 쓰고 `%`를 붙인다. 둘째 행 Rate는 `globals.lenderFee`를 같은 형식으로 쓰고, 값이 0이면 뒤에 ` · not charged for now`를 붙인다 | [기획] 프로토타입 `glv`, `lenderFee===0` 조건 |
 | AC16 | R9 | 아무 데이터 | 화면 함수 호출 | Fees 표 아래 설명 문구는 1단계 화면의 문구("Borrower Fee is taken in the same take transaction … Earn vaults are never charged.")와 글자가 같다. 문구 안 예시 숫자를 현재 요율에 맞출지는 Q5 답변으로 확정한다 | [기획] 1단계 화면 Fees 카드 |
-| AC17 | R10 | 아무 데이터 | 화면 함수 호출 | "Fee recipient" 값은 `globals.feeTo` 글자 그대로다. "Wallet" 값은 `treasury`에서 `addr`의 앞 6자와 `feeTo`(앞뒤 공백 제거)의 앞 6자가 대소문자 무시로 같은 첫 지갑의 `label`이고, 그런 지갑이 없으면 `—`이다 | [기획] 프로토타입 `treasuryOf`, 공통 8장 `AMATCH` |
+| AC17 | R10 | 아무 데이터 | 화면 함수 호출 | "Fee recipient" 값은 `globals.feeTo` 글자 그대로다. "Wallet" 값은 `treasury`에서 `addr` 전체와 `feeTo`(앞뒤 공백 제거) 전체가 대소문자 무시로 같은 첫 지갑의 `label`이고, 그런 지갑이 없으면 `—`이다. 앞 일부만 같은 주소는 등록 지갑이 아니다. 비교 방식은 Q8에서 확인한다 | [기획] 본문 C "등록된 DAP 수수료 지갑(BitGo)만 허용"(본문 우선 규칙), 프로토타입 `treasuryOf`·공통 8장 `AMATCH`(대소문자 무시, 앞뒤 공백 제거) |
 | AC18 | R11 | 아무 데이터 | 화면 함수 호출 | 카드 제목 "Minimums". "Min Borrow Amount" 값은 `fmt(globals.minBorrow, 0)` 뒤에 ` USDC`, "Min Lend Amount" 값은 `fmt(globals.minLend, 0)` 뒤에 ` USDC`다 | [기획] 프로토타입 `vSettings`, `GL` |
 | AC19 | R12 | `setHist`에 n건 | 화면 함수 호출 | 카드 제목 `Change history · {n}`. 표 머리 열은 Approved, Request, Item, Change, Requested by, Approved by, Applies from 7개. 행은 `setHist` 배열 순서이고 각 칸은 순서대로 `at`, `id`, `item`, `chg`, `by`, `ap`, `from`이다 | [기획] 본문 A, 프로토타입 `vSettings` |
 | AC20 | R12 | `setHist`가 빈 배열 | 화면 함수 호출 | 제목 `Change history · 0`, 표 안에 "No approved changes yet"를 보인다 | [기획] 프로토타입 빈 표 문구 |
 | AC21 | R12 | 아무 데이터 | 화면 함수 호출 | 이력 표 아래 문구가 "Approved changes to collateral, LTV steps, fees, minimums and limits. Pending and rejected requests are in Approvals › Lending."이다 | [기획] 1단계 화면 |
-| AC22 | R13 | payload의 `kind`가 `collat`, `fees`, `mins` 중 하나 | settingsCheck 호출 | 각 원소가 [문자열, 불리언]인 배열을 돌려준다. payload와 현재 설정 객체를 바꾸지 않는다. `fees`, `mins`는 `payload.g`에 있는 항목만 현재 `globals` 값 위에 덮어쓴 값으로 검사한다 | [기획] 프로토타입 `Object.assign({},S.globals,p.g)` |
-| AC23 | R14 | `kind`가 `collat`, payload `a`, `max`, `a1`, `a2` | settingsCheck 호출 | 원소 1개. 문구 `Max Borrow {max}% < Alert 1 {a1}% < Alert 2 {a2}% < lowest LLTV {minL}%`, 통과는 `max < a1 < a2 < minL`(모두 작다, 같으면 실패)일 때다. minL은 AC11과 같은 마켓 조건(`col` = `a`, 저장된 `status` = `Active`)의 `lltv` 최솟값이고, 그런 마켓이 없으면 100이다 | [기획] 프로토타입 `settingsCheck` |
+| AC22 | R13 | payload의 `kind`가 `collat`, `fees`, `mins` 중 하나 | settingsCheck 호출 | 각 원소가 [문자열, 불리언]인 배열을 돌려준다. payload와 현재 설정 객체를 바꾸지 않는다. `fees`, `mins`는 `payload.g`에 있는 항목만 현재 `globals` 값 위에 덮어쓴 값으로 검사한다. `payload.g`에 그 `kind`가 검사하지 않는 키가 섞였을 때의 결과는 Q9 답변으로 확정한다 | [기획] 프로토타입 `Object.assign({},S.globals,p.g)` |
+| AC23 | R14 | `kind`가 `collat`, payload `a`, `max`, `a1`, `a2` | settingsCheck 호출 | 원소 1개. 문구 `Max Borrow {max}% < Alert 1 {a1}% < Alert 2 {a2}% < lowest LLTV {minL}%`, 통과는 `max < a1 < a2 < minL`(모두 작다, 같으면 실패)일 때다. minL은 AC11과 같은 마켓 조건(`col` = `a`, 저장된 `status` = `Active`)의 `lltv` 최솟값이고, 그런 마켓이 없으면 100이다. 단계 값 자체의 범위(0 이하, 100 이상 등)를 따로 검사할지는 Q10 답변으로 확정한다 | [기획] 프로토타입 `settingsCheck` |
 | AC24 | R15 | `kind`가 `fees` | settingsCheck 호출 | 첫 원소 문구 "Fee rates are between 0% and 5%", 통과는 덮어쓴 `fee`와 `lenderFee`가 모두 0 이상 5 이하일 때다 | [기획] 본문 C "요율 0~5%", 프로토타입 `settingsCheck` |
-| AC25 | R15 | `kind`가 `fees` | settingsCheck 호출 | 둘째 원소: 덮어쓴 `feeTo`가 AC17의 지갑 일치 규칙으로 `treasury`의 지갑과 맞으면 문구 `Fee recipient is a registered DAP fee wallet ({label})`, 통과. 맞는 지갑이 없으면 문구 "Fee recipient is not a registered DAP fee wallet", 실패 | [기획] 본문 C "등록 지갑 여부", 프로토타입 `settingsCheck` |
+| AC25 | R15 | `kind`가 `fees` | settingsCheck 호출 | 둘째 원소: 덮어쓴 `feeTo`가 AC17의 지갑 일치 규칙(주소 전체 비교)으로 `treasury`의 지갑과 맞으면 문구 `Fee recipient is a registered DAP fee wallet ({label})`, 통과. 맞는 지갑이 없으면 문구 "Fee recipient is not a registered DAP fee wallet", 실패 | [기획] 본문 C "등록된 DAP 수수료 지갑(BitGo)만 허용", "등록 지갑 여부", 프로토타입 `settingsCheck` |
 | AC26 | R16 | `kind`가 `mins` | settingsCheck 호출 | 첫 원소 문구 "Minimums are positive", 통과는 덮어쓴 `minBorrow`와 `minLend`가 모두 0보다 클 때다 | [기획] 프로토타입 `settingsCheck` |
 | AC27 | R16 | `kind`가 `mins` | settingsCheck 호출 | 둘째 원소("Min Borrow … ≤ lowest per-investor limit …")를 둘지와 그 규칙은 Q4 답변으로 확정한다 | [기획] 본문 C, 공통 2장 |
-| AC28 | R17 | 화면에 넣는 데이터 값(`a`, `type`, `issuer`, `status`, 요청 `id`·`summary`·`target`, `feeTo`, 지갑 `label`, 이력의 모든 칸)에 `<`, `>`, `&`, `"`, `'`가 있다 | 화면 함수 호출 | 그 값은 화면에 원래 글자 그대로 보이고, 값으로 인해 새 HTML 요소가 생기지 않는다 | [코드] CLAUDE.md "반드시 `esc()`를 거친다" |
+| AC28 | R17 | 화면에 넣는 데이터 값(`a`, `type`, `issuer`, `max`, `a1`, `a2`, `status`, 마켓 `lltv`, 요청 `id`·`summary`·`target`, `globals`의 `fee`·`lenderFee`·`feeTo`·`minBorrow`·`minLend`, 지갑 `label`, 이력의 모든 칸)에 `<`, `>`, `&`, `"`, `'`가 있다 | 화면 함수 호출 | 그 값은 화면에 원래 글자 그대로 보이고, 값으로 인해 새 HTML 요소가 생기지 않는다 | [코드] CLAUDE.md "반드시 `esc()`를 거친다" |
 | AC29 | R18 | `limits`가 데이터에 있다 | 화면 함수 호출 | "Borrow limits", "Platform outstanding", "Platform daily new" 글자가 화면에 없다 | [기획] 이번 범위 "빼는 것" |
+| AC30 | R19 | 대기 중인 `settings` 요청이 있다 | 화면 함수 호출 | 승인 대기 배너는 FND-001 배너 부품의 info 색조다 | [기획] 프로토타입 `banner info` |
+| AC31 | R19 | 아무 데이터 | 화면 함수 호출 | 승인 담보 표의 Collateral 칸, Fees 표의 Fee 칸, 이력 표의 Item 칸 글자는 굵게(font-weight 600 이상) 보인다. 이력 표의 Request 칸과 Fee recipient 값은 고정폭 글꼴로 보인다 | [기획] 프로토타입 class `b`, `mono` |
 
 ### 4.1 예시
 
@@ -115,9 +121,9 @@
 | EX2 | SAMPLE에 `requests` 끝에 `{id:"REQ-L-0013", type:"settings", target:"Fees", summary:"Borrower Fee 0.50% → 0.60%", status:"In Review"}` 추가 | 배너 2개, 순서 REQ-L-0012, REQ-L-0013. 둘째 글자 "Pending REQ-L-0013 · Borrower Fee 0.50% → 0.60% — only Fees is locked until it is resolved" | AC3 |
 | EX3 | SAMPLE에서 REQ-L-0012의 `status`를 `Approved`로 | 배너 0개 | AC4 |
 | EX4 | SAMPLE에 `{id:"REQ-L-0014", type:"collat_add", target:"tMSFT", status:"In Review"}` 추가 | 배너는 EX1의 1개뿐 | AC4 |
-| EX5 | SAMPLE, ACRED 행 | ACRED · DAP-issued · 40% · 45% · 52% · "4 · lowest LLTV 55%" · ok 배지 "Approved" · Remove 버튼 | AC6, AC9, AC10, AC11, AC13 |
-| EX6 | SAMPLE, BUIDL 행 | BUIDL · "External · Securitize" · 35% · 40% · 46% · "1 · lowest LLTV 50%" · ok 배지 "Approved" · Remove 버튼 | AC8, AC10, AC11, AC13 |
-| EX7 | SAMPLE, tAAPL 행 | tAAPL · DAP-issued · 40% · 45% · 50% · "1 · lowest LLTV 55%" · ok 배지 "Approved" · Remove 버튼 | AC9, AC10, AC11, AC13 |
+| EX5 | SAMPLE, ACRED 행 | ACRED · DAP-issued · 40% · 45% · 52% · "4 · lowest LLTV 55%" · ok 배지 "Approved" · 8번째 칸은 버튼을 두는 경우(Q2) Remove 버튼 | AC6, AC9, AC10, AC11, AC13 |
+| EX6 | SAMPLE, BUIDL 행 | BUIDL · "External · Securitize" · 35% · 40% · 46% · "1 · lowest LLTV 50%" · ok 배지 "Approved" · 8번째 칸은 버튼을 두는 경우(Q2) Remove 버튼 | AC8, AC10, AC11, AC13 |
+| EX7 | SAMPLE, tAAPL 행 | tAAPL · DAP-issued · 40% · 45% · 50% · "1 · lowest LLTV 55%" · ok 배지 "Approved" · 8번째 칸은 버튼을 두는 경우(Q2) Remove 버튼 | AC9, AC10, AC11, AC13 |
 | EX8 | SAMPLE, 행 순서 | ACRED, BUIDL, tAAPL | AC6 |
 | EX9 | SAMPLE에서 `markets` 중 `col`이 tAAPL인 MKT-T1231의 `status`를 `Unregistered`로 | tAAPL 행 Markets 칸 "0" | AC11 |
 | EX10 | SAMPLE에서 ACRED `max`를 40.5로 | ACRED Max Borrow LTV 칸 "40.5%" | AC10 |
@@ -138,6 +144,8 @@
 | EX25 | settingsCheck `{kind:"fees", g:{fee:5}}`, SAMPLE | `[["Fee rates are between 0% and 5%", true], ["Fee recipient is a registered DAP fee wallet (DAP Fee Wallet 1 · BitGo)", true]]` | AC22, AC24, AC25 |
 | EX26 | settingsCheck `{kind:"fees", g:{fee:5.01, feeTo:"0x1234…abcd"}}`, SAMPLE | `[["Fee rates are between 0% and 5%", false], ["Fee recipient is not a registered DAP fee wallet", false]]` | AC24, AC25 |
 | EX27 | settingsCheck `{kind:"fees", g:{lenderFee:-0.1, feeTo:"0x51AB…0e77"}}`, SAMPLE | `[["Fee rates are between 0% and 5%", false], ["Fee recipient is a registered DAP fee wallet (DAP Fee Wallet 2 · BitGo)", true]]` | AC24, AC25 |
+| EX28 | SAMPLE에서 `globals.feeTo`를 "0x7d1e…0000"으로(앞 6자만 Wallet 1과 같음) | Fee recipient "0x7d1e…0000", Wallet "—" | AC17 |
+| EX29 | settingsCheck `{kind:"fees", g:{feeTo:"0x7d1e…0000"}}`, SAMPLE | `[["Fee rates are between 0% and 5%", true], ["Fee recipient is not a registered DAP fee wallet", false]]` | AC25 |
 
 `mins` 검사의 예시는 Q4 답변 뒤에 더한다. 첫 원소만 보면 `{kind:"mins", g:{minLend:0}}`는 `["Minimums are positive", false]`, `{kind:"mins", g:{minBorrow:2000}}`는 `["Minimums are positive", true]`이다(AC26).
 
@@ -192,7 +200,9 @@ payload 형식
 | 만기가 지났지만 저장된 `status`가 `Active`인 마켓 | Markets 칸 수와 최저 LLTV에 포함한다(SAMPLE의 MKT-1031) | [기획] 프로토타입 `m.status==="Active"` |
 | LLTV가 더 낮은 `Unregistered` 마켓이 있다 | 셈과 최솟값에서 뺀다(SAMPLE의 MKT-0612, LLTV 50%) | [기획] 프로토타입 `m.status==="Active"` |
 | `feeTo`가 등록 지갑과 맞지 않는다 | Wallet "—"(EX16). settingsCheck `fees` 둘째 원소 실패(EX26) | [기획] 프로토타입 `treasuryOf` |
-| `feeTo`의 앞 6자만 등록 지갑과 같다 | 등록 지갑으로 판정한다(앞 6자 비교 규칙) | [기획] 공통 8장 `AMATCH` |
+| `feeTo`의 앞 6자만 등록 지갑과 같다 | 등록 지갑이 아니다. Wallet "—"(EX28), settingsCheck `fees` 둘째 원소 실패(EX29). 비교 방식은 Q8에서 확인한다 | [기획] 본문 C "등록된 DAP 수수료 지갑(BitGo)만 허용"(본문 우선 규칙) |
+| settingsCheck `payload.g`에 그 `kind`가 검사하지 않는 키(예: `kind:"fees"`에 `minBorrow`) | Q9 답변으로 확정한다 | [기획] 프로토타입 `settingsCheck`, apr-request-review.md `applyReq` |
+| settingsCheck `collat`의 단계 값이 0 이하이거나 100 이상(순서는 맞음) | 순서와 가장 낮은 LLTV 외의 범위 검사 여부는 Q10 답변으로 확정한다 | [기획] 본문 "LTV 단계 순서와 가장 낮은 LLTV" |
 | 대기 중인 `settings` 요청이 여러 건 | 배너를 건마다 한 줄씩(EX2) | [기획] 프로토타입 `pds.map` |
 | 대기 중인 `collat_add` 등 다른 유형 요청 | 배너를 만들지 않는다(EX4) | [기획] 프로토타입 `r.type==="settings"` |
 | `setHist`가 빈 배열 | EX19 | [기획] 프로토타입 빈 표 문구 |
@@ -209,10 +219,13 @@ payload 형식
 
 | 번호 | 질문 | 답변 |
 |---|---|---|
-| Q1 | 입력 계약: 화면 데이터(`SAMPLE`, 나중에 백엔드 응답)와 settingsCheck의 `payload`·`state` 형식을 누가 보장하는가. (가) 앞단에서 검증: 데이터 모듈과 호출 스펙(LST-002, APR-002)이 5장 형식을 보장하고, 이 스펙은 형식이 맞는 입력만 다룬다. (나) 이 기능이 처리: 형식 이탈 시 규칙을 정한다(예: `kind`가 범위 밖이면 빈 배열, 숫자가 아닌 값은 그 항목 실패). 프로토타입은 `limits`·`mins`·`fees`가 아닌 `kind`를 모두 `collat`으로 처리한다. 2단계 `limits`가 들어오면 어떻게 할지도 함께 정한다 |  |
-| Q2 | [Request change], [+ Add collateral], [Remove] 버튼을 이 스펙에서 둘 것인가. "이번 범위"는 표 8열(Remove 칸 포함)을 넣고 "빼는 것"은 [+ Add collateral], [Remove](LST-003)를 뺀다. 공통 3장은 "버튼 위치와 연결은 화면 스펙이 정한다"고 한다. 두면, LST-002·LST-003이 구현되기 전에 누르면 어떻게 되는가(아무 동작 없음, 비활성, 버튼을 숨기고 LST-002·LST-003이 더함 등) |  |
-| Q3 | "이번 범위"의 "해당 항목 잠금 표시"가 배너 문구("only … is locked")만을 뜻하는가, 아니면 대기 중인 항목(예: ACRED 행)에 별도 잠금 표시를 하는가. 1단계 화면과 프로토타입에는 배너만 있다. 별도 표시라면 모양과 대상 판정 규칙(요청 `target`과 행의 대응)도 정한다 |  |
-| Q4 | `mins` 저장 검증의 "Min Borrow ≤ 가장 낮은 1인 한도"(본문 C, 프로토타입)를 1단계에도 두는가. 대출 한도(`limits`)는 2단계이고 도입 여부가 결정 대기다. 둔다면 프로토타입대로 `limits`의 `ap`, `dp`, `mc` 최솟값과 비교하고 문구는 `Min Borrow {fmt(minBorrow,0)} ≤ lowest per-investor limit {fmt(최솟값,0)}`인가 |  |
-| Q5 | Fees 설명 문구의 예시("10,000 lent → borrower receives 9,950, DAP 50 at 0.50%")를 고정 문구로 둘지, 현재 `globals.fee`로 계산해 보일지. 고정이면 요율이 바뀌어도 0.50% 예시가 남는다(CLAUDE.md "화면 코드에 데이터 값을 직접 적지 않는다"와도 걸린다). 결정 대기 항목인 주선료 산식과 Lender Fee 차감 방식(Morpho 확인)이 정해지면 문구와 Fees 표의 Charged on 글자가 바뀌는지도 정한다 |  |
-| Q6 | 결정 대기 "반올림"이 이 화면의 표시 자릿수에 적용되는가. 현재 프로토타입대로면 LTV 단계는 저장값 그대로(예: 40.5%), 수수료는 소수 2자리, 최소 금액은 소수 없이 반올림 표시다 |  |
+| Q1 | 입력 계약: 화면 데이터(`SAMPLE`, 나중에 백엔드 응답)와 settingsCheck의 `payload`·`state` 형식을 누가 보장하는가. (가) 앞단에서 검증: 데이터 모듈과 호출 스펙(LST-002, APR-002)이 5장 형식을 보장하고, 이 스펙은 형식이 맞는 입력만 다룬다. (나) 이 기능이 처리: 형식 이탈 시 규칙을 정한다(예: `kind`가 범위 밖이면 빈 배열, 숫자가 아닌 값은 그 항목 실패). 프로토타입은 `limits`·`mins`·`fees`가 아닌 `kind`를 모두 `collat`으로 처리한다. 2단계 `limits`가 들어오면 어떻게 할지도 함께 정한다. (나)를 고르면 함께 정할 것: `g`의 값이 `null`이거나 문자열일 때(프로토타입식 비교에서는 `g.fee=null`이 `null>=0 && null<=5`로 0~5% 검사를 통과하고, `"3"`도 통과한다. LST-002 프로토타입은 입력을 `+this.value`로 숫자로 만든다), `markets[].lltv`가 없을 때(Markets 칸 "lowest LLTV NaN%"), 화면 데이터의 필수 필드가 없을 때("undefined" 표시), `collat_remove` 요청에 `payload`가 없을 때(프로토타입은 예외로 멈춘다), `collat`에 같은 `a`가 두 행일 때. 빈 배열을 돌려주는 규칙이면 LST-002·APR-002가 `every`로 판정할 때 통과로 읽힌다는 점도 함께 본다 |  |
+| Q2 | [+ Add collateral], [Remove] 버튼을 이 스펙에서 둘 것인가, 그리고 세 버튼([Request change] 포함)을 LST-002·LST-003이 구현되기 전에 누르면 어떻게 되는가. "이번 범위"는 표 8열(Remove 칸 포함)을 넣고 "빼는 것"은 [+ Add collateral], [Remove](LST-003)를 뺀다. [Request change]는 모달만 빠지므로 버튼은 둔다(AC1). 공통 3장은 "버튼 위치와 '누르면 그 모달이 열린다'는 연결은 화면 스펙이 정한다"고 한다. 선택지: (가) 버튼을 두고 연결만 정한다(구현 전에는 아무 동작 없음) (나) 비활성으로 둔다 — `disabled` 속성인지 `aria-disabled`인지, 키보드 포커스가 가는지, 공통 기준 B13과의 관계도 정한다 (다) [+ Add collateral], [Remove]는 그리지 않고 LST-003이 더한다 — 이때 8번째 칸은 빈 칸으로 남는다. 연결을 이 스펙이 맡으면 연속으로 눌렀을 때 모달이 두 번 열리는지도 정한다 |  |
+| Q3 | "이번 범위"의 "해당 항목 잠금 표시"가 배너 문구("only … is locked")만을 뜻하는가, 아니면 대기 중인 항목(예: ACRED 행)에 별도 잠금 표시를 하는가. 1단계 화면과 프로토타입에는 배너만 있다. 별도 표시라면 모양과 대상 판정 규칙(요청 `target`("ACRED LTV steps", "Fees", "Minimums")과 행·카드의 대응, LST-002의 `rcLock`과 같은 판정인지), `collat_add`·`collat_remove` 대기도 잠금으로 볼지도 정한다 |  |
+| Q4 | `mins` 저장 검증의 "Min Borrow ≤ 가장 낮은 1인 한도"(본문 C, 프로토타입)를 1단계에도 두는가. 대출 한도(`limits`)는 2단계이고 도입 여부가 결정 대기다. 둔다면 프로토타입대로 `limits`의 `ap`, `dp`, `mc` 최솟값과 비교하고 문구는 `Min Borrow {fmt(minBorrow,0)} ≤ lowest per-investor limit {fmt(최솟값,0)}`인가. 그 경우 1단계에서 쓰지 않는 예시 값(`ap` 1,000,000)이 Min Borrow의 상한이 되는 것과, `state.limits`가 없을 때의 동작도 정한다. 두지 않으면 1단계에는 Min Borrow 상한 검사가 없다 |  |
+| Q5 | Fees 설명 문구의 예시("10,000 lent → borrower receives 9,950, DAP 50 at 0.50%")를 고정 문구로 둘지, 현재 `globals.fee`로 계산해 보일지. 고정이면 요율이 바뀌어도 0.50% 예시가 남는다(CLAUDE.md "화면 코드에 데이터 값을 직접 적지 않는다"와도 걸린다). 계산이면 예시 금액(10,000)의 출처, 반올림(Q6), 요율이 0%일 때의 문구를 정한다. 결정 대기 항목인 주선료 산식과 Lender Fee 차감 방식(Morpho 확인)이 정해지면 문구와 Fees 표의 Charged on 글자가 바뀌는지도 정한다 |  |
+| Q6 | 결정 대기 "반올림"이 이 화면의 표시 자릿수에 적용되는가. 현재 프로토타입대로면 LTV 단계는 저장값 그대로(예: 40.5%), 수수료는 소수 2자리, 최소 금액은 소수 없이 반올림 표시다. 함께 정할 것: Markets 칸 가장 낮은 LLTV의 표시 자릿수, 정확히 절반인 값(`fmt`의 `toLocaleString` 기본 규칙으로 0.125 → "0.13", 1000.5 → "1,001"), 음수 0(`lenderFee`가 -0이면 "-0.00% · not charged for now", 최소 금액은 "-0 USDC"), 0보다 크고 0.005 미만인 `lenderFee`("0.00%"로 보이지만 " · not charged for now"가 붙지 않는다. 표시 0과 판정 0 중 어느 쪽에 맞출지) |  |
 | Q7 | Lender Fee를 변경 요청 대상에 넣는가. 본문 A의 Request change 탭은 "수수료(Borrower Fee · 수령 주소)"만 적고, 본문 C는 Lender Fee도 "변경 = 요청 → 승인"이라 하며, 프로토타입 settingsCheck는 `lenderFee`의 0~5% 범위도 검사한다. 이 스펙은 프로토타입대로 `fees` 검사에 `lenderFee`를 넣었다(AC24). 바꿀 수 없는 값이면 검사에서 빼는가 |  |
+| Q8 | 수수료 수령 주소의 등록 지갑 판정을 주소 전체 비교로 확정해도 되는가. 본문 C는 "등록된 DAP 수수료 지갑(BitGo)만 허용"이고, 프로토타입(공통 8장 `AMATCH`)은 앞 6자만 비교한다(`0x` 포함이라 실제로는 16진수 4자). 기획 문서의 우선 규칙에 따라 본문대로 전체 비교로 고쳤고(AC17, AC25, EX28, EX29), 대소문자 무시와 `feeTo` 앞뒤 공백 제거는 프로토타입을 따랐다. 확인할 것: 전체 비교가 맞는지, 대소문자를 무시하는지(EX27의 `0x51AB…0e77`이 통과하는 근거), 예시 데이터의 줄인 표기("0x7d1e…a930")를 그대로 비교하는지. LST-002 프로토타입의 입력 안내("0x51ab… passes")와 입력값을 지갑 주소로 바꾸는 동작도 이 답에 맞춰야 한다 |  |
+| Q9 | settingsCheck의 `payload.g`에 그 `kind`가 검사하지 않는 키가 섞여 오면 어떻게 하는가(예: `kind:"fees"`에 `g.minBorrow:0`). 지금 규칙(AC22)으로는 `fees` 검사가 `minBorrow`를 보지 않아 통과하고, APR-002 프로토타입 `applyReq`는 승인 때 `g` 전체를 `globals`에 덮어쓰므로 검사 없이 값이 바뀐다. LST-002 프로토타입은 그 `kind`의 키(`fees`: `fee`, `lenderFee`, `feeTo` · `mins`: `minBorrow`, `minLend`)만 담는다. 선택지: (가) 무시하고 통과 (나) 그 `kind`의 키 밖의 키가 있으면 실패 원소를 더한다(문구도 정한다) (다) Q1 (가)로 보고 LST-002가 보장한다 |  |
+| Q10 | `collat` 검사에 LTV 단계 값 자체의 범위 검사를 더하는가. 지금은 순서와 가장 낮은 LLTV만 보므로 `{max:-5, a1:0, a2:1}`도 통과한다. 본문은 순서와 가장 낮은 LLTV만 적었다. 더한다면 하한(0 초과), 상한, 자릿수 제한과 문구를 정한다 |  |
