@@ -28,9 +28,9 @@ LP Console 메뉴(승인 LP 기관 사용자 전용, Admin Portal과 분리): Ho
 | FND-001 | 공통 틀 — 화면 틀 · 메뉴 · 역할 · 공통 부품 | 없음 | 전체 | 없음 |
 | DASH-001 | Dashboard — Earn · Borrow · Markets 요약 | DASH | dashboard | FND-001 |
 | APR-001 | Approvals › Lending — 요청 목록 | APR-L | approvals | FND-001 |
-| APR-002 | Approvals › Request — 검토 · 승인 · 반려 | APR-L | review | FND-001, APR-001 |
+| APR-002 | Approvals › Request — 검토 · 승인 · 반려 | APR-L | review | FND-001, APR-001, LST-001 |
 | EARN-001 | Earn › Vault List | EARN-01 | earn | FND-001 |
-| EARN-002 | Earn › Vault 토글 — New deposits · Exposed | EARN-01 | earn, vault | FND-001, EARN-001, APR-002 |
+| EARN-002 | Earn › Vault 토글 — New deposits · Exposed | EARN-01 | earn, vault | FND-001, EARN-001, EARN-004, APR-002 |
 | EARN-003 | Earn › Register vault (Modal) | EARN-M1 | earn (모달) | FND-001, EARN-001, APR-002 |
 | EARN-004 | Earn › Vault Detail — Overview · Depositors | EARN-02 | vault | FND-001, EARN-001 |
 | BRW-001 | Borrow › Position List — All 뷰 | BRW-01 | borrow (탭 All) | FND-001 |
@@ -38,7 +38,7 @@ LP Console 메뉴(승인 LP 기관 사용자 전용, Admin Portal과 분리): Ho
 | BRW-003 | Borrow › Position List — Liquidation 뷰 | BRW-01 | borrow (탭 Liquidation) | FND-001, BRW-001 |
 | BRW-004 | Borrow › Position Detail | BRW-02 | position | FND-001, BRW-001 |
 | MKT-001 | Markets › Market List — Markets 탭 | MKT-01 | markets (탭 Markets) | FND-001 |
-| MKT-002 | Markets › Market 토글 — New Borrow Blocked · Exposed | MKT-01 | markets, market | FND-001, MKT-001, APR-002 |
+| MKT-002 | Markets › Market 토글 — New Borrow Blocked · Exposed | MKT-01 | markets, market | FND-001, MKT-001, MKT-007, APR-002 |
 | MKT-003 | Markets › Register market (Modal) | MKT-M1 | markets (모달) | FND-001, MKT-001, APR-002 |
 | MKT-004 | Markets › Gates 탭 — 게이트 목록 · 명단 조회 | MKT-04 | markets (탭 Gates) | FND-001, MKT-001 |
 | MKT-005 | Markets › Gates 조작 — 동기화 재시도 · 청산자 추가 · 해제 | MKT-04 | markets (탭 Gates) | FND-001, MKT-004, APR-002 |
@@ -204,6 +204,7 @@ const pausedNow=a=>!!(S.oraclePaused&&S.oraclePaused[a]);
 const oracleIssue=a=>pausedNow(a)||delayCounted(a);
 const AC=()=>UI.phase!=="p1";function acT(rows){return `<div class="p2">${table(["Auto check"+T2,"Result"],rows)}</div>`}
 const T2='<span class="tg2">2단계</span>',TD='<span class="tgd">결정 따라</span>';
+let PREV={},PREVA={};const alv=p=>{const l=ltv(p),c=col(mkt(p.mkt).col);return !l||p.status!=="Active"?0:l>=c.a2?2:l>=c.a1?1:0};
 function snapGrades(){S.positions.forEach(p=>{PREV[p.id]=gradeOf(p);PREVA[p.id]=alv(p)})}
 function recalcGrades(src){const msgs=[];S.positions.forEach(p=>{const g=gradeOf(p),o=PREV[p.id],a=alv(p),ao=PREVA[p.id]||0,c=col(mkt(p.mkt).col);const ev=(S.posEvents[p.id]=S.posEvents[p.id]||[]);
   if(g&&o&&g!==o)ev.unshift([now(),"DAP",`Grade ${o} → ${g}`,`LTV ${fmt(ltv(p),1)}% · source: ${src}`]);
