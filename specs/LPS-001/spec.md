@@ -6,9 +6,10 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 29개, 예시 14행, 미결 질문 7개
-- 추정 항목: 없음
+- 크기: 요구사항 12개, AC 29개, 예시 15행, 미결 질문 14개
+- 추정 항목: AC4(합산을 정수 금액으로 한다는 문장, Q8)
 - 기획 문서 안에서 서로 다른 곳
+  - 요약 Lending (active): 기획서 본문(화면 설명 A)은 "대여 잔액", 프로토타입 `lpStat`과 1단계 화면은 공급 행 `st` Active만 합산("USDC 3.70M")이다. 기획 문서 규칙(본문 우선)에 따라 Active와 Matured(00-common 9장 P1 "Matured · unclaimed")를 더하는 "대여 잔액"으로 적었다(AC4, EX1 "USDC 4.00M"). 표의 Lending 칸과 모달 배너는 본문("대여", "대여 중 금액")과 프로토타입이 다르지 않아 Active만이다. 확인 질문 Q9.
   - Enter Gate 열: 프로토타입(`vLps`)은 LP의 `st`만 보고 Approved면 Member, 아니면 Removed로 그린다. 같은 예시 데이터의 `enter` 명단에는 INV-L002(Revoked)가 "Removal pending"(체인 반영 전)으로 남아 있다. 어느 쪽을 표시할지 정하지 않았다(Q2). AC10은 프로토타입 규칙으로 적었고 Q2 답에 따라 바뀐다.
   - 범위 목록의 "LP 목록 표(열 9개)"는 열 이름을 7개만 적었다. 기획서 본문(LP · 차입자에게 보이는 이름 · KYB · 대여 지갑 · Enter Gate · 열린 오퍼 · 대여 · 상태)과 1단계 화면 머리줄(8개 + 조작 열 1개 = 9개)이 같으므로 본문·1단계 화면을 따랐다. 실제 차이가 아니라 요약의 생략으로 보아 질문으로 올리지 않았다.
 - 범위에서 뺀 것
@@ -51,7 +52,7 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | ID | 요구사항 | 근거 |
 |---|---|---|
 | R1 | 화면 `lps`의 머리에 제목, 설명, [Export CSV], [+ Register LP]를 보인다 | [기획] 1단계 화면 LPS-01, 프로토타입 `vLps` |
-| R2 | 요약 3칸(Approved LPs, Open offers, Lending (active))을 LP 목록과 공급 행에서 계산해 보인다 | [기획] 화면 설명 A "요약 카드", 프로토타입 `vLps` · `lpStat` |
+| R2 | 요약 3칸(Approved LPs, Open offers, Lending (active))을 LP 목록과 공급 행에서 계산해 보인다. Lending (active)는 대여 잔액이다 | [기획] 화면 설명 A "요약 카드 — 승인 LP 수 · 열린 오퍼 수 · 대여 잔액", 프로토타입 `vLps` · `lpStat` |
 | R3 | LP 목록 표를 9개 열로 보이고, 행마다 LP의 상태에 따라 표시 값을 정한다 | [기획] 화면 설명 B "컬럼", 1단계 화면 표, 프로토타입 `vLps` |
 | R4 | 검토 중인 `lp_revoke` 요청이 있는 LP는 "Revoke pending"으로 보이고 [Revoke]를 숨긴다 | [기획] 범위 "승인 대기 표시", 프로토타입 `vLps`의 `pd` |
 | R5 | 표 아래에 해제 영향과 승인 규칙을 알리는 안내 문구를 보인다 | [기획] 1단계 화면 마지막 줄, 프로토타입 `vLps` |
@@ -59,7 +60,7 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | R7 | 사유를 입력해야 승인 요청(`lp_revoke`)을 만들 수 있다 | [기획] 화면 설명 B "사유 입력 → 승인", 프로토타입 `revokeLp` |
 | R8 | 모달을 취소하거나 닫으면 아무것도 만들지 않는다 | [기획] 프로토타입 `revokeLp`의 Cancel · ✕ |
 | R9 | APR-002의 승인 · 반려 반영 뒤 이 화면의 행과 요약이 바뀐 상태를 보인다 | [기획] 00-common 3장 "스펙 사이의 경계", 화면 설명 B "승인 시 …" |
-| R10 | [Export CSV]로 LP 목록을 CSV로 내보낸다 | [기획] 범위 "[Export CSV]" |
+| R10 | 머리에 [Export CSV] 버튼을 두고, 누른 결과(내보내는 내용, 파일 생성 여부)는 Q3 답변으로 정한다 | [기획] 범위 "[Export CSV]", 프로토타입 `vLps`(`toast('CSV exported')`) |
 | R11 | [+ Register LP]를 누르면 LPS-002의 Register LP 모달을 연다 | [기획] 화면 설명 A "[+ Register LP] LP 등록 모달(LPS-M1)", 00-common 3장 경계 규칙 |
 | R12 | 데이터 값과 사용자 입력을 HTML에 넣을 때 이스케이프한다 | [코드] CLAUDE.md 화면 규칙, web/lib/format.js `esc` |
 
@@ -71,39 +72,41 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 - "LP의 공급 행": `lps`의 모든 마켓 배열에서 `lp`가 그 LP 키와 같은 행.
 - "열린 오퍼": `order`가 null이 아니고 `order.st`가 "Open" 또는 "Partially Filled"인 것.
 - "LP의 열린 오퍼 수": LP의 공급 행 중 열린 오퍼를 가진 행의 수.
-- "LP의 대여액": LP의 공급 행 중 `st`가 "Active"인 행의 `sup` 합.
+- "LP의 대여액": LP의 공급 행 중 `st`가 "Active"인 행의 `sup` 합. 표의 Lending 칸과 Revoke 모달 배너에 쓴다.
+- "LP의 대여 잔액": LP의 공급 행 중 `st`가 "Active" 또는 "Matured"(만기 도래 · 미수령)인 행의 `sup` 합. 요약의 Lending (active) 칸에 쓴다(Q9로 확인 중).
+- 숫자 표시 "fmt(n, d)": 공통 문서 8장 `fmt` 정의대로 en-US 천 단위 구분, 소수 d자리(기본 2)로 표시한다. 자릿수를 줄일 때의 반올림은 이 정의(`toLocaleString`의 기본 반올림, 정확히 절반이면 0에서 먼 쪽)를 따른다.
 - "검토 중 해제 요청": `requests` 중 `type`이 "lp_revoke", `payload.inv`가 그 LP의 `inv`, `status`가 "In Review"인 요청.
 
 | ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
 |---|---|---|---|---|---|
-| AC1 | R1 | Admin 역할로 화면 `lps`를 연다 | 화면을 그린다 | H1 "Liquidity Providers", 그 아래 설명 "Approved LP institutions that lend through the LP Console", 머리 오른쪽에 [Export CSV], [+ Register LP] 버튼이 이 순서로 있다. [+ Register LP]는 주 버튼 모양이다 | [기획] 1단계 화면, 프로토타입 `vLps`의 `ph(...)` |
+| AC1 | R1 | Admin 역할로 화면 `lps`를 연다 | 화면을 그린다 | FND-001의 화면 머리 부품에 H1 "Liquidity Providers", 설명 "Approved LP institutions that lend through the LP Console", 버튼 [Export CSV], [+ Register LP]가 이 순서로 있다. [+ Register LP]는 주 버튼 모양이다. 머리 안의 배치(버튼 위치)는 FND-001 머리 부품이 정한다 | [기획] 1단계 화면, 프로토타입 `vLps`의 `ph(...)`, 00-common 3장 "공통 부품은 FND-001이 정한다" |
 | AC2 | R2 | 화면을 그린다 | Approved LPs 칸을 계산한다 | lpList 중 `st`가 "Approved"인 항목 수. 검토 중 해제 요청이 있어도 `st`가 Approved면 센다 | [기획] 프로토타입 `vLps` |
 | AC3 | R2 | 화면을 그린다 | Open offers 칸을 계산한다 | lpList의 모든 항목(상태 무관)에 대해 LP의 열린 오퍼 수를 더한 값. lpList에 없는 `lp` 값을 가진 공급 행은 세지 않는다 | [기획] 프로토타입 `vLps` · `lpStat` · `lpOpen` |
-| AC4 | R2 | 화면을 그린다 | Lending (active) 칸을 계산한다 | lpList의 모든 항목(상태 무관)의 대여액 합을 1,000,000으로 나누어 천 단위 구분, 소수 둘째 자리로 반올림해 "USDC {값}M"으로 보인다. 합산은 원래 단위(USDC) 정수 금액으로 한다 | [기획] 프로토타입 `vLps`(`fmt(…/1e6)`), [코드] specs/_baseline.md B22 |
+| AC4 | R2 | 화면을 그린다 | Lending (active) 칸을 계산한다 | lpList의 모든 항목(상태 무관)의 대여 잔액 합을 1,000,000으로 나눈 값을 fmt(값, 2)로 "USDC {값}M"에 넣어 보인다. 합산은 원래 단위(USDC) 정수 금액으로 한다 | [기획] 화면 설명 A "대여 잔액", 00-common 9장 P1 "Active → Matured · unclaimed", 프로토타입 `vLps`(`fmt(…/1e6)`), 00-common 8장 `fmt`. 정수 합산 문장은 [추정](Q8) |
 | AC5 | R3 | 화면을 그린다 | 표 카드 제목을 그린다 | "LPs · {lpList 항목 수}" | [기획] 프로토타입 `vLps` |
 | AC6 | R3 | 화면을 그린다 | 표 머리줄을 그린다 | 열 9개가 이 순서다: LP, Shown to borrowers as, KYB, Wallet, Enter Gate, Open offers, Lending, Status, (이름 없는 조작 열) | [기획] 1단계 화면 표 머리줄 |
 | AC7 | R3 | 화면을 그린다 | 표 행을 그린다 | lpList 항목마다 한 행을 lpList의 순서대로 그린다. 표는 `.table-wrap` 안에 있다 | [기획] 프로토타입 `vLps`(`S.lpList.map`), [코드] CLAUDE.md 화면 규칙 |
-| AC8 | R3 | 한 행을 그린다 | LP, KYB, Wallet 칸을 채운다 | LP 칸은 LP 키, KYB 칸은 `kyb`, Wallet 칸은 `wallet`을 고정폭 글꼴(`.mono`)로 보인다 | [기획] 프로토타입 `vLps` |
+| AC8 | R3 | 한 행을 그린다 | LP, KYB, Wallet 칸을 채운다 | LP 칸은 LP 키를 강조 글자(class `b`)로, KYB 칸은 `kyb`를, Wallet 칸은 `wallet`을 고정폭 글꼴(`.mono`)로 보인다 | [기획] 프로토타입 `vLps`(`<td class="b">`, `<td class="mono">`) |
 | AC9 | R3 | 한 행을 그린다 | Shown to borrowers as 칸을 채운다 | `st`가 "Approved"면 `show`, 아니면 흐린 글자(`.muted`) "Not shown" | [기획] 프로토타입 `vLps`, 정책 "해제된 LP는 표시하지 않음" |
 | AC10 | R3 | 한 행을 그린다 | Enter Gate 칸을 채운다 | `st`가 "Approved"면 배지 "Member"(ok 색조), 아니면 배지 "Removed"(neu 색조). Q2 답에 따라 바뀐다 | [기획] 프로토타입 `vLps` |
-| AC11 | R3 | 한 행을 그린다 | Open offers, Lending 칸을 채운다 | Open offers는 그 LP의 열린 오퍼 수, Lending은 그 LP의 대여액을 천 단위 구분 · 소수 없이 보인다(통화 표기 없음) | [기획] 프로토타입 `vLps`(`fmt(st.lent,0)`) |
+| AC11 | R3 | 한 행을 그린다 | Open offers, Lending 칸을 채운다 | Open offers는 그 LP의 열린 오퍼 수, Lending은 그 LP의 대여액을 fmt(대여액, 0)으로 보인다(통화 표기 없음) | [기획] 프로토타입 `vLps`(`fmt(st.lent,0)`), 00-common 8장 `fmt` |
 | AC12 | R4 | 한 행을 그린다 | 검토 중 해제 요청 여부를 정한다 | 위 "검토 중 해제 요청" 정의에 맞는 요청이 하나라도 있으면 그 LP는 해제 대기다. 다른 유형의 요청이나 Approved · Rejected 요청은 해당하지 않는다 | [기획] 프로토타입 `vLps`의 `pd` |
 | AC13 | R4 | 한 행을 그린다 | Status 칸을 채운다 | 해제 대기면 배지 "Revoke pending"(warn), 해제 대기가 아니고 `st`가 "Approved"면 배지 "Approved"(ok), 그 밖에는 `st` 값의 배지(neu) | [기획] 프로토타입 `vLps`의 `B(p?"Revoke pending":x.st, …)` |
 | AC14 | R4 | 한 행을 그린다 | 조작 열을 채운다 | `st`가 "Approved"이고 해제 대기가 아닐 때만 [Revoke] 버튼이 있다. 그 밖에는 조작 열이 비어 있다 | [기획] 프로토타입 `vLps` |
 | AC15 | R5 | 화면을 그린다 | 표 아래 문구를 그린다 | 카드 안, 표 아래에 흐린 글자로 "Revoke stops new offers only — open offers stay until they expire or the LP cancels, and the LP can still see its lending and claim. Register and revoke need Compliance Officer approval. LP Console login accounts are issued in the existing Admin account management." | [기획] 1단계 화면, 프로토타입 `vLps` |
 | AC16 | R6 | [Revoke]가 있는 행 | [Revoke]를 누른다 | 모달이 열린다. 머리에 제목 "Revoke LP · {name}"과 닫기 버튼 ✕가 있다 | [기획] 프로토타입 `revokeLp` |
-| AC17 | R6 | 모달이 열렸다 | 경고 배너를 그린다 | warn 배너에 "On approval: LP Console blocks new offers, the name is no longer shown to borrowers and the wallet leaves the Enter Gate. {열린 오퍼 수} open offer(s) stay until expiry or cancel — fills revert once the wallet leaves the gate. Lending ({대여액, 천 단위 구분 · 소수 없음} USDC) and claims are unaffected." 값은 모달을 연 시점의 그 LP 기준이다 | [기획] 프로토타입 `revokeLp` |
+| AC17 | R6 | 모달이 열렸다 | 경고 배너를 그린다 | warn 배너에 "On approval: LP Console blocks new offers, the name is no longer shown to borrowers and the wallet leaves the Enter Gate. {열린 오퍼 수} open offer(s) stay until expiry or cancel — fills revert once the wallet leaves the gate. Lending ({fmt(대여액, 0)} USDC) and claims are unaffected." 값은 모달을 연 시점의 그 LP 기준이다 | [기획] 프로토타입 `revokeLp`, 00-common 8장 `fmt` |
 | AC18 | R7 | 모달이 열렸다 | 입력과 버튼을 그린다 | 필수 표시가 붙은 "Reason" 여러 줄 입력 칸(id `lr2`)과 아래 버튼 줄 [Cancel], [Submit for approval](주 버튼)이 있다 | [기획] 프로토타입 `revokeLp`(`fld("Reason",…,{req:1})`), [코드] CLAUDE.md "모든 입력 컨트롤에 고정 id" |
 | AC19 | R7 | 사유 칸이 비었거나 공백 문자만 있다 | [Submit for approval]을 누른다 | 토스트 "Enter a reason"이 뜬다. 모달은 열린 채로 남고, 요청과 감사 기록이 생기지 않으며 요청 번호(`seq.req`)가 바뀌지 않는다 | [기획] 프로토타입 `revokeLp`(`trim()` 검사) |
-| AC20 | R7 | 사유 칸에 공백이 아닌 글자가 있다 | [Submit for approval]을 누른다 | 요청 1건이 생긴다. `type` "lp_revoke", `target` LP 키, `summary` "Revoke LP · " + 입력한 사유(입력 그대로), `payload` `{ inv: <그 LP의 inv> }`. `id`, `by`, `at`, `status`("In Review")와 번호 증가는 공통 문서 8장 `newReq` 규칙을 따른다 | [기획] 프로토타입 `revokeLp`, 00-common 6장 · 8장 `newReq` |
+| AC20 | R7 | 사유 칸에 공백이 아닌 글자가 있다 | [Submit for approval]을 누른다 | 요청 1건이 생긴다. `type` "lp_revoke", `target` LP 키, `summary` "Revoke LP · " + 입력한 사유(입력 그대로), `payload` `{ inv: <그 LP의 inv> }`. `id`, `by`, `at`, `status`("In Review")와 번호 증가는 공통 문서 8장 `newReq` 규칙을 따른다. `at`은 실제 현재 시각이 아니라 8장 `now()` 값(기준 시각 `today`에 실제 시각의 한 시간 안 경과분(`Date.now() % 3600000`)을 더한 UTC 시각을 "MM-DD HH:MM"으로 쓴 것)이다 | [기획] 프로토타입 `revokeLp`, 00-common 6장 · 8장 `newReq` · `now` |
 | AC21 | R7 | AC20으로 요청이 생겼다 | 제출을 마친다 | 모달이 닫히고 토스트 "{요청 id} created — waiting in Approvals › Lending"이 뜬다 | [기획] 00-common 8장 `newReq`, 프로토타입 `revokeLp`(`closeM()`) |
-| AC22 | R7 | AC20으로 요청이 생겼다 | 감사 기록을 남긴다 | FND-001의 감사 기록 함수로 action "Request created · LP revoke", target LP 키, reason 요청의 summary인 기록 1건을 남긴다 | [기획] 00-common 8장 `newReq` · `audit`, `RT.lp_revoke.label` |
-| AC23 | R4 | AC20으로 요청이 생겼다 | 목록을 다시 그린다 | 그 LP 행의 Status는 "Revoke pending", 조작 열은 비어 있다. 그 행의 다른 칸과 요약 3칸은 요청 전과 같다 | [기획] 프로토타입 `vLps`(AC12~AC14 규칙) |
+| AC22 | R7 | AC20으로 요청이 생겼다 | 감사 기록을 남긴다 | FND-001의 감사 기록 함수로 action "Request created · LP revoke", target LP 키, reason 요청의 summary인 기록 1건을 남긴다. 기록의 `at`도 8장 `now()` 값이다 | [기획] 00-common 8장 `newReq` · `audit` · `now`, `RT.lp_revoke.label` |
+| AC23 | R4 | AC20으로 요청이 생겼다 | 목록을 다시 그린다(다시 그리는 시점은 Q10) | 그 LP 행의 Status는 "Revoke pending", 조작 열은 비어 있다. 그 행의 다른 칸과 요약 3칸은 요청 전과 같다 | [기획] 프로토타입 `vLps`(AC12~AC14 규칙) |
 | AC24 | R8 | 모달이 열렸다 | [Cancel] 또는 ✕를 누른다 | 모달이 닫히고 요청, 감사 기록, 토스트가 생기지 않는다 | [기획] 프로토타입 `revokeLp`(`closeM()`) |
 | AC25 | R9 | APR-002의 승인 반영 뒤(그 요청 `status` Approved, 그 LP의 `st` Revoked) | 화면을 다시 그린다 | 그 LP 행은 AC9 · AC10 · AC13 · AC14 규칙대로 Not shown, Removed, 배지 "Revoked", 조작 열 비어 있음이다. Approved LPs는 1 줄고, Open offers와 Lending (active)는 그 LP의 공급 행이 그대로면 바뀌지 않는다 | [기획] 00-common 3장 경계, 7장 `lpList.st`(Approved, Revoked), 프로토타입 `vLps` |
 | AC26 | R9 | APR-002의 반려 반영 뒤(그 요청 `status` Rejected, LP의 `st` Approved 그대로) | 화면을 다시 그린다 | 그 LP는 해제 대기가 아니므로 배지 "Approved"와 [Revoke] 버튼이 다시 보인다 | [기획] 프로토타입 `vLps`의 `pd`, 00-common 6장 status 값 |
 | AC27 | R10 | 화면이 열렸다 | [Export CSV]를 누른다 | 내보내는 행, 열, 값 형식, 파일 이름은 Q3 답변으로 확정한다. 프로토타입은 토스트 "CSV exported"만 띄운다 | [기획] 범위 "[Export CSV]", 프로토타입 `vLps`(`toast('CSV exported')`) |
-| AC28 | R11 | 화면이 열렸다 | [+ Register LP]를 누른다 | LPS-002가 정하는 Register LP 모달이 열린다. 모달 내용은 이 스펙에서 정하지 않는다 | [기획] 화면 설명 A, 00-common 3장 경계 규칙 |
+| AC28 | R11 | 화면이 열렸다 | [+ Register LP]를 누른다 | LPS-002가 정하는 Register LP 모달이 열린다. 모달 내용은 이 스펙에서 정하지 않는다. LPS-002 구현 전의 버튼 동작과 이 AC의 판정 방법은 Q13 답변으로 확정한다 | [기획] 화면 설명 A, 00-common 3장 경계 규칙 |
 | AC29 | R12 | `show`, `name`, `wallet` 같은 데이터 값이나 사유 입력에 `<`, `>`, `&`, `"`, `'`가 있다 | 표, 모달, 토스트에 그 값을 넣는다 | 문자가 HTML로 해석되지 않고 글자 그대로 보인다 | [코드] CLAUDE.md 화면 규칙, web/lib/format.js `esc` |
 
 ### 4.1 예시
@@ -112,7 +115,7 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 
 | ID | 입력 | 기대 결과 | 관련 AC |
 |---|---|---|---|
-| EX1 | 초기 데이터 | 요약: Approved LPs "2", Open offers "2", Lending (active) "USDC 3.70M". (Open offers = A 1 + C 0 + B 1, Lending = 1,700,000 + 2,000,000 + 0) | AC2, AC3, AC4 |
+| EX1 | 초기 데이터 | 요약: Approved LPs "2", Open offers "2", Lending (active) "USDC 4.00M". (Open offers = A 1 + C 0 + B 1. 대여 잔액 = A 2,000,000(MKT-1209 Active 1,500,000 + 200,000, MKT-1031 Matured 300,000) + C 2,000,000(MKT-1209 Active 700,000 + MKT-T1231 Active 1,300,000, MKT-1031 Repaid 제외) + B 0. 프로토타입 1단계 화면의 "USDC 3.70M"은 Matured를 뺀 값이다(Q9)) | AC2, AC3, AC4 |
 | EX2 | 초기 데이터 | 카드 제목 "LPs · 3", 행 순서 INV-L001, INV-L003, INV-L002 | AC5, AC7 |
 | EX3 | 초기 데이터, INV-L001 행 | "INV-L001 · Institution A" / "Institution A" / "2026-09-12" / "0x5c3d…71a0" / Member / "1" / "1,700,000" / Approved / [Revoke]. (열린 오퍼: ORD-2207 Partially Filled 1건. 대여액: MKT-1209의 Active 1,500,000 + 200,000. MKT-1031의 Matured 300,000과 Cancelled ORD-2195는 빠진다) | AC8~AC14 |
 | EX4 | 초기 데이터, INV-L003 행 | "INV-L003 · Institution C" / "Institution C" / "2026-10-02" / "0x0e9d…54ab" / Member / "0" / "2,000,000" / Approved / [Revoke]. (대여액: MKT-1209 Active 700,000 + MKT-T1231 Active 1,300,000. MKT-1031 Repaid 200,000과 Expired ORD-2188은 빠진다) | AC8~AC14 |
@@ -122,10 +125,11 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | EX8 | INV-L003 행의 [Revoke]를 누른다 | 제목 "Revoke LP · Institution C". 배너에 "0 open offer(s) stay until expiry or cancel" 와 "Lending (2,000,000 USDC) and claims are unaffected." | AC16, AC17 |
 | EX9 | EX7 모달에서 사유 칸에 공백 3칸만 넣고 [Submit for approval] | 토스트 "Enter a reason", 모달 유지, `requests` 1건 그대로, `seq.req` 13 그대로 | AC19 |
 | EX10 | EX7 모달에서 사유 "Regulatory review"를 넣고 [Submit for approval] | 새 요청 `id` "REQ-L-0013", `type` "lp_revoke", `target` "INV-L001 · Institution A", `summary` "Revoke LP · Regulatory review", `payload` `{ inv: "INV-L001" }`, `by` "ops", `status` "In Review". `seq.req` 14. 토스트 "REQ-L-0013 created — waiting in Approvals › Lending". 감사 기록 action "Request created · LP revoke" | AC20, AC21, AC22 |
-| EX11 | EX10 직후 | INV-L001 행: Shown "Institution A", Enter Gate Member, Status "Revoke pending", 조작 열 비어 있음. 요약은 "2" / "2" / "USDC 3.70M" 그대로 | AC23 |
-| EX12 | EX10 뒤 APR-002가 승인을 반영(INV-L001 `st` Revoked) | INV-L001 행: "Not shown" / Removed / "1" / "1,700,000" / Revoked / 조작 열 비어 있음. 요약 Approved LPs "1", Open offers "2", Lending (active) "USDC 3.70M" | AC25 |
+| EX11 | EX10 직후 | INV-L001 행: Shown "Institution A", Enter Gate Member, Status "Revoke pending", 조작 열 비어 있음. 요약은 "2" / "2" / "USDC 4.00M" 그대로 | AC23 |
+| EX12 | EX10 뒤 APR-002가 승인을 반영(INV-L001 `st` Revoked) | INV-L001 행: "Not shown" / Removed / "1" / "1,700,000" / Revoked / 조작 열 비어 있음. 요약 Approved LPs "1", Open offers "2", Lending (active) "USDC 4.00M" | AC25 |
 | EX13 | EX10 뒤 APR-002가 반려를 반영(REQ-L-0013 `status` Rejected) | INV-L001 행: Status "Approved", [Revoke] 보임 | AC26 |
 | EX14 | INV-L001의 `show`를 `<b>A</b>`로 바꾼 데이터 | Shown to borrowers as 칸에 `<b>A</b>`가 글자 그대로 보이고 굵게 표시되지 않는다 | AC29 |
+| EX15 | MKT-1209의 INV-L003 Active 행(`order` null) `sup`을 705,000으로 바꾼 데이터 | Lending (active) "USDC 4.01M"(대여 잔액 합 4,005,000 → 4.005, 정확히 절반이므로 0에서 먼 쪽). INV-L003 행 Lending "2,005,000" | AC4, AC11 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -139,7 +143,7 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | `target` | `"{inv} · {name}"` |
 | `summary` | `"Revoke LP · " + 사유` |
 | `payload` | `{ inv: "{inv}" }` |
-| `id`, `by`, `at`, `status` | 공통 문서 8장 `newReq` 규칙(`REQ-L-` + 4자리, 현재 역할 키, 생성 시각, `"In Review"`) |
+| `id`, `by`, `at`, `status` | 공통 문서 8장 `newReq` 규칙(`REQ-L-` + 4자리, 현재 역할 키, 8장 `now()` 값("MM-DD HH:MM", 실제 현재 시각이 아님), `"In Review"`) |
 
 - 승인 역할과 승인 확인 항목은 `RT.lp_revoke`(`co`; "Open offers and lending impact checked", "Reason checked")이며 APR-002가 쓴다.
 - 고정 id를 갖는 입력 컨트롤: 사유 입력 칸 `lr2`.
@@ -165,9 +169,14 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | `lp` 역할 사용자 | Admin Portal을 볼 수 없다(00-common 4장). 처리는 FND-001이 맡는다 |
 | [Revoke]를 누를 수 있는 Admin 역할의 범위 | Q7 답변으로 확정한다 |
 | 요청자가 자기 해제 요청을 승인하려 한다 | 이 스펙 범위 밖. APR-002가 거절한다(00-common 4장 "요청을 올린 사람은 자기 요청을 승인할 수 없다") |
-| 해제 대기 중인 LP | [Revoke]가 보이지 않아 새 요청을 만들 수 없다(AC14) |
-| 모달을 연 뒤 같은 LP에 대한 검토 중 해제 요청이 이미 생겼거나(다른 사용자, 다른 창), [Submit for approval]이 연달아 두 번 처리된다 | Q5 답변으로 확정한다 |
-| 이미 Revoked인 LP | [Revoke]가 없다(AC14) |
+| 목록을 그릴 때 이미 해제 대기인 LP | 그 행에 [Revoke]가 보이지 않는다(AC14). 모달을 연 뒤 해제 대기가 된 경우는 아래 Q5 행을 따른다 |
+| 모달을 연 뒤 같은 LP에 대한 검토 중 해제 요청이 이미 생겼거나(다른 사용자, 다른 창), 그 LP가 Revoked가 되었거나 목록에서 사라졌거나, [Submit for approval]이 연달아 두 번 처리된다 | Q5 답변으로 확정한다 |
+| 목록을 그릴 때 이미 Revoked인 LP | [Revoke]가 없다(AC14) |
+| 제출 뒤 목록 · 요약을 다시 그리는 시점 | Q10 답변으로 확정한다 |
+| 새로 고침 · 화면 이동 · 재시작 뒤 만든 요청, 감사 기록, `seq.req`, "Revoke pending" 표시가 남는지 | Q11 답변으로 확정한다 |
+| Revoke 모달의 키보드 동작(열릴 때 포커스, Esc · 바깥 클릭, 닫힌 뒤 포커스) | Q12 답변으로 확정한다 |
+| 긴 `inv`, `name`, `show`, `kyb`, `wallet`이 표 칸이나 모달 제목을 넘친다 | Q14 답변으로 확정한다 |
+| LPS-002 구현 전에 [+ Register LP]를 누른다 | Q13 답변으로 확정한다 |
 | 외부 호출 실패 | 이번 범위에는 외부 호출이 없다(요청은 앱 안의 데이터에 추가, 00-common 7장). 백엔드 연동 시의 실패 처리는 이 스펙에서 정하지 않는다 |
 | `lpList`가 비어 있다 | Q4 답변으로 확정한다 |
 
@@ -175,10 +184,17 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 
 | 번호 | 질문 | 답변 |
 |---|---|---|
-| Q1 | 입력 계약: `lpList`, `lps`, `requests`의 형식(필드 누락, 다른 타입, 참조 대상 없음)을 이 화면 앞단(데이터 모듈 · 이후 API 경계)에서 검증한다고 볼지, 이 화면이 처리할지 정해 주십시오. 이 화면이 처리한다면 읽을 수 없는 값의 표시 규칙(예: `—` 표시, 계산 제외)도 정해 주십시오. | |
-| Q2 | Enter Gate 열을 무엇으로 표시합니까? 프로토타입은 LP `st`만 보고 Approved → Member, 그 밖 → Removed로 그립니다. 예시 데이터 `enter`에는 Revoked된 INV-L002가 "Removal pending"(체인 반영 전)으로 남아 있습니다. (가) 프로토타입대로 `st` 기준 (나) `enter` 명단의 실제 상태(Member, Removal pending, Add failed 등)를 표시 중 어느 쪽입니까? | |
-| Q3 | [Export CSV]의 내용을 정해 주십시오: 내보내는 행(전체, Approved만 등), 열(표 9열 중 어느 것, 상태에 Revoke pending을 쓰는지), 금액 · 날짜 형식, 파일 이름, 실제 파일을 내려받는지. 프로토타입은 토스트 "CSV exported"만 띄웁니다. | |
-| Q4 | 승인 LP가 하나도 없을 때(lpList 빈 배열) 표 자리에 무엇을 보입니까? 머리줄만 보일지, 빈 상태 문구를 보일지(문구 포함) 정해 주십시오. 요약은 규칙대로 "0", "0", "USDC 0.00M"이 됩니다. | |
-| Q5 | 제출 시점에 같은 LP에 대한 검토 중 `lp_revoke` 요청이 이미 있으면(다른 사용자가 먼저 올림, 연달아 두 번 제출) 어떻게 합니까? 프로토타입은 제출 때 다시 확인하지 않아 중복 요청이 생길 수 있습니다. 거절한다면 보일 문구도 정해 주십시오. | |
+| Q1 | 입력 계약: `lpList`, `lps`, `requests`, `seq`의 형식(필드 누락, 다른 타입, 참조 대상 없음, 같은 키의 반복)을 이 화면 앞단(데이터 모듈 · 이후 API 경계)에서 검증한다고 볼지, 이 화면이 처리할지 정해 주십시오. 이 화면이 처리한다면 읽을 수 없는 값의 표시 규칙(예: `—` 표시, 계산 제외)도 정해 주십시오. 예: 같은 LP 키가 lpList에 두 번 있으면 현재 규칙으로는 요약에 공급 행이 두 번 더해집니다. `lp_revoke` 요청에 `payload`가 없으면 AC12 판정을 할 수 없습니다. Approved인데 `show`가 빈 값이면 빈 칸인지 "Not shown"인지 정해야 합니다. | |
+| Q2 | Enter Gate 열을 무엇으로 표시합니까? 프로토타입은 LP `st`만 보고 Approved → Member, 그 밖 → Removed로 그립니다. 예시 데이터 `enter`에는 Revoked된 INV-L002가 "Removal pending"(체인 반영 전)으로 남아 있습니다. (가) 프로토타입대로 `st` 기준 (나) `enter` 명단의 실제 상태(Member, Removal pending, Add failed 등)를 표시 중 어느 쪽입니까? (나)라면 `enter`에 없는 LP(예: INV-L001, INV-L003)와 같은 LP의 행이 여러 개일 때의 표시 규칙도 정해 주십시오. | |
+| Q3 | [Export CSV]의 내용을 정해 주십시오: 실제 파일을 내려받는지(아니면 1단계는 프로토타입처럼 토스트 "CSV exported"만), 내보내는 행(전체, Approved만 등), 열(표 9열 중 어느 것, 상태에 Revoke pending을 쓰는지), 금액 · 날짜 형식, 파일 이름, `=` `+` `-` `@`로 시작하는 값의 처리(CSV 수식 주입), 내보낼 행이 0건일 때(머리줄만 / 버튼 비활성 / 토스트), 연달아 누를 때 파일이 여러 번 생기는지. | |
+| Q4 | 승인 LP가 하나도 없을 때(lpList 빈 배열) 표 자리에 무엇을 보입니까? 머리줄만 보일지, 빈 상태 문구를 보일지(문구 포함) 정해 주십시오. 요약은 규칙대로 "0", "0", "USDC 0.00M"이 됩니다. LP가 매우 많을 때 페이지 나눔, 정렬, 검색이 있는지도 정해 주십시오(프로토타입은 lpList 순서로 한 표에 모두 그립니다). | |
+| Q5 | 제출 시점에 같은 LP에 대한 검토 중 `lp_revoke` 요청이 이미 있으면(다른 사용자가 먼저 올림, 연달아 두 번 제출) 어떻게 합니까? 프로토타입은 제출 때 다시 확인하지 않아 중복 요청이 생길 수 있습니다. 거절한다면 보일 문구와 모달 유지 여부도 정해 주십시오. 함께 정할 것: (1) 모달을 연 뒤 그 LP가 Revoked가 되었거나 lpList에서 사라졌을 때 제출하면 (가) 그대로 요청 생성 (나) 거절하고 문구 표시 (다) 모달을 닫고 목록을 다시 그림 중 무엇입니까? (2) 사유가 비어 있으면서 중복 · 대상 변경 거절에도 해당하면 어느 문구를 먼저 보입니까? (3) 모달을 연 뒤 그 LP의 열린 오퍼 수 · 대여액이 바뀌어 배너(AC17) 값과 달라졌을 때 제출을 막습니까? | |
 | Q6 | 사유 입력의 최대 길이가 있습니까? 기획 문서에는 필수 입력만 있습니다. | |
-| Q7 | [Revoke]를 누를 수 있는 역할은 누구입니까? 프로토타입은 역할 조건 없이 Admin 역할(`ops`, `appr`, `co`) 모두에게 버튼을 보입니다. 승인 역할이 `co`이므로 `co`가 요청하면 다른 Compliance Officer가 승인해야 합니다. 요청자를 `ops`로 제한합니까? | |
+| Q7 | [Revoke]를 누를 수 있는 역할은 누구입니까? 프로토타입은 역할 조건 없이 Admin 역할(`ops`, `appr`, `co`) 모두에게 버튼을 보입니다. 승인 역할이 `co`이므로 `co`가 요청하면 다른 Compliance Officer가 승인해야 합니다. 요청자를 `ops`로 제한합니까? 제한한다면 다른 역할에게 [Revoke]를 숨기는지 비활성으로 두는지, 모달이 열린 뒤 역할이 바뀌면 제출 때 다시 확인하는지, 역할 확인과 사유 검사 중 무엇을 먼저 알리는지도 정해 주십시오. | |
+| Q8 | 공통 기준 B22("금액과 수량은 부동소수로 계산하지 않는다")는 specs/_baseline.md의 "API가 있는 변경" 절에 있습니다. API가 없는 이 화면의 금액 합산과 표시(AC4, AC11, AC17)에도 적용합니까? 현재 AC4는 "합산은 원래 단위(USDC) 정수 금액으로 한다"고 적었으나 근거가 없습니다(`sup`가 정수라는 전제도 기획 문서에 없습니다). 적용한다면 `sup`에 소수가 있을 때의 합산 단위와, 1,000,000으로 나눈 값의 반올림을 정수 연산으로 어떻게 할지 정해 주십시오. 적용하지 않는다면 프로토타입처럼 숫자 합 뒤 `fmt`로 표시합니다. | |
+| Q9 | 요약 Lending (active) 칸은 기획서 본문(화면 설명 A)이 "대여 잔액", 프로토타입(`lpStat`)과 1단계 화면은 공급 행 `st` Active만 합산("USDC 3.70M")으로 서로 다릅니다. 기획 문서 규칙(본문 우선)에 따라 Active와 Matured(만기 도래 · 미수령)의 `sup` 합으로 적었습니다(초기 데이터 "USDC 4.00M"). 이대로 확정합니까? 확정한다면 (1) 칸 이름 "Lending (active)"를 그대로 둘지 (2) Matured 행은 `sup`과 `recv`(만기 수령액) 중 무엇을 더할지 (3) 표의 Lending 칸과 모달 배너의 대여액(현재 Active만)도 같은 기준으로 바꿀지 정해 주십시오. 지금은 요약 합계와 행 Lending 합이 다릅니다. | |
+| Q10 | [Submit for approval]로 요청이 생긴 직후 목록과 요약을 바로 다시 그립니까((가) 제출 직후 다시 그림 (나) 화면을 다시 열 때만 바뀜)? (나)라면 [Revoke]가 남아 Q5의 중복 요청이 쉽게 생깁니다. 프로토타입 `closeM`의 다시 그리기 여부는 기획 문서에 없습니다. | |
+| Q11 | 이 화면에서 만든 요청, 감사 기록, `seq.req`, 그에 따른 "Revoke pending" 표시가 새로 고침 · 화면 이동 · 재시작 뒤에도 남습니까? (가) 메모리에만 두어 새로 고침하면 초기 데이터로 돌아감 (나) 브라우저 저장소 등에 유지 (다) FND-001이 정함 중 무엇입니까? E2E 테스트 기대값(EX9 · EX10의 `seq.req`)이 달라집니다. | |
+| Q12 | Revoke 모달의 키보드 동작을 FND-001 공통 모달 규칙에 맡깁니까, 이 스펙에서 정합니까? 정한다면 열릴 때 포커스 위치(사유 칸 등), Esc와 바깥 클릭으로 닫히는지(닫히면 AC24와 같은 결과인지), 닫힌 뒤 포커스 위치(제출 뒤에는 [Revoke]가 없어집니다), "Enter a reason" 뒤 포커스 위치를 정해 주십시오. | |
+| Q13 | LPS-002는 LPS-001을 선행 스펙으로 둡니다. LPS-002 구현 전 [+ Register LP]는 (가) 버튼만 두고 눌러도 아무 일이 없음 (나) 버튼을 LPS-002 때 넣음 (다) 빈 모달을 엶 중 무엇입니까? LPS-001 검증 때 AC28을 어떻게 판정할지도 정해 주십시오. | |
+| Q14 | 긴 `inv`, `name`, `show`, `kyb`, `wallet`이 표 칸이나 모달 제목 "Revoke LP · {name}"을 넘칠 때 어떻게 보입니까? 표는 `.table-wrap` 가로 스크롤(AC7)로 충분한지, 칸 안 줄바꿈 · 말줄임인지, 모달 제목은 줄바꿈 · 말줄임인지 정해 주십시오(FND-001 공통 부품 규칙에 맡길 수도 있습니다). | |
