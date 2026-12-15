@@ -1,0 +1,219 @@
+# APR-002: Approvals › Request — 검토 · 승인 · 반려
+
+- 상태: 초안
+- 기획 문서: docs/planning/apr-request-review.md (공통 문서 docs/planning/00-common.md 포함)
+- 작성일: 2026-12-15
+
+## 0. 검토 요약
+
+- 크기: 요구사항 15개, AC 41개, 예시 19행, 미결 질문 8개
+- 추정 항목: R14의 함수 위치(5.3 `web/lib/requests.js`). 그 밖에는 없음
+- 기획 문서 안에서 서로 다른 곳:
+  - Lending Settings 변경 요청의 "Auto checks re-run now" 카드: "이번 범위에서 빼는 것"은 자동 확인 재실행 표를 2단계로 두지만, 1단계 화면과 프로토타입(`acAlways`)은 settings 요청에서 이 카드를 1단계에도 보인다. 고르지 않고 Q2에 올렸다. 승인 시 저장 검사 재실행(`approveReq`)은 1단계 코드 경로이므로 R15로 넣었다.
+  - 마켓 등록 승인 시 자동 검증 재실행: 화면 설명 B는 "마켓 등록 · 설정 변경은 승인 시 자동 검증 재실행"이라 하고, 프로토타입 1단계(`AC()` 거짓)와 공통 문서 §2는 마켓 등록 자동 확인을 2단계로 둔다. Q3에 올렸고, 이 스펙은 마켓 등록 승인에 재실행을 넣지 않았다.
+  - settings 확인 항목 "Impact preview reviewed": 영향 미리보기는 2단계(공통 문서 §2, `p2` 배너)인데 1단계 확인 항목 문구는 그대로다. Q4에 올렸다.
+  - Change history의 'from'(적용 시점) 문구: 프로토타입 `approveReq`의 고정 문구와 예시 데이터 `setHist`의 기존 행(구체 일시, 승인 담보 추가는 "On approval")이 다르다. Q8에 올렸다.
+- 범위에서 뺀 것:
+  - 자동 확인 재실행 표("Auto checks re-run now")의 마켓 등록 · 볼트 등록 · 볼트 변경 표시: `p2`, `T2` 표시 2단계 요소다. settings 요청의 표시는 Q2.
+  - 영향 미리보기 배너("2단계 · Impact preview …"): `p2` 요소, 공통 문서 §2의 2단계 목록.
+  - settings 요청 중 `kind: "limits"`(대출 한도)의 Request 카드 표와 반영: 공통 문서 §2에서 대출 한도는 2단계다.
+  - `gate_remove`(게이트 해제)의 반영: 공통 문서 §2에서 게이트 해제는 2단계다.
+  - 요청을 만드는 각 화면의 입력과 검증, 요청 목록(APR-001): 기획 문서 "이번 범위에서 빼는 것".
+  - 화면 틀, 메뉴, 화면 주소, 토스트, 모달, 감사 기록 함수: FND-001이 제공한다(공통 문서 §3).
+- 분할 제안: AC가 41개다. 다음 세 단위로 나눠 개발 · 검증할 수 있다.
+  - (1) 검토 화면 표시: R1~R5 (AC1~AC21)
+  - (2) 승인 · 반려 · 요청 생성: R6, R13, R14, R15 (AC22~AC24, AC38~AC41)
+  - (3) 유형별 승인 반영: R7~R12 (AC25~AC37). (2)의 승인 동작이 먼저 있어야 한다.
+
+## 1. 목적
+
+Ops가 올린 승인 요청을 승인 역할 계정이 한 화면에서 검토하고, 확인 항목을 모두 체크한 뒤 승인하거나 사유를 적어 반려하게 한다. 승인하면 요청 유형별 변경이 데이터에 반영되고 감사 기록이 남는다.
+
+## 2. 범위
+
+### 포함
+
+- 요청 검토 화면(화면 이름 `review`, 대상 요청 ID를 받는다): 머리, Request 카드, Approval checks 카드, 상태 안내 배너, 반려 사유 배너
+- 승인 가능 조건: 요청 유형별 승인 역할과 현재 역할 일치, 본인 요청 승인 불가, 확인 항목 전부 체크
+- [Approve]: 상태 Approved, 요청 유형별 반영, Change history 기록, 감사 기록
+- [Reject]: 사유 10자 이상 입력 후 상태 Rejected, 감사 기록
+- 요청 유형별 Request 카드 내용과 승인 확인 항목, 1단계 확인 항목 문구(`MANCK`)
+- 요청 생성 공통 함수(`newReq`)
+- Lending Settings 변경 요청의 승인 시 저장 검사 재실행
+
+### 제외
+
+- 자동 확인 재실행 표(2단계). settings 요청의 표시는 Q2로 정한다
+- 영향 미리보기(2단계)
+- 대출 한도(`settings` 중 `kind: "limits"`) 요청의 표시와 반영(2단계)
+- 게이트 해제(`gate_remove`) 요청의 반영(2단계)
+- 요청을 만드는 각 화면의 입력과 검증(해당 스펙)
+- 요청 목록(APR-001)
+- 화면 틀, 메뉴, 화면 주소, 역할 전환, 토스트, 모달, 감사 기록 함수(FND-001)
+
+## 3. 요구사항
+
+| ID | 요구사항 | 근거 |
+|---|---|---|
+| R1 | 검토 화면 머리에 제목, 요청 요약 줄, 상태 배지, 목록으로 돌아가는 버튼을 보인다 | [기획] 1단계 화면 APR-REVIEW, 프로토타입 `vReview` |
+| R2 | 검토 중인 요청에만 [Reject]와 [Approve]를 보이고, 역할 · 본인 여부 · 확인 항목 체크에 따라 활성화한다 | [기획] 화면 설명 B "승인 확인 항목 전부 체크 시 [Approve] 활성", 프로토타입 `vReview` |
+| R3 | 승인할 수 없는 이유를 안내 배너로 보인다 | [기획] 1단계 화면 "You cannot approve your own request.", 프로토타입 `vReview`의 `why` |
+| R4 | Request 카드에 유형, 대상, 변경 요약과 요청 유형별 상세 표를 보인다 | [기획] 이번 범위 "요청 유형별 Request 카드 내용(reqDetail)", 프로토타입 `reqDetail` |
+| R5 | Approval checks 카드에 요청 유형별 확인 항목을 체크 상자로 보이고, 1단계 문구 대체를 적용한다 | [기획] 공통 문서 §6, 이번 범위 "1단계의 확인 항목 문구", 프로토타입 `ckLabel` |
+| R6 | [Approve]를 누르면 요청 유형별 반영 후 상태를 Approved로 바꾸고 Change history와 감사 기록을 남긴다 | [기획] 이번 범위 "[Approve]: 상태 Approved, 요청 유형별 반영(applyReq), 감사 기록", 프로토타입 `approveReq` |
+| R7 | 마켓 등록과 재활성화(`toggle_on`) 요청을 승인하면 대상 마켓 · 볼트의 값을 바꾼다 | [기획] 프로토타입 `applyReq`, 공통 문서 §5 |
+| R8 | 볼트 등록 · 변경 요청을 승인하면 볼트를 추가하거나 이름과 최소 예치를 바꾼다 | [기획] 프로토타입 `applyReq` |
+| R9 | 게이트 등록 요청을 승인하면 게이트를 추가하고, Enter · Vault 게이트는 기본 게이트의 멤버를 초기 적재 대기 행으로 복사한다 | [기획] 프로토타입 `applyReq`, 공통 문서 §9 "새 게이트 초기 적재" |
+| R10 | LP 등록 · 해제 요청을 승인하면 승인 LP 목록을 바꾸고 등록된 모든 Enter 게이트에 추가 · 제거 대기 행을 만든다 | [기획] 프로토타입 `applyReq`, 공통 문서 §9 "승인 시 Enter Gate 반영" |
+| R11 | Lending Settings 변경, 승인 담보 추가 · 제외 요청을 승인하면 담보 · 전역 값을 바꾸고, 담보 제외 시 그 담보의 Active 마켓을 신규 차입 차단한다 | [기획] 프로토타입 `applyReq`, 화면 설명 A |
+| R12 | 청산자 추가 · 해제 요청을 승인하면 청산자 명단을 바꾼다 | [기획] 프로토타입 `applyReq` |
+| R13 | [Reject]를 누르면 사유 입력 모달을 열고, 공백을 뺀 사유가 10자 이상일 때만 상태를 Rejected로 바꾸고 감사 기록을 남긴다 | [기획] 화면 설명 B "반려 사유 10자 이상", 프로토타입 `rejectReq` |
+| R14 | 다른 스펙이 쓰는 요청 생성 함수가 요청 ID를 채번하고 상태 In Review, 요청자, 시각을 기록한다 | [기획] 이번 범위 "요청 생성 공통 함수(newReq)", 공통 문서 §8 `newReq` |
+| R15 | Lending Settings 변경 요청은 저장 검사를 통과해야 승인할 수 있고, 승인 시 저장 검사를 다시 실행한다 | [기획] 화면 설명 B "설정 변경은 승인 시 자동 검증 재실행", 프로토타입 `vReview`의 `acAlways`, `approveReq` |
+
+## 4. 수용 기준 (AC)
+
+용어: "요청자"는 요청의 `by`, "현재 역할"은 FND-001이 제공하는 현재 역할 키, "승인 역할"은 `RT[type].role`, "본인 요청"은 `by`가 현재 역할과 같은 경우, "역할 일치"는 현재 역할이 승인 역할과 같은 경우다. "저장 검사"는 LST-002가 정하는 `settingsCheck`의 결과이며, settings 요청에서 "저장 검사 통과"는 모든 항목이 참인 것이다. settings가 아닌 요청은 항상 저장 검사 통과로 본다.
+
+| ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
+|---|---|---|---|---|---|
+| AC1 | R1 | 요청이 있다 | 검토 화면을 연다 | H1이 "Review · " + `RT[type].label`이고, 상태 배지 글자가 요청의 `status`다 | [기획] 1단계 화면 APR-REVIEW |
+| AC2 | R1 | 요청이 있다 | 검토 화면을 연다 | 요약 줄이 "{id} · {target} · requested by {ROLES[by].name} · {at}"이다. `target`은 `esc()`를 거친다 | [기획] 프로토타입 `vReview` |
+| AC3 | R1 | 상태가 In Review, Approved, Rejected 중 하나다 | 검토 화면을 연다 | 배지 색조가 In Review는 warn, Approved는 ok, Rejected는 bad다 | [기획] 프로토타입 `vReview` |
+| AC4 | R1 | 검토 화면이 열려 있다 | [← Approvals]를 누른다 | 요청 목록 화면(`approvals`, APR-001)으로 이동한다 | [기획] 1단계 화면 "BUTTON: [← Approvals]" |
+| AC5 | R2 | 상태가 In Review가 아니다 | 검토 화면을 연다 | [Reject]와 [Approve]가 없다 | [기획] 프로토타입 `vReview` |
+| AC6 | R2 | 상태 In Review, 본인 요청 | 검토 화면을 연다 | [Reject]와 [Approve]가 모두 비활성이다 | [기획] 1단계 화면, 화면 설명 B "요청자는 자기 요청을 승인할 수 없다" |
+| AC7 | R2 | 상태 In Review, 본인 요청 아님, 역할 불일치 | 검토 화면을 연다 | [Reject]와 [Approve]가 모두 비활성이다 | [기획] 프로토타입 `vReview` |
+| AC8 | R2 | 상태 In Review, 본인 요청 아님, 역할 일치, 체크하지 않은 확인 항목이 하나 이상 있다 | 검토 화면을 연다 | [Reject]는 활성, [Approve]는 비활성이다 | [기획] 화면 설명 B, 프로토타입 `vReview` |
+| AC9 | R2 | 상태 In Review, 본인 요청 아님, 역할 일치, 확인 항목 전부 체크, 저장 검사 통과 | 마지막 항목을 체크한다 | [Approve]가 활성이 된다 | [기획] 화면 설명 B, 프로토타입 `vReview` |
+| AC10 | R3 | 상태 In Review | 검토 화면을 연다 | 배너 문구를 위에서부터 처음 맞는 조건으로 정한다: 본인 요청이면 "You cannot approve your own request.", 역할 불일치면 "Needs Approver — switch the account at the top."(승인 역할 `appr`) 또는 "Needs Compliance Officer — switch the account at the top."(승인 역할 `co`), 저장 검사 실패면 "Auto checks failing.", 체크하지 않은 항목이 있으면 "Check every item to approve.", 모두 아니면 배너가 없다. 상태가 In Review가 아니면 이 배너가 없다 | [기획] 프로토타입 `vReview`의 `why` |
+| AC11 | R3 | AC10의 배너가 있다 | 검토 화면을 연다 | 본인 요청 또는 역할 불일치 배너는 info 색조, 나머지는 neu 색조다 | [기획] 프로토타입 `vReview` |
+| AC12 | R4 | 모든 요청 유형 | 검토 화면을 연다 | Request 카드에 Type = `RT[type].label`, Target = `target`, Change = `summary`가 보인다. `target`과 `summary`는 `esc()`를 거친다 | [기획] 1단계 화면 Request 카드, 프로토타입 `vReview` |
+| AC13 | R4 | `type` settings, `payload.kind` collat | 검토 화면을 연다 | 열 Value · Current · Requested 표에 Max Borrow LTV, Alert 1 LTV, Alert 2 LTV 3행이 이 순서로 있다. Current는 대상 담보(`payload.a`)의 현재 `max`, `a1`, `a2`, Requested는 `payload.max`, `payload.a1`, `payload.a2`이고 둘 다 값 뒤에 "%"를 붙인다. Current와 Requested가 다른 행만 강조 표시한다 | [기획] 1단계 화면 표, 프로토타입 `reqDetail` |
+| AC14 | R4 | `type` settings, `payload.kind` fees 또는 mins | 검토 화면을 연다 | 열 Value · Current · Requested 표에 `payload.g`의 키마다 한 행이 있다. Value는 `GL[key][0]`, Current는 `globals[key]`, Requested는 `payload.g[key]`이고 값 표시 형식은 Q5로 정한다. 모든 행을 강조 표시한다 | [기획] 프로토타입 `reqDetail` |
+| AC15 | R4 | `type` lp_register | 검토 화면을 연다 | 열 Field · Value 표에 Institution = "{payload.inv} · {payload.name}", KYB = `payload.kyb`, Lending wallet = `payload.wallet`, Shown to borrowers as = `payload.show` 4행이 이 순서로 있다 | [기획] 프로토타입 `reqDetail` |
+| AC16 | R4 | `type` gate_register | 검토 화면을 연다 | 열 Field · Value 표에 Type = `payload.kind`, Name = `payload.name`, Contract = `payload.addr` 3행이 이 순서로 있다 | [기획] 프로토타입 `reqDetail` |
+| AC17 | R4 | `type` mkt_register | 검토 화면을 연다 | 열 Term · Value 표에 대상 마켓(`payload.id`) 기준으로 Loan token · Collateral = "USDC · {col}", LLTV · Liquidation incentive = "{lltv}% · {inc}%", Maturity = "{mat} 00:00 UTC · unpaid debt can be liquidated in full" 3행이 이 순서로 있다 | [기획] 프로토타입 `reqDetail` |
+| AC18 | R4 | `type`이 AC13~AC17에 없는 유형 | 검토 화면을 연다 | Request 카드에 AC12의 세 값만 있고 상세 표가 없다 | [기획] 프로토타입 `reqDetail` |
+| AC19 | R5 | 모든 요청 유형 | 검토 화면을 처음 연다 | Approval checks 카드에 `RT[type].checks`의 항목마다 체크 상자가 순서대로 있고 모두 해제 상태다. "Auto checks pass"로 시작하는 항목은 `MANCK[type]`이 있으면 그 문구로, 없으면 원래 문구로 보인다 | [기획] 공통 문서 §6, 프로토타입 `ckLabel` |
+| AC20 | R5 | 상태가 In Review가 아니거나, 본인 요청이거나, 역할 불일치 | 검토 화면을 연다 | 모든 체크 상자가 비활성이다 | [기획] 1단계 화면 "(disabled)", 프로토타입 `vReview` |
+| AC21 | R5 | 요청 A의 항목 일부를 체크했다 | 다른 화면이나 다른 요청 B로 갔다가 A로 돌아온다 | A의 체크 상태가 그대로이고, B의 체크 상태는 A와 무관하다 | [기획] 프로토타입 `vReview`의 `UI.ck[r.id]` |
+| AC22 | R6 | [Approve]가 활성이다 | [Approve]를 누른다 | 유형별 반영(AC25~AC37, settings는 AC33)을 한 뒤 상태가 Approved가 된다. 감사 기록에 action "Approved · {RT[type].label}", target `target`, reason `summary`가 현재 역할 이름으로 맨 앞에 쌓인다. 토스트 "{id} approved — applied"가 뜬다. 화면은 같은 요청의 검토 화면으로 다시 그려져 상태 배지 Approved, 버튼 없음, 안내 배너 없음이 된다 | [기획] 프로토타입 `approveReq` |
+| AC23 | R6 | 승인한 요청의 `type`이 settings, collat_add, collat_remove 중 하나 | [Approve]를 누른다 | `setHist` 맨 앞에 {at 현재 시각, id 요청 ID, item(settings는 `target`, 나머지는 "Approved collateral"), chg `summary`, by `ROLES[by].name`, ap 현재 역할 이름, from Q8로 정하는 문구} 한 행이 더해진다. 다른 유형은 `setHist`가 바뀌지 않는다 | [기획] 프로토타입 `approveReq` |
+| AC24 | R15 | `type` settings, [Approve]를 누르는 시점에 저장 검사가 실패한다 | [Approve]를 누른다 | 토스트 "Auto checks failed on re-run"이 뜨고, 반영 · 상태 · `setHist` · 감사 기록이 바뀌지 않는다 | [기획] 프로토타입 `approveReq` |
+| AC25 | R7 | `type` mkt_register | 승인한다 | 대상 마켓(`payload.id`)의 `status`가 Active, `exposed`가 true가 된다 | [기획] 프로토타입 `applyReq`, 공통 문서 §9 "승인 = Active · Exposed ON" |
+| AC26 | R7 | `type` toggle_on | 승인한다 | `payload.kind`가 mexp면 마켓 `exposed` = true, mblk면 마켓 `blocked` = false, vexp면 볼트 `exposed` = true, vdep면 볼트 `newDep` = true이고 볼트 `status` = Active가 된다. 대상은 `payload.id`다 | [기획] 프로토타입 `applyReq` |
+| AC27 | R8 | `type` vault_register | 승인한다 | `vaults` 끝에 볼트 한 건이 더해진다: name `payload.name`, addr `payload.addr`, vg `payload.vg`, min `payload.min`, exposed `payload.expose`, tvl · avail · apy · dapN · dapAmt 0, newDep true, status Active, curatorChanged false. 새 볼트 ID로 빈 `depositors` 목록과 빈 `vaultEvents` 목록이 생긴다. ID, curator, alloc은 Q6으로 정한다 | [기획] 프로토타입 `applyReq` |
+| AC28 | R8 | `type` vault_change | 승인한다 | 대상 볼트(`payload.id`)의 `name`이 `payload.name`, `min`이 `payload.min`이 되고 다른 필드는 바뀌지 않는다 | [기획] 프로토타입 `applyReq` |
+| AC29 | R9 | `type` gate_register | 승인한다 | `gates` 끝에 {id, kind `payload.kind`, name `payload.name`, addr `payload.addr`, st "Registered", since 현재 시각, initial(kind가 Liquidator가 아니면 true), base 0}이 더해진다. id는 접두어(Enter "EG-", Liquidator "LG-", Vault "VG-") + (승인 전 같은 kind 게이트 수 + 1)을 두 자리로 채운 값이다 | [기획] 프로토타입 `applyReq` |
+| AC30 | R9 | `type` gate_register, `payload.kind`가 Enter 또는 Vault | 승인한다 | 기본 게이트(Enter는 EG-01, Vault는 VG-01)에 속하고 `st`가 Member인 `enter` 행마다 {inv, wallet 원래 값, st "Add pending", reason "Initial load · 4 items complete", req 현재 시각, chain "—", now "ok", gate 새 게이트 id} 행이 `enter` 끝에 더해진다. 행이 어느 게이트에 속하는지는 Q5로 정한다. Liquidator면 `enter`가 바뀌지 않는다 | [기획] 프로토타입 `applyReq` |
+| AC31 | R10 | `type` lp_register | 승인한다 | `lpList` 끝에 {inv, name, show, kyb(`payload.kyb`에서 "Completed · "를 뺀 값), st "Approved", wallet}이 더해진다. `st`가 Registered인 Enter 게이트마다 {inv "{payload.inv} · {payload.name}", wallet `payload.wallet`, st "Add pending", reason "LP registered · 4 items complete", req 현재 시각, chain "—", now "ok", gate 게이트 id} 행이 `enter` 맨 앞에 더해진다 | [기획] 프로토타입 `applyReq` |
+| AC32 | R10 | `type` lp_revoke | 승인한다 | `lpList`에서 `inv`가 `payload.inv`인 행의 `st`가 Revoked가 된다. `st`가 Registered인 Enter 게이트마다 {inv "{inv} · {name}", wallet 그 LP의 wallet, st "Removal pending", reason "LP revoked", req 현재 시각, chain "—", now "remove", gate 게이트 id} 행이 `enter` 맨 앞에 더해진다 | [기획] 프로토타입 `applyReq` |
+| AC33 | R11 | `type` settings | 승인한다 | `payload.kind`가 collat면 대상 담보(`payload.a`)의 max · a1 · a2가 payload 값이 된다. fees 또는 mins면 `globals`에서 `payload.g`에 있는 키만 payload 값이 되고 나머지 키는 그대로다. 반영 뒤 Grade 재계산은 Q5로 정한다 | [기획] 프로토타입 `applyReq` |
+| AC34 | R11 | `type` collat_add | 승인한다 | `collat` 끝에 {a, type, issuer, oracle, max, a1, a2(모두 payload 값), status "Approved"}가 더해진다 | [기획] 프로토타입 `applyReq` |
+| AC35 | R11 | `type` collat_remove | 승인한다 | 대상 담보(`payload.a`)의 `status`가 Removed가 되고, `col`이 그 담보이고 `status`가 Active인 마켓의 `blocked`가 모두 true가 된다. 다른 마켓은 바뀌지 않는다 | [기획] 프로토타입 `applyReq`, 확인 항목 "Affected markets will be blocked for new borrows" |
+| AC36 | R12 | `type` liq_add | 승인한다 | `liqs` 끝에 {n `payload.n`, addr `payload.addr`, st "Member", added(Q7로 정한다), n30 0, last "—", gate(`payload.gate`가 있으면 그 값, 없으면 "LG-01")}이 더해진다 | [기획] 프로토타입 `applyReq` |
+| AC37 | R12 | `type` liq_remove | 승인한다 | `liqs`에서 addr이 `payload.addr`이고 게이트가 (`payload.gate`가 있으면 그 값, 없으면 "LG-01")인 행의 `st`가 Removed가 된다. 행이 어느 게이트에 속하는지는 Q5로 정한다 | [기획] 프로토타입 `applyReq` |
+| AC38 | R13 | [Reject]가 활성이다 | [Reject]를 누른다 | 제목 "Reject {id}" 모달이 열리고, 필수 표시가 있는 Reason 입력 칸(여러 줄, placeholder "At least 10 characters")과 [Cancel], [Reject] 버튼이 있다. [Cancel]이나 [✕]를 누르면 모달이 닫히고 요청은 바뀌지 않는다 | [기획] 프로토타입 `rejectReq` |
+| AC39 | R13 | 반려 모달이 열려 있고, 앞뒤 공백을 뺀 사유가 10자 미만이다 | 모달의 [Reject]를 누른다 | 토스트 "Reason must be at least 10 characters"가 뜨고, 모달이 열린 채로 있으며 요청과 감사 기록이 바뀌지 않는다 | [기획] 화면 설명 B "반려 사유 10자 이상", 프로토타입 `rejectReq` |
+| AC40 | R13 | 반려 모달이 열려 있고, 앞뒤 공백을 뺀 사유가 10자 이상이다 | 모달의 [Reject]를 누른다 | 요청의 `status`가 Rejected, `reason`이 공백을 뺀 사유가 된다. 감사 기록에 action "Rejected · {RT[type].label}", target `target`, reason 공백을 뺀 사유가 현재 역할 이름으로 맨 앞에 쌓인다. 모달이 닫히고 토스트 "{id} rejected"가 뜬다. 검토 화면에 배너 "Rejected · {reason}"이 보이고 버튼이 없다 | [기획] 프로토타입 `rejectReq`, `vReview` |
+| AC41 | R14 | `seq.req`가 n이다 | `newReq(type, target, summary, payload)`를 부른다 | 돌려준 ID가 "REQ-L-" + n을 네 자리로 채운 값이고 `seq.req`가 n + 1이 된다. `requests` 맨 앞에 {id, type, target, summary, payload, by 현재 역할, at 현재 시각, status "In Review"}가 더해진다. 감사 기록에 action "Request created · {RT[type].label}", target, reason `summary`가 쌓이고 토스트 "{id} created — waiting in Approvals › Lending"이 뜬다 | [기획] 공통 문서 §8 `newReq` |
+
+### 4.1 예시
+
+모든 예시는 `web/data/sample.js`의 초기 데이터에서 시작한다(요청은 REQ-L-0012 한 건, `seq.req` 13).
+
+| ID | 입력 | 기대 결과 | 관련 AC |
+|---|---|---|---|
+| EX1 | 역할 ops로 REQ-L-0012 검토 화면을 연다 | H1 "Review · Lending Settings change", 배지 "In Review"(warn). 요약 줄 "REQ-L-0012 · ACRED LTV steps · requested by Ops Lee · 11-17 09:20". [Reject] 비활성, [Approve] 비활성. 배너 "You cannot approve your own request."(info). 체크 상자 3개 모두 비활성, 문구 "Save check passes", "Impact preview reviewed", "Customer notice schedule checked" | AC1, AC2, AC3, AC6, AC10, AC11, AC19, AC20 |
+| EX2 | 역할 co로 REQ-L-0012 검토 화면을 연다 | [Reject] 비활성, [Approve] 비활성. 배너 "Needs Approver — switch the account at the top."(info). 체크 상자 3개 모두 비활성 | AC7, AC10, AC11, AC20 |
+| EX3 | 역할 appr로 REQ-L-0012 검토 화면을 연다 | [Reject] 활성, [Approve] 비활성. 배너 "Check every item to approve."(neu). 체크 상자 3개 활성, 모두 해제 | AC8, AC10, AC11, AC19 |
+| EX4 | EX3에서 1번, 2번 항목만 체크한다 | [Approve] 비활성, 배너 "Check every item to approve." | AC8, AC10 |
+| EX5 | EX3에서 3개 항목을 모두 체크한다 | [Approve] 활성, 안내 배너 없음 | AC9, AC10 |
+| EX6 | REQ-L-0012 검토 화면의 Request 카드 | Type "Lending Settings change", Target "ACRED LTV steps", Change "ACRED Alert 2 52% → 50%". 표 행: Max Borrow LTV 40% 40%, Alert 1 LTV 45% 45%, Alert 2 LTV 52% 50%. 강조 행은 Alert 2 LTV 하나 | AC12, AC13 |
+| EX7 | EX5에서 [Approve]를 누른다 | ACRED 담보 max 40, a1 45, a2 50. REQ-L-0012 상태 Approved, 배지 "Approved"(ok), 버튼 없음. 감사 기록 맨 앞: who "Sara Kim", role "Approver", action "Approved · Lending Settings change", target "ACRED LTV steps", reason "ACRED Alert 2 52% → 50%". `setHist` 4행, 맨 앞 행 id "REQ-L-0012", item "ACRED LTV steps", chg "ACRED Alert 2 52% → 50%", by "Ops Lee", ap "Sara Kim". 토스트 "REQ-L-0012 approved — applied" | AC22, AC23, AC33 |
+| EX8 | REQ-L-0012의 payload를 {kind "collat", a "ACRED", max 40, a1 45, a2 56}으로 바꾼 데이터에서 역할 appr로 3개 항목을 모두 체크한다 | ACRED의 Active 마켓 중 가장 낮은 LLTV는 55이고 56 < 55가 거짓이므로 저장 검사 실패. [Approve] 비활성, 배너 "Auto checks failing."(neu) | AC9, AC10, AC11 |
+| EX9 | 역할 appr로 REQ-L-0012 반려 모달에 "Need data"(9자)를 넣고 [Reject]를 누른다 | 토스트 "Reason must be at least 10 characters". 모달 유지, 상태 In Review, 감사 기록 0건 | AC39 |
+| EX10 | 역할 appr로 REQ-L-0012 반려 모달에 "  Missing impact memo  "를 넣고 [Reject]를 누른다 | 상태 Rejected, reason "Missing impact memo". 감사 기록 맨 앞: who "Sara Kim", action "Rejected · Lending Settings change", target "ACRED LTV steps", reason "Missing impact memo". 토스트 "REQ-L-0012 rejected". 배너 "Rejected · Missing impact memo", 버튼 없음, 배지 "Rejected"(bad). ACRED a2는 52 그대로 | AC3, AC5, AC40 |
+| EX11 | 역할 ops로 `newReq("toggle_on", "MKT-0309B", "Unblock new borrows", {kind "mblk", id "MKT-0309B"})` | 반환 "REQ-L-0013", `seq.req` 14. `requests` 2건, 맨 앞 REQ-L-0013(by "ops", status "In Review"). 감사 기록 맨 앞 action "Request created · Re-enable", target "MKT-0309B", reason "Unblock new borrows". 토스트 "REQ-L-0013 created — waiting in Approvals › Lending" | AC41 |
+| EX12 | EX11 뒤 역할 appr로 REQ-L-0013의 두 항목을 체크하고 승인한다 | MKT-0309B `blocked` false. `setHist`는 3행 그대로 | AC22, AC23, AC26 |
+| EX13 | mkt_register 요청 {payload {id "MKT-0909"}}의 검토 화면을 역할 appr로 연다 | 표 행: "USDC · ACRED", "55% · 4.2%", "2027-09-09 00:00 UTC · unpaid debt can be liquidated in full". 확인 항목 1 "Checked by hand: loan token USDC · both gates registered · collateral approved · oracle live · LTV steps below LLTV", 항목 2 "Maturity · at-maturity rule · LLTV match customer disclosure". 두 항목 체크 후 [Approve] 활성. 승인하면 MKT-0909 status Active, exposed true | AC17, AC19, AC25 |
+| EX14 | collat_remove 요청 {target "ACRED", payload {a "ACRED"}}을 역할 co로 승인한다 | ACRED status Removed. blocked true: MKT-1031, MKT-1120, MKT-1209, MKT-0309A. MKT-0909, MKT-0612는 blocked false 그대로. `setHist` 맨 앞 행 item "Approved collateral" | AC23, AC35 |
+| EX15 | gate_register 요청을 역할 co로 승인한다. payload kind가 각각 Enter, Vault, Liquidator | 새 게이트 id가 각각 "EG-02", "VG-02", "LG-02". initial은 각각 true, true, false. st "Registered", base 0. Liquidator일 때 `enter` 6행 그대로 | AC29, AC30 |
+| EX16 | lp_register 요청 {payload {inv "INV-L004", name "Institution D", show "Institution D", kyb "Completed · 2026-11-20", wallet "0x9ab1…3f20"}}을 역할 co로 승인한다 | `lpList` 끝 행 kyb "2026-11-20", st "Approved". `enter` 7행, 맨 앞 행 inv "INV-L004 · Institution D", wallet "0x9ab1…3f20", st "Add pending", reason "LP registered · 4 items complete", gate "EG-01" | AC31 |
+| EX17 | lp_revoke 요청 {payload {inv "INV-L001"}}을 역할 co로 승인한다 | INV-L001 st "Revoked". `enter` 7행, 맨 앞 행 inv "INV-L001 · Institution A", wallet "0x5c3d…71a0", st "Removal pending", reason "LP revoked", now "remove", gate "EG-01" | AC32 |
+| EX18 | settings 요청 {target "Minimums", payload {kind "mins", g {minLend 20000}}}을 역할 appr로 승인한다 | Request 카드 표 1행(Value "Min Lend Amount", 강조). 승인 뒤 `globals.minLend` 20000, `globals.minBorrow` 1000 그대로. `setHist` 맨 앞 행 item "Minimums" | AC14, AC23, AC33 |
+| EX19 | vault_change 요청 {payload {id "VLT-002", name "Hanwha Earn Vault II+", min 20000}}을 역할 appr로 승인한다 | VLT-002 name "Hanwha Earn Vault II+", min 20000. curator, alloc 등 다른 필드 그대로 | AC28 |
+
+## 5. 인터페이스·데이터 변경
+
+백엔드 API는 없다. 데이터는 `web/data/sample.js`의 `SAMPLE` 구조를 따른다(공통 문서 §7). 아래는 이 스펙이 더하거나 쓰는 필드와 다른 스펙이 함께 쓰는 함수다.
+
+### 5.1 입력 계약
+
+- 보장하는 곳: 앞단에서 검증한다. 요청의 `type`, `target`, `summary`, `payload` 형식은 요청을 만드는 스펙이 정하고 `newReq`를 부르기 전에 검증한다(공통 문서 §3 "승인 요청을 만드는 스펙은 요청의 유형, 대상, 요약 문구, 내용(payload)까지 정한다"). `type`은 `RT`의 키 중 하나이고, payload는 5.2 표의 필드를 가진다고 본다. 형식 이탈은 이 스펙에서 다루지 않는다.
+- 실제로 들어올 수 있는 형식 이탈:
+  - 화면 주소의 요청 ID에 해당하는 요청이 없음(Q1)
+  - 요청 생성 뒤 승인 전에 payload가 가리키는 대상이 없어지거나 상태가 바뀜(예: 청산자가 이미 해제됨, 담보가 이미 제외됨)(Q1)
+  - settings fees · mins 요청에서 `payload.g`에 일부 키만 있음. 있는 키만 표시하고 반영한다(AC14, AC33)
+
+### 5.2 요청 유형별 payload (이 스펙이 읽는 필드)
+
+| 유형 | 필드 |
+|---|---|
+| `mkt_register` | `id` 마켓 ID |
+| `toggle_on` | `kind`(mexp, mblk, vexp, vdep), `id` 마켓 또는 볼트 ID |
+| `vault_register` | `name`, `addr`, `vg`, `min`, `expose`(boolean) |
+| `vault_change` | `id`, `name`, `min` |
+| `settings` | `kind`(collat, fees, mins). collat이면 `a`, `max`, `a1`, `a2`. fees · mins이면 `g`(`globals`의 키 일부와 새 값) |
+| `collat_add` | `a`, `type`, `issuer`, `oracle`, `max`, `a1`, `a2` |
+| `collat_remove` | `a` |
+| `liq_add` | `n`, `addr`, `gate`(없을 수 있음) |
+| `liq_remove` | `addr`, `gate`(없을 수 있음) |
+| `gate_register` | `kind`(Enter, Liquidator, Vault), `name`, `addr` |
+| `lp_register` | `inv`, `name`, `show`, `kyb`, `wallet` |
+| `lp_revoke` | `inv` |
+
+### 5.3 함수
+
+| 이름 | 형식 | 설명 |
+|---|---|---|
+| `newReq` | `newReq(type, target, summary, payload)` → 요청 ID 문자열 | 요청을 만드는 스펙이 부른다(AC41). `web/lib/requests.js`에서 내보낸다 [추정] |
+
+### 5.4 데이터 필드 추가
+
+| 대상 | 필드 | 형식 | 설명 |
+|---|---|---|---|
+| `requests[]` | `reason` | 문자열 | 반려 사유. 반려할 때만 생긴다(AC40) |
+| `vaults[]` | `vg` | 주소 문자열 | 등록 승인으로 추가된 볼트의 Vault 게이트(AC27) |
+| `gates[]` | `initial` | boolean | 초기 적재 대상 게이트 여부(AC29) |
+| `liqs[]` | `gate` | 게이트 ID 문자열 | 청산자가 속한 Liquidator 게이트(AC36) |
+
+`setHist[]` 행은 기존 필드(`at`, `id`, `item`, `chg`, `by`, `ap`, `from`)를, `enter[]` 행은 기존 필드와 `gate`를 그대로 쓴다.
+
+## 6. 엣지 케이스·오류 처리
+
+| 상황 | 기대 동작 |
+|---|---|
+| 반려 사유가 비었거나 공백을 뺀 길이가 10자 미만 | 토스트 "Reason must be at least 10 characters", 모달 유지, 변경 없음(AC39) |
+| 본인 요청 | [Reject], [Approve], 체크 상자 모두 비활성, 배너 "You cannot approve your own request."(AC6, AC10, AC20) |
+| 승인 역할이 아닌 계정 | [Reject], [Approve], 체크 상자 모두 비활성, 역할 전환 안내 배너(AC7, AC10, AC20) |
+| 이미 Approved 또는 Rejected인 요청을 연다 | 버튼 없음, 체크 상자 비활성, 안내 배너 없음. Rejected면 "Rejected · {reason}" 배너(AC5, AC20, AC40) |
+| settings 요청이 승인 시점에 저장 검사를 통과하지 못함 | 토스트 "Auto checks failed on re-run", 아무것도 바뀌지 않음(AC24) |
+| 외부 호출 실패 | 이 레포에는 체인 조회와 백엔드 연동이 없다(공통 문서 §7). 해당 없음 |
+| 같은 요청에 승인 또는 반려가 두 번 들어옴(이미 처리된 요청에 대한 처리) | Q1로 정한다 |
+| 화면 주소의 요청 ID가 없음, 승인 시 payload 대상이 없음 | Q1로 정한다 |
+| 확인 항목 체크 도중 다른 화면으로 갔다가 돌아옴 | 체크 상태 유지(AC21) |
+
+## 7. 미결 질문
+
+| 번호 | 질문 | 답변 |
+|---|---|---|
+| Q1 | (입력 계약 보완) 다음 경우의 동작을 정해 주세요. (1) 화면 주소의 요청 ID에 해당하는 요청이 없을 때 검토 화면에 무엇을 보이는가(예: "Request not found"와 [← Approvals]). (2) 승인 시점에 payload 대상이 없거나 이미 바뀐 경우(예: liq_remove 대상 청산자가 이미 Removed, collat_remove 대상 담보가 이미 Removed, vault_change 대상 볼트 없음) 승인을 막는가, 반영 없이 상태만 Approved로 두는가. (3) 이미 Approved · Rejected인 요청에 승인 · 반려 동작이 다시 들어오면(두 번 누름 등) 무시하는가. 프로토타입은 셋 다 처리하지 않는다 |  |
+| Q2 | Lending Settings 변경 요청의 "Auto checks re-run now" 카드(저장 검사 결과 표, 열 Check · Result, Pass · Fail 배지)를 1단계에도 보이는가? 기획 문서는 자동 확인 재실행 표를 2단계로 빼면서 이 경우만 확인을 요청했고, 1단계 화면과 프로토타입(`acAlways`)은 보인다. 보이지 않는다면 저장 검사 실패 시 승인을 막는 조건(AC9, AC10의 "Auto checks failing.", AC24)도 유지하는가? |  |
+| Q3 | 마켓 등록 요청을 승인할 때 1단계에서도 자동 검증을 다시 실행하는가? 화면 설명 B는 "마켓 등록 · 설정 변경은 승인 시 자동 검증 재실행"이라 하고, 프로토타입 1단계와 공통 문서 §2는 마켓 등록 자동 확인을 2단계로 둔다(1단계는 승인자가 "Checked by hand" 항목으로 확인). 이 스펙은 현재 재실행을 넣지 않았다 |  |
+| Q4 | settings 요청의 확인 항목 "Impact preview reviewed"를 1단계에서도 그대로 보이는가? 영향 미리보기는 2단계라 1단계 화면에는 검토할 미리보기가 없다. 문구를 바꾸거나 항목을 빼는가? |  |
+| Q5 | 기획 문서에 정의가 없는 공통 함수의 동작을 정해 주세요. (1) `now()`: 감사 기록, 요청 `at`, `setHist.at`, `enter.req`, 게이트 `since`에 쓰는 현재 시각의 형식. 예시 데이터는 요청 · 이력에 "MM-DD HH:mm", 게이트 `since`에 "YYYY-MM-DD"를 쓴다. 기준 시각(`SAMPLE.today`)을 쓰는가, 실제 현재 시각을 쓰는가. (2) `recalcGrades("settings")`: settings 승인 뒤 무엇을 다시 계산하고 어디에 저장하는가. (3) `eGate(e)`, `lGate(l)`: `gate` 필드가 없는 `enter` · `liqs` 행을 기본 게이트(EG-01, LG-01)에 속한 것으로 보는가. 예시 데이터에는 `gate` 없는 Member 행이 1개 있다. (4) fees · mins 요청 표의 값 표시 형식(`glv`): LST-001 기획 문서의 정의(수수료율 소수 둘째 자리 + "%", 금액 정수 + " USDC", 주소는 그대로)를 따르는가 |  |
+| Q6 | 볼트 등록 승인으로 더하는 볼트의 값을 정해 주세요. 프로토타입은 ID를 "VLT-00" + (볼트 수 + 1)로 만들고(볼트가 10개를 넘으면 "VLT-0010"이 된다), curator를 "Steakhouse"로, alloc을 고정 예시값(ACRED · 2026-12-09 60%, BUIDL · 2027-03-09 40%)으로 넣는다. 레포 규칙은 화면 코드에 데이터 값을 직접 적지 않는다. ID 규칙, curator, alloc을 payload나 `CHAIN`(체인에서 읽은 값)에서 받는가? 또 LP 등록 승인으로 더하는 `lpList` 행의 `users`(프로토타입에 없음)는 빈 목록으로 두는가? |  |
+| Q7 | 청산자 추가 승인 시 `added`를 프로토타입은 "2026-11-17"로 고정한다. 승인한 날짜(현재 날짜, YYYY-MM-DD)로 넣는가? |  |
+| Q8 | Change history의 `from`(적용 시점) 문구를 정해 주세요. 프로토타입은 승인 시 고정 문구를 넣는다: collat · collat_add · collat_remove "Max Borrow: takes after approval · Grade and alerts: after customer notice", fees "Borrower fee: takes · Lender fee: offers posted after approval · recipient: fills after approval", mins "Min Borrow: takes · Min Lend: offers posted after approval". 예시 데이터의 기존 행은 "LP offers posted after 11-14 16:05", "Grade · alerts after customer notice (11-12)", 승인 담보 추가는 "On approval"처럼 다르다. 승인 담보 추가 · 제외에 LTV 단계 문구가 들어가는 것도 맞는가? |  |
