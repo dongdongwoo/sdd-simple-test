@@ -6,10 +6,11 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 13개, AC 30개, 예시 16행, 미결 질문 8개
-- 추정 항목: AC30(입력 컨트롤 id 이름)
+- 크기: 요구사항 13개, AC 32개, 예시 16행, 미결 질문 14개(Q3은 기획 문서로 정해져 지웠고 번호는 비워 둔다)
+- 추정 항목: AC30(입력 컨트롤·버튼 id 이름, [✕]의 `wd-close` 포함)
 - 기획 문서 안에서 서로 다른 곳
-  - 범위 목록의 "감사 기록"과 프로토타입 `doWithdraw`의 `lpEv`(2단계 Activity용 `lpEvents`에 기록, `audit()` 호출 없음)가 다르다. 어느 쪽도 고르지 않고 Q3에 올렸다.
+  - 범위 목록은 예상 표에 "부족 여부"를 넣었고, 1단계 화면·프로토타입은 표를 두 행(Wallet balance, Needed for open offers)으로 두고 부족 여부는 표 밖 경고 배너로 보인다. 기획 문서가 "범위 목록은 요약이고 세부는 화면 설명, 1단계 화면, 프로토타입을 따른다"고 정했고 세부 셋은 서로 같으므로 세부를 따랐다(R8, AC18, AC19).
+  - 범위 목록의 "감사 기록"과 프로토타입 `doWithdraw`의 `lpEv`는 다르지 않다. `lpEv`(docs/planning/lpc-offers.md)는 `lpEvents`와 공통 `audit()`에 함께 기록한다. 초안의 Q3을 지우고 AC25와 5장에 옮겼다.
   - 화면 설명 C의 "[Sign and withdraw] — BitGo 서명 · USDC 전송 1 Tx"와 프로토타입(누르는 즉시 잔액 차감, 상태 `Confirmed`로 기록)이 다르다. 즉시 반영 규칙만 AC로 쓰고 서명 대기·실패 동작은 Q4에 올렸다.
   - 화면 설명 C는 금액·주소를 필수 입력으로만 적었고, 1단계 화면과 프로토타입은 금액 10000과 주소 `0x8f2A…55e1`를 미리 채운다. Q2에 올렸다.
   - 화면 설명 A·C는 잔액 부족 시 "오퍼는 Unfillable"이라고 적었고, 프로토타입 `doWithdraw`는 오퍼 상태나 `order.unfill`을 바꾸지 않는다. Q8에 올렸다.
@@ -32,7 +33,7 @@
 - Amount 입력과 [Max], To address 입력과 안내 문구
 - 출금 후 예상 표(Wallet balance, Needed for open offers)
 - 검증: 금액 범위, 주소 형식, 대여 지갑 자기 주소 거절, 열린 오퍼 체결 불가 경고
-- [Sign and withdraw]: 잔액 차감, Transfers 기록, 활동 기록, 모달 닫기, 완료 토스트
+- [Sign and withdraw]: 잔액 차감, Transfers 기록, 활동·감사 기록, 모달 닫기, 완료 토스트
 - [Cancel], [✕]: 변경 없이 닫기
 
 ### 제외
@@ -56,9 +57,9 @@
 | R8 | 출금 후 예상 표에 출금 후 지갑 잔액과 열린 오퍼에 필요한 금액을 표시한다. | [기획] C. "출금 후 잔액 미리보기", 1단계 화면 표 |
 | R9 | 출금 후 잔액이 열린 오퍼에 필요한 금액보다 작으면 경고를 표시하되 출금을 막지 않는다. | [기획] C. "작아지면 경고(막지는 않음, 오퍼는 Unfillable · 자동 취소 없음)", 프로토타입 `wdBody` |
 | R10 | 검증 오류가 있으면 오류 문구를 표시하고 [Sign and withdraw]를 비활성으로 둔다. | [기획] 프로토타입 `wdBody` |
-| R11 | [Sign and withdraw]를 누르면 지갑 잔액을 차감하고, Transfers 맨 앞에 출금 기록을 추가하고, 활동 기록을 남기고, 모달을 닫고, 완료 토스트를 띄운다. | [기획] 이번 범위 "[Sign and withdraw]: 잔액 차감, Transfers 기록, 감사 기록", 프로토타입 `doWithdraw` |
+| R11 | [Sign and withdraw]를 누르면 지갑 잔액을 차감하고, Transfers 맨 앞에 출금 기록을 추가하고, 활동 기록(`lpEvents`)과 감사 기록(`audit`)을 남기고, 모달을 닫고, 완료 토스트를 띄운다. | [기획] 이번 범위 "[Sign and withdraw]: 잔액 차감, Transfers 기록, 감사 기록", 프로토타입 `doWithdraw` |
 | R12 | [Cancel]과 [✕]는 데이터를 바꾸지 않고 모달을 닫는다. | [기획] 프로토타입 `wdBody` `closeM()` |
-| R13 | 입력 컨트롤(금액, 주소)과 버튼([Max], [Cancel], [Sign and withdraw])에 고정 id를 준다. | [코드] CLAUDE.md 화면 규칙 "모든 입력 컨트롤에 고정 id" |
+| R13 | 입력 컨트롤(금액, 주소)과 버튼([Max], [✕], [Cancel], [Sign and withdraw])에 고정 id를 준다. | [코드] CLAUDE.md 화면 규칙 "모든 입력 컨트롤에 고정 id" |
 
 ## 4. 수용 기준 (AC)
 
@@ -87,13 +88,15 @@
 | AC21 | R10 | 검증 오류가 하나 이상 있다 | 값이 바뀐다 | 오류 문구를 금액 오류, 주소 오류 순서로 " · "로 이어 하나의 오류 배너에 표시하고 [Sign and withdraw]를 비활성으로 둔다 | [기획] 프로토타입 `errs.join(" · ")`, `disabled` |
 | AC22 | R10 | 검증 오류가 없다 | 값이 바뀐다 | 오류 배너가 없고 [Sign and withdraw]가 활성이다 | [기획] 프로토타입 `wdBody` |
 | AC23 | R11 | 검증 오류가 없다 | [Sign and withdraw]를 누른다 | `lpBal`이 입력 금액만큼 줄어든다 | [기획] 프로토타입 `S.lpBal-=d.amt` |
-| AC24 | R11 | 검증 오류가 없다 | [Sign and withdraw]를 누른다 | `lpXfer` 맨 앞에 `{at, t: "Withdrawal", amt: 금액, cp, st: "Confirmed"}` 한 건이 추가된다. `cp`는 주소의 앞 6자 + "…" + 뒤 4자, `at`은 공통 문서 8장 `now()` 형식("MM-DD HH:MM")이다. 서명 대기·실패 상태는 Q4 답변으로 확정한다 | [기획] 프로토타입 `doWithdraw` |
-| AC25 | R11 | 검증 오류가 없다 | [Sign and withdraw]를 누른다 | 활동 기록 한 건을 남긴다. 종류는 "Withdrawal", 내용은 `fmt(금액)` + " USDC to " + `cp` + " · " + `LPW.net` + " · 1 tx"다. 기록 위치(감사 기록 `audit` 또는 `lpEvents`)는 Q3 답변으로 확정한다 | [기획] 프로토타입 `lpEv("Withdrawal", …)`, 이번 범위 "감사 기록" |
+| AC24 | R11 | 검증 오류가 없다 | [Sign and withdraw]를 누른다 | `lpXfer` 맨 앞에 `{at, t: "Withdrawal", amt: 금액, cp, st: "Confirmed"}` 한 건이 추가된다. `cp`는 주소의 앞 6자 + "…" + 뒤 4자, `at`은 공통 문서 8장 `now()`의 값이다. 기준 시각 `SAMPLE.today`에 현재 시각의 한 시간 안 경과분(`Date.now() % 3600000` 밀리초)을 더한 UTC 시각을 "MM-DD HH:MM"으로 적는다. 서명 대기·실패 상태는 Q4 답변으로 확정한다 | [기획] 프로토타입 `doWithdraw`, 공통 문서 8장 `now()`, 7장 `today` |
+| AC25 | R11 | 검증 오류가 없다 | [Sign and withdraw]를 누른다 | 상세 문자열 `det` = `fmt(금액)` + " USDC to " + `cp` + " · " + `LPW.net` + " · 1 tx"로 두 곳에 한 건씩 기록한다. `lpEvents` 맨 앞에 [`now()`, "Withdrawal", `det`]를 추가하고, `audit` 맨 앞에 `{at: now(), who: ROLES[현재 역할].name, role: ROLES[현재 역할].label, action: "LP · Withdrawal", target: LPA.inv, reason: det}`를 추가한다 | [기획] 프로토타입 `lpEv("Withdrawal", …)`, docs/planning/lpc-offers.md `lpEv`, 공통 문서 8장 `audit`, 이번 범위 "감사 기록" |
 | AC26 | R11 | 검증 오류가 없다 | [Sign and withdraw]를 누른다 | 모달이 닫히고 토스트 "Withdrawn " + `fmt(금액, 0)` + " USDC"가 뜬다 | [기획] 프로토타입 `closeM();toast(…)` |
 | AC27 | R11 | [Sign and withdraw]를 한 번 누른다 | 반영이 끝난다 | 잔액 차감과 `lpXfer` 추가는 한 번만 일어난다 | [기획] 프로토타입 `doWithdraw`가 반영 직후 `closeM()` |
-| AC28 | R12 | 모달이 열려 있고 값을 바꿨다 | [Cancel] 또는 [✕]를 누른다 | 모달이 닫히고 `lpBal`, `lpXfer`, 활동 기록이 바뀌지 않는다 | [기획] 프로토타입 `closeM()` |
+| AC28 | R12 | 모달이 열려 있고 값을 바꿨다 | [Cancel] 또는 [✕]를 누른다 | 모달이 닫히고 `lpBal`, `lpXfer`, `lpEvents`, `audit`이 바뀌지 않는다 | [기획] 프로토타입 `closeM()` |
 | AC29 | R2, R8 | 출금이 반영된 뒤 | 모달을 다시 연다 | 머리의 Wallet balance와 예상 표가 차감된 `lpBal` 기준으로 계산된다 | [기획] 프로토타입 `wdBody`가 `S.lpBal`을 매번 읽음 |
-| AC30 | R13 | 모달이 열려 있다 | DOM을 조회한다 | 금액 칸 `wd-amt`, 주소 칸 `wd-to`, [Max] `wd-max`, [Cancel] `wd-cancel`, [Sign and withdraw] `wd-submit` id가 있고 모두 키보드로 조작된다 | [추정] id 이름, [코드] CLAUDE.md 화면 규칙 |
+| AC30 | R13 | 모달이 열려 있다 | DOM을 조회한다 | 금액 칸 `wd-amt`, 주소 칸 `wd-to`, [Max] `wd-max`, [✕] `wd-close`, [Cancel] `wd-cancel`, [Sign and withdraw] `wd-submit` id가 있고 모두 키보드로 조작된다 | [추정] id 이름, [코드] CLAUDE.md 화면 규칙 |
+| AC31 | R4, R5 | 모달에서 금액·주소를 바꾼 뒤 [Cancel]·[✕]로 닫았거나 출금을 반영했다 | [Withdraw]로 모달을 다시 연다 | 금액·주소 칸은 매번 Q2로 정하는 초기값으로 다시 채워지고 직전 입력값은 남지 않는다 | [기획] 프로토타입 `lpWithdraw`가 열 때마다 `UI.wd`를 새로 채움 |
+| AC32 | R11 | 검증 오류가 없다 | [Sign and withdraw]를 연달아 두 번 누른다(클릭 두 번, 또는 Enter·Space 반복) | 잔액 차감, `lpXfer` 추가, `lpEvents`·`audit` 기록, 토스트가 각각 한 번만 일어난다 | [기획] 프로토타입 `doWithdraw`가 반영 직후 `closeM()` |
 
 ### 4.1 예시
 
@@ -107,7 +110,7 @@
 | EX4 | 금액 120000, 주소 A | 표 Wallet balance "300,000.00 USDC". 경고 없음(300000은 300000보다 작지 않음) | AC20 |
 | EX5 | 금액 0, 주소 A | 오류 "Enter an amount", [Sign and withdraw] 비활성, 표 Wallet balance "420,000.00 USDC" | AC13, AC18, AC21 |
 | EX6 | 금액 칸 비움, 주소 A | 오류 "Enter an amount", 표 Wallet balance "420,000.00 USDC" | AC13, AC18 |
-| EX7 | 금액 -5, 주소 A | 오류 "Enter an amount" | AC13 |
+| EX7 | 금액 -5, 주소 A | 오류 "Enter an amount", 표 Wallet balance "420,005.00 USDC" | AC13, AC18 |
 | EX8 | 금액 500000, 주소 A | 오류 "Amount is above the wallet balance 420,000 USDC", 표 Wallet balance "0.00 USDC", 경고 없음 | AC14, AC18, AC20 |
 | EX9 | 주소 A, [Max] 누름 | 금액 420000, 표 Wallet balance "0.00 USDC", 오류 없음, 경고 표시 | AC10, AC19 |
 | EX10 | 금액 10000, 주소 A에서 마지막 글자를 뺀 39자 | 오류 "Enter a valid address (0x + 40 characters)" | AC16 |
@@ -115,7 +118,7 @@
 | EX12 | 금액 10000, 주소 `0x5c3d9a41e7b2f08c6d15ae3490bb7fc2d8e171a0`(`LPW.full` 소문자) | 오류 "This is the lending wallet itself" | AC17 |
 | EX13 | 금액 10000, 주소 "  " + 주소 A + " " | 오류 없음, 기록되는 `cp`는 "0x8f2A…55e1" | AC12, AC24 |
 | EX14 | 금액 500000, 주소 "0x123" | 오류 배너 "Amount is above the wallet balance 420,000 USDC · Enter a valid address (0x + 40 characters)", [Sign and withdraw] 비활성 | AC21 |
-| EX15 | 금액 10000, 주소 A, [Sign and withdraw] | `lpBal` 410000. `lpXfer`는 4건이고 첫 건은 `t` "Withdrawal", `amt` 10000, `cp` "0x8f2A…55e1", `st` "Confirmed". 활동 기록 내용 "10,000.00 USDC to 0x8f2A…55e1 · Base · 1 tx". 모달 닫힘, 토스트 "Withdrawn 10,000 USDC" | AC23, AC24, AC25, AC26 |
+| EX15 | 금액 10000, 주소 A, [Sign and withdraw] | `lpBal` 410000. `lpXfer`는 4건이고 첫 건은 `t` "Withdrawal", `amt` 10000, `cp` "0x8f2A…55e1", `st` "Confirmed", `at`은 "11-17 08:" + 두 자리 분. `lpEvents`는 6건이고 첫 건은 종류 "Withdrawal", 상세 "10,000.00 USDC to 0x8f2A…55e1 · Base · 1 tx". `audit`은 1건이고 역할 `lp`에서 `who` "Mira Hassan", `role` "LP user · Institution A", `action` "LP · Withdrawal", `target` "INV-L001", `reason`은 위 상세와 같다. 모달 닫힘, 토스트 "Withdrawn 10,000 USDC" | AC23, AC24, AC25, AC26 |
 | EX16 | `lps`에서 ORD-2207의 `st`를 "Filled"로 바꾼 데이터, 주소 A, [Max] | Needed for open offers 0, 머리 "0 USDC", 표 "0.00 USDC". 경고 없음 | AC8, AC20 |
 
 ## 5. 인터페이스·데이터 변경
@@ -127,8 +130,10 @@ API, DB 스키마, 컨트랙트 함수 변경은 없다. 서명 장치(BitGo) �
 | `SAMPLE.lpBal` | 읽기, 쓰기(차감) | 숫자(USDC) |
 | `SAMPLE.lps` | 읽기 | 공통 문서 7장. `lp`, `order`(`tot`, `fill`, `st`) 사용 |
 | `SAMPLE.lpXfer` | 쓰기(맨 앞 추가) | `{at, t, amt, cp, st}`. 기존 항목과 같은 형식 |
-| `SAMPLE.audit` 또는 `SAMPLE.lpEvents` | 쓰기 | Q3 답변으로 확정한다. `lpEvents` 한 건은 [시각, 종류, 상세], `audit` 한 건은 `{at, who, role, action, target, reason}` |
-| `LPA.lp`, `LPA.wallet` | 읽기 | 문자열 |
+| `SAMPLE.lpEvents` | 쓰기(맨 앞 추가) | [시각, 종류, 상세]. 기존 항목과 같은 형식 |
+| `SAMPLE.audit` | 쓰기(맨 앞 추가) | `{at, who, role, action, target, reason}`. 공통 문서 8장 `audit()` 형식 |
+| `ROLES` | 읽기 | 현재 역할의 `name`, `label` |
+| `LPA.lp`, `LPA.inv`, `LPA.wallet` | 읽기 | 문자열 |
 | `LPW.full`, `LPW.net`, `LPW.tok` | 읽기 | 문자열 |
 
 ### 5.1 입력 계약
@@ -152,7 +157,10 @@ API, DB 스키마, 컨트랙트 함수 변경은 없다. 서명 장치(BitGo) �
 | 출금 후 잔액이 열린 오퍼 필요 금액보다 작음 | 경고만 표시, 출금 허용, 오퍼 자동 취소 없음 | [기획] C. "막지는 않음 … 자동 취소 없음" |
 | 주소에 HTML 특수 문자가 들어 있음 | 형식 오류로 표시되고, 입력 칸 값은 `esc()`를 거쳐 그대로 글자로 보인다 | [코드] CLAUDE.md "사용자 입력 … `esc()`를 거친다" |
 | 권한 없음(`lp`가 아닌 역할) | 출금 모달을 열 수 없다(AC2). 역할 판정 방법은 FND-001이 정한다 | [기획] 정책, 공통 문서 4장 |
-| [Sign and withdraw] 중복 누름 | 한 번 누르면 반영 직후 모달이 닫혀 한 건만 반영된다(AC27) | [기획] 프로토타입 `doWithdraw` |
+| [Sign and withdraw] 중복 누름 | 한 번 누르면 반영 직후 모달이 닫혀 한 건만 반영된다(AC27, AC32) | [기획] 프로토타입 `doWithdraw` |
+| 모달이 열린 채 역할이 `lp`가 아닌 값으로 바뀜 | Q12 답변으로 확정한다 | [기획] 공통 문서 4장 "선택 상자로 역할을 바꾼다" |
+| 금액·주소 칸에서 Enter, Esc, 모달 바깥 클릭 | Q15 답변으로 확정한다 | [기획] 프로토타입에 form·키 처리가 없음 |
+| 새로 고침, 모달이 열린 채 화면 주소 변경 | Q13 답변으로 확정한다 | [기획] 공통 문서 7장 "예시 데이터" |
 | 서명 거절, 전송 실패, 확정 대기 | Q4 답변으로 확정한다 | [기획] C. "BitGo 서명 · USDC 전송 1 Tx" |
 | 모달을 연 뒤 잔액이 바뀜(체결로 출금됨 등) | Q4 답변으로 확정한다 | [기획] 정책 "체결 시 지갑에서 출금" |
 
@@ -162,9 +170,15 @@ API, DB 스키마, 컨트랙트 함수 변경은 없다. 서명 장치(BitGo) �
 |---|---|---|
 | Q1 | 입력 계약: 모달이 읽는 데이터(`lpBal`, `lps`, `LPA`, `LPW`)의 형식은 누가 보장하는가? (a) 앞단(예시 데이터·향후 백엔드 응답 검증)이 공통 문서 7장 형식을 보장하고 이 기능은 형식 이탈을 다루지 않는다, (b) 이 기능이 처리한다(예: 숫자가 아닌 `lpBal`은 `—`로 표시하고 출금 불가). | |
 | Q2 | 모달을 열 때 금액과 주소의 초기값은? 1단계 화면·프로토타입은 금액 10000, 주소 `0x8f2A6c11D4b9E07a35C8f0B2619dE74a0c3B55e1`를 미리 채우고, 화면 설명 C는 필수 입력만 적었다. 빈 칸으로 여는가, 프로토타입 값을 쓰는가(쓴다면 어느 데이터에서 가져오는가)? | |
-| Q3 | 범위 목록은 "감사 기록"이라 했지만 프로토타입은 `lpEv`로 `lpEvents`(2단계 Activity용)에 기록하고 공통 `audit()`은 부르지 않는다. 1단계에서 어디에 기록하는가: `audit`, `lpEvents`, 둘 다? `audit`이면 `action`, `target`, `reason` 값은? | |
 | Q4 | BitGo 연동이 범위 밖인 이 레포에서 [Sign and withdraw]는 프로토타입처럼 즉시 `Confirmed`로 반영하는가? 서명 대기 중 표시, 서명 거절·전송 실패 시 잔액·Transfers 상태(예: Pending, Failed)와 문구, 모달을 연 뒤 잔액이 바뀐 경우 제출 시 다시 검사하는지를 정해 달라. | |
 | Q5 | 소수 금액을 허용하는가? USDC는 소수 6자리다. 6자리를 넘는 입력은 거절, 절사, 반올림 중 무엇인가? 토스트(`fmt(금액, 0)`)와 머리 잔액(`fmt(lpBal, 0)`)이 소수를 반올림해 보여도 되는가? | |
 | Q6 | [결정 대기] 출금 주소를 사전 등록한 주소로만 제한하는가(등록·변경은 Compliance 승인)? 제한한다면 1단계 화면의 주소 직접 입력은 어떻게 바뀌는가? | |
 | Q7 | [확인 필요] 출금 시 BitGo 정책(한도, 추가 승인)과 가스비 부담 주체. 한도가 있으면 금액 검증에 넣는가, 가스비가 USDC 잔액에서 빠지면 예상 표에 반영하는가? | |
 | Q8 | 화면 설명은 잔액 부족 시 "오퍼는 Unfillable"이라 했고 예시 데이터에는 `order.unfill` 필드가 있다. 프로토타입 `doWithdraw`는 오퍼를 바꾸지 않는다. 출금 반영 때 이 스펙이 해당 오퍼에 `unfill`을 설정하는가, 오퍼 화면(LPC-002 등)이 잔액으로 계산해 표시하는가? | |
+| Q9 | 금액·주소 변경을 언제 반영해 예상 표, 오류, 경고, [Sign and withdraw] 상태를 다시 계산하는가? (a) 입력할 때마다: 다시 그릴 때 포커스, 커서 위치, 주소 칸의 IME 조합을 어떻게 유지하는지도 정해야 한다. (b) 칸을 벗어나거나 Enter로 확정할 때(프로토타입 `onchange`): 금액을 고친 직후 바로 [Sign and withdraw]를 누르면 버튼 상태가 이전 값 기준일 수 있다. 어느 쪽이든 [Sign and withdraw]를 누를 때 현재 칸 값으로 다시 검사하는가(Q4의 "모달을 연 뒤 잔액이 바뀐 경우"와 함께 정해도 된다)? | |
+| Q10 | 금액이나 주소가 빈 상태로 모달이 열리면(Q2 답이 빈 칸일 때) 열자마자 오류 배너("Enter an amount · Enter a valid address …")를 보이는가, 사용자가 그 칸을 건드린 뒤에 보이는가? 어느 쪽이든 [Sign and withdraw]는 비활성이다. | |
+| Q11 | 비활성 [Sign and withdraw]를 어떻게 표현하는가? (a) `disabled` 속성: Tab 순서에서 빠진다. (b) `aria-disabled="true"`: 포커스는 가고, 클릭·Enter·Space로 반영되지 않게 따로 막는다. | |
+| Q12 | 모달이 열린 채 역할 선택 상자로 역할이 `lp`가 아닌 값으로 바뀌면 어떻게 하는가? (a) 모달을 닫는다, (b) 열어 두되 제출 시 역할을 다시 검사해 거절한다(검증 오류보다 먼저 검사하는지도), (c) 처리하지 않는다(Admin 역할 상태에서 출금이 반영될 수 있다). | |
+| Q13 | 출금 결과(`lpBal`, `lpXfer`, `lpEvents`, `audit`)가 새로 고침 뒤에도 남는가? (a) 남지 않는다(예시 데이터 초기값으로 돌아감), (b) 남는다(저장 위치를 정해야 한다). 모달이 열린 채 화면 주소가 바뀌면 모달을 닫는가? FND-001이 공통으로 정하면 그렇게 적는다. | |
+| Q14 | 금액 비교(> 0, ≤ 잔액, 경고 판정), 출금 후 잔액, 열린 오퍼 잔량 합계, 잔액 차감을 JS 숫자(부동소수)로 계산하는가, USDC 최소 단위(소수 6자리) 정수로 계산하는가? Q5가 "정수만 허용"이면 이 질문은 필요 없다. 공통 기준 B22(금액을 부동소수로 계산하지 않는다)는 "API가 있는 변경" 절에 있어, 이 화면에 적용되는지는 공통 기준에서 정한다. | |
+| Q15 | 금액·주소 칸에서 Enter를 누르면 출금이 실행되는가(오류가 없을 때 [Sign and withdraw]와 같게 실행 / 실행하지 않음)? Esc나 모달 바깥 클릭으로 모달이 닫히는가, 이것은 FND-001 모달 부품이 정하는가? | |
