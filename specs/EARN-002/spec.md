@@ -6,8 +6,11 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 10개, AC 31개, 예시 12행, 미결 질문 9개
-- 추정 항목: AC30(토글·버튼의 고정 id 이름)
+- 크기: 요구사항 10개, AC 32개, 예시 13행, 미결 질문 20개
+- 추정 항목
+  - AC30: 토글·버튼의 고정 id 이름. 자리를 그리는 EARN-001·EARN-004와 같은 id를 써야 한다.
+  - AC26: Exposed 켜기 승인 반영 뒤 `newDep`·`status`가 그대로라는 부분(Q10으로 확인)
+  - 6장 "외부 호출 실패" 행: 갱신 중 예외 때 일부만 바뀐 상태를 남기지 않는다는 부분
 - 기획 문서 안에서 서로 다른 곳: 없음
 - 범위에서 뺀 것
   - Vault List와 Vault Detail의 표시(토글의 자리, 열, 배지, 요약 카드): EARN-001, EARN-004가 맡는다. 이 스펙은 조작과 조작 뒤 값이 바뀌는 것만 정한다.
@@ -51,11 +54,11 @@
 | R2 | 상세 머리 버튼 글자는 현재 값에 따른다. `exposed`가 true면 "Exposed OFF", false면 "Exposed ON". `newDep`가 true면 "Close to new deposits", false면 "Reopen". | [기획] 이번 범위 "[Exposed OFF / ON], [Close to new deposits / Reopen]", 1단계 화면 EARN-02 |
 | R3 | 끄기는 사유 모달을 연다. 모달에는 제목, 경고 배너 문구, 필수 선택 상자 Reason code(사유 목록 `REASONS`, 첫 항목이 기본값), 선택 입력 Memo, [Cancel], [Apply now]가 있다. | [기획] 프로토타입 `reasonModal`, `vToggle`; 공통 문서 5장 |
 | R4 | [Apply now]를 누르면 즉시 반영한다. New deposits 끄기는 `newDep`=false, `status`="Closed to New Deposits", Exposed 끄기는 `exposed`=false로 바꾸고 그 밖의 볼트 필드는 바꾸지 않는다. 감사 기록과 볼트 이력을 한 건씩 남기고, 모달을 닫고, 토스트를 띄우고, 목록과 상세를 바뀐 값으로 다시 그린다. | [기획] 프로토타입 `vToggle`, 화면 설명 C "인출은 막지 않는다" |
-| R5 | 켜기는 요청 모달을 연다. 모달에는 제목, 필수 입력 "Why it is safe to re-enable", [Cancel], [Submit for approval]이 있다. 앞뒤 공백을 뺀 입력이 비어 있으면 요청을 만들지 않는다. | [기획] 프로토타입 `vToggle` |
+| R5 | 켜기는 요청 모달을 연다. 모달에는 제목, 필수 입력 "Why it is safe to re-enable", [Cancel], [Submit for approval]이 있다. 앞뒤 공백을 뺀 입력이 비어 있으면 요청을 만들지 않는다. "공백"은 JS `String.prototype.trim()`이 빼는 문자(전각 공백 U+3000, NBSP, 줄바꿈 포함)다. | [기획] 프로토타입 `vToggle` `$('#rs').value.trim()` |
 | R6 | [Submit for approval]을 누르면 승인 요청 `toggle_on`을 한 건 만들고(5장 형식), 요청 생성 감사 기록을 남기고, 모달을 닫고, 토스트를 띄운다. 볼트 값은 바꾸지 않는다. | [기획] 프로토타입 `vToggle`, 공통 문서 8장 `newReq`, 5장 |
-| R7 | APR-002의 승인 반영 뒤 볼트 값: New deposits 켜기 요청은 `newDep`=true, Exposed 켜기 요청은 `exposed`=true가 되어야 한다. `status` 변화는 Q3 답변으로 확정한다. | [기획] 공통 문서 5장 "승인 뒤 반영", 3장 경계 규칙 |
-| R8 | 같은 볼트를 대상(`target` = 볼트 `id`)으로 하는 `status`="In Review" 요청이 있으면, 그 볼트의 두 토글과 두 상세 버튼은 잠겨 조작할 수 없다. 잠김 표시 방식은 Q5 답변으로 확정한다. | [기획] 이번 범위 "승인 대기 중인 대상은 잠금", 공통 문서 5장, 프로토타입 `pendingFor` |
-| R9 | 동시에 들어온 변경은 거절한다. 거절 조건과 안내 방식은 Q6 답변으로 확정한다. 거절된 조작은 볼트 값, 요청, 감사 기록, 볼트 이력을 바꾸지 않는다. | [기획] 이번 범위 "동시 변경 거절", 공통 문서 5장 |
+| R7 | APR-002의 승인 반영 뒤 볼트 값: New deposits 켜기 요청은 `newDep`=true, Exposed 켜기 요청은 `exposed`=true가 되어야 한다. `status` 변화는 Q3·Q10, 이 스펙에서의 판정 방법은 Q20 답변으로 확정한다. | [기획] 공통 문서 5장 "승인 뒤 반영", 3장 경계 규칙 |
+| R8 | 같은 볼트를 대상(`target` = 볼트 `id`)으로 하는 `status`="In Review" 요청이 있으면, 그 볼트의 두 토글과 두 상세 버튼은 잠겨 조작할 수 없다. 잠김 표시 방식은 Q5, 잠금 범위(볼트 전체·요청 유형 무관)의 확인은 Q11, 비활성 방식은 Q12 답변으로 확정한다. | [기획] 이번 범위 "승인 대기 중인 대상은 잠금", 공통 문서 5장, 프로토타입 `pendingFor` |
+| R9 | 동시에 들어온 변경은 거절한다. 거절 조건과 안내 방식은 Q6, 다른 거절 사유(권한, 잠김, Deactivated)와 겹칠 때의 판정 순서는 Q15 답변으로 확정한다. 거절된 조작은 볼트 값, 요청, 감사 기록, 볼트 이력을 바꾸지 않는다. | [기획] 이번 범위 "동시 변경 거절", 공통 문서 5장 |
 | R10 | 모든 입력 컨트롤과 토글·버튼에 고정 id를 두고, 사용자 입력과 데이터 값을 HTML에 넣을 때는 `esc()`를 거친다. | [코드] CLAUDE.md 화면 규칙 |
 
 ## 4. 수용 기준 (AC)
@@ -83,18 +86,19 @@
 | AC17 | R4 | 끄기 반영 | [Apply now]를 누른다 | 모달이 닫히고 토스트 "{라벨} OFF applied"가 보인다 | [기획] 프로토타입 `vToggle` |
 | AC18 | R4 | 목록에서 끄기 반영 | 반영 직후 | 목록의 그 볼트 토글이 꺼진 상태로 보이고, New deposits 끄기면 Status 열이 "Closed to New Deposits"로 보인다. 다른 볼트 행은 바뀌지 않는다 | [기획] 프로토타입 `vToggle` |
 | AC19 | R5 | 켜기 모달 | 모달을 연다 | 제목은 New deposits면 "Reopen new deposits", Exposed면 "Exposed ON"이다. 필수 표시가 있는 빈 입력 칸 "Why it is safe to re-enable"과 [Cancel], [Submit for approval]이 있다 | [기획] 프로토타입 `vToggle` |
-| AC20 | R5 | 켜기 모달, 입력이 비었거나 공백뿐 | [Submit for approval]을 누른다 | 토스트 "Enter a reason"이 보이고 모달은 열려 있으며 요청, 감사 기록, 요청 번호(`seq.req`)가 바뀌지 않는다 | [기획] 프로토타입 `vToggle` |
+| AC20 | R5 | 켜기 모달, 입력이 비었거나 R5의 공백(전각 공백 U+3000, NBSP, 줄바꿈 포함)뿐 | [Submit for approval]을 누른다 | 토스트 "Enter a reason"이 보이고 모달은 열려 있으며 요청, 감사 기록, 요청 번호(`seq.req`)가 바뀌지 않는다 | [기획] 프로토타입 `vToggle` `.trim()` |
 | AC21 | R5 | 켜기 모달 | [Cancel] 또는 닫기(✕)를 누른다 | 모달이 닫히고 요청과 감사 기록이 바뀌지 않는다 | [기획] 프로토타입 `vToggle` |
-| AC22 | R6 | 켜기 모달, 입력에 공백 아닌 글자가 있음 | [Submit for approval]을 누른다 | 요청 목록 맨 앞에 한 건이 더해진다. `id`="REQ-L-" + `seq.req`를 4자리로 0 채움, `type`="toggle_on", `target`=볼트 `id`, `summary`="{볼트 name} · {라벨} ON · {앞뒤 공백을 뺀 입력}", `payload`=5장 형식, `by`=현재 역할 키, `at`=현재 시각, `status`="In Review". `seq.req`가 1 늘어난다 | [기획] 프로토타입 `vToggle`, 공통 문서 8장 `newReq` |
+| AC22 | R6 | 켜기 모달, 입력에 공백 아닌 글자가 있음 | [Submit for approval]을 누른다 | 요청 목록 맨 앞에 한 건이 더해진다. `id`="REQ-L-" + `seq.req`를 4자리로 0 채움(4자리 이상이면 자르지 않고 그대로, 예: 10000 → "REQ-L-10000"), `type`="toggle_on", `target`=볼트 `id`, `summary`="{볼트 name} · {라벨} ON · {앞뒤 공백을 뺀 입력}", `payload`=5장 형식, `by`=현재 역할 키, `at`=현재 시각, `status`="In Review". `seq.req`가 1 늘어난다 | [기획] 프로토타입 `vToggle`, 공통 문서 8장 `newReq` |
 | AC23 | R6 | 요청 생성 | [Submit for approval]을 누른다 | 감사 기록 맨 앞에 한 건이 더해진다. `action`="Request created · Re-enable", `target`=볼트 `id`, `reason`=요청의 `summary` | [기획] 공통 문서 8장 `newReq`, 6장 `toggle_on` 표시 이름 |
 | AC24 | R6 | 요청 생성 | [Submit for approval]을 누른다 | 모달이 닫히고 토스트 "{요청 id} created — waiting in Approvals › Lending"이 보인다. 볼트의 `newDep`, `exposed`, `status`와 볼트 이력은 바뀌지 않는다 | [기획] 공통 문서 8장 `newReq`, 5장 |
 | AC25 | R7 | New deposits 켜기 요청이 APR-002에서 승인 반영됨 | 반영 뒤 볼트를 본다 | `newDep`=true다. `status`는 Q3 답변으로 확정한다 | [기획] 공통 문서 5장 |
-| AC26 | R7 | Exposed 켜기 요청이 APR-002에서 승인 반영됨 | 반영 뒤 볼트를 본다 | `exposed`=true이고 `newDep`, `status`는 그대로다 | [기획] 공통 문서 5장 |
+| AC26 | R7 | Exposed 켜기 요청이 APR-002에서 승인 반영됨 | 반영 뒤 볼트를 본다 | `exposed`=true이고 `newDep`, `status`는 그대로다 | [기획] 공통 문서 5장(`exposed`=true); [추정] `newDep`·`status` 불변(Q10) |
 | AC27 | R8 | 볼트를 대상으로 하는 "In Review" 요청이 있음(유형 무관) | 그 볼트의 목록 토글 둘과 상세 버튼 둘을 각각 누른다 | 어느 모달도 열리지 않고 볼트 값, 요청, 감사 기록이 바뀌지 않는다 | [기획] 공통 문서 5장, 프로토타입 `pendingFor` |
 | AC28 | R8 | 한 볼트만 잠김 | 다른 볼트의 토글을 누른다 | 다른 볼트는 AC1·AC2대로 동작한다 | [기획] 공통 문서 5장 "그 대상의 토글" |
 | AC29 | R9 | 모달이 열린 뒤 Q6 답변이 정하는 동시 변경 조건이 생김 | [Apply now] 또는 [Submit for approval]을 누른다 | 볼트 값, 요청, 감사 기록, 볼트 이력이 바뀌지 않는다. 안내 방식은 Q6 답변으로 확정한다 | [기획] 공통 문서 5장 |
 | AC30 | R10 | 목록·상세·모달 | 화면을 그린다 | 컨트롤 id는 다음과 같다. 사유 선택 `rcode`, 메모 `rmemo`, 켜기 사유 `rs`, 목록 토글 `vdep-{볼트 id}`·`vexp-{볼트 id}`, 상세 버튼 `vault-dep-btn`·`vault-exp-btn` | [기획] 프로토타입 `reasonModal`, `vToggle`(앞의 셋); [추정] 토글·버튼 id |
 | AC31 | R10 | 볼트 `name` 또는 입력에 `<`, `&`, `"` 가 들어 있음 | 모달과 토스트를 그린다 | 글자가 그대로 보이고 HTML로 해석되지 않는다 | [코드] CLAUDE.md 화면 규칙 |
+| AC32 | R4 | 상세 화면에서 끄기를 [Apply now]로 반영 | 반영 직후 | 상세 머리의 상태 표시와 Exposed 표시(EARN-004가 그리는 자리)가 반영된 `status`, `exposed` 값을 따른다 | [기획] 1단계 화면 EARN-02 "Hanwha Earn Vault Active Exposed", 프로토타입 `vToggle` |
 
 ### 4.1 예시
 
@@ -114,6 +118,7 @@
 | EX10 | EX8 뒤 VLT-002 Exposed 토글 누름 | 끄기 사유 모달이 열림(VLT-002는 잠기지 않음) | AC28 |
 | EX11 | EX5 뒤(EX8 없이) VLT-002 Exposed 토글, 입력 "Curator fixed", [Submit for approval] | 요청 REQ-L-0013: type "toggle_on", target "VLT-002", summary "Hanwha Earn Vault II · Exposed ON · Curator fixed", payload {kind: Q2 답변 값, id: "VLT-002"}. VLT-002 `exposed`=false 그대로 | AC22, AC24 |
 | EX12 | EX8의 REQ-L-0013이 APR-002에서 승인 반영됨 | VLT-001 `newDep`=true, `status`는 Q3 답변 값 | AC25 |
+| EX13 | EX4를 VLT-001 상세 화면에서 반영한 직후 | 상세 머리의 상태 표시가 "Closed to New Deposits" 값을 따르고, Exposed 표시는 `exposed`=true 그대로라 바뀌지 않는다 | AC32 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -133,7 +138,7 @@
 
 | 필드 | 값 |
 |---|---|
-| `id` | "REQ-L-" + `seq.req` 4자리 0 채움. 만든 뒤 `seq.req` 1 증가 |
+| `id` | "REQ-L-" + `seq.req` 4자리 0 채움(4자리 이상이면 자르지 않음). 만든 뒤 `seq.req` 1 증가 |
 | `type` | "toggle_on" |
 | `target` | 볼트 `id` |
 | `summary` | "{볼트 name} · {라벨} ON · {앞뒤 공백을 뺀 사유}" |
@@ -179,11 +184,18 @@ APR-002는 `payload.kind`와 `payload.id`로 바꿀 볼트와 필드를 정한�
 | Memo가 공백뿐 | Q9 답변으로 확정한다 |
 | 승인 대기 중인 볼트의 토글·버튼 조작 | 모달을 열지 않는다(AC27). 표시 방식은 Q5 |
 | 켜기 요청을 낸 뒤 같은 볼트에서 다시 켜기(중복 요청) | 첫 요청이 "In Review"라 볼트가 잠겨 두 번째 요청은 만들어지지 않는다(AC27) |
-| [Apply now]·[Submit for approval]을 빠르게 두 번 누름 | 반영·요청은 한 번만 일어난다. 두 번째 누름은 동시 변경 거절(R9) 또는 이미 닫힌 모달로 처리되어 값이 더 바뀌지 않는다 |
+| [Apply now]·[Submit for approval]을 빠르게 두 번 누름 | Q14 답변으로 확정한다 |
 | 모달이 열린 사이 같은 볼트의 상태가 바뀜 | 거절한다(R9). 조건과 안내는 Q6 |
 | 권한 없는 역할의 조작 | Q7 답변으로 확정한다 |
 | Deactivated 볼트의 조작 | Q4 답변으로 확정한다 |
-| 외부 호출 실패 | 이 레포에는 체인·백엔드 호출이 없다(공통 문서 7장). 데이터 갱신은 메모리 안에서 한 번에 일어나며, 갱신 중 예외가 나면 볼트 값·요청·감사 기록·볼트 이력 중 일부만 바뀐 상태를 남기지 않는다 |
+| 권한 없음, 잠김, Deactivated, 동시 변경이 겹침 | 판정 순서와 보이는 안내는 Q15 답변으로 확정한다 |
+| 목록 토글을 누른 뒤 [Cancel]·✕, 잠김, 거절, 켜기 요청 제출로 값이 바뀌지 않음 | 토글이 보이는 상태와 모달을 닫은 뒤 포커스는 Q13 답변으로 확정한다 |
+| 목록에 Status·Exposed 필터가 걸린 채 끄기를 반영 | 반영된 행이 남는지와 필터 입력값 유지는 Q16 답변으로 확정한다 |
+| Memo·켜기 사유가 매우 길거나 줄바꿈을 포함 | Q17 답변으로 확정한다 |
+| 새로 고침·재시작 | 반영 값, 요청, 감사 기록, 볼트 이력이 남는지는 Q18 답변으로 확정한다 |
+| `newDep`와 `status`가 서로 맞지 않는 볼트(예: `newDep`=true, `status`="Closed to New Deposits") | Q19 답변으로 확정한다 |
+| `seq.req`가 10000 이상 | 요청 id를 자르지 않는다(예: "REQ-L-10000"). 근거: [기획] 공통 문서 8장 `newReq`의 `padStart(4,"0")` |
+| 외부 호출 실패 | 이 레포에는 체인·백엔드 호출이 없다(공통 문서 7장). 데이터 갱신은 메모리 안에서 한 번에 일어나며, 갱신 중 예외가 나면 볼트 값·요청·감사 기록·볼트 이력 중 일부만 바뀐 상태를 남기지 않는다. 근거: [추정](예외 부분은 기획 문서에 없고, 예외를 일으키는 조건이 정해지지 않아 AC를 두지 않는다) |
 | 볼트 name, Memo, 켜기 사유에 HTML 특수 문자 | 저장은 원문 그대로, 화면에는 `esc()`로 넣는다(AC31) |
 
 ## 7. 미결 질문
@@ -198,4 +210,15 @@ APR-002는 `payload.kind`와 `payload.id`로 바꿀 볼트와 필드를 정한�
 | Q6 | "동시에 들어온 변경은 거절"의 조건과 안내를 정해 달라. 제안: 모달을 연 뒤 [Apply now]·[Submit for approval]을 누르는 순간 (a) 그 볼트를 대상으로 하는 "In Review" 요청이 생겼거나 (b) 그 토글 값이 모달을 열 때와 달라졌으면 거절하고 모달을 닫으며 토스트로 알린다. 토스트 문구는? | |
 | Q7 | 토글·버튼을 조작할 수 있는 역할은 누구인가(`ops`만, 또는 `appr`·`co` 포함)? 프로토타입은 역할을 검사하지 않는다. `appr`가 켜기 요청을 올리면 자기 요청은 승인할 수 없다(공통 문서 4장). | |
 | Q8 | 목록 행을 누르면 상세(EARN-02)가 열린다. 같은 행의 토글을 누를 때는 상세로 가지 않고 모달만 열려야 하는가? | |
-| Q9 | Memo가 공백뿐일 때 프로토타입은 공백을 그대로 붙여 "{Reason code} ·    " 같은 사유를 만든다. 공백뿐인 Memo는 빈 것으로 보고, Memo의 앞뒤 공백은 빼서 붙여도 되는가? | |
+| Q9 | Memo가 공백뿐일 때 프로토타입은 공백을 그대로 붙여 "{Reason code} ·    " 같은 사유를 만든다. 공백뿐인 Memo는 빈 것으로 보고, Memo의 앞뒤 공백은 빼서 붙여도 되는가? 뺀다면 공백의 범위는 켜기 사유(R5)와 같은 `trim()` 기준인가? | |
+| Q10 | Exposed 켜기(Exposed ON) 요청이 승인 반영되면 `exposed`만 true가 되고 `newDep`, `status`는 그대로인가(AC26)? 기획 문서에는 반영하는 필드가 적혀 있지 않다. | |
+| Q11 | 승인 대기 잠금(R8)의 범위를 확인해 달라. (a) 지금 스펙: 볼트를 대상으로 하는 "In Review" 요청이 하나라도 있으면 유형과 무관하게 두 토글을 모두 잠근다. Reopen 요청 대기 중에는 위험을 줄이는 Exposed OFF도 못 하고, `vault_change` 같은 다른 유형 요청도 토글을 잠근다. (b) 같은 토글 종류(`payload.kind`)의 `toggle_on` 요청만 그 토글을 잠근다(Q2와 묶임). (c) 켜기만 잠그고 끄기는 항상 허용한다. 이 경우 끄기가 반영되면 대기 중인 켜기 요청을 어떻게 하는가(유지, 자동 반려)? | |
+| Q12 | 잠긴 토글과 상세 버튼의 비활성 방식은? (a) `disabled` 속성: 포커스가 가지 않고 눌러도 아무 일이 없다. (b) `aria-disabled="true"`: 포커스는 가고, 누르면 토스트로 대기 중 요청 번호를 알린다(문구 필요). (c) 상세 버튼은 숨긴다. AC27의 확인 방법과 키보드 접근(B13)이 달라진다. | |
+| Q13 | 목록 토글의 컨트롤 형식과, 누른 뒤 값이 바뀌지 않았을 때([Cancel]·✕, 잠김, 거절, 켜기 요청 제출)의 표시는? (a) 체크박스형: 누르는 순간 바뀐 표시를 데이터 값으로 되돌려 그린다. (b) 버튼형(`aria-pressed`): 값이 바뀔 때만 표시가 바뀐다. 켜기 요청 대기 중에는 꺼진 표시에 잠김 표시만 붙는가, "대기 중" 같은 세 번째 상태로 보이는가? 모달이 닫힌 뒤 포커스를 모달을 연 토글·버튼으로 돌려놓는가? | |
+| Q14 | [Apply now]·[Submit for approval]을 빠르게 두 번 누르면 두 번째 누름은 어떻게 되는가? (a) 첫 누름에서 모달이 닫히므로 아무 일도 없다(토스트 없음). (b) Q6의 동시 변경으로 보고 거절 토스트를 띄운다. 어느 쪽이든 반영·요청은 한 번만 일어난다. | |
+| Q15 | 권한 없음(Q7), Deactivated(Q4), 승인 대기 잠김(R8), 동시 변경(Q6)이 겹치면 어느 것을 먼저 판정하고 무엇을 보이는가? 예: 권한 → Deactivated → 잠김 → 동시 변경 순서로 판정하고 첫 사유만 보인다. | |
+| Q16 | 목록에 Status나 Exposed 필터가 걸린 채 끄기를 반영하면? (a) 다시 그릴 때 필터를 적용해 맞지 않는 행을 바로 숨긴다(AC18은 필터가 All일 때로 좁힘). (b) 방금 바꾼 행은 남기고 다음 필터 조작 때 다시 거른다. 다시 그린 뒤 검색어와 선택값은 남는가? | |
+| Q17 | Memo와 켜기 사유의 길이 상한과 줄바꿈 처리는? 상한을 두면 글자 수와 초과 때 동작(입력 막기 또는 토스트)을, 줄바꿈은 그대로 저장할지 공백 하나로 바꿀지 정해 달라. 값은 감사 기록, 볼트 이력, 요청 `summary`에 그대로 들어간다. | |
+| Q18 | 조작 결과(볼트 값, 요청, 감사 기록, 볼트 이력)는 새로 고침 뒤에도 남는가? (a) 메모리에만 두어 화면 이동에는 남고 새로 고침하면 `web/data/sample.js` 초기값으로 돌아간다. (b) 브라우저 저장소에 남긴다(테스트 초기화 방법 필요). FND-001이 정할 일이면 그렇게 적어 달라. | |
+| Q19 | `newDep`와 `status`가 서로 맞지 않는 데이터(예: `newDep`=true, `status`="Closed to New Deposits")에서는 버튼 글자(`newDep` 기준)와 Status 열(`status` 기준)이 다르게 보인다. (a) 정합을 입력 계약(5.1)에 넣어 데이터를 주는 곳이 보장한다. (b) 이 기능이 한쪽을 기준으로 맞춘다. Q1, Q3, Q4와 함께 답해 달라. | |
+| Q20 | AC25, AC26, EX12는 APR-002의 승인 반영이 있어야 판정할 수 있는데 APR-002는 아직 구현되지 않았다. (a) 이 스펙이 `payload`로 볼트 값을 바꾸는 반영 함수를 제공하고 그 함수로 판정한다. (b) 이 AC들을 APR-002로 옮기고 이 스펙에는 `payload` 계약(5장)만 남긴다. 어느 쪽인가? | |
