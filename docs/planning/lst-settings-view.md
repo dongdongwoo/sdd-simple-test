@@ -12,6 +12,7 @@
 - Minimums(Min Borrow Amount, Min Lend Amount)
 - Change history 표(열 7개)
 - 승인 대기 중인 변경 요청 안내 줄과 해당 항목 잠금 표시
+- 설정 값 저장 검사 함수(settingsCheck: LTV 단계 순서와 가장 낮은 LLTV, 수수료, 최소 금액 검사). 화면에는 쓰지 않지만 LST-002(입력 검증)와 APR-002(승인 시 재검사)가 함께 쓰므로 선행 관계가 없는 이 스펙이 정의한다
 
 이번 범위에서 빼는 것
 
@@ -154,6 +155,11 @@ Approved changes to collateral, LTV steps, fees, minimums and limits. Pending an
 공통 함수(`mkt`, `col`, `ltv`, `gradeOf`, `dday`, `mStatus`, `newReq`, `reasonModal` 등)는 공통 문서에 있다.
 
 ```js
+function settingsCheck(p){
+ if(p.kind==="limits"){const l=Object.assign({},S.limits,p.l);const per=Math.min(l.ap,l.dp,l.mc);return [["Values are positive",Object.values(l).every(v=>v>0)],[`Per-investor limits ≤ platform outstanding ${fmt(l.pt,0)}`,Math.max(l.ap,l.dp,l.mc)<=l.pt],[`Platform daily new ${fmt(l.pd,0)} ≤ platform outstanding`,l.pd<=l.pt],[`Lowest per-investor limit ${fmt(per,0)} ≥ Min Borrow ${fmt(S.globals.minBorrow,0)}`,per>=S.globals.minBorrow]]}
+ if(p.kind==="mins"){const g=Object.assign({},S.globals,p.g);const per=Math.min(S.limits.ap,S.limits.dp,S.limits.mc);return [["Minimums are positive",g.minBorrow>0&&g.minLend>0],[`Min Borrow ${fmt(g.minBorrow,0)} ≤ lowest per-investor limit ${fmt(per,0)}`,g.minBorrow<=per]]}
+ if(p.kind==="fees"){const g=Object.assign({},S.globals,p.g);const tw=treasuryOf(g.feeTo);return [["Fee rates are between 0% and 5%",[g.fee,g.lenderFee].every(v=>v>=0&&v<=5)],[tw?`Fee recipient is a registered DAP fee wallet (${tw.label})`:"Fee recipient is not a registered DAP fee wallet",!!tw]]}const ms=S.markets.filter(m=>m.col===p.a&&m.status==="Active");const minL=ms.length?Math.min(...ms.map(m=>m.lltv)):100;
+ return [[`Max Borrow ${p.max}% < Alert 1 ${p.a1}% < Alert 2 ${p.a2}% < lowest LLTV ${minL}%`,p.max<p.a1&&p.a1<p.a2&&p.a2<minL]]}
 const glv=(k,v)=>k==="feeTo"?String(v):fmt(v,k==="fee"||k==="lenderFee"?2:0)+GL[k][1];
 const treasuryOf=a=>S.treasury.find(t=>AMATCH(t.addr,a));
 function vSettings(){const pds=S.requests.filter(r=>r.type==="settings"&&r.status==="In Review");
