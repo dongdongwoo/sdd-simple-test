@@ -6,13 +6,17 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 11개, AC 21개, 예시 12행, 미결 질문 3개
-- 추정 항목: IF1, IF2, IF3, IF4 (5.2의 모듈·함수 이름, 컨트롤 id. 어느 쪽으로 정해도 화면 결과가 같은 내부 이름)
+- 크기: 요구사항 11개, AC 21개, 예시 13행, 미결 질문 9개
+- 추정 항목: IF1, IF2, IF3, IF4 (5.2의 모듈·함수 이름, 컨트롤 id. 어느 쪽으로 정해도 화면 결과가 같은 내부 이름). IF1, IF2는 소유 스펙이 Q6, Q7 답에 따라 바뀔 수 있다
 - 기획 문서 안에서 서로 다른 곳:
   - Open offers 칸의 큰 값: 화면 설명 B는 "열린 오퍼 = 아직 받아가지 않은 잔량 합계", 1단계 화면과 프로토타입 `lpStats`는 큰 값이 건수(`1`)이고 잔량 합계는 보조 줄이다. 어느 쪽도 고르지 않았다(Q2). 건수와 잔량 합계를 모두 보이는 것은 양쪽에 공통이므로 AC7에 넣었다.
-  - 승인 해제(Revoked) 배너: 프로토타입 `vLpHome`에만 있고 화면 설명과 1단계 화면에는 없다(예시 데이터의 Institution A가 Approved라 1단계 화면에 그려지지 않음). 2단계 표시가 없는 1단계 코드이고 본문과 충돌하지 않으므로 R8로 넣었다.
-  - 부제의 "approved LP"는 기관이 Revoked여도 고정 문구라 R8 배너와 어긋난다(Q3).
+  - 수령 안내 배너의 조건: 화면 설명 C는 "받을 수 있는 금액이 있으면", 프로토타입 `vLpHome`은 Matured 자기 행 수(`cl.length`)다. 기획 문서의 "본문 우선" 규칙에 따라 금액 기준으로 썼다(R7, AC13, AC14, EX13). 경고 색조(AC12)는 본문이 정하지 않아 프로토타입대로 행 수 기준이다. 확인 질문 Q4.
+  - 승인 해제(Revoked) 배너: 프로토타입 `vLpHome`에는 `AC()`, `p2`, `T2` 표시 없이 있지만 1단계 화면과 화면 설명 A~C에는 없다. 기획 문서의 "1단계 화면에 없는 요소는 2단계다"(화면 설명 머리, 공통 문서 2장)에 따라 만들지 않는 것으로 썼다(R8, AC16). 확인 질문 Q5.
+  - 부제의 "approved LP"는 기관이 Revoked여도 고정 문구다(Q3, Q5 답에 따라 필요 없어질 수 있음).
+- 기획 문서로 정해지지 않은 경계: `myLp`, `lpOpen`, `lpUnf`의 소유(FND-001 메뉴 배지도 `myLp`를 씀, Q6), 요약 칸·배너·값 강조 부품과 스타일의 소유(Q7).
+- 사람 답변 점검: 없음(답변이 적힌 질문이 없다).
 - 범위에서 뺀 것:
+  - 승인 해제 배너: 1단계 화면에 없어 2단계로 본다(Q5).
   - 화면 틀, 메뉴, 브레드크럼(`LP CONSOLE · approved LP only  Institution A / Home`), 화면 주소, `lp` 역할의 접근 제어: FND-001이 맡는다.
   - 화면 설명 A의 메뉴 5개 중 Activity: 2단계(공통 문서 2장).
   - 서버 권한 검사: 이 레포에는 백엔드가 없다(공통 문서 7장 "백엔드 연동은 이번 범위 밖"). 이 스펙은 화면 계산에서 자기 기관 행만 쓰는 규칙(R1)만 정한다.
@@ -31,7 +35,6 @@
 - Home 화면(화면 키 `lp_home`)의 제목과 부제
 - 요약 4칸(USDC in wallet, Open offers, Positions (active), Claimable)과 그 계산. 같은 4칸을 Offers, Positions 화면이 다시 쓸 수 있게 따로 제공
 - 수령 가능 금액이 있을 때의 안내 배너와 [Go to Positions]
-- 기관 LP 승인이 해제된 경우의 안내 배너
 - Shortcuts 카드의 버튼 3개와 안내 문구, 이동
 - 자기 기관의 오퍼와 포지션만 계산에 쓰는 범위 규칙
 
@@ -40,6 +43,7 @@
 - LP Console 화면 틀, 메뉴, 화면 주소, 역할별 접근 제어(FND-001)
 - Offers, Positions, Wallet 화면과 모달의 내용(LPC-002 ~ LPC-007)
 - Activity 메뉴(2단계)
+- 기관 LP 승인이 해제된 경우의 안내 배너(1단계 화면에 없어 2단계로 봄, Q5)
 - 서버 권한 검사와 백엔드 연동(이 레포 범위 밖)
 
 ## 3. 요구사항
@@ -52,8 +56,8 @@
 | R4 | Open offers 칸은 열린 오퍼(상태 Open 또는 Partially Filled)의 건수와 아직 받아가지 않은 잔량(총액 − 체결액)의 합계를 보인다 | [기획] 화면 설명 B "열린 오퍼 = 아직 받아가지 않은 잔량 합계", 프로토타입 `lpOpen`, `lpStats` |
 | R5 | Positions (active) 칸은 상태 Active인 공급 행의 원금 합계와 만기 수령 예정액 합계를 보인다 | [기획] 화면 설명 B "대여 중 = 원금 · 만기 수령 예정", 프로토타입 `lpStats` |
 | R6 | Claimable 칸은 상태 Matured인 공급 행의 수령액 합계와 그 행들이 속한 마켓 수를 보이고, Matured 행이 있으면 값을 경고 색조로 강조한다 | [기획] 화면 설명 B "받을 수 있는 금액", 프로토타입 `lpStats`(`t-warn`) |
-| R7 | Matured 행이 하나 이상이면 수령 안내 배너와 [Go to Positions] 버튼을 보이고, 버튼은 Positions 화면(`lp_lending`)으로 이동한다 | [기획] 화면 설명 C "받을 수 있는 금액이 있으면 배너 → Positions", 프로토타입 `vLpHome` |
-| R8 | 로그인 기관의 승인 LP 상태가 Approved가 아니면 승인 해제 안내 배너를 보인다 | [기획] 프로토타입 `vLpHome`(`lpList` 상태 검사) |
+| R7 | Claimable 합계(받을 수 있는 금액)가 0보다 크면 수령 안내 배너와 그 안의 [Go to Positions] 버튼을 보이고, 버튼은 Positions 화면(`lp_lending`)으로 이동한다(프로토타입과의 차이는 Q4) | [기획] 화면 설명 C "받을 수 있는 금액이 있으면 배너 → Positions", 1단계 화면 `<banner> BUTTON: [Go to Positions] .btn.sm`, 프로토타입 `vLpHome` |
+| R8 | 승인 해제 안내 배너는 1단계 화면에 없으므로 2단계로 보고 Home에 그리지 않는다(확인 질문 Q5) | [기획] 화면 설명 머리 "1단계 화면에 없는 요소는 2단계다", 공통 문서 2장 |
 | R9 | Shortcuts 카드에 버튼 3개([Post or manage offers], [Positions and claims], [Deposit or withdraw])와 안내 문구를 보이고, 버튼은 각각 Offers, Positions, Wallet 화면으로 이동한다 | [기획] 화면 설명 C, 1단계 화면 `<card> H2: Shortcuts` |
 | R10 | 요약 4칸은 Home과 분리된 하나의 화면 부품으로 제공하여 Offers(LPC-002), Positions(LPC-005) 화면이 같은 내용으로 다시 쓸 수 있게 한다 | [기획] 이번 범위 "이 4칸은 Offers, Positions 화면에서도 같은 내용으로 쓴다" |
 | R11 | 요약 4칸의 금액은 소수 없이 en-US 천 단위 구분 기호로 표시한다 | [기획] 프로토타입 `fmt(…,0)`, [코드] web/lib/format.js `fmt` |
@@ -75,14 +79,14 @@
 | AC9 | R4 | 열린 오퍼의 만료일(`order.exp`)이 기준 시각보다 앞이지만 `order.st`가 Open 또는 Partially Filled다 | Home을 그린다 | 상태 값만으로 판정하므로 열린 오퍼에 들어간다 | [기획] 프로토타입 `lpOpen`(만료일을 보지 않음) |
 | AC10 | R5 | 자기 행 중 `st`가 "Active"인 행 | Home을 그린다 | Positions (active) 칸의 값이 그 행들의 `sup` 합계, 보조 줄이 `USDC lent · <recv 합계> due at maturity`이다. `st`가 Active가 아닌 행(Matured, Repaid, `null`)은 들어가지 않는다 | [기획] 프로토타입 `lpStats` |
 | AC11 | R6 | 자기 행 중 `st`가 "Matured"인 행 | Home을 그린다 | Claimable 칸의 값이 그 행들의 `recv` 합계, 보조 줄이 `USDC · <N> market(s)`이다. N은 그 행들이 속한 서로 다른 마켓 ID의 수다. 문구는 N과 관계없이 "market(s)"이다 | [기획] 프로토타입 `lpStats` |
-| AC12 | R6 | Matured 자기 행이 1건 이상 / 0건 | Home을 그린다 | 1건 이상이면 Claimable 값에 경고 색조(`styles.css`의 warn 토큰)가 적용되고, 0건이면 적용되지 않는다 | [기획] 프로토타입 `cl.length?"t-warn":""` |
-| AC13 | R7 | Matured 자기 행이 1건 이상 | Home을 그린다 | 경고 배너 `Repayment is ready to claim in <N> market(s). It is not paid out automatically.`와 [Go to Positions] 버튼이 보인다. N은 AC11과 같다 | [기획] 프로토타입 `vLpHome` |
-| AC14 | R7 | Matured 자기 행이 0건 | Home을 그린다 | 수령 안내 배너와 [Go to Positions] 버튼이 없다 | [기획] 프로토타입 `vLpHome` |
+| AC12 | R6 | Matured 자기 행이 1건 이상 / 0건 | Home을 그린다 | 1건 이상이면 Claimable 값에 경고 색조(`styles.css`의 warn 토큰)가 적용되고, 0건이면 적용되지 않는다. `recv` 합계가 0이어도 행 수로 판정한다(Q4) | [기획] 프로토타입 `cl.length?"t-warn":""` |
+| AC13 | R7 | Claimable 합계(AC11의 `recv` 합계)가 0보다 크다 | Home을 그린다 | 경고 배너 `Repayment is ready to claim in <N> market(s). It is not paid out automatically.`가 보이고, 같은 배너 안에 작은 버튼 모양(`.btn.sm`)의 [Go to Positions]가 있다. N은 AC11과 같다 | [기획] 화면 설명 C, 1단계 화면 `<banner> BUTTON: [Go to Positions] .btn.sm`, 프로토타입 `vLpHome` |
+| AC14 | R7 | Claimable 합계가 0이다(Matured 자기 행이 없거나, 있어도 `recv` 합계가 0) | Home을 그린다 | 수령 안내 배너와 [Go to Positions] 버튼이 없다 | [기획] 화면 설명 C "받을 수 있는 금액이 있으면" |
 | AC15 | R7 | [Go to Positions]가 보인다 | 버튼을 누르거나 키보드로 실행한다 | Positions 화면(`lp_lending`)으로 이동한다 | [기획] 프로토타입 `go('lp_lending')` |
-| AC16 | R8 | `lpList`에서 `inv`가 `LPA.inv`인 항목의 `st`가 "Approved"가 아니다. 그런 항목이 없는 경우도 포함한다 | Home을 그린다 | 위험 배너 `Your institution's LP approval was revoked — new offers are off. You can still change or cancel open offers, see your positions and claim repayment.`가 보인다. `st`가 "Approved"이면 이 배너가 없다 | [기획] 프로토타입 `vLpHome` |
+| AC16 | R8 | `lpList`에서 `inv`가 `LPA.inv`인 항목의 `st`가 "Approved"가 아니거나 그런 항목이 없다 | Home을 그린다 | 승인 해제 배너(`Your institution's LP approval was revoked …`)가 없고, 화면의 나머지 요소는 `st`가 "Approved"일 때와 같다 | [기획] 화면 설명 머리 "1단계 화면에 없는 요소는 2단계다", 공통 문서 2장 |
 | AC17 | R9 | 항상 | Home을 그린다 | 제목이 "Shortcuts"인 카드에 버튼이 [Post or manage offers], [Positions and claims], [Deposit or withdraw] 순서로 있고, [Post or manage offers]만 주 버튼 모양이다. 버튼 아래 안내 문구 `Offers are posted from the Offers menu. Borrowers only take offers; approved LPs and Earn vaults only post them.`가 보인다 | [기획] 1단계 화면, 프로토타입 `vLpHome` |
 | AC18 | R9 | Shortcuts 버튼이 보인다 | 각 버튼을 누르거나 키보드로 실행한다 | [Post or manage offers]는 `lp_offers`, [Positions and claims]는 `lp_lending`, [Deposit or withdraw]는 `lp_wallet` 화면으로 이동한다 | [기획] 프로토타입 `go(...)` |
-| AC19 | R1, R2, R7, R8, R9 | 항상 | Home을 그린다 | 요소가 화면 머리 → 요약 4칸 → 승인 해제 배너(있을 때) → 수령 안내 배너(있을 때) → Shortcuts 카드 순서로 놓인다 | [기획] 프로토타입 `vLpHome` |
+| AC19 | R1, R2, R7, R9 | 항상 | Home을 그린다 | 요소가 화면 머리 → 요약 4칸 → 수령 안내 배너(있을 때) → Shortcuts 카드 순서로 놓인다 | [기획] 1단계 화면, 프로토타입 `vLpHome` |
 | AC20 | R10 | 같은 데이터 | 요약 4칸 부품을 Home에서 그릴 때와 단독으로 호출할 때를 비교한다 | 두 결과의 4칸 HTML이 같다. Home은 이 부품의 결과를 그대로 넣는다 | [기획] 이번 범위 "같은 내용으로 쓴다" |
 | AC21 | R11 | 4칸의 금액 값(값과 보조 줄의 금액) | 표시한다 | 소수점 없이 en-US 천 단위 쉼표로 표시한다. 소수가 있으면 소수 첫째 자리에서 반올림하고 .5는 0에서 먼 쪽으로 올린다(`toLocaleString` 기본 동작). 건수와 마켓 수는 정수 그대로 표시한다 | [기획] 프로토타입 `fmt(…,0)`, [코드] web/lib/format.js |
 
@@ -96,14 +100,15 @@
 | EX2 | 예시 데이터(자기 행: MKT-1209의 ORD-2101 Filled, ORD-2207 Partially Filled 500,000/200,000, ORD-2195 Cancelled, MKT-1031의 ORD-2040 Filled) | Open offers 건수 1, 보조 줄 "300,000 USDC not yet taken" | AC7, AC8 |
 | EX3 | 예시 데이터 | Positions (active) 값 "1,700,000"(1,500,000 + 200,000), 보조 줄 "USDC lent · 1,717,920 due at maturity"(1,515,820 + 202,100) | AC10 |
 | EX4 | 예시 데이터 | Claimable 값 "302,450", 보조 줄 "USDC · 1 market(s)", 경고 색조 적용 | AC11, AC12 |
-| EX5 | 예시 데이터 | 수령 안내 배너 "Repayment is ready to claim in 1 market(s). It is not paid out automatically."와 [Go to Positions]가 보이고, 승인 해제 배너는 없다(INV-L001 Approved) | AC13, AC16 |
+| EX5 | 예시 데이터 | 수령 안내 배너 "Repayment is ready to claim in 1 market(s). It is not paid out automatically."와 그 안의 [Go to Positions]가 보이고, 승인 해제 배너는 없다 | AC13, AC16 |
 | EX6 | 예시 데이터 + `lps`에서 `lp`가 "INV-L001 · Institution A"인 행을 모두 뺌 | Open offers 0 / "0 USDC not yet taken", Positions (active) "0" / "USDC lent · 0 due at maturity", Claimable "0" / "USDC · 0 market(s)", 경고 색조 없음, 수령 안내 배너 없음. USDC in wallet은 "420,000" 그대로 | AC7, AC10, AC11, AC12, AC14 |
 | EX7 | 예시 데이터 + MKT-1120에 자기 행 2건 추가(`st` "Matured", `recv` 100,000과 50,000, `order` null) | Claimable "452,450", 보조 줄 "USDC · 2 market(s)", 배너 "Repayment is ready to claim in 2 market(s). It is not paid out automatically." | AC11, AC13 |
 | EX8 | 예시 데이터 + MKT-1031에 Institution C 행 추가(`lp` "INV-L003 · Institution C", `st` "Matured", `recv` 999,999) | Claimable "302,450", "USDC · 1 market(s)" 그대로 | AC1 |
 | EX9 | 예시 데이터 + MKT-T1231에 `lp` "INV-L001" 행 추가(`order` {st "Open", tot 400,000, fill 0}, `st` null) | 앞부분만 같으므로 자기 행이 아니다. Open offers 1, "300,000 USDC not yet taken" 그대로 | AC2 |
 | EX10 | 예시 데이터 + MKT-T1231에 자기 행 추가(`order` {st "Open", tot 400,000, fill 0, exp "11-01"}, `sup` 0, `recv` 0, `st` null) | Open offers 2, "700,000 USDC not yet taken" | AC7, AC9 |
-| EX11 | 예시 데이터 + `lpList`의 INV-L001 `st`를 "Revoked"로 바꿈 / INV-L001 항목을 뺌 | 두 경우 모두 승인 해제 배너가 보이고, 수령 안내 배너보다 위에 있다 | AC16, AC19 |
+| EX11 | 예시 데이터 + `lpList`의 INV-L001 `st`를 "Revoked"로 바꿈 / INV-L001 항목을 뺌 | 두 경우 모두 승인 해제 배너가 없고, 화면은 EX1~EX5와 같다(요약 4칸 → 수령 안내 배너 → Shortcuts) | AC16, AC19 |
 | EX12 | 예시 데이터 + `lpBal` 1234.5 / 1234.4 | USDC in wallet 값 "1,235" / "1,234" | AC21 |
+| EX13 | 예시 데이터 + `st`가 "Matured"인 자기 행의 `recv`를 모두 0으로 바꿈 | Claimable 값 "0", 보조 줄 "USDC · 1 market(s)", 경고 색조 적용(Matured 행 1건 이상), 수령 안내 배너와 [Go to Positions] 없음 | AC11, AC12, AC14 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -115,7 +120,6 @@ API, DB 스키마, 이벤트, 컨트랙트 함수 변경은 없다. 예시 데�
 - 실제로 들어올 수 있는 형식 이탈
   - `lps`에 자기 행이 하나도 없음, 또는 마켓 목록이 빈 배열(EX6)
   - 자기 행의 `order`가 `null`(오퍼 없이 공급만 있는 행, AC8)
-  - `lpList`에 로그인 기관 항목이 없음(AC16)
   - 금액(`lpBal`, `sup`, `recv`, `tot`, `fill`)에 소수가 있음(AC21)
 
 ### 5.2 사용하는 데이터와 제공하는 부품
@@ -126,8 +130,9 @@ API, DB 스키마, 이벤트, 컨트랙트 함수 변경은 없다. 예시 데�
 |---|---|
 | `SAMPLE.lps` | 키(마켓 ID), 행의 `lp`, `order`(`st`, `tot`, `fill`), `sup`, `recv`, `st` |
 | `SAMPLE.lpBal` | 값 그대로 |
-| `SAMPLE.lpList` | `inv`, `st` |
-| `LPA` | `lp`, `inv`, `name`, `wallet` |
+| `LPA` | `lp`, `name`, `wallet` |
+
+`SAMPLE.lpList`와 `LPA.inv`는 승인 해제 배너(R8, 2단계로 봄)에만 쓰이므로 Q5 답 전까지 쓰지 않는다.
 
 화면 키 `lp_home`, `lp_offers`, `lp_lending`, `lp_wallet`과 그 주소, 이동 방법은 FND-001이 제공한다.
 
@@ -135,8 +140,8 @@ API, DB 스키마, 이벤트, 컨트랙트 함수 변경은 없다. 예시 데�
 
 | ID | 항목 | 내용 | 근거 |
 |---|---|---|---|
-| IF1 | 자기 행 계산 모듈 | `web/lib/lp.js`에 `myLp(data, lpa)`(자기 행 목록, 각 행에 마켓 ID `mid` 포함), `lpOpen(order)`(열린 오퍼 판정), `lpUnf(data, lpa)`(열린 오퍼 잔량 합계)를 둔다. DOM에 의존하지 않는다. `lpUnf`는 LPC-006의 출금 경고도 쓴다 | [추정] 이름과 위치. 계산 규칙은 [기획] 프로토타입 `myLp`, `lpOpen`, `lpUnf` |
-| IF2 | 요약 4칸 부품 | `web/views/lp-stats.js`의 `lpStats(data, lpa)`가 4칸 HTML 문자열을 돌려준다(R10) | [추정] 이름과 위치 |
+| IF1 | 자기 행 계산 모듈 | `web/lib/lp.js`에 `myLp(data, lpa)`(자기 행 목록, 각 행에 마켓 ID `mid` 포함), `lpOpen(order)`(열린 오퍼 판정), `lpUnf(data, lpa)`(열린 오퍼 잔량 합계)를 둔다. DOM에 의존하지 않는다. `myLp`는 FND-001의 Positions 메뉴 배지, `lpUnf`는 LPC-006의 잔액 부족 표시와 LPC-007의 출금 경고도 쓴다. 이 모듈을 LPC-001이 제공하는지, FND-001이 제공하고 LPC-001은 가져다 쓰는지는 Q6 답으로 확정한다 | [추정] 이름과 위치. 계산 규칙은 [기획] 공통 문서 8장 `myLp`, `lpOpen`, `lpUnf` |
+| IF2 | 요약 4칸 부품 | `web/views/lp-stats.js`의 `lpStats(data, lpa)`가 4칸 HTML 문자열을 돌려준다(R10). 요약 칸, 배너, 값 강조의 화면 부품과 스타일을 어느 스펙이 만드는지는 Q7 답으로 확정한다 | [추정] 이름과 위치 |
 | IF3 | Home 화면 함수 | `web/views/lp-home.js`의 `lpHome(data, lpa)`가 Home HTML 문자열을 돌려준다. FND-001의 화면 등록 방식에 `lp_home`으로 연결한다 | [추정] 이름과 위치 |
 | IF4 | 컨트롤 id | "Deposit / Withdraw" 링크 `lp-stat-wallet-link`, [Go to Positions] `lp-home-go-positions`, Shortcuts 버튼 `lp-home-sc-offers`, `lp-home-sc-positions`, `lp-home-sc-wallet` | [추정] |
 
@@ -147,7 +152,8 @@ API, DB 스키마, 이벤트, 컨트랙트 함수 변경은 없다. 예시 데�
 | 로그인 기관의 자기 행이 없다 | 건수와 금액을 0으로 표시하고 수령 안내 배너를 보이지 않는다(EX6). [기획] 프로토타입 `lpStats` |
 | 자기 행의 `order`가 `null`이다 | 열린 오퍼 계산에서 빼고, `st`에 따라 Positions (active) 또는 Claimable에는 들어간다. [기획] 프로토타입 `lpOpen` |
 | `lps`에 다른 기관 행이 있다 | 계산과 표시에서 뺀다(AC1, EX8). [기획] 화면 설명 A |
-| `lpList`에 로그인 기관 항목이 없다 | 승인 해제 배너를 보인다(AC16). [기획] 프로토타입 `(…find(…)||{}).st!=="Approved"` |
+| 로그인 기관의 승인 LP 상태가 Revoked이거나 `lpList`에 항목이 없다 | 승인 해제 배너를 그리지 않고 나머지는 같게 그린다(AC16, EX11). [기획] 화면 설명 머리 "1단계 화면에 없는 요소는 2단계다" |
+| Matured 자기 행이 있지만 `recv` 합계가 0이다 | Claimable "0"에 경고 색조는 적용하고 수령 안내 배너는 보이지 않는다(AC12, AC14, EX13). [기획] 화면 설명 C, 프로토타입 `lpStats` |
 | `LPA.name`, `LPA.wallet`에 HTML 특수 문자가 있다 | `esc()`를 거쳐 글자 그대로 보이고 HTML로 해석되지 않는다. [코드] CLAUDE.md 화면 규칙 |
 | `lp` 역할이 아닌 사용자가 `lp_home`에 들어온다 | FND-001이 정한 역할별 접근 규칙을 따른다. 이 스펙은 정하지 않는다 |
 | 이동할 화면(`lp_offers`, `lp_lending`, `lp_wallet`)이 아직 구현되지 않았다 | FND-001이 정한 미구현 화면 처리를 따른다. 버튼과 링크는 그대로 해당 화면 키로 이동한다 |
@@ -160,4 +166,10 @@ API, DB 스키마, 이벤트, 컨트랙트 함수 변경은 없다. 예시 데�
 |---|---|---|
 | Q1 | 입력 계약: Home이 받는 데이터(`lps`, `lpBal`, `lpList`, `LPA`)의 형식은 누가 보장하는가? (가) 앞단(나중의 백엔드 응답 검증, 또는 FND-001의 데이터 로딩)이 공통 문서 7장 형식을 검증하고 이 화면은 형식이 맞는 입력만 받는다. (나) 이 화면이 처리한다 — 예: 숫자로 읽을 수 없는 금액은 `—`로 표시하고 합계에서 뺀다. 어느 쪽인가? |  |
 | Q2 | Open offers 칸의 큰 값: 화면 설명 B는 "열린 오퍼 = 아직 받아가지 않은 잔량 합계"이고, 1단계 화면·프로토타입은 큰 값이 건수(`1`), 보조 줄이 잔량 합계("300,000 USDC not yet taken")다. 프로토타입대로 건수를 큰 값으로 두는가, 잔량 합계를 큰 값으로 두는가? 후자라면 보조 줄 문구도 정해 달라 |  |
-| Q3 | 부제 `<기관 이름> · approved LP · you see only …`의 "approved LP"는 프로토타입에서 고정 문구다. 기관이 Revoked여서 승인 해제 배너(AC16)가 보일 때도 부제를 그대로 두는가, 바꾸는가(바꾼다면 문구)? |  |
+| Q3 | 부제 `<기관 이름> · approved LP · you see only …`의 "approved LP"는 프로토타입에서 고정 문구다. 기관이 Revoked일 때도 부제를 그대로 두는가, 바꾸는가(바꾼다면 문구)? Q5 답이 "2단계가 맞다"이면 이 질문은 필요 없다 |  |
+| Q4 | 수령 안내 배너의 조건: 화면 설명 C는 "받을 수 있는 금액이 있으면 배너 → Positions"이고, 프로토타입 `vLpHome`은 Matured 자기 행이 1건 이상이면(`cl.length`) 배너를 보인다. 스펙은 본문 우선 규칙에 따라 "Claimable 합계 > 0"으로 썼다(R7, AC13, AC14). `recv` 0인 Matured 행만 있을 때 결과가 다르다(EX13). (1) 금액 기준이 맞는가? (2) Claimable 값의 경고 색조(AC12)는 본문이 정하지 않아 프로토타입대로 행 수 기준인데, 이것도 금액 기준으로 맞추는가? (3) 배너의 "N market(s)"는 `recv` 0인 Matured 행의 마켓도 세는가(지금 AC11은 모두 셈)? |  |
+| Q5 | 승인 해제 배너(`Your institution's LP approval was revoked — new offers are off. …`): 프로토타입 `vLpHome`에는 `AC()`, `p2`, `T2` 표시 없이 있지만, 1단계 화면에는 없다(예시 데이터의 INV-L001이 Approved라 그려지지 않았을 수 있음). 스펙은 기획 문서의 "1단계 화면에 없는 요소는 2단계다"에 따라 그리지 않는 것으로 썼다(R8, AC16). 2단계가 맞는가? 1단계라면 조건(`lpList`에서 `inv`가 `LPA.inv`인 항목의 `st`가 Approved가 아니거나 항목이 없음), 위치(요약 4칸과 수령 안내 배너 사이)를 프로토타입대로 하는가? |  |
+| Q6 | `myLp`, `lpOpen`, `lpUnf`(공통 문서 8장 "여러 화면이 함께 쓰는 계산")를 어느 스펙이 제공하는가? FND-001의 LP Console 메뉴 배지(Positions 수령 가능 마켓 수, fnd-common-shell.md `render`)도 `myLp`를 쓰고, FND-001이 LPC-001보다 먼저 구현된다. 공통 문서 3장 경계는 화면 틀, 메뉴, 화면 주소, 공통 부품, 감사 기록 함수만 FND-001에 맡겨 공통 계산의 소유는 정하지 않았다. (가) FND-001이 제공하고 LPC-001은 가져다 쓴다(IF1이 빠짐) (나) LPC-001이 제공한다(IF1 그대로, FND-001 메뉴 배지는 LPC-001 뒤로 미루거나 따로 셈) (다) 각자 정의(메뉴 배지와 Claimable의 마켓 수 규칙이 달라질 수 있음) |  |
+| Q7 | 요약 칸(`stats`, `stat`), 배너(`banner warn`, `banner bad`), 값 강조(`t-warn`)의 화면 부품과 스타일을 어느 스펙이 만드는가? FND-001의 공통 부품 목록(페이지 머리, 탭, 표, 필터 입력, 배지, 모달, 토스트, 사유 입력 모달)에 없고 `web/styles.css`에도 없다. FND-001의 사유 입력 모달도 `banner warn`을 쓴다. (가) FND-001 공통 부품 (나) LPC-001이 만들고 Offers, Positions, Wallet 화면이 같이 쓴다 |  |
+| Q8 | 소수가 있는 금액(5.1)의 합계를 부동소수로 더하는가, 정수 단위(예: 센트)로 바꿔 더하는가? 부동소수면 더하는 순서에 따라 합이 미세하게 달라지고, 합이 x.5 근처면 표시(AC21)가 1 달라질 수 있다 |  |
+| Q9 | Claimable 값의 경고 색조(AC12)는 색만으로 상태를 나타낸다. CLAUDE.md의 "색만으로 상태를 구분하지 않고 글자나 배지를 함께 쓴다"를 수령 안내 배너 문구로 충족한 것으로 보는가(그대로), 칸 안에 글자나 배지를 더하는가(1단계 화면에 없는 요소가 생김)? Q4에서 배너가 금액 기준이면 `recv` 0인 Matured 행만 있을 때는 배너 없이 색조만 남는다 |  |
