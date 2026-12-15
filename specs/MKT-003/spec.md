@@ -1,0 +1,162 @@
+# MKT-003: Markets › Register market (Modal)
+
+- 상태: 초안
+- 기획 문서: docs/planning/mkt-register-market.md (공통 문서 docs/planning/00-common.md 포함)
+- 작성일: 2026-12-15
+
+## 0. 검토 요약
+
+- 크기: 요구사항 10개, AC 27개, 예시 12행, 미결 질문 9개
+- 추정 항목: 없음
+- 기획 문서 안에서 서로 다른 곳
+  - 화면 설명 A는 "미등록 마켓 자동 감지"라고 쓰고, 1단계 화면 배너와 공통 문서 9장(마켓 등록 "자동 감지 없음")은 "There is no automatic detection"이라고 쓴다. 고르지 않고 Q1에 올렸다. 배너 문구는 Q1 답으로 확정한다.
+  - 화면 설명 B의 온체인 조건 목록에는 "오라클"이 있으나 프로토타입의 조건 표에는 오라클 행이 없다. Q2에 올렸다.
+  - 1단계 화면의 입력 칸 도움말은 "0x4e2c… fails"라고 쓰지만, 1단계 프로토타입(`ok=m&&(!AC()||…)`)에서는 0x4e2c… 마켓도 제출할 수 있다. "fails"는 2단계 자동 검증 결과다. Q3에 올렸다.
+- 범위에서 뺀 것
+  - 자동 검증 5종 표와 실패 시 제출 불가: 기획 문서가 2단계로 지정(`acT`는 class `p2`)
+  - 승인 · 반려와 승인 후 Active · Exposed ON 반영, 승인 확인 항목 표시: APR-002가 맡는다
+  - 마켓 조건 수정: 기획 문서 "이번 범위에서 빼는 것", 정책 "DAP는 마켓 조건을 정하지 않는다"
+  - [+ Register market] 버튼의 위치: Markets 탭 화면(MKT-001)이 정한다(공통 문서 3장 스펙 경계)
+  - 실제 체인 조회와 백엔드 연동: 공통 문서 7장에 따라 예시 데이터 조회로 대신한다
+
+## 1. 목적
+
+STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체인 조건을 확인하고, DAP 등록 승인 요청(`mkt_register`)을 올리게 한다.
+
+## 2. 범위
+
+### 포함
+
+- Register market 모달: 제목, 닫기, 안내 배너, Market ID 입력, [Read from chain], [Cancel], [Submit for approval]
+- 입력한 ID와 미등록 마켓의 대조 규칙, 못 찾았을 때의 표시
+- 찾은 마켓의 온체인 조건 표(읽기 전용)
+- 제출 시 승인 요청 `mkt_register` 생성, 생성 뒤 그 마켓의 상태가 Pending으로 판정됨
+
+### 제외
+
+- 자동 검증 5종 표와 그 결과에 따른 제출 제한(2단계)
+- 승인 · 반려 처리와 승인 후 반영(APR-002)
+- 마켓 조건 수정
+- [+ Register market] 버튼의 배치(MKT-001), 화면 틀 · 모달 틀 · 토스트 · 감사 기록 함수(FND-001)
+- 실제 체인 조회
+
+## 3. 요구사항
+
+| ID | 요구사항 | 근거 |
+|---|---|---|
+| R1 | Markets 탭의 [+ Register market]을 누르면 Register market 모달이 열리고, 제목 · 닫기 · 안내 배너 · Market ID 입력 칸 · [Read from chain] · [Cancel] · [Submit for approval]을 보인다 | [기획] 1단계 화면 MKT-M1, 프로토타입 `registerMarket`, `rmBody` |
+| R2 | [Read from chain]을 누르면 입력값을 앞뒤 공백을 지운 뒤 상태가 Unregistered인 마켓의 `addr`와 `AMATCH` 규칙(앞 6자, 대소문자 무시)으로 대조한다 | [기획] 프로토타입 Read from chain 처리, 공통 문서 8장 `AMATCH` |
+| R3 | 대조에 실패하면 "No unregistered market with this ID." 오류 배너를 보이고 조건 표를 보이지 않는다 | [기획] 프로토타입 `UI.rm.nf` |
+| R4 | 대조에 성공하면 입력 칸 값을 찾은 마켓의 `addr`로 바꾸고, 온체인 조건 표를 읽기 전용으로 보인다 | [기획] 화면 설명 B, 프로토타입 조건 표 |
+| R5 | 1단계에서는 마켓을 찾은 상태일 때만 [Submit for approval]이 활성화된다 | [기획] 프로토타입 `ok=m&&(!AC()||…)`, 정책 "1단계는 체인 값 읽기 + 필수 입력만" |
+| R6 | [Submit for approval]을 누르면 승인 요청 `mkt_register` 한 건을 공통 문서 6장 형식으로 만들고 모달을 닫는다 | [기획] 화면 설명 E, 프로토타입 `newReq('mkt_register',…)`, 공통 문서 8장 `newReq` |
+| R7 | 요청 생성 뒤 그 마켓의 상태는 Pending으로 판정된다(목록 표시는 MKT-001). Active · Exposed ON은 APR-002의 승인 반영 뒤에 나타난다 | [기획] 이번 범위 "마켓 상태가 목록에서 Pending", 공통 문서 8장 `mStatus` |
+| R8 | 등록은 DAP 쪽 기록이다. 제출해도 온체인 Tx 기록을 만들지 않고, 모달은 마켓 조건을 바꾸는 입력을 두지 않는다 | [기획] 정책 "등록은 DAP 쪽 기록이라 온체인 Tx 없음", "DAP는 마켓 조건을 정하지 않는다" |
+| R9 | [Cancel]이나 [✕]를 누르면 요청을 만들지 않고 모달을 닫는다 | [기획] 프로토타입 `closeM()` |
+| R10 | 1단계에서는 자동 검증 표(Auto check · Result)를 보이지 않는다 | [기획] 공통 문서 2장, 프로토타입 `acT`(class `p2`) |
+
+## 4. 수용 기준 (AC)
+
+| ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
+|---|---|---|---|---|---|
+| AC1 | R1 | Markets 탭 | [+ Register market]을 누른다 | 제목이 "Register market"인 모달이 열리고 닫기 버튼 [✕]가 있다 | [기획] 1단계 화면 `<mh>` |
+| AC2 | R1 | 모달을 막 연 상태 | 입력 칸을 확인한다 | 라벨이 "Market ID *"이고, 입력 칸 id가 `mid`, type이 text, placeholder가 "0x…"이다 | [기획] 1단계 화면 `LABEL`, `INPUT#mid` |
+| AC3 | R1 | 모달을 막 연 상태 | 입력 칸 아래 도움말을 확인한다 | 도움말 문구는 Q3 답변으로 확정한다 | [기획] 1단계 화면 `Examples:` 줄 |
+| AC4 | R1 | 모달을 막 연 상태 | 배너를 확인한다 | 안내 배너 문구는 Q1 답변으로 확정한다 | [기획] 1단계 화면 배너 |
+| AC5 | R1 | 모달을 막 연 상태 | 입력 칸 값을 확인한다 | 초기값은 Q4 답변으로 확정한다 | [기획] 1단계 화면 `value="0x9a0b…cc12"` |
+| AC6 | R1, R5 | 모달을 막 연 상태(아직 읽지 않음) | 버튼을 확인한다 | [Read from chain] · [Cancel]은 활성, [Submit for approval]은 비활성이다. 조건 표와 오류 배너는 없다 | [기획] 1단계 화면 `(disabled)` |
+| AC7 | R2 | 입력값의 앞뒤 공백을 지운 값의 앞 6자를 소문자로 바꾼 것이, 상태가 Unregistered인 마켓의 `addr` 앞 6자를 소문자로 바꾼 것과 같다 | [Read from chain]을 누른다 | 그 마켓을 찾은 것으로 본다 | [기획] 공통 문서 8장 `AMATCH` |
+| AC8 | R2 | 조건에 맞는 Unregistered 마켓이 둘 이상 | [Read from chain]을 누른다 | 마켓 목록(`markets`) 순서에서 처음 나오는 마켓을 찾은 것으로 본다 | [기획] 프로토타입 `S.markets.find` |
+| AC9 | R2, R3 | 앞 6자가 같은 마켓이 있지만 상태가 Unregistered가 아니다 | [Read from chain]을 누른다 | 찾지 못한 것으로 본다 | [기획] 프로토타입 `z.status==='Unregistered'` |
+| AC10 | R3 | 대조에 실패 | [Read from chain]을 누른다 | 오류 배너 "No unregistered market with this ID."가 보이고, 조건 표가 없고, [Submit for approval]이 비활성이다. 입력 칸에는 앞뒤 공백을 지운 입력값이 남는다 | [기획] 프로토타입 `UI.rm.nf`, `UI.rm.addr=…trim()` |
+| AC11 | R3, R5 | 마켓을 찾아 조건 표가 보이는 상태 | 대조에 실패하는 값으로 다시 [Read from chain]을 누른다 | 조건 표가 사라지고 오류 배너가 보이며 [Submit for approval]이 비활성이 된다 | [기획] 프로토타입 `UI.rm.id=x?x.id:null` |
+| AC12 | R3, R4 | 오류 배너가 보이는 상태 | 대조에 성공하는 값으로 다시 [Read from chain]을 누른다 | 오류 배너가 사라지고 조건 표가 보인다 | [기획] 프로토타입 `UI.rm.nf=!x` |
+| AC13 | R4 | 대조에 성공 | [Read from chain]을 누른다 | 입력 칸 값이 찾은 마켓의 `addr` 전체 값으로 바뀐다 | [기획] 프로토타입 `if(x)UI.rm.addr=x.addr` |
+| AC14 | R4 | 대조에 성공 | 조건 표를 확인한다 | 머리글이 "On-chain term", "Value"인 표가 보이고 행 이름이 위에서부터 "Loan token · Collateral", "LLTV · Liquidation incentive", "Maturity · At maturity", "Enter gate · Liquidator gate"이다. 오라클 행은 Q2 답변으로 확정한다 | [기획] 프로토타입 조건 표 |
+| AC15 | R4 | 대조에 성공 | 조건 표의 값을 확인한다 | "Loan token · Collateral"은 "USDC · " + `col`, "LLTV · Liquidation incentive"는 `lltv` + "% · " + `inc` + "%", "Maturity · At maturity"는 `mat` + " 00:00 UTC · unpaid debt can be liquidated in full, regardless of LTV"이다 | [기획] 프로토타입 조건 표 |
+| AC16 | R4 | 대조에 성공 | "Enter gate · Liquidator gate" 값을 확인한다 | Enter 게이트 주소는 마켓의 `eg`, 없으면 `DEF_EG`. Liquidator 게이트 주소는 `lg`, 없으면 `DEF_LG`. 각 주소와 `addr`가 같은 게이트가 `gates`에 있으면 그 `name`, 없으면 주소 + " (not registered)"를 " · "로 이어 보인다 | [기획] 공통 문서 8장 `mEG`, `mLG`, `gname` |
+| AC17 | R4, R8 | 조건 표가 보이는 상태 | 모달의 입력 컨트롤을 센다 | 입력 컨트롤은 Market ID 입력 칸 하나뿐이고, 조건 표의 값은 편집할 수 없다 | [기획] 화면 설명 B "읽기 전용", 정책 "DAP는 마켓 조건을 정하지 않는다" |
+| AC18 | R5 | 대조에 성공(마켓의 게이트 등록 여부, 담보 상태, 오라클 상태, LTV 단계와 무관) | [Submit for approval]을 확인한다 | 활성이다 | [기획] 프로토타입 `ok=m&&(!AC()||…)`의 1단계 분기 |
+| AC19 | R6 | 마켓을 찾은 상태, 현재 역할 키 r, 채번 값 `seq.req` = n | [Submit for approval]을 누른다 | 요청 목록 맨 앞에 요청 한 건이 생긴다. `id` = "REQ-L-" + n을 4자리로 0 채운 값, `type` = "mkt_register", `target` = 마켓 `id`, `summary` = `col` + " · " + `mat` + " · LLTV " + `lltv` + "%", `payload` = { `id`: 마켓 `id` }, `by` = r, `status` = "In Review". `seq.req`는 n+1이 된다 | [기획] 프로토타입 `newReq(…)` 호출, 공통 문서 8장 `newReq`, `mname` |
+| AC20 | R6 | AC19의 요청 생성 | 감사 기록을 확인한다 | 감사 기록 맨 앞에 `action` = "Request created · Market registration", `target` = 마켓 `id`, `reason` = 요청의 `summary`, `who`와 `role` = 현재 역할의 `ROLES` 이름과 라벨인 기록이 한 건 생긴다 | [기획] 공통 문서 8장 `newReq`, `audit` |
+| AC21 | R6 | AC19의 요청 생성 | 화면을 확인한다 | 토스트 "<요청 id> created — waiting in Approvals › Lending"이 보이고 모달이 닫힌다 | [기획] 공통 문서 8장 `newReq`, 프로토타입 `closeM()` |
+| AC22 | R7 | AC19의 요청 생성 뒤 | 그 마켓의 상태를 `mStatus` 규칙으로 판정한다 | "Pending"이다. 마켓 데이터의 `status`는 "Unregistered", `exposed`는 false로 그대로다 | [기획] 공통 문서 8장 `mStatus`, 이번 범위 "승인 처리 … 제외" |
+| AC23 | R7 | 그 마켓의 `mkt_register` 요청이 In Review가 아니게 됨(예: 반려), 마켓 `status`는 Unregistered | 상태를 판정한다 | "Unregistered"이다 | [기획] 공통 문서 8장 `mStatus` |
+| AC24 | R8 | AC19의 요청 생성 | 온체인 Tx 기록(`txs`)을 확인한다 | 건수가 제출 전과 같다 | [기획] 정책 "온체인 Tx 없음" |
+| AC25 | R9 | 모달이 열린 상태(마켓을 찾았든 아니든) | [Cancel] 또는 [✕]를 누른다 | 모달이 닫히고 요청 목록, 감사 기록, `seq.req`, 마켓 데이터가 바뀌지 않는다 | [기획] 프로토타입 `closeM()` |
+| AC26 | R1, R9 | 이전에 모달에서 마켓을 읽었다가 닫음 | 모달을 다시 연다 | 읽은 결과, 조건 표, 오류 배너가 남아 있지 않고 AC6 상태로 열린다 | [기획] 프로토타입 `registerMarket`의 `UI.rm={…,id:null}` |
+| AC27 | R10 | 대조에 성공 | 모달을 확인한다 | "Auto check" 머리글의 표와 Pass · Fail 배지가 없다 | [기획] 공통 문서 2장, 프로토타입 `acT` |
+
+### 4.1 예시
+
+예시 데이터 `web/data/sample.js`의 초기값, 현재 역할 `ops` 기준이다.
+
+| ID | 입력 | 기대 결과 | 관련 AC |
+|---|---|---|---|
+| EX1 | "0x9a0b…cc12" 입력 후 [Read from chain] | MKT-0909를 찾는다. 입력 칸 "0x9a0b…cc12". 조건 표 값: "USDC · ACRED", "55% · 4.2%", "2027-09-09 00:00 UTC · unpaid debt can be liquidated in full, regardless of LTV", "DAP Enter Gate 01 · DAP Liquidator Gate 01". [Submit for approval] 활성 | AC7, AC13, AC15, AC16, AC18 |
+| EX2 | "0x4e2c…71b0" 입력 후 [Read from chain] | MKT-0612를 찾는다. 조건 표 값: "USDC · ACRED", "50% · 4.2%", "2027-06-12 00:00 UTC · unpaid debt can be liquidated in full, regardless of LTV", "0x4f4f…0a0a (not registered) · DAP Liquidator Gate 01". [Submit for approval] 활성 | AC15, AC16, AC18 |
+| EX3 | "  0X9A0B" 입력 후 [Read from chain] | MKT-0909를 찾고 입력 칸이 "0x9a0b…cc12"로 바뀐다 | AC7, AC13 |
+| EX4 | "0x9a0bffff" 입력 후 [Read from chain] | 앞 6자 "0x9a0b"가 같으므로 MKT-0909를 찾는다 | AC7 |
+| EX5 | "0x2b7a…41c9"(MKT-1031, Active) 입력 후 [Read from chain] | 오류 배너 "No unregistered market with this ID.", 조건 표 없음, [Submit for approval] 비활성 | AC9, AC10 |
+| EX6 | 빈 입력 후 [Read from chain] | 오류 배너, 조건 표 없음, [Submit for approval] 비활성, 입력 칸 "" | AC10 |
+| EX7 | "0x9a0" 입력 후 [Read from chain] | 앞 6자가 "0x9a0"으로 "0x9a0b"와 다르므로 오류 배너, [Submit for approval] 비활성 | AC7, AC10 |
+| EX8 | EX1 뒤 "0x1111" 입력 후 [Read from chain] | 조건 표가 사라지고 오류 배너, [Submit for approval] 비활성, 입력 칸 "0x1111" | AC11 |
+| EX9 | EX1 뒤 [Submit for approval] | 요청 { `id`: "REQ-L-0013", `type`: "mkt_register", `target`: "MKT-0909", `summary`: "ACRED · 2027-09-09 · LLTV 55%", `payload`: { `id`: "MKT-0909" }, `by`: "ops", `status`: "In Review" }가 요청 목록 첫 행. `seq.req` = 14. 토스트 "REQ-L-0013 created — waiting in Approvals › Lending". 모달 닫힘. 요청 목록 2건 | AC19, AC21 |
+| EX10 | EX9 뒤 감사 기록과 마켓 상태 | 감사 기록 1건: `who` "Ops Lee", `role` "Ops · requester", `action` "Request created · Market registration", `target` "MKT-0909", `reason` "ACRED · 2027-09-09 · LLTV 55%". MKT-0909 상태 "Pending", MKT-0612 상태 "Unregistered". `txs` 5건 그대로 | AC20, AC22, AC24 |
+| EX11 | EX2 뒤 [Submit for approval] | 요청 `id` "REQ-L-0013", `target` "MKT-0612", `summary` "ACRED · 2027-06-12 · LLTV 50%", `payload` { `id`: "MKT-0612" } | AC19 |
+| EX12 | EX1 뒤 [Cancel] | 요청 목록 1건(REQ-L-0012) 그대로, 감사 기록 0건, `seq.req` 13, MKT-0909 상태 "Unregistered" | AC25 |
+
+## 5. 인터페이스·데이터 변경
+
+- 새 API, DB 필드, 이벤트는 없다. 체인 읽기는 예시 데이터 `markets`, `gates` 조회로 대신한다(공통 문서 7장).
+- 만드는 승인 요청(공통 문서 6장 형식)
+
+| 필드 | 값 |
+|---|---|
+| `type` | "mkt_register" |
+| `target` | 마켓 `id` |
+| `summary` | `col` + " · " + `mat` + " · LLTV " + `lltv` + "%" |
+| `payload` | { `id`: 마켓 `id` } |
+| `by` | 현재 역할 키 |
+| `status` | "In Review" |
+
+- `id`, `at`, 감사 기록, 토스트는 공통 문서 8장 `newReq`를 따른다. 요청 목록 화면(APR-001)과 승인 반영(APR-002)은 `payload.id`로 마켓을 찾는다.
+- 대출 토큰과 만기 처리 규칙을 데이터 필드로 둘지는 Q9 답변으로 확정한다.
+
+### 5.1 입력 계약
+
+- 보장하는 곳: 이 기능이 처리한다. Market ID 입력은 어떤 문자열이든 받아 앞뒤 공백을 지운 뒤 AC7 규칙으로 대조하고, 맞는 Unregistered 마켓이 없으면 예외 없이 AC10 표시를 한다. 예시 데이터(`markets`, `gates`, `requests`, `seq`)는 공통 문서 7장 형식을 따른다고 본다.
+- 실제로 들어올 수 있는 형식 이탈
+  - 빈 입력, 공백만 있는 입력, 6자보다 짧은 입력: 찾지 못한 것으로 처리한다(EX6, EX7)
+  - 마켓에 `eg`나 `lg`가 없음: 기본 게이트 주소를 쓴다(AC16)
+  - 게이트 주소가 `gates`에 없음: 주소 + " (not registered)"로 보인다(AC16, EX2)
+
+## 6. 엣지 케이스·오류 처리
+
+| 상황 | 기대 동작 |
+|---|---|
+| 입력이 대소문자나 앞뒤 공백만 다름 | 같은 마켓을 찾는다(AC7, EX3) |
+| 입력 ID가 Active 마켓의 것 | 찾지 못한 것으로 처리한다(AC9, EX5) |
+| 앞 6자가 같은 Unregistered 마켓이 여럿 | 목록 순서의 첫 마켓을 쓴다(AC8). 앞 6자 대조 규칙을 실제 제품에 그대로 쓸지는 Q8 |
+| 마켓의 Enter 게이트가 등록되지 않은 주소 | 1단계에서는 주소 + " (not registered)"를 보이고 제출을 막지 않는다(AC16, AC18). 승인자가 승인 확인 항목으로 확인한다 |
+| 찾은 뒤 입력 칸만 고치고 다시 읽지 않고 제출 | Q7 답변으로 확정한다 |
+| 이미 In Review인 `mkt_register` 요청이 있는 마켓(Pending)을 다시 제출, 또는 두 사용자가 같은 마켓을 동시에 제출 | Q6 답변으로 확정한다 |
+| 이전 등록 요청이 In Review가 아니게 된 Unregistered 마켓 | 다시 찾고 다시 제출할 수 있다(AC23, AC7) |
+| 모달을 열거나 제출할 권한이 없는 역할 | Q5 답변으로 확정한다 |
+| 체인 조회 실패 | 이 레포에서는 체인 읽기가 예시 데이터 조회라 외부 호출 실패가 없다(공통 문서 7장). 실제 체인 연동은 범위 밖이다 |
+| 읽기 전 [Submit for approval] | 비활성이라 요청이 생기지 않는다(AC6) |
+| 모달을 닫음 | 요청과 데이터가 바뀌지 않고, 다시 열면 초기 상태다(AC25, AC26) |
+
+## 7. 미결 질문
+
+| 번호 | 질문 | 답변 |
+|---|---|---|
+| Q1 | 화면 설명 A는 "미등록 마켓 자동 감지 · 선택 목록 없음", 1단계 화면 배너는 "Markets are created on-chain by the Market Risk Manager (STK). Enter the Market ID they sent. There is no automatic detection."이다(공통 문서 9장은 "자동 감지 없음"). 동작(입력 ID를 미등록 마켓과 대조)은 같지만 표현이 반대다. 배너 문구를 1단계 화면 그대로 쓰는가? |  |
+| Q2 | 화면 설명 B의 온체인 조건에는 "오라클"이 있으나 프로토타입 조건 표에는 오라클 행이 없다. 오라클 행을 넣는가? 넣는다면 행 이름과 값(예: 담보의 `collat.oracle` "Chainlink NAV")은 무엇인가? |  |
+| Q3 | 입력 칸 도움말 "Examples: 0x9a0b… passes · 0x4e2c… fails (not the DAP gate, Alert 2 52% ≥ LLTV 50%)"는 2단계 자동 검증 결과를 설명한다. 1단계에서는 0x4e2c…도 제출할 수 있다. 1단계에서 이 도움말을 그대로 보이는가, 바꾸는가(바꾼다면 문구), 없애는가? |  |
+| Q4 | 1단계 화면은 모달을 열 때 입력 칸에 "0x9a0b…cc12"가 미리 들어 있다(시뮬레이터 편의로 보임). 제품에서 초기값을 이 예시 ID로 두는가, 빈 칸으로 두는가? |  |
+| Q5 | 모달(및 [+ Register market])을 쓸 수 있는 역할은? 기획서 화면 MKT-M1의 역할은 `ops`다. `appr`, `co`가 열거나 제출할 수 있는가? 못 한다면 버튼을 숨기는가, 비활성으로 두는가? |  |
+| Q6 | 같은 마켓에 이미 In Review인 `mkt_register` 요청이 있을 때(상태 Pending) 다시 찾고 제출할 수 있는가? (현재 프로토타입: Unregistered이면 찾을 수 있고 요청이 하나 더 생긴다.) 막는다면 어떤 표시를 하는가? 동시 제출도 같은 규칙인가? |  |
+| Q7 | 마켓을 찾은 뒤 입력 칸 값만 고치고 [Read from chain]을 다시 누르지 않으면, 프로토타입은 이전에 찾은 마켓으로 제출된다. 입력을 고치면 읽은 결과를 지우고 제출을 비활성으로 하는가? |  |
+| Q8 | 대조 규칙 `AMATCH`는 앞 6자("0x" + 4자)만 비교해 "0x9a0bffff"도 MKT-0909와 맞는다. 줄인 표기의 예시 데이터에 맞춘 시뮬레이터 규칙으로 보인다. 이 스펙에서 앞 6자 비교를 그대로 구현하는가, 전체 ID 일치로 하는가? |  |
+| Q9 | 조건 표의 대출 토큰 "USDC"와 만기 처리 규칙 "unpaid debt can be liquidated in full, regardless of LTV"는 예시 데이터에 필드가 없어 프로토타입이 고정 문구로 쓴다. 레포 규칙("화면 코드에 데이터 값을 직접 적지 않는다")에 따라 `markets`에 필드를 추가하는가(필드 이름과 값), 고정 문구로 두는가? |  |
