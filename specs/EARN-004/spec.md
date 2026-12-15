@@ -6,20 +6,21 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 13개, AC 35개, 예시 15행, 미결 질문 12개
-- 추정 항목: R5의 Vault gate 결정 규칙(AC17), AC24의 검색 입력 칸 id(`dq`). AC17은 Q8로 확인을 요청했다.
+- 크기: 요구사항 13개, AC 40개, 예시 17행, 미결 질문 20개
+- 추정 항목: AC24의 검색 입력 칸 id(`dq`). Vault gate 결정 규칙(AC17)은 공통 문서 8장 `vVG`, `gname` 정의로 근거를 `[기획]`으로 바꿨다.
+- 답변 전에는 판정할 수 없는 AC: AC7(거짓일 때 글자, Q2), AC28(Q13), AC31(Q4), AC35(Q3)
 - 기획 문서 안에서 서로 다른 곳
   - 신규 예치 재개 버튼 글자: 화면 설명은 "[Reopen]", 프로토타입은 "Reopen new deposits". 고르지 않고 Q2로 올렸다.
   - Overview 요약 카드: 화면 설명은 "목록 항목 · 볼트 게이트 · 마켓별 배분 비중 · 수익률 시계열", 1단계 화면은 TVL · Available liquidity · APY · Depositors · Vault gate만 있다. 수익률 시계열은 1단계 화면에 없어 2단계로 보고 뺐다. "목록 항목"이 EARN-001 목록의 어떤 열을 뜻하는지는 Q11로 올렸다.
   - Depositors 요약의 Depositors 값은 볼트의 `dapN`(142), 표 제목의 건수와 On hold는 예치자 목록(3행)에서 센다. 같은 화면에서 두 출처가 다르다. Q7로 올렸다.
-  - Depositors 표의 행 클릭: 화면 설명 D는 Investor Detail 이동, 기획 문서 범위는 "Investor 상세 화면 이동"을 제외한다. 범위 쪽을 따랐다(기획 문서가 명시적으로 제외).
+  - Depositors 표의 행 클릭: 화면 설명 D는 Investor Detail 이동, 기획 문서 범위는 "Investor 상세 화면 이동"을 제외하고 프로토타입 행에는 클릭 동작이 없다. 기획 문서는 차이를 미결 질문에 올리라고 하므로 고르지 않고 Q13으로 올렸다(AC28).
 - 범위에서 뺀 것
   - History 탭: 2단계(공통 문서 2장, 기획 문서 범위).
   - Overview의 수익률 시계열: 1단계 화면에 없다(2단계).
-  - Exposed, New deposits 버튼의 조작(사유 입력, 즉시 반영, 승인 요청): EARN-002가 맡는다. 이 스펙은 버튼의 표시, 잠금, 연결만 정한다.
-  - Investor Detail 이동: 기획 문서 범위에서 제외.
+  - Exposed, New deposits 버튼을 눌렀을 때의 조작(사유 입력, 즉시 반영, 승인 요청)과 그 뒤 화면 갱신: EARN-002가 맡는다(공통 문서 3장 표에서 EARN-002의 선행 스펙에 EARN-004가 있다). 이 스펙은 버튼의 표시와 자리(잠금 포함)만 정한다(AC5~AC9).
+  - Investor Detail 이동: 기획 문서 범위에서 제외. 행 클릭 동작은 Q13.
   - 예치자 통지 상태 · 재발송: 공통 알림 모듈 소관(화면 설명 "정책 · 확인 필요"). 예시 데이터의 `depositors[].notice`는 화면에 쓰지 않는다.
-  - 승인 · 반려와 승인 후 반영: APR-002가 맡는다.
+  - 승인 · 반려와 승인 후 반영: APR-002가 맡는다. 이 스펙은 반영 뒤의 표시를 볼트 값과 요청 상태라는 데이터 조건으로만 정한다(AC34).
 
 ## 1. 목적
 
@@ -41,8 +42,8 @@
 
 - History 탭(2단계)
 - Overview 수익률 시계열(2단계)
-- Exposed, New deposits 조작 내용(EARN-002)
-- Investor Detail 이동
+- Exposed, New deposits 버튼을 눌렀을 때의 조작과 그 뒤 화면 갱신(EARN-002)
+- Investor Detail 이동(행 클릭 동작은 Q13)
 - 예치자 통지 상태 · 재발송(공통 알림 모듈)
 - 승인 · 반려 · 승인 후 반영(APR-002)
 - 화면 틀, 메뉴, 화면 주소, 공통 부품(카드, 표, 배지, 모달, 토스트), 요청 생성 함수, 감사 기록 함수(FND-001이 제공한다)
@@ -52,7 +53,7 @@
 | ID | 요구사항 | 근거 |
 |---|---|---|
 | R1 | 머리에 뒤로 가기 버튼, 볼트 이름, 상태 배지, Exposed 배지, ID · Curator · 주소 · Min deposit 줄을 보인다 | [기획] 이번 범위 "머리", 프로토타입 `vVault` `ph(...)` |
-| R2 | 머리에 Export CSV, Edit, Exposed, New deposits 버튼을 보이고, Exposed · New deposits 버튼의 글자는 볼트 상태에 따라 바뀐다. 두 버튼을 누르면 EARN-002의 조작이 시작된다 | [기획] 화면 설명 A, 이번 범위 "이 스펙은 버튼의 표시만 정한다", 프로토타입 `acts` |
+| R2 | 머리에 Export CSV, Edit, Exposed, New deposits 버튼을 보이고, Exposed · New deposits 버튼의 글자는 볼트 상태에 따라 바뀐다. 이 스펙은 두 버튼의 표시와 자리만 정하고, 눌렀을 때의 조작과 그 뒤 화면 갱신은 EARN-002가 정한다 | [기획] 화면 설명 A, 이번 범위 "이 스펙은 버튼의 표시만 정한다", 프로토타입 `acts`, 공통 문서 3장 "스펙 사이의 경계" |
 | R3 | 볼트를 대상으로 하는 승인 대기 요청이 있으면 배너를 보이고 Edit, Exposed, New deposits 버튼을 잠근다 | [기획] 프로토타입 `pendingFor`, 공통 문서 5장 "승인 대기 중인 요청이 있으면 그 대상의 토글은 잠긴다" |
 | R4 | 탭은 Overview, Depositors 두 개이고 처음에는 Overview를 보인다 | [기획] 1단계 화면, 프로토타입 `tab` 결정과 `UI.phase==="p1"` 분기 |
 | R5 | Overview 요약 카드에 TVL, Available liquidity(금액과 비율), APY, Depositors, Vault gate를 보인다 | [기획] 1단계 화면 EARN-02:Overview, 프로토타입 Overview `kv` |
@@ -62,8 +63,8 @@
 | R9 | Depositors 표에 걸러진 예치자를 8개 열로 보이고 제목에 건수를 보인다 | [기획] 1단계 화면 EARN-02 표, 프로토타입 Depositors `table` |
 | R10 | Edit 버튼으로 Edit vault 모달을 열어 Display Name과 Min Deposit을 입력받는다 | [기획] 화면 설명 A "[Edit] Display Name · Min Deposit 변경 요청", 프로토타입 `editVault` |
 | R11 | 모달에서 제출하면 `vault_change` 승인 요청을 만든다 | [기획] 화면 설명 A "변경 요청 → 승인", 프로토타입 `newReq('vault_change',...)`, 공통 문서 6장 |
-| R12 | APR-002의 승인 반영 뒤 이 화면의 볼트 이름과 Min deposit은 승인된 값으로 보인다 | [기획] 화면 설명 A "변경 요청 → 승인", 공통 문서 3장 "스펙 사이의 경계" |
-| R13 | Export CSV 버튼을 누르면 CSV 파일을 내려받는다. 내용은 Q3 답변으로 확정한다 | [기획] 이번 범위 "[Export CSV]", 1단계 화면 `BUTTON: [Export CSV]` |
+| R12 | 이 화면은 볼트의 현재 `name`, `min`과 `requests`의 상태로 그린다. APR-002의 승인 반영 뒤에는 볼트 값이 바뀌고 요청이 "In Review"가 아니게 되므로, 바뀐 이름과 Min deposit을 보이고 배너와 잠금이 없다 | [기획] 화면 설명 A "변경 요청 → 승인", 공통 문서 3장 "스펙 사이의 경계", 프로토타입 `ph(v.name,...)`, `pendingFor` |
+| R13 | 머리에 Export CSV 버튼을 보인다. 눌렀을 때의 동작(파일 생성 여부와 내용)은 Q3 답변으로 확정한다 | [기획] 이번 범위 "[Export CSV]", 1단계 화면 `BUTTON: [Export CSV]`, 프로토타입 `toast('CSV exported')` |
 
 ## 4. 수용 기준 (AC)
 
@@ -76,16 +77,16 @@
 | AC5 | R2 | 아무 볼트 | 화면을 연다 | 머리 버튼은 Export CSV, Edit, Exposed 버튼, New deposits 버튼 순서로 보인다 | [기획] 1단계 화면 머리, 프로토타입 `acts` |
 | AC6 | R2 | 아무 볼트 | 화면을 연다 | Exposed 버튼 글자는 `exposed`가 참이면 "Exposed OFF", 거짓이면 "Exposed ON"이다 | [기획] 프로토타입 `v.exposed?"Exposed OFF":"Exposed ON"` |
 | AC7 | R2 | 아무 볼트 | 화면을 연다 | New deposits 버튼 글자는 `newDep`이 참이면 "Close to new deposits"다. 거짓일 때의 글자는 Q2 답변으로 확정한다 | [기획] 화면 설명 A, 프로토타입 `v.newDep?...` |
-| AC8 | R2 | 잠금이 아닐 때 | Exposed 버튼 또는 New deposits 버튼을 누른다 | 해당 볼트를 대상으로 EARN-002가 정한 조작(사유 입력 모달 또는 승인 요청)이 시작된다. 조작 내용은 EARN-002가 정한다 | [기획] 이번 범위 "이 스펙은 버튼의 표시만 정한다", 공통 문서 3장 "스펙 사이의 경계" |
-| AC9 | R3 | `requests`에 `status`가 "In Review"이고 `target`이 이 볼트 `id`인 요청이 있다 | 화면을 연다 | Edit, Exposed, New deposits 버튼은 비활성이고 눌러도 아무 일이 없다. Export CSV 버튼은 활성이다 | [기획] 프로토타입 `${pd?"disabled":""}` |
-| AC10 | R3 | AC9의 요청이 있다 | 화면을 연다 | 머리와 탭 사이에 warn 배너 "Pending {요청 id} · {요청 summary} — edits locked until it is resolved"를 보인다. 그런 요청이 없으면 배너가 없다 | [기획] 프로토타입 `banner warn` |
+| AC8 | R2 | AC9의 요청이 없다 | 화면을 연다 | Exposed 버튼과 New deposits 버튼이 AC5의 자리에 활성으로 보인다. 두 버튼을 눌렀을 때의 조작과 그 뒤 화면 갱신은 EARN-002가 정하며 이 스펙의 판정 대상이 아니다 | [기획] 이번 범위 "이 스펙은 버튼의 표시만 정한다", 공통 문서 3장 "스펙 사이의 경계" |
+| AC9 | R3 | `requests`에 `status`가 "In Review"이고 `target`이 이 볼트 `id`인 요청이 있다 | 화면을 연다 | Edit, Exposed, New deposits 버튼은 비활성이고 눌러도 아무 일이 없다. Export CSV 버튼은 활성이다. 비활성을 나타내는 방식(속성, 키보드 포커스)은 Q14 답변으로 확정한다 | [기획] 프로토타입 `${pd?"disabled":""}`, 공통 문서 8장 `pendingFor` |
+| AC10 | R3 | AC9의 요청이 있다 | 화면을 연다 | 머리와 탭 사이에 warn 배너 "Pending {요청 id} · {요청 summary} — edits locked until it is resolved"를 보인다. AC9의 조건에 맞는 요청이 여러 건이면 `requests` 목록에서 가장 앞에 있는 요청을 보인다(공통 요청 생성은 새 요청을 목록 맨 앞에 넣는다). 그런 요청이 없으면 배너가 없다 | [기획] 프로토타입 `banner warn`, 공통 문서 8장 `pendingFor`(`find`), `newReq`(`unshift`) |
 | AC11 | R3 | `requests`에 이 볼트가 아닌 대상의 요청, 또는 이 볼트 대상이지만 "In Review"가 아닌 요청만 있다 | 화면을 연다 | 배너가 없고 버튼 4개가 모두 활성이다 | [기획] 프로토타입 `pendingFor` 조건 |
 | AC12 | R4 | 아무 볼트 | 화면을 연다 | 탭은 Overview, Depositors 두 개만 보인다. History 탭은 보이지 않는다 | [기획] 1단계 화면 `<tabs>`, 공통 문서 2장 |
 | AC13 | R4 | Vault List에서 볼트로 들어온다 | 화면을 연다 | Overview 탭이 선택된 상태로 Overview 내용을 보인다. 다른 탭을 누르면 그 탭이 선택 표시되고 그 내용으로 바뀐다 | [기획] 프로토타입 `UI.route.tab||"Overview"`, `vTab` |
 | AC14 | R4 | 화면 주소가 History 탭을 가리킨다 | 화면을 연다 | Overview 탭을 선택한 상태로 보인다 | [기획] 프로토타입 `if(UI.phase==="p1"&&tab==="History")tab="Overview"` |
 | AC15 | R5 | Overview 탭 | 화면을 연다 | 요약 카드는 TVL, Available liquidity, APY, Depositors, Vault gate 순서다. TVL은 `USDC {tvl 소수 1자리}M`, Available liquidity는 `USDC {avail 소수 2자리}M · {avail ÷ tvl × 100 소수 1자리}%`, APY는 `{apy 소수 2자리}%`, Depositors는 `dapN` 값이다 | [기획] 프로토타입 Overview `kv` |
 | AC16 | R5 | `tvl`이 0이다 | Overview 탭을 연다 | Available liquidity의 비율은 "0%"다 | [기획] 프로토타입 `v.tvl?...:0` |
-| AC17 | R5 | Overview 탭 | 화면을 연다 | Vault gate 값은 볼트의 게이트 주소(볼트에 `vg`가 있으면 그 값, 없으면 `DEF_VG`)와 `addr`이 같은 `gates` 항목의 `name`이다 | [추정] 프로토타입 `gname(vVG(v))`의 정의가 기획 문서에 없다. Q8 |
+| AC17 | R5 | Overview 탭 | 화면을 연다 | 볼트의 게이트 주소는 볼트에 `vg` 필드가 없으면 `DEF_VG`, 있으면 `vg` 값이다. Vault gate 값은 그 주소와 `addr`이 같은 `gates` 항목 중 목록에서 첫 항목의 `name`이고, 그런 항목이 없으면 `{주소} (not registered)`다. `vg`가 null일 때는 Q8 답변으로 확정한다 | [기획] 프로토타입 `gname(vVG(v))`, 공통 문서 8장 `vVG`, `gateOf`, `gname` |
 | AC18 | R6 | Overview 탭 | 화면을 연다 | Allocation by market 표의 열은 Market, Share, Supply cap이다. `alloc`의 항목마다 데이터 순서대로 한 행이며, Market은 항목의 이름, Share는 `{비중}%`, Supply cap은 항목의 공급 한도 문자열 그대로다 | [기획] 프로토타입 `table(["Market","Share","Supply cap"],...)` |
 | AC19 | R6 | Overview 탭 | 화면을 연다 | 비중이 50 이상인 행은 Share 값 뒤에 "Concentration" 배지(warn 색조)를 붙이고, 50 미만인 행은 붙이지 않는다 | [기획] 프로토타입 `a[1]>=50?" "+B("Concentration","warn"):""` |
 | AC20 | R7 | Depositors 탭 | 화면을 연다 | 요약 2칸은 Depositors(볼트의 `dapN`)와 On hold(이 볼트 예치자 중 `hold`가 참인 수)이다. 두 값은 필터와 관계없다 | [기획] 프로토타입 `stats` |
@@ -96,14 +97,19 @@
 | AC25 | R9 | Depositors 탭 | 화면을 연다 | 표 카드의 제목은 `Depositors · {필터를 통과한 예치자 수}`다 | [기획] 프로토타입 `Depositors · ${list.length}` |
 | AC26 | R9 | Depositors 탭 | 화면을 연다 | 표의 열은 Investor, Hold, Shares, Principal, Current value, Accrued yield, Since, Last activity 순서다. 행은 데이터 순서다 | [기획] 1단계 화면 표, 프로토타입 `table([...])` |
 | AC27 | R9 | Depositors 탭의 한 행 | 화면을 연다 | Investor는 `{inv} · {name}`, Hold는 `hold`가 참이면 "Hold" 배지(bad 색조) 아니면 "—", Shares는 `shares` 그대로, Principal은 `prin` 소수 2자리, Current value는 `cur` 소수 2자리, Accrued yield는 `+{cur − prin 소수 2자리}`, Since는 `since`, Last activity는 `act` 그대로다 | [기획] 프로토타입 Depositors 행 |
-| AC28 | R9 | Depositors 탭 | 행을 누른다 | 다른 화면으로 이동하지 않는다 | [기획] 이번 범위 "Investor 상세 화면 이동" 제외 |
+| AC28 | R9 | Depositors 탭 | 행을 누른다 | Q13 답변으로 확정한다 | [기획] 화면 설명 D "Investor Detail로 이동", 이번 범위 "Investor 상세 화면 이동" 제외, Q13 |
 | AC29 | R10 | 잠금이 아닐 때 | Edit 버튼을 누른다 | 제목 "Edit vault" 모달이 열린다. Display Name 칸(id `en`)에는 현재 `name`, Min Deposit (USDC) 칸(id `em`, 숫자 입력)에는 현재 `min`이 미리 채워져 있고, 두 칸 모두 필수 표시가 있다. Min Deposit 칸에 "New value applies to new deposits after approval" 안내가 붙는다 | [기획] 프로토타입 `editVault` |
 | AC30 | R10 | Edit vault 모달이 열려 있다 | Cancel 또는 ✕를 누른다 | 모달이 닫히고 요청이 만들어지지 않는다 | [기획] 프로토타입 `closeM()` |
 | AC31 | R10 | Edit vault 모달 | 입력값이 Q4가 정할 검증을 통과하지 못한다 | Q4 답변으로 확정한다 | [기획] 프로토타입에 검증 없음, Q4 |
 | AC32 | R11 | Edit vault 모달에 이름 N, 최소 예치 M을 입력했다 | Submit for approval을 누른다 | 공통 요청 생성 규칙(공통 문서 6장 · 8장 `newReq`)으로 요청 한 건이 만들어진다. `type`은 `vault_change`, `target`은 볼트 `id`, `summary`는 `{현재 name} · name {N} · min {M 입력 문자열}`, `payload`는 `{id: 볼트 id, name: N, min: M을 숫자로 바꾼 값}`, `by`는 현재 역할 키, `status`는 "In Review"다. 모달은 닫힌다 | [기획] 프로토타입 `newReq('vault_change',...)`, 공통 문서 6장 |
 | AC33 | R11 | AC32로 요청을 만들었다 | 화면을 본다 | 다시 그린 화면에 AC10의 배너가 새 요청으로 보이고 AC9의 잠금이 걸린다 | [기획] 프로토타입 `pendingFor`, `newReq`의 `status:"In Review"` |
-| AC34 | R12 | `vault_change` 요청이 APR-002에서 승인되어 반영되었다 | 화면을 연다 | H1은 payload의 `name`, Min deposit은 payload의 `min`으로 보이고 배너와 잠금이 풀린다 | [기획] 화면 설명 A "변경 요청 → 승인", 공통 문서 3장 |
+| AC34 | R12 | 볼트의 `name`, `min`이 이 볼트 대상 `vault_change` 요청 payload의 `name`, `min`과 같고, 그 요청의 `status`가 "Approved"이며, `requests`에 이 볼트 대상 "In Review" 요청이 없다 | 화면을 연다 | H1은 볼트 `name`, Min deposit은 볼트 `min`(AC4 형식)으로 보인다. 배너가 없고 버튼 4개가 모두 활성이다 | [기획] 화면 설명 A "변경 요청 → 승인", 공통 문서 3장 "스펙 사이의 경계", 프로토타입 `ph(v.name,...)`, `pendingFor` |
 | AC35 | R13 | 아무 볼트 | Export CSV 버튼을 누른다 | Q3 답변으로 확정한다 | [기획] 1단계 화면, Q3 |
+| AC36 | R8 | Depositors 탭 | 화면을 연다 | 검색 칸의 이름은 "Investor ID / Name", placeholder는 "Search investor", 처음 값은 빈 문자열이다. Hold 선택 상자의 이름은 "Hold"다 | [기획] 1단계 화면 EARN-02 `LABEL`, `INPUT ... placeholder="Search investor"`, 프로토타입 `fld(...)` |
+| AC37 | R9 | Depositors 탭의 한 행 | 화면을 연다 | Investor 칸은 굵게 강조하고, Accrued yield 칸은 ok 색조 글자로 보인다. Accrued yield가 음수일 때의 색은 Q5 답변으로 확정한다 | [기획] 프로토타입 Depositors 행 `<td class="b">`, `<td class="t-ok">` |
+| AC38 | R4 | 화면 주소에 탭 값이 없다 | 화면을 연다 | Overview 탭을 선택한 상태로 보인다. 탭 값이 Overview, Depositors, History가 아닌 값일 때는 Q15 답변으로 확정한다 | [기획] 프로토타입 `UI.route.tab||"Overview"` |
+| AC39 | R11 | Edit vault 모달 | Submit for approval을 빠르게 두 번 누른다 | 요청은 한 건만 만들어지고 첫 제출에서 모달이 닫힌다 | [기획] 프로토타입 `newReq(...);closeM()` |
+| AC40 | R1, R3, R8, R9 | 볼트 이름 · Curator, 요청 `summary`, 예치자 `inv` · `name`, 게이트 이름, 검색어에 HTML 특수 문자(`<`, `>`, `&`, `"`)가 있다 | 화면을 연다 또는 입력한다 | 글자 그대로 보이고 HTML로 해석되지 않는다 | [코드] CLAUDE.md "화면 규칙" `esc()` |
 
 ### 4.1 예시
 
@@ -126,6 +132,8 @@
 | EX13 | VLT-002 Depositors | 요약 "42" · "0". 행 "INV-0150 · Investor E / — / 402.00 / 40,000.00 / 40,310.00 / +310.00 / 2026-09-20 / Deposit 40,000 · 09-20" | AC20, AC27 |
 | EX14 | 역할 `ops`, `seq.req`=13, VLT-001 Edit에서 Display Name "Hanwha Earn Vault Prime", Min Deposit 20000 제출 | 요청 `id` "REQ-L-0013", `type` "vault_change", `target` "VLT-001", `summary` "Hanwha Earn Vault · name Hanwha Earn Vault Prime · min 20000", `payload` {id: "VLT-001", name: "Hanwha Earn Vault Prime", min: 20000}, `by` "ops", `status` "In Review" | AC32 |
 | EX15 | EX14 직후 VLT-001 화면 | 배너 "Pending REQ-L-0013 · Hanwha Earn Vault · name Hanwha Earn Vault Prime · min 20000 — edits locked until it is resolved". Edit, Exposed OFF, Close to new deposits 비활성, Export CSV 활성 | AC9, AC10, AC33 |
+| EX16 | VLT-001의 `name`을 "Hanwha Earn Vault Prime", `min`을 20000으로 두고, `requests`에 EX14의 요청을 `status` "Approved"로 두고 REQ-L-0012는 그대로 둔다 | H1 "Hanwha Earn Vault Prime", 아래 줄 "VLT-001 · Curator Steakhouse · 0x7a3f…6a90 · Min deposit 20,000 USDC". 배너 없음. "Export CSV", "Edit", "Exposed OFF", "Close to new deposits" 모두 활성 | AC4, AC34 |
+| EX17 | VLT-001에 `vg` "0x9999…0001"을 둔다(`gates`에 같은 `addr` 없음) | Overview의 Vault gate "0x9999…0001 (not registered)" | AC17 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -137,8 +145,9 @@
 |---|---|
 | `vaults[]` | `id`, `name`, `curator`, `addr`, `tvl`, `avail`, `apy`, `min`, `dapN`, `newDep`, `exposed`, `status`, `alloc`([이름, 비중 %, 공급 한도 문자열]) |
 | `depositors[볼트 id][]` | `inv`, `name`, `hold`, `shares`(표시 문자열), `prin`, `cur`, `since`, `act` |
-| `gates[]` | `addr`, `name` (Vault gate 표시, Q8) |
-| `DEF_VG` | 볼트 게이트 기본 주소 (Q8) |
+| `vaults[].vg` | 볼트 게이트 주소. 선택 필드로, 없으면 `DEF_VG`를 쓴다(공통 문서 8장 `vVG`). 예시 데이터의 볼트에는 없다 |
+| `gates[]` | `addr`, `name` (Vault gate 표시, AC17) |
+| `DEF_VG` | 볼트 게이트 기본 주소 (AC17) |
 | `requests[]` | `id`, `target`, `status`, `summary` (잠금 판정과 배너) |
 
 만드는 데이터: 승인 요청 한 건(공통 문서 6장 형식)
@@ -153,7 +162,9 @@
 
 화면 주소: 볼트 id와 탭을 담는 Vault Detail 화면 주소는 FND-001이 정한다. 이 스펙은 탭 값으로 Overview, Depositors만 쓴다.
 
-새로 더하는 필드: 없음. 볼트의 게이트 주소 필드(`vg`)를 쓸지는 Q8로 확인한다.
+새로 더하는 필드: 없음. `vaults[].vg`는 공통 문서 8장 `vVG`가 이미 읽는 선택 필드다.
+
+만든 요청과 잠금을 새로 고침 뒤에도 남길지(저장 위치)는 Q20 답변으로 확정한다.
 
 ### 5.1 입력 계약
 
@@ -161,7 +172,7 @@
 - 실제로 들어올 수 있는 형식 이탈
   - `depositors`에 볼트 id 항목이 없다: 예치자 0명으로 본다(프로토타입 `S.depositors[v.id]||[]`).
   - 예치자 목록이나 `alloc`이 빈 목록이다(빈 화면 표시는 Q6).
-  - 볼트에 `vg` 필드가 없다(Q8).
+  - 볼트에 `vg` 필드가 없다: `DEF_VG`로 본다(AC17). `vg`가 null이면 Q8.
   - 화면 주소의 볼트 id가 `vaults`에 없다(Q1).
 
 ## 6. 엣지 케이스·오류 처리
@@ -169,18 +180,26 @@
 | 상황 | 기대 동작 |
 |---|---|
 | 화면 주소의 볼트 id가 데이터에 없다 | Q1 답변으로 확정한다 |
-| 화면 주소가 History 탭을 가리킨다 | Overview 탭을 보인다 (AC14) |
+| 화면 주소가 History 탭을 가리킨다 | Overview 탭을 보인다 (AC14). 주소도 Overview로 고칠지는 Q15 답변으로 확정한다 |
+| 화면 주소에 탭 값이 없다 | Overview 탭을 보인다 (AC38) |
+| 화면 주소의 탭 값이 Overview, Depositors, History가 아니다 | Q15 답변으로 확정한다 |
 | `tvl`이 0이다 | Available liquidity 비율을 "0%"로 보인다 (AC16) |
 | 예치자 목록이 비었거나 필터 결과가 0건이다 | 제목은 "Depositors · 0"이다. 표 자리에 보일 안내는 Q6 답변으로 확정한다 |
 | `alloc`이 빈 목록이다 | Q6 답변으로 확정한다 |
 | `cur`가 `prin`보다 작다(손실 반영) | Q5 답변으로 확정한다 |
-| Vault gate 주소와 같은 `gates` 항목이 없다 | Q8 답변으로 확정한다 |
-| 승인 대기 요청이 있는 볼트 | Edit, Exposed, New deposits 버튼 비활성, 배너 표시 (AC9, AC10) |
+| Vault gate 주소와 같은 `gates` 항목이 없다 | `{주소} (not registered)`를 보인다 (AC17, EX17) |
+| 볼트의 `vg`가 null이다 | Q8 답변으로 확정한다 |
+| 승인 대기 요청이 있는 볼트 | Edit, Exposed, New deposits 버튼 비활성, 배너 표시 (AC9, AC10). 비활성 방식은 Q14 |
+| 같은 볼트 대상 "In Review" 요청이 여러 건이다 | 잠금은 같고, 배너는 `requests` 목록에서 가장 앞에 있는 요청을 보인다 (AC10) |
 | Edit 모달 입력이 비었거나 형식이 틀렸다(빈 이름, 빈 · 0 · 음수 · 숫자 아님 최소 예치, 값 변경 없음) | Q4 답변으로 확정한다 |
+| Display Name의 앞뒤 공백, 공백만 있는 이름, 다른 볼트와 같은 이름 | Q16 답변으로 확정한다 |
+| Min Deposit에 `2e4`, `020000`, `20000.50` 같은 입력, 아주 큰 값 | Q17 답변으로 확정한다 |
+| Edit 모달에서 Enter를 누른다, 제출 뒤 키보드 포커스 위치 | Q18 답변으로 확정한다 |
+| 검색 칸에 한글을 조합 입력(IME)한다 | Q19 답변으로 확정한다 |
 | Edit 모달이 열려 있는 동안 같은 볼트에 다른 승인 대기 요청이 생겼다 | Q10 답변으로 확정한다 |
-| Submit for approval을 빠르게 두 번 누른다 | 요청은 한 건만 만들어진다. 첫 제출에서 모달이 닫힌다 (프로토타입 `newReq(...);closeM()`) |
+| Submit for approval을 빠르게 두 번 누른다 | 요청은 한 건만 만들어진다. 첫 제출에서 모달이 닫힌다 (AC39) |
 | 현재 역할이 Edit · 요청 생성 권한이 없다 | Q9 답변으로 확정한다 |
-| 볼트 이름, 요청 요약, 검색어에 HTML 특수 문자가 있다 | 글자 그대로 보이고 HTML로 해석되지 않는다 ([코드] CLAUDE.md "화면 규칙" `esc()`) |
+| 볼트 이름, 요청 요약, 검색어에 HTML 특수 문자가 있다 | 글자 그대로 보이고 HTML로 해석되지 않는다 (AC40) |
 | 외부 호출 실패 | 이번 범위에는 외부 호출이 없다(예시 데이터, 공통 문서 7장 "실제 체인 조회와 백엔드 연동은 이번 범위 밖") |
 
 ## 7. 미결 질문
@@ -189,13 +208,21 @@
 |---|---|---|
 | Q1 | 입력 계약: 볼트 · 예치자 · 게이트 · 요청 데이터의 형식(필드 누락, 다른 타입)을 앞단(데이터 모듈 또는 이후 API 경계)이 보장한다고 보는가, 이 화면이 처리하는가? 화면 주소의 볼트 id가 데이터에 없을 때 무엇을 보이는가(빈 화면 안내, Vault List로 이동 등)? 프로토타입은 이 경우를 다루지 않는다. |  |
 | Q2 | `newDep`이 거짓일 때 버튼 글자는 화면 설명의 "Reopen"인가, 프로토타입의 "Reopen new deposits"인가? (EARN-002와 같은 글자를 써야 한다) |  |
-| Q3 | Export CSV가 내보내는 내용은 무엇인가? 프로토타입은 "CSV exported" 토스트만 띄운다. 정할 것: 대상(현재 탭, 예치자 표, 필터 적용 여부), 열과 열 이름, 숫자 표기(천 단위 구분 여부), 파일 이름. Overview 탭에서 누를 때의 동작도 정한다. |  |
+| Q3 | Export CSV가 내보내는 내용은 무엇인가? 프로토타입은 "CSV exported" 토스트만 띄운다. 먼저 1단계에서 실제 CSV 파일을 만드는가, 토스트만 띄우는가를 정한다. 파일을 만든다면 정할 것: 대상(현재 탭, 예치자 표, 필터 적용 여부), 열과 열 이름, 숫자 표기(천 단위 구분 여부), 파일 이름. Overview 탭에서 누를 때의 동작도 정한다. |  |
 | Q4 | Edit vault 모달의 입력 검증: 프로토타입은 검증 없이 제출한다. 빈 Display Name, 빈 · 0 · 음수 · 소수 Min Deposit, Lending Settings의 Min Lend Amount(`globals.minLend`)와의 관계, 이름 길이 제한, 두 값이 모두 그대로일 때의 제출을 어떻게 처리하는가(제출 막기와 오류 문구)? |  |
 | Q5 | Accrued yield가 음수일 때(`cur` < `prin`, 손실 반영) 표시는 무엇인가? 프로토타입은 항상 "+"를 붙여 "+-300.00"처럼 보인다. 색(t-ok)도 그대로인가? |  |
 | Q6 | 예치자 표가 0건일 때(데이터 없음 또는 필터 결과 없음)와 `alloc`이 비었을 때 표 자리에 안내 문구를 보이는가? 보인다면 문구는? |  |
 | Q7 | Depositors 요약의 Depositors 값은 `dapN`(VLT-001은 142), 표 제목 건수와 On hold는 예치자 목록(VLT-001은 3행)에서 센다. 예치자 목록은 볼트의 전체 예치자인가? 전체가 아니면 On hold는 무엇을 기준으로 세는가, 표에 페이지 나눔이 필요한가? |  |
-| Q8 | Vault gate 표시 규칙: 프로토타입의 `gname(vVG(v))` 정의가 기획 문서에 없다. "볼트에 `vg`가 있으면 그 주소, 없으면 `DEF_VG`, 그 주소와 `addr`이 같은 `gates` 항목의 `name`"으로 확정하는가(AC17)? 같은 주소의 게이트가 없을 때는 무엇을 보이는가(주소, "—" 등)? |  |
+| Q8 | Vault gate 표시 규칙은 공통 문서 8장 `vVG`, `gname`으로 정해져 AC17에 반영했다. 남은 것: `vVG`는 `vg`가 없을 때만 `DEF_VG`를 쓰므로 `vg`가 null이면(예시 `CHAIN`의 `0x33aa…7b02`처럼 게이트가 없는 볼트) 정의대로는 "null (not registered)"가 보인다. 그대로 두는가, 다른 표시("—", "No vault gate" 등)를 쓰는가? |  |
 | Q9 | 역할별 권한: Edit(`vault_change` 요청 생성)과 Export CSV를 `ops` 외의 역할(`appr`, `co`)도 쓸 수 있는가? 쓸 수 없다면 버튼을 숨기는가, 비활성으로 두는가? 프로토타입은 역할로 제한하지 않는다. |  |
 | Q10 | Edit 모달이 열린 사이에 같은 볼트에 다른 승인 대기 요청(EARN-002의 `toggle_on` 등)이 생기면 제출을 거절하는가? 공통 문서 5장의 "동시에 들어온 변경은 거절한다"는 토글 규칙으로 적혀 있고, 프로토타입은 제출 때 확인하지 않는다. |  |
 | Q11 | 화면 설명 B의 Overview "목록 항목"은 EARN-001 Vault List의 열 전체를 뜻하는가? 1단계 화면의 요약 카드에는 TVL, Available liquidity, APY, Depositors, Vault gate만 있다. 1단계 화면대로 두는가? |  |
 | Q12 | Depositors 필터 값의 유지 범위: 프로토타입은 필터 값을 모든 볼트가 함께 쓰고 탭 전환이나 다른 볼트로 이동해도 유지한다. 볼트를 바꾸거나 화면을 다시 열 때 필터를 초기값(빈 검색어, All)으로 돌리는가? |  |
+| Q13 | Depositors 표의 행 클릭: 화면 설명 D는 "행 클릭 — Investor Detail로 이동", 이번 범위는 "Investor 상세 화면 이동"을 빼고, 프로토타입 행에는 클릭 동작이 없다. 1단계에서 행을 누르면 아무 일도 없는가(AC28)? 나중에 이동을 넣을 자리로 행을 클릭 가능하게 보이게 하는가? |  |
+| Q14 | 잠긴 Edit, Exposed, New deposits 버튼(AC9)의 비활성 방식: `disabled` 속성(키보드 포커스가 가지 않고 Tab 순서에서 빠짐)인가, `aria-disabled="true"`와 클릭 · Enter · Space 무시(포커스는 감)인가? |  |
+| Q15 | 화면 주소의 탭 값이 Overview, Depositors, History가 아닌 값이면 무엇을 보이는가(Overview로 바꿈, 오류 안내 등)? 프로토타입은 선택된 탭 없이 본문이 빈다. History를 Overview로 바꿀 때(AC14) 화면 주소도 Overview로 고치는가? 주소 형식은 FND-001이 정하므로 함께 맞춘다. |  |
+| Q16 | Edit vault의 Display Name: 앞뒤 공백을 잘라 저장하는가? 공백만 있는 이름은 Q4의 빈 이름으로 보는가? 다른 볼트와 같은 이름을 허용하는가(거절하면 오류 문구는)? |  |
+| Q17 | Edit vault의 Min Deposit: 요청 `summary`의 `min {M}`에 입력 문자열을 그대로 넣는가(프로토타입, `2e4`면 "min 2e4"와 payload 20000), 숫자로 바꾼 값을 표기하는가(예: "min 20,000", EX14가 바뀜)? `2e4`, `020000`, `20000.50` 같은 입력을 허용하는가? 상한이 있는가? |  |
+| Q18 | Edit vault 모달의 키보드 동작: 처음 포커스와 Esc는 FND-001 공통 모달이 정하는가? Enter로 제출하는가(그렇다면 Q4 검증도 적용)? 제출 뒤 Edit 버튼이 비활성이 되므로(AC33) 포커스는 어디로 가는가? |  |
+| Q19 | 검색 칸에서 한글 조합 입력(IME) 중에도 입력마다 표를 다시 거르는가, 조합이 끝난 뒤(`compositionend`) 거르는가? 입력 칸을 다시 그리면 조합 중인 글자가 끊길 수 있다. |  |
+| Q20 | 이 화면에서 만든 `vault_change` 요청과 그에 따른 잠금이 새로 고침이나 재시작 뒤에도 남는가? 데이터 저장 방식이 FND-001 소관이면 그렇게 적는다. |  |
