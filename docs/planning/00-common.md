@@ -30,7 +30,7 @@ LP Console 메뉴(승인 LP 기관 사용자 전용, Admin Portal과 분리): Ho
 | APR-001 | Approvals › Lending — 요청 목록 | APR-L | approvals | FND-001 |
 | APR-002 | Approvals › Request — 검토 · 승인 · 반려 | APR-L | review | FND-001, APR-001, LST-001 |
 | EARN-001 | Earn › Vault List | EARN-01 | earn | FND-001 |
-| EARN-002 | Earn › Vault 토글 — New deposits · Exposed | EARN-01 | earn, vault | FND-001, EARN-001, APR-002 |
+| EARN-002 | Earn › Vault 토글 — New deposits · Exposed | EARN-01 | earn, vault | FND-001, EARN-001, EARN-004, APR-002 |
 | EARN-003 | Earn › Register vault (Modal) | EARN-M1 | earn (모달) | FND-001, EARN-001, APR-002 |
 | EARN-004 | Earn › Vault Detail — Overview · Depositors | EARN-02 | vault | FND-001, EARN-001 |
 | BRW-001 | Borrow › Position List — All 뷰 | BRW-01 | borrow (탭 All) | FND-001 |
@@ -38,7 +38,7 @@ LP Console 메뉴(승인 LP 기관 사용자 전용, Admin Portal과 분리): Ho
 | BRW-003 | Borrow › Position List — Liquidation 뷰 | BRW-01 | borrow (탭 Liquidation) | FND-001, BRW-001 |
 | BRW-004 | Borrow › Position Detail | BRW-02 | position | FND-001, BRW-001 |
 | MKT-001 | Markets › Market List — Markets 탭 | MKT-01 | markets (탭 Markets) | FND-001 |
-| MKT-002 | Markets › Market 토글 — New Borrow Blocked · Exposed | MKT-01 | markets, market | FND-001, MKT-001, APR-002 |
+| MKT-002 | Markets › Market 토글 — New Borrow Blocked · Exposed | MKT-01 | markets, market | FND-001, MKT-001, MKT-007, APR-002 |
 | MKT-003 | Markets › Register market (Modal) | MKT-M1 | markets (모달) | FND-001, MKT-001, APR-002 |
 | MKT-004 | Markets › Gates 탭 — 게이트 목록 · 명단 조회 | MKT-04 | markets (탭 Gates) | FND-001, MKT-001 |
 | MKT-005 | Markets › Gates 조작 — 동기화 재시도 · 청산자 추가 · 해제 | MKT-04 | markets (탭 Gates) | FND-001, MKT-004, APR-002 |
