@@ -1,0 +1,17 @@
+{
+  "name": "sdd-simple-test",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "lint": "for f in $(find web test e2e -name '*.js'); do node --check \"$f\" || exit 1; done",
+    "e2e": "node --test --test-concurrency=1 \"e2e/*.test.js\"",
+    "mutation": "stryker run"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0",
+    "@stryker-mutator/core": "^9.0.0"
+  }
+}

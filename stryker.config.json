@@ -1,0 +1,11 @@
+{
+  "testRunner": "command",
+  "commandRunner": { "command": "node --test \"test/*.test.js\"" },
+  "coverageAnalysis": "off",
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/mutation.json" },
+  "clearTextReporter": { "allowColor": false, "reportTests": false, "reportMutants": true },
+  "concurrency": 4,
+  "timeoutMS": 20000,
+  "tempDirName": ".stryker-tmp"
+}
