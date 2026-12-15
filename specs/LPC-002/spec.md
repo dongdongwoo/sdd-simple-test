@@ -6,8 +6,11 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 15개, AC 37개, 예시 12행, 미결 질문 8개
-- 추정 항목: E7(내 기관 오퍼가 아닌 ID로 취소를 실행할 때의 동작)
+- 크기: 요구사항 15개, AC 37개, 예시 13행, 미결 질문 18개
+- 추정 항목: E7(내 기관 오퍼가 아닌 ID로 취소를 실행할 때의 동작). 화면에서 [Cancel]은 자기 기관의 열린 오퍼에만 있어 사용자가 보는 결과는 달라지지 않는다
+- 본문 우선 규칙으로 정하고 확인 질문을 남긴 곳
+  - 상태 열 머리글: 본문 A "Order Status", 1단계 화면과 프로토타입 "Status" → AC12를 본문대로 적음, Q17
+  - 게시 가능 마켓의 만기 기준: 본문 D "만기 전 마켓만", 프로토타입 `mStatus`는 만기일 12:00 UTC까지 Active → AC33에 "만기 전"을 넣고 만기일 00:00~12:00 UTC 구간은 Q16. E11은 `dday`(Math.round) 정의대로 바로잡음
 - 기획 문서 안에서 서로 다른 곳 (모두 미결 질문으로 올렸고 어느 쪽도 고르지 않았다)
   - 닫힌 오퍼의 Not yet taken 값: 본문은 "올린 금액 = 체결된 금액 + 남은 금액", 프로토타입은 Open · Partially Filled가 아니면 `—` 표시 → Q3
   - 만료 판정: 본문 정책은 "만료는 이벤트 없이 유효기간으로 계산", 프로토타입은 저장된 상태(`order.st`)를 그대로 표시하고 계산하지 않음. 예시 데이터의 `exp`에는 연도가 없음 → Q4
@@ -22,6 +25,8 @@
   - `lpEvents`를 보여 주는 Activity 화면: 2단계(공통 문서 2장)
   - Enter Gate 밖 사유의 Unfillable 표시: 범위 목록과 1단계 프로토타입에 없어 Q6 답 전까지 넣지 않음
   - 실제 setConsumed Tx 전송과 BitGo 서명: 체인 조회와 백엔드 연동은 이번 범위 밖(공통 문서 7장)
+- 검토 반영으로 더한 미결 질문: Q9(금액 정밀도, B22 적용 여부), Q10(상태 유지), Q11(`req` null·0), Q12(실행 시점 재확인·연타), Q13(포커스), Q14(컨트롤 id), Q15(행이 매우 많을 때), Q16(만기일 당일), Q17(머리글), Q18(선택 상태 표현). Q1에 형식 이탈 경우를, Q7에 열 수 영향을 덧붙였다
+- 분할 제안: 지금은 AC 37개라 나누지 않는다. Q4, Q5, Q6, Q12 답으로 AC가 40개를 넘으면 "Your offers 목록과 표시(R1~R9, R12)"와 "취소와 Post offer 카드(R10, R11, R13~R15)"로 나눈다
 
 ## 1. 목적
 
@@ -78,33 +83,33 @@
 | AC4 | R3 | `lps`에 다른 기관(`lp !== LPA.lp`)의 오퍼가 있다 | Open only와 All을 각각 본다 | 두 보기 모두 다른 기관의 오퍼 행이 없다 | [기획] `myLp` |
 | AC5 | R3 | 로그인 기관의 `lps` 행 가운데 `order`가 null인 행이 있다 | 화면을 그린다 | 그 행은 Your offers에 나오지 않는다 | [기획] `vLpOffers` `filter(x=>x.order)` |
 | AC6 | R3 | 보일 오퍼가 여러 개다 | 화면을 그린다 | 행 순서는 `lps`의 마켓 키 순서, 같은 마켓 안에서는 배열 순서다 | [기획] `myLp` |
-| AC7 | R4 | 화면에 처음 들어온다 | 화면을 그린다 | [Open only]가 선택 상태, [All]이 비선택 상태다. 선택 상태는 색 외의 방법으로도 구분된다 | [기획] `UI.f.lpo\|\|"Open"`; [코드] CLAUDE.md 화면 규칙 "색만으로 상태를 구분하지 않고" |
+| AC7 | R4 | 화면에 처음 들어온다 | 화면을 그린다 | [Open only]가 선택 상태, [All]이 비선택 상태다. 선택 상태는 색 외의 방법으로도 구분된다(구분 방법은 Q18 답변으로 확정한다). "처음 들어온다"가 앱 시작 뒤만인지, 다른 메뉴에서 돌아올 때도 포함하는지는 Q10 답변으로 확정한다 | [기획] `UI.f.lpo\|\|"Open"`; [코드] CLAUDE.md 화면 규칙 "색만으로 상태를 구분하지 않고" |
 | AC8 | R4 | Open only 보기다 | 표를 그린다 | 열린 오퍼만 나온다 | [기획] `vLpOffers` |
 | AC9 | R4 | [All]을 누른다 | 표를 다시 그린다 | 상태와 관계없이 로그인 기관의 모든 오퍼가 나오고 [All]이 선택 상태가 된다. [Open only]를 누르면 다시 열린 오퍼만 나온다 | [기획] A "전량 체결 · 취소 · 만료 오퍼는 'All'에서 조회" |
 | AC10 | R4 | 어느 보기든 | 표를 그린다 | 카드 제목이 `Your offers · {n}`이고 n은 현재 보기에 나온 행 수다 | [기획] `vLpOffers` |
 | AC11 | R4 | 보기를 바꾼다 | 버튼을 누른다 | 데이터는 바뀌지 않고 Post offer 카드 내용도 바뀌지 않는다 | [기획] `vLpOffers` |
-| AC12 | R5 | 표를 그린다 | 머리글을 본다 | 머리글은 Offer, Market, Rate, Offered, Taken (in Positions), Not yet taken, Expires, Status, (빈 칸), (빈 칸) 10칸이다 | [기획] 1단계 화면 표 |
+| AC12 | R5 | 표를 그린다 | 머리글을 본다 | 머리글은 Offer, Market, Rate, Offered, Taken (in Positions), Not yet taken, Expires, Order Status, (빈 칸), (빈 칸) 10칸이다. 8번째 머리글은 기획 문서의 우선 규칙(본문 우선)에 따라 본문 A의 "Order Status"를 따랐다. 1단계 화면과 프로토타입은 "Status"다(확인: Q17). 9번째 칸을 둘지는 Q7에 따른다 | [기획] A 열 목록 "Order Status", 1단계 화면 표, 범위 목록 끝 "셋이 서로 다르면 기획서 본문을 우선" |
 | AC13 | R5 | 오퍼 행 | 셀을 그린다 | Offer = `order.id`, Market = `{market.col} · {market.mat}`(행의 마켓), Offered = `fmt(tot,0)`, Taken (in Positions) = `fmt(fill,0)`, Expires = `order.exp` 그대로다 | [기획] `vLpOffers`, 공통 문서 8장 `mname` |
-| AC14 | R6 | 오퍼 행 | Rate 셀을 그린다 | 첫 줄은 `{fmt(rate,2)}%`다. `order.req`가 있으면 둘째 줄에 `entered {fmt(req,2)}%`를 보이고, 없으면 둘째 줄이 없다 | [기획] `vLpOffers` |
+| AC14 | R6 | 오퍼 행 | Rate 셀을 그린다 | 첫 줄은 `{fmt(rate,2)}%`다. `order.req`가 있으면 둘째 줄에 `entered {fmt(req,2)}%`를 보이고, 없으면(필드 자체가 없음) 둘째 줄이 없다. `req`가 null이거나 0일 때는 Q11 답변으로 확정한다 | [기획] `vLpOffers` |
 | AC15 | R7 | 오퍼 행 | Status 셀을 그린다 | 배지 글자는 `order.st`다. 배지 색조는 Filled면 ok, 열린 오퍼면 info, 그 밖(Cancelled, Expired)은 neu다 | [기획] `vLpOffers` `B(o.st, …)` |
 | AC16 | R7 | 열린 오퍼 행 | Not yet taken 셀을 그린다 | `fmt(tot − fill, 0)`이다. 열린 오퍼가 아닌 행의 값은 Q3 답변으로 확정한다 | [기획] A, `vLpOffers` |
-| AC17 | R8 | 열린 오퍼이고 남은 금액 > `lpBal` | 행을 그린다 | Status 셀의 상태 배지 뒤에 "Unfillable" 배지(warn)와 보조 줄 `Wallet {fmt(lpBal,0)} USDC < unfilled {fmt(남은 금액,0)} — takes revert until topped up`이 보이고, 행이 경고 강조로 표시된다 | [기획] `lpUnfill`, `vLpOffers` `hl-warn` |
+| AC17 | R8 | 열린 오퍼이고 남은 금액 > `lpBal` | 행을 그린다 | Status 셀의 상태 배지 뒤에 "Unfillable" 배지(warn)와 보조 줄 `Wallet {fmt(lpBal,0)} USDC < unfilled {fmt(남은 금액,0)} — takes revert until topped up`이 보이고, 행이 경고 강조로 표시된다. 금액이 소수일 때의 계산·비교·표시는 Q9 답변으로 확정한다 | [기획] `lpUnfill`, `vLpOffers` `hl-warn` |
 | AC18 | R8 | 남은 금액 ≤ `lpBal`이거나 열린 오퍼가 아니다 | 행을 그린다 | Unfillable 배지, 보조 줄, 경고 강조가 없다 | [기획] `lpUnfill` |
 | AC19 | R8 | 열린 오퍼가 여러 개다 | 행마다 판정한다 | 각 오퍼의 남은 금액을 `lpBal`과 따로 비교한다. 다른 오퍼의 남은 금액을 더하지 않는다 | [기획] `lpUnfill` |
 | AC20 | R9 | 열린 오퍼 행 | 10번째 칸을 그린다 | [Cancel] 버튼이 있다. LP 승인 해제 상태여도 있다 | [기획] `vLpOffers` |
 | AC21 | R9 | 열린 오퍼가 아닌 행 | 10번째 칸을 그린다 | 비어 있다 | [기획] `vLpOffers` |
-| AC22 | R9 | 모든 행 | 9번째 칸을 그린다 | 1단계에서는 버튼이 없다. 열 자체를 둘지는 Q7 답변으로 확정한다 | [기획] 1단계 화면 표, `class p2` |
+| AC22 | R9 | 모든 행 | 9번째 칸을 그린다 | 1단계에서는 버튼이 없다. 열 자체를 둘지는 Q7 답변으로 확정한다(열을 두지 않으면 R5, AC12, AC20, AC21의 열 수와 "10번째 칸"도 함께 고친다) | [기획] 1단계 화면 표, `class p2` |
 | AC23 | R10 | 열린 오퍼의 [Cancel]을 누른다 | 모달을 연다 | 제목 `Cancel offer · {order.id}`, 닫기 버튼(✕), 경고 배너, [Back]과 [Sign and cancel] 버튼이 보인다 | [기획] `cancelOffer` |
 | AC24 | R10 | 확인 모달 | 경고 배너를 그린다 | 첫 문장은 `Cancelling cannot be undone. {fmt(남은 금액,0)} USDC not yet taken will no longer be available to borrowers.`이다. `fill > 0`이면 이어서 ` The {fmt(fill,0)} USDC already taken stays in Positions.`를 붙이고, `fill`이 0이면 붙이지 않는다 | [기획] `cancelOffer` |
-| AC25 | R10 | 확인 모달 | [Back] 또는 ✕를 누른다 | 모달이 닫히고 오퍼 데이터, 감사 기록, `lpEvents`가 바뀌지 않는다 | [기획] `cancelOffer` `closeM()` |
+| AC25 | R10 | 확인 모달 | [Back] 또는 ✕를 누른다 | 모달이 닫히고 오퍼 데이터, 감사 기록, `lpEvents`가 바뀌지 않는다. 모달이 열릴 때와 닫힌 뒤의 포커스 위치, Esc로 닫히는지는 Q13 답변으로 확정한다 | [기획] `cancelOffer` `closeM()` |
 | AC26 | R11 | 확인 모달 | [Sign and cancel]을 누른다 | 그 오퍼의 `order.st`가 "Cancelled"가 된다. `order`의 `id`, `rate`, `req`, `fill`, `tot`, `exp`와 같은 행의 `sup`, `recv`, `loss`, `st`는 바뀌지 않는다 | [기획] C "체결분은 Positions에 남음", `doCancel` |
 | AC27 | R11 | [Sign and cancel]을 누른다 | 실행한다 | `lpBal`과 다른 오퍼는 바뀌지 않는다 | [기획] `doCancel` |
 | AC28 | R11 | [Sign and cancel]을 누른다 | 실행한다 | FND-001의 감사 기록 함수로 action `LP · Offer cancelled`, target `LPA.inv`, reason `{order.id} · {market.col} · {market.mat} · {fmt(남은 금액,0)} USDC not taken · 1 tx`인 기록이 하나 더해진다 | [기획] `doCancel`, `lpEv`, 공통 문서 8장 `audit` |
 | AC29 | R11 | [Sign and cancel]을 누른다 | 실행한다 | `lpEvents` 맨 앞에 `[시각, "Offer cancelled", AC28의 reason과 같은 문자열]` 한 건이 더해진다 | [기획] `lpEv` |
-| AC30 | R11 | [Sign and cancel]을 누른다 | 실행한다 | 모달이 닫히고 알림 "Offer cancelled"가 보이며, 화면이 현재 보기를 유지한 채 다시 그려진다. Open only 보기에서는 그 행이 사라지고, All 보기에서는 그 행의 Status가 Cancelled이고 [Cancel]이 없다 | [기획] `doCancel` |
+| AC30 | R11 | [Sign and cancel]을 누른다 | 실행한다 | 모달이 닫히고 알림 "Offer cancelled"가 보이며, 화면이 현재 보기를 유지한 채 다시 그려진다. Open only 보기에서는 그 행이 사라지고, All 보기에서는 그 행의 Status가 Cancelled이고 [Cancel]이 없다. 취소 결과와 보기 선택이 새로 고침 뒤에 남는지는 Q10, 취소 뒤 포커스 위치는 Q13 답변으로 확정한다 | [기획] `doCancel` |
 | AC31 | R12 | 표를 그린다 | 카드 아래를 본다 | 안내 문장에 `Status: Open · Partially Filled · Filled · Cancelled · Expired.`와 `Cancel cannot be undone; taken parts stay in Positions.`가 있다. Change rate 문장(`Change rate cancels the offer and re-posts the unfilled amount in one transaction (same expiry).`)을 둘지는 Q7 답변으로 확정한다 | [기획] 1단계 화면 안내 문장 |
 | AC32 | R12 | 현재 보기에 나올 오퍼가 없다 | 표를 그린다 | 제목이 `Your offers · 0`이고 표에 "No offers"가 보인다 | [기획] `vLpOffers` `"No offers"` |
-| AC33 | R13 | `markets`를 읽는다 | Post offer 표를 그린다 | 공통 문서 8장 `mStatus`가 "Active"이고 `exposed`가 true인 마켓만 `markets` 배열 순서대로 나온다. Unregistered, Pending, Matured, `exposed` false 마켓은 나오지 않는다. `blocked`가 true인 마켓은 나온다 | [기획] D, `lpMarkets` |
+| AC33 | R13 | `markets`를 읽는다 | Post offer 표를 그린다 | 공통 문서 8장 `mStatus`가 "Active"이고 `exposed`가 true이며 만기 전인 마켓만 `markets` 배열 순서대로 나온다. Unregistered, Pending, Matured(`dday(mat) < 0`, 즉 기준 시각이 만기일 12:00 UTC를 넘음), `exposed` false 마켓은 나오지 않는다. `blocked`가 true인 마켓은 나온다. 기준 시각이 만기일 00:00 UTC 이상 12:00 UTC 이하인 마켓은 `mStatus`로는 Active지만 본문 D "만기 전 마켓만"에 비추어 나오는지 Q16 답변으로 확정한다 | [기획] D "만기 전 마켓만", `lpMarkets`; 공통 문서 8장 `mStatus`, `dday` |
 | AC34 | R13 | Post offer 카드 | 그린다 | 제목 `Post offer · markets you can lend to · {n}`(n = 표의 행 수), 설명 `Borrowers only take offers; approved LPs and Earn vaults only post them. Your offer fills when a borrower takes it.`, 표 아래 문장 `Only registered, exposed markets before maturity are listed. Other lenders' offers appear only as the reference in Post offer. Borrowers and positions are not shown.`이 보인다. 대상 마켓이 없으면 표에 "No market is open for lending"이 보인다 | [기획] 1단계 화면, `vLpOffers` |
 | AC35 | R14 | 마켓 행 | 셀을 그린다 | 머리글은 Market, Collateral, LLTV, Maturity, Oracle, (빈 칸)이다. Market = 첫 줄 `{col} · {mat}`, 둘째 줄 `addr`. Collateral = `{col} · {담보의 type}`, `collat`에 그 담보가 없으면 `{col} · —`. LLTV = `{lltv}%`. Maturity = `{mat} · {ddl(mat)}`(공통 문서 8장). 내 오퍼 금액이나 포지션 숫자를 담은 열은 없다 | [기획] D, `vLpOffers` |
 | AC36 | R14 | 마켓 행 | Oracle 셀을 그린다 | 담보의 `oracle` 값(담보가 없으면 `—`)을 보인다. `pausedNow(col)`이면 "Paused" 배지(bad)를, 아니고 `delayCounted(col)`이면 "Delayed" 배지(warn)를 뒤에 붙이고, 둘 다 아니면 배지가 없다 | [기획] `vLpOffers`; 공통 문서 8장 `pausedNow`, `delayCounted` |
@@ -126,8 +131,9 @@
 | EX8 | 초기 데이터, Open only, ORD-2207 [Cancel] → [Sign and cancel] | ORD-2207 `st` = Cancelled, `fill` 200000, `tot` 500000 유지. 같은 행 `sup` 200000, `recv` 202100, `st` Active 유지. `lpBal` 420000 유지. 감사 기록 reason `ORD-2207 · ACRED · 2026-12-09 · 300,000 USDC not taken · 1 tx`. 알림 "Offer cancelled". 화면은 `Your offers · 0`과 "No offers". All로 바꾸면 `Your offers · 4`, ORD-2207 Status Cancelled(neu), [Cancel] 없음 | AC26, AC27, AC28, AC29, AC30, AC32 |
 | EX9 | 초기 데이터, Post offer 카드 | 제목 `Post offer · markets you can lend to · 5`. 행 순서와 값: (1) tAAPL · 2026-12-31 / 0x6e1f…d2a8, tAAPL · DAP-issued, 55%, 2026-12-31 · D-44, Chainlink Price Feed + Paused(bad), [Post offer] (2) ACRED · 2026-11-20 / 0x3c4d…77e0, ACRED · DAP-issued, 55%, 2026-11-20 · D-3, Chainlink NAV 배지 없음, [Post offer] (3) ACRED · 2026-12-09 / 0x1a2b…9f3c, ACRED · DAP-issued, 55%, 2026-12-09 · D-22, Chainlink NAV, [Post offer] (4) ACRED · 2027-03-09 / 0x5c6d…aa01, ACRED · DAP-issued, 55%, 2027-03-09 · D-112, Chainlink NAV, [Post offer] (5) BUIDL · 2027-03-09 / 0x7e8f…b210, BUIDL · External, 50%, 2027-03-09 · D-112, Chainlink NAV + Delayed(warn), "New borrows blocked"(warn). MKT-1031(만기 경과 Matured), MKT-0909, MKT-0612(Unregistered)는 없다 | AC33, AC34, AC35, AC36, AC37 |
 | EX10 | `lpList`의 INV-L001 `st` = "Revoked" | 승인 해제 배너가 보인다. Post offer 5행의 버튼 자리가 모두 "LP revoked · new offers off"(neu)이고 BUIDL 행도 같다. ORD-2207의 [Cancel]은 그대로 있다 | AC2, AC20, AC37 |
-| EX11 | MKT-1120의 `mat`을 "2026-11-17"로 바꿈 / 다시 "2026-11-16"으로 바꿈 | 2026-11-17: 목록에 남고 Maturity `2026-11-17 · D-0`, 제목 · 5. 2026-11-16: Matured가 되어 목록에서 빠지고 제목 · 4 | AC33, AC34, AC35 |
+| EX11 | MKT-1120의 `mat`을 "2026-11-17"로 바꿈 / 다시 "2026-11-16"으로 바꿈 | 2026-11-17: 기준 시각 08:00 UTC는 만기일 00:00~12:00 UTC 구간이라 `dday` = round(−8/24) = −0, `mStatus` Active. 목록에 남는지와 제목(· 5 또는 · 4)은 Q16에 따른다. 남는다면 Maturity `2026-11-17 · D-0`. 2026-11-16: `dday` = round(−32/24) = −1, Matured가 되어 목록에서 빠지고 제목 · 4 | AC33, AC34, AC35 |
 | EX12 | `oraclePaused.tAAPL` = false로 바꾸고 `equityOpen` = false / 다시 `equityOpen` = true | `equityOpen` false: tAAPL 행 Oracle `Chainlink Price Feed`, 배지 없음(24/5 피드는 장외에 지연으로 세지 않음). `equityOpen` true: `Chainlink Price Feed` + Delayed(warn) | AC36 |
+| EX13 | `today` = "2026-11-17T13:00:00Z", MKT-1120의 `mat`을 "2026-11-17"로 바꿈 | `dday` = round(−13/24) = −1, Matured가 되어 목록에서 빠지고 제목 `Post offer · markets you can lend to · 4` | AC33, AC34 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -165,19 +171,31 @@
 | E7 | 로그인 기관의 오퍼가 아닌 ID(없는 ID 포함)로 취소를 실행 | 아무 데이터도 바꾸지 않고 감사 기록, `lpEvents`도 더하지 않는다 | [추정] |
 | E8 | 취소 확인 모달을 연 뒤 [Back] 또는 ✕ | 모달만 닫히고 아무것도 바뀌지 않는다 | [기획] `cancelOffer` |
 | E9 | 이미 Cancelled인 오퍼에 다시 취소를 실행(중복 요청), 서명 거절이나 Tx 실패, 확정 전 취소 중 상태 | Q5 답변으로 확정한다 | [기획] C "확정 전 '취소 중' — 같은 마켓 재게시 차단" |
+| E13 | 확인 모달을 연 뒤 실행 전에 그 오퍼가 열린 오퍼가 아니게 됨(Filled, Expired 등), [Sign and cancel] 연타 | Q12 답변으로 확정한다 | [기획] `doCancel`(상태를 다시 확인하지 않음) |
+| E14 | All 보기의 행이 매우 많음 | Q15 답변으로 확정한다 | [기획] `vLpOffers`(전부 그림) |
 | E10 | 남은 금액과 `lpBal`이 같음 | Unfillable이 아니다(초과일 때만) | [기획] `lpUnfill` `rem>S.lpBal` |
-| E11 | 만기일 당일 마켓(D-0) | 목록에 남는다. 만기일 다음 날부터 Matured로 빠진다 | [기획] 공통 문서 8장 `mStatus`, `dday` |
+| E11 | 만기일 무렵의 마켓 | `dday`는 `Math.round((만기일 00:00 UTC − 기준 시각) / 1일)`이다. 기준 시각이 만기일 12:00 UTC를 넘으면 `dday`가 −1 이하라 Matured로 목록에서 빠진다. 만기 전날 12:00 UTC를 넘어 만기일 00:00 UTC 전까지는 D-0으로 목록에 남는다. 만기일 00:00 UTC 이상 12:00 UTC 이하 구간은 Q16 답변으로 확정한다 | [기획] D "만기 전 마켓만"; 공통 문서 8장 `mStatus`, `dday`, `ddl` |
 | E12 | 만료일(`exp`)이 지났는데 `st`가 Open 또는 Partially Filled인 오퍼 | Q4 답변으로 확정한다 | [기획] 정책 "만료는 이벤트 없이 유효기간으로 계산한다" |
 
 ## 7. 미결 질문
 
 | 번호 | 질문 | 답변 |
 |---|---|---|
-| Q1 | 입력 계약: 이 화면이 받는 데이터(`lps`, `markets`, `collat`, `lpList`, `lpBal` 등)의 형식을 누가 보장하는가? (가) 앞단(데이터 공급 모듈이나 이후 백엔드 API 경계)에서 검증하고 이 화면은 형식이 맞는 데이터만 받는다 — 이 경우 검증하는 곳을 지정해 달라, (나) 이 화면이 처리한다 — 이 경우 규칙 한 문장(예: 읽을 수 없는 금액은 `—`로 표시하고 Unfillable 판정과 취소를 하지 않는다)을 정해 달라. 5.1에 적은 형식 이탈은 어느 쪽이든 그대로 둔다. |  |
+| Q1 | 입력 계약: 이 화면이 받는 데이터(`lps`, `markets`, `collat`, `lpList`, `lpBal` 등)의 형식을 누가 보장하는가? (가) 앞단(데이터 공급 모듈이나 이후 백엔드 API 경계)에서 검증하고 이 화면은 형식이 맞는 데이터만 받는다 — 이 경우 검증하는 곳을 지정해 달라, (나) 이 화면이 처리한다 — 이 경우 규칙 한 문장(예: 읽을 수 없는 금액은 `—`로 표시하고 Unfillable 판정과 취소를 하지 않는다)을 정해 달라. 5.1에 적은 형식 이탈은 어느 쪽이든 그대로 둔다. (나)라면 다음 경우마다 규칙이 필요하다: `fill > tot`(남은 금액 음수), `order.st`가 5종 밖의 값, `lps`의 마켓 키가 `markets`에 없음(프로토타입은 `mname(undefined)`에서 멈춤), 같은 `order.id`가 두 행에 있음(어느 행을 취소하는지), `lpBal`이 없거나 숫자가 아님, `mat`이나 `today`를 날짜로 읽을 수 없음(프로토타입은 `D-NaN`이고 목록에 남음), `lpList`에 같은 기관 항목이 둘이고 `st`가 다름. |  |
 | Q2 | [Post offer]를 누르면 어느 모달을 여는가? 공통 문서 9장에서 Post offer 참고 정보 A안(LPC-003, 열린 오퍼 목록)과 B안(LPC-004, 참고 금리 1개)이 결정 대기이고 라이선스 확인이 걸려 있다. A안, B안 중 하나, 또는 결정 전까지 둘 중 무엇을 임시로 연결할지 정해 달라. Post offer 카드의 문장 "Other lenders' offers appear only as the reference in Post offer."를 결정과 관계없이 그대로 둘지도 함께 정해 달라. |  |
 | Q3 | 열린 오퍼가 아닌 행(Filled, Cancelled, Expired)의 Not yet taken 칸에 무엇을 보이는가? 본문 A는 "올린 금액 = 체결된 금액 + 남은 금액"이라 Cancelled ORD-2195라면 250,000이 되고, 프로토타입은 `—`를 보인다. |  |
 | Q4 | 만료 판정: 정책 "만료는 이벤트 없이 유효기간으로 계산한다"에 따라 화면이 `exp`와 기준 시각(`today`)을 비교해 Expired를 계산하는가, 아니면 프로토타입처럼 저장된 `order.st`를 그대로 보이는가? 계산한다면 (1) 예시 데이터의 `exp`는 "11-20"처럼 연도와 시각이 없는데 연도와 만료 시각(그날 00:00 UTC인지 끝인지)을 어떻게 정하는가 (2) 만료된 오퍼는 Open only에서 빠지고 [Cancel]과 Unfillable 표시도 없어지는가? |  |
 | Q5 | 취소 진행 중 상태: 본문 C는 "확정 전 '취소 중' — 같은 마켓 재게시 차단"인데 프로토타입은 [Sign and cancel] 즉시 Cancelled로 바꾼다. 1단계에서 (1) 취소 중 상태를 두는가, 둔다면 표시 글자, Open only 포함 여부, [Cancel] 노출 여부 (2) 취소 중인 오퍼가 있는 마켓의 Post offer 버튼 자리에 무엇을 보이는가 (3) 서명 거절이나 Tx 실패 때 오퍼 상태와 표시 (4) 이미 Cancelled인 오퍼에 다시 취소가 들어오면(중복 요청) 무엇을 하는가를 정해 달라. 실제 Tx 연동이 범위 밖이라 이 레포에서 취소 중과 실패를 어떻게 흉내 낼지도 함께 정해 달라. |  |
 | Q6 | Unfillable 사유: 본문 A는 "지갑 잔액 부족 · Enter Gate 밖" 두 가지인데 범위 목록과 1단계 프로토타입은 지갑 잔액 부족만 다룬다. Enter Gate 밖 사유를 이 스펙에서 표시하는가? 표시한다면 판정에 쓸 데이터(예시 데이터의 `order.unfill` 필드인지, `enter` 명단인지)와 보조 줄 문구를 정해 달라. |  |
-| Q7 | Change rate 흔적: 1단계 화면에 Change rate 버튼이 들어갈 9번째 열이 빈 채로 있고, 안내 문장에 "Change rate cancels the offer and re-posts the unfilled amount in one transaction (same expiry)."가 남아 있다. Change rate는 2단계로 제외인데, 1단계에서 (1) 빈 9번째 열을 두는가 (2) 이 문장을 보이는가? |  |
+| Q7 | Change rate 흔적: 1단계 화면에 Change rate 버튼이 들어갈 9번째 열이 빈 채로 있고, 안내 문장에 "Change rate cancels the offer and re-posts the unfilled amount in one transaction (same expiry)."가 남아 있다. Change rate는 2단계로 제외인데, 1단계에서 (1) 빈 9번째 열을 두는가 (2) 이 문장을 보이는가? (1)이 "두지 않는다"면 표가 9열이 되어 R5, AC12, AC20, AC21도 함께 바뀐다. |  |
 | Q8 | 공통 문서 9장 결정 대기 "LP 기관 내부 이중 승인"이 오퍼 취소에도 적용되는가? 적용되면 1단계에서 [Sign and cancel] 한 번으로 취소가 끝나지 않으므로 흐름을 정해 달라. 1단계에서 적용하지 않는다면 그렇게 답해 달라. |  |
+| Q9 | 금액 정밀도: `tot`, `fill`, `lpBal`이 소수(USDC 소수 6자리)일 수 있는가? 지금 규칙은 원래 값으로 빼고 비교한 뒤 표시만 `fmt(값,0)`으로 반올림해서, `tot` 1.1, `fill` 0.2, `lpBal` 0.9이면 부동소수 오차로 0.9000000000000001 > 0.9가 되어 Unfillable이 되고 보조 줄이 `Wallet 1 USDC < unfilled 1`이 된다. `lpBal` 300000.6, 남은 금액 300000.9도 `Wallet 300,001 USDC < unfilled 300,001`이 된다. (가) 금액은 정수 USDC만 온다(Q1 입력 계약에 넣음) (나) 최소 단위 정수나 고정 소수로 계산·비교하고 표시만 반올림 — 문구 모순은 남음 (다) (나)에 더해 Unfillable 보조 줄은 소수 자리를 늘려 보임 — AC17 기대 문자열이 바뀜. 공통 기준 B22("금액과 수량은 부동소수로 계산하지 않는다")는 `specs/_baseline.md`의 "API가 있는 변경" 절에 있는데, API가 없는 이 화면에도 적용되는지 함께 정해 달라. |  |
+| Q10 | 상태 유지: (1) Open only/All 선택은 다른 메뉴에 갔다 돌아올 때 남는가(프로토타입 `UI.f.lpo`는 전역이라 남는다), 아니면 Offers에 들어올 때마다 Open only인가? 새로 고침 뒤에는? (2) 취소 결과(Cancelled, 감사 기록, `lpEvents`)는 새로 고침 뒤에도 남는가? FND-001이 데이터 보관 방식을 정한다면 그쪽을 따른다고 답해도 된다. 답에 따라 AC7의 "처음 들어온다"를 고친다. |  |
+| Q11 | `order.req`가 null이거나 0이면 Rate 보조 줄 `entered …%`를 보이는가? 프로토타입 조건(`req!==undefined`)대로면 null은 `entered 0.00%`로 보인다. (가) 필드가 없을 때만 보조 줄 없음 (나) null도 없음으로 봄(백엔드가 JSON null을 쓰면 이쪽). 0을 `entered 0.00%`로 보일지도 정해 달라. |  |
+| Q12 | [Sign and cancel] 실행 시점 처리: (1) 모달을 연 뒤 실행 전에 그 오퍼가 Filled, Expired, Cancelled로 바뀌었으면 (가) 실행 때 열린 오퍼인지 다시 확인하고 아니면 바꾸지 않고 알림 (나) 프로토타입대로 무조건 Cancelled로 덮어씀(Filled가 Cancelled가 되고 감사 기록에 "0 USDC not taken"이 남음) 중 무엇인가? (2) 버튼을 빠르게 두 번 누를 때 감사 기록과 `lpEvents`가 두 건 쌓이지 않게 처음 누른 뒤 버튼을 비활성으로 두는가? (3) 모달 배너 금액(연 시점)과 감사 기록 금액(실행 시점)이 다를 수 있는데 어느 시점 값을 쓰는가? Q5(4)는 이미 Cancelled인 오퍼에 다시 취소가 들어오는 경우만 다룬다. |  |
+| Q13 | 키보드 포커스: (1) 취소 확인 모달이 열릴 때 포커스는 어디인가([Back], [Sign and cancel], 제목) (2) Esc로 모달이 닫히는가 (3) [Back]/✕로 닫은 뒤 포커스는 누른 [Cancel]로 돌아가는가 (4) 취소 뒤 Open only 보기에서 행이 사라지면 포커스는 어디로 가는가(다음 행의 [Cancel], 표 제목이나 [Open only], 페이지 맨 앞)? FND-001 모달 부품이 정한다면 그쪽을 따른다고 답해도 된다. |  |
+| Q14 | 컨트롤 고정 id(CLAUDE.md "모든 입력 컨트롤에 고정 id"): [Open only], [All], 행별 [Cancel], 마켓별 [Post offer], 모달의 [Back], ✕, [Sign and cancel]의 id를 스펙이 정하는가(예: `lpo-view-open`, `lpo-cancel-{order.id}`, `lpo-post-{market.id}`), 구현자가 정하는가? E2E 테스트가 이 id를 쓴다. |  |
+| Q15 | All 보기의 행이 매우 많을 때(누적된 Filled, Cancelled, Expired) 전부 그리는가(프로토타입 동작), 상한이나 페이지를 두는가? 상한을 둔다면 제목 `Your offers · {n}`의 n이 전체 수인지 보이는 수인지도 정해 달라. |  |
+| Q16 | 만기일 당일 마켓: 본문 D와 1단계 화면 문장은 "만기 전 마켓만"인데, 공통 `mStatus`는 `dday`(Math.round) 때문에 기준 시각이 만기일 00:00 UTC 이상 12:00 UTC 이하이면 Active(D-0)로 둔다. 이 구간의 마켓을 Post offer 목록에 넣는가(`mStatus` 그대로), 빼는가(만기 시각을 만기일 00:00 UTC로 봄)? 만기 시각이 다른 시각이면 알려 달라. 같은 질문이 다른 스펙에도 올라가 있다. EX11의 기대값이 이 답에 따라 정해진다. |  |
+| Q17 | Your offers 8번째 열 머리글: 본문 A는 "Order Status", 1단계 화면과 프로토타입은 "Status"다. 기획 문서의 우선 규칙(본문 우선)에 따라 AC12를 "Order Status"로 적었다. 이대로 확정하는가? |  |
+| Q18 | AC7의 보기 선택 상태를 색 외에 어떤 방법으로 구분하는가(예: `aria-pressed`, 굵기, 표시 기호)? 프로토타입은 class `on`만 붙이고, CLAUDE.md는 "글자나 배지를 함께 쓴다"고만 한다. 테스트로 판정할 기준이 필요하다. |  |
