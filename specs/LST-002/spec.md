@@ -6,9 +6,11 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 29개, 예시 20행, 미결 질문 10개
-- 추정 항목: AC29(입력 컨트롤 고정 id 이름), 5.3 표의 id 값
+- 크기: 요구사항 14개, AC 30개, 예시 20행, 미결 질문 17개
+- 추정 항목: AC23(제출 순간 잠금 재확인, Q11), AC29(입력 컨트롤 고정 id 이름), 5.3 표의 id 값, 6절 "모달을 연 뒤 같은 대상이 잠김" 행
+- 검토 반영(spec-review.md, spec-review-2.md): AC7 호출 형식, AC12(AC11과 겹침 해소, 반영 시점은 Q12), AC16(대기 요청 여러 건), AC23 근거, AC27 조건, 6절 출처 표시를 고쳤고 AC30(정규화 값 다시 채움)과 Q11~Q17을 더했다
 - 기획 문서 안에서 서로 다른 곳
+  - 화면 설명 C(§7.3)는 Fee recipient를 "등록된 DAP 수수료 지갑만 허용"이라고만 적고, 프로토타입은 앞 6글자 일치(`AMATCH`)로 등록 지갑을 찾는다. 같은 `treasuryOf`를 저장 검사(LST-001 settingsCheck)도 쓰므로 모달만 바꾸면 검사와 어긋난다. 프로토타입 규칙을 두고 Q6으로 확인을 요청한다
   - 화면 설명 A의 탭 설명은 "수수료(Borrower Fee · 수령 주소)"인데 프로토타입 Fees 탭에는 Lender Fee 입력도 있다. 화면 설명 C는 Lender Fee 변경을 "요청 → 승인"으로 정한다. 프로토타입대로 R5에 넣었고 Q4로 확인을 요청한다.
   - 화면 설명 C의 저장 검증 "Min Borrow ≤ 가장 낮은 1인 한도"는 대출 한도(`limits`)를 쓰는데, 공통 문서는 `limits`를 2단계 항목, 대출 한도 도입 여부를 결정 대기로 둔다. 검사 규칙은 LST-001(settingsCheck) 소관이라 본문은 settingsCheck 결과를 그대로 보이게 했고 Q5로 올렸다.
   - 예시 데이터의 기존 요청 REQ-L-0012 요약("ACRED Alert 2 52% → 50%")은 프로토타입이 만드는 요약 형식("ACRED steps 40/45/52 → 40/45/50")과 다르다. 새 요청은 프로토타입 형식으로 적었고 Q8로 올렸다.
@@ -73,29 +75,30 @@
 | AC4 | R2 | 승인 담보 중 잠기지 않은 담보가 하나 이상 있다 | 모달을 연다 | 승인 담보를 `collat` 순서로 보았을 때 AC16 기준으로 잠기지 않은 첫 담보가 선택된다 | [기획] 프로토타입 reqChange |
 | AC5 | R2 | 모달을 연다 | 입력 칸을 본다 | 숫자 입력 칸 3개가 "Max Borrow LTV %", "Alert 1 LTV %", "Alert 2 LTV %" 순서로 있고 값은 선택 담보의 `max`, `a1`, `a2`다 | [기획] 1단계 화면 LST-M, 프로토타입 rcBody |
 | AC6 | R3 | Collateral LTV steps 탭에서 입력 값을 바꿨다 | Collateral 선택 상자에서 다른 담보를 고른다 | 입력 칸 3개가 새 담보의 `max`, `a1`, `a2`로 바뀌고 이전 입력은 남지 않는다. 검사 배너와 잠금 배너(AC16)는 새 담보 기준으로 다시 그려진다 | [기획] 프로토타입 rcBody |
-| AC7 | R4 | Collateral LTV steps 탭 | 입력 칸 값을 바꾼다 | 배너가 settingsCheck(`{kind:"collat", a, max, a1, a2}`, 현재 입력 값)의 첫 결과로 다시 그려진다. 통과면 "Save check passes · " 뒤에 그 결과 문구, 실패면 "Save check fails · " 뒤에 그 결과 문구가 나온다. 통과와 실패는 글자와 함께 배너 종류로도 구분된다 | [기획] 프로토타입 rcBody, 이번 범위 "settingsCheck를 쓴다" |
+| AC7 | R4 | Collateral LTV steps 탭 | 입력 칸 값을 바꾼다 | 배너가 settingsCheck(`{kind:"collat", a, max, a1, a2}`, 세 값은 현재 입력 값)의 첫 결과로 다시 그려진다. settingsCheck가 읽는 데이터(`markets` 등)를 넘기는 방식은 LST-001이 정한다. 통과면 "Save check passes · " 뒤에 그 결과 문구, 실패면 "Save check fails · " 뒤에 그 결과 문구가 나온다. 통과와 실패는 글자와 함께 배너 종류로도 구분된다 | [기획] 프로토타입 rcBody, 이번 범위 "settingsCheck를 쓴다" |
 | AC8 | R5 | Fees 탭을 연다 | 입력 칸을 본다 | 입력 칸 3개가 "Borrower Fee Rate %", "Lender Fee Rate %", "Fee recipient address" 순서로 있고 값은 `globals.fee`, `globals.lenderFee`, `globals.feeTo`다. 앞의 둘은 숫자 입력 칸이다 | [기획] 프로토타입 rcBody, `GL` |
 | AC9 | R5 | Fees 탭 | Fee recipient address 칸에 값을 넣는다 | 공통 문서 §8 `treasuryOf`로 `treasury`에서 일치하는 지갑을 찾으면 그 지갑의 `addr`를, 없으면 입력의 앞뒤 공백을 뺀 값을 Fee recipient 값으로 삼는다. 이 값으로 변경 판정, 검사, 요약, payload를 만든다 | [기획] 프로토타입 rcBody `feeTo:t?t.addr:this.value.trim()`, 공통 문서 §8 |
 | AC10 | R6 | Minimums 탭을 연다 | 입력 칸을 본다 | 숫자 입력 칸 2개가 "Min Borrow Amount (USDC)", "Min Lend Amount (USDC)" 순서로 있고 값은 `globals.minBorrow`, `globals.minLend`다 | [기획] 프로토타입 rcBody, `GL` |
 | AC11 | R7 | Fees 또는 Minimums 탭 | 탭을 열거나 입력을 바꾼다 | 검사 입력은 `{kind:"fees"\|"mins", g:바뀐 항목}`(바뀐 항목이 없으면 빈 `g`)이고 settingsCheck 결과의 모든 항목이 통과면 배너가 "Save check passes · " 뒤에 모든 항목 문구를 " · "로 이어 보인다. 하나라도 실패면 "Save check fails · " 뒤에 실패한 항목 문구만 원래 순서대로 " · "로 이어 보인다 | [기획] 프로토타입 rcBody |
-| AC12 | R7 | Fees 또는 Minimums 탭 | 입력 값을 바꾼다 | 바꿀 때마다 배너가 새 값 기준으로 다시 계산된다 | [기획] 프로토타입 rcBody `onchange=…render()` |
+| AC12 | R7 | 세 탭 중 어느 탭 | 입력 값을 바꾼다 | 검사 배너(AC7, AC11), 변경 판정(AC14, AC15), Submit for approval 상태(AC13)가 모두 같은 새 값 기준으로 다시 정해진다. 새 값이 반영되는 시점(키 입력마다 또는 값 확정 때)과 Enter 키 동작은 Q12 답변으로 확정한다 | [기획] 프로토타입 rcBody `onchange=…render()` |
 | AC13 | R8 | 모달이 열려 있다 | Submit for approval의 상태를 본다 | (변경 있음 AND 검사 모두 통과 AND 대상 잠금 없음)일 때만 활성이고, 그 밖에는 `disabled`다 | [기획] 프로토타입 rcBody `UI.rc.payload?"":"disabled"` |
 | AC14 | R8 | Collateral LTV steps 탭 | 변경 여부를 판정한다 | 입력 세 값 중 하나라도 선택 담보의 `max`, `a1`, `a2`와 숫자로 다르면 변경 있음이다. 값을 바꿨다가 원래 값으로 되돌리면 변경 없음이다 | [기획] 프로토타입 rcBody `cur.max!==c.max\|\|…` |
 | AC15 | R8 | Fees 또는 Minimums 탭 | 변경 여부를 판정한다 | 탭의 항목마다 입력 값(Fee recipient는 AC9로 정한 값)을 `globals`의 같은 항목과 비교해 하나라도 다르면 변경 있음이다 | [기획] 프로토타입 rcBody `if(g[k]!==S.globals[k])` |
-| AC16 | R9 | `requests`에 `type`이 "settings", `status`가 "In Review", `target`이 현재 탭의 대상(AC19)과 같은 요청이 있다 | 그 대상을 연다 | 탭 내용 맨 위에 "`<id>` is pending for `<target>` (`<summary>`) — approve or reject it first" 배너가 나오고 Submit for approval은 비활성이다. 입력 칸과 검사 배너는 그대로 보이고 입력할 수 있다 | [기획] 프로토타입 rcLock, rcBody |
+| AC16 | R9 | `requests`에 `type`이 "settings", `status`가 "In Review", `target`이 현재 탭의 대상(AC19)과 같은 요청이 있다 | 그 대상을 연다 | 탭 내용 맨 위에 "`<id>` is pending for `<target>` (`<summary>`) — approve or reject it first" 배너가 나오고 Submit for approval은 비활성이다. 입력 칸과 검사 배너는 그대로 보이고 입력할 수 있다. 조건에 맞는 요청이 여러 건이면 `requests` 배열에서 가장 앞의 건을 보인다 | [기획] 프로토타입 rcLock(`find`), rcBody |
 | AC17 | R9 | 한 대상만 잠겨 있다 | 다른 담보의 LTV steps, Fees, Minimums를 연다 | 잠금 배너가 없고 AC13 조건으로 제출할 수 있다. `status`가 "In Review"가 아니거나 `type`이 "settings"가 아닌 요청은 잠금을 만들지 않는다 | [기획] §7.1 "대기 중인 항목만 잠금", 프로토타입 rcLock |
 | AC18 | R10 | Submit for approval이 활성이다 | 누른다 | `requests` 맨 앞에 1건이 추가된다: `type` "settings", `target`(AC19), `summary`(AC21), `payload`(AC20), `by` 현재 역할 키, `status` "In Review", `id`와 `at`은 공통 문서 §8 newReq 규칙. 감사 기록과 알림도 newReq 규칙대로 남는다. 모달이 닫힌다 | [기획] 프로토타입 rcBody `newReq('settings',…)`, 공통 문서 §6 · §8 |
 | AC19 | R10 | 제출 | 대상을 정한다 | Collateral LTV steps는 "`<a>` LTV steps", Fees는 "Fees", Minimums는 "Minimums"다 | [기획] 프로토타입 rcTarget |
 | AC20 | R10 | 제출 | payload를 만든다 | Collateral LTV steps는 `{kind:"collat", a, max, a1, a2}`로 세 값을 모두 담는다. Fees는 `{kind:"fees", g}`, Minimums는 `{kind:"mins", g}`이고 `g`에는 바뀐 항목만 담는다 | [기획] 프로토타입 rcBody |
 | AC21 | R10 | 제출 | 요약을 만든다 | Collateral LTV steps는 "`<a>` steps `<현재 max>`/`<현재 a1>`/`<현재 a2>` → `<새 max>`/`<새 a1>`/`<새 a2>`"다. Fees · Minimums는 바뀐 항목마다 "`<GL 표시 이름>` `<glv(이전 값)>` → `<glv(새 값)>`"을 탭의 항목 순서(fee, lenderFee, feeTo / minBorrow, minLend)대로 ", "로 잇는다 | [기획] 프로토타입 rcBody `UI.rc.sum`, 공통 문서 §8 `glv` |
 | AC22 | R10 | Submit for approval을 한 번 누른다 | 요청 수를 센다 | 정확히 1건만 생긴다. 모달이 닫혀 같은 내용을 다시 누를 수 없다 | [기획] 프로토타입 rcBody `newReq(…);closeM()` |
-| AC23 | R9 | 모달을 연 뒤 같은 대상에 검토 중인 `settings` 요청이 생겼다 | Submit for approval을 누른다 | 요청을 만들지 않고 AC16 잠금 배너를 보이며 Submit for approval은 비활성이 된다 | [기획] 이번 범위 "같은 대상은 승인 대기 중 잠금" |
+| AC23 | R9 | 모달을 연 뒤 같은 대상에 검토 중인 `settings` 요청이 생겼다 | Submit for approval을 누른다 | 요청을 만들지 않고 AC16 잠금 배너를 보이며 Submit for approval은 비활성이 된다. 이 AC를 유지할지는 Q11 답변으로 확정한다 | [추정] |
 | AC24 | R14 | 요청을 제출했다 | `collat`, `globals`, `setHist`를 본다 | 제출 전과 같다 | [기획] 이번 범위에서 빼는 것 "승인 후 값 반영 · Change history 기록" |
 | AC25 | R11 | 값을 바꾼 상태 | Cancel 또는 ✕를 누른다 | 모달이 닫히고 `requests`, `collat`, `globals`, `seq.req`가 바뀌지 않는다 | [기획] 프로토타입 closeM |
 | AC26 | R12 | 한 탭에서 값을 바꿨다 | 다른 탭을 누른다 | Fees · Minimums 탭은 `globals`의 현재 값으로 열린다. Collateral LTV steps 탭은 AC4의 기본 담보와 그 현재 값으로 열린다. 이전 탭의 입력은 남지 않는다 | [기획] 프로토타입 rcTab |
-| AC27 | R13 | Fee recipient address 칸에 `<b>x</b>`를 넣었다 | 화면과 요약을 본다 | 입력 칸, 요약, 잠금 배너에서 글자 그대로 보이고 `b` 요소가 생기지 않는다 | [코드] CLAUDE.md 화면 규칙 |
+| AC27 | R13 | `requests`에 `type` "settings", `status` "In Review", `target` "Fees", `summary` "`<b>s</b>`"인 요청이 있다 | Fees 탭을 열고 Fee recipient address 칸에 `<b>x</b>`를 넣는다 | 입력 칸의 `<b>x</b>`와 잠금 배너의 요약 `<b>s</b>`가 글자 그대로 보이고 `b` 요소가 생기지 않는다 | [코드] CLAUDE.md 화면 규칙 |
 | AC28 | R1 | 모달이 열려 있다 | 키보드만으로 탭 전환, 입력, 제출, 취소를 한다 | 모두 할 수 있다 | [코드] CLAUDE.md "키보드로 조작할 수 있게 한다" |
 | AC29 | R1 | 모달이 열려 있다 | 입력 컨트롤과 버튼의 id를 본다 | 5.3 표의 고정 id를 가진다 | [추정] |
+| AC30 | R5 | Fees 탭 | Fee recipient address 칸에 값을 넣고 반영된다(Q12) | 칸에는 AC9로 정한 값이 다시 채워진다. 등록 지갑과 일치하면 그 지갑의 `addr`, 아니면 앞뒤 공백을 뺀 입력이다 | [기획] 프로토타입 rcBody `value="${esc(g.feeTo)}"` |
 
 ### 4.1 예시
 
@@ -115,7 +118,7 @@
 | EX10 | Fees 탭을 연다 | 입력 0.5 / 0 / 0x7d1e…a930. 배너 "Save check passes · Fee rates are between 0% and 5% · Fee recipient is a registered DAP fee wallet (DAP Fee Wallet 1 · BitGo)". Submit 비활성 | AC8, AC11 |
 | EX11 | Fees 탭에서 Borrower Fee Rate를 0.75로 바꾸고 제출 | `target` "Fees", `summary` "Borrower Fee Rate 0.50% → 0.75%", `payload` `{kind:"fees", g:{fee:0.75}}` | AC19, AC20, AC21 |
 | EX12 | Fees 탭에서 Borrower Fee Rate 0.75, Lender Fee Rate 0.1로 바꾸고 제출 | `summary` "Borrower Fee Rate 0.50% → 0.75%, Lender Fee Rate 0.00% → 0.10%", `payload` `{kind:"fees", g:{fee:0.75, lenderFee:0.1}}` | AC20, AC21 |
-| EX13 | Fees 탭에서 Fee recipient에 "0x51ab"를 넣고 제출 | Fee recipient 값 "0x51ab…0e77". 배너 "Save check passes · Fee rates are between 0% and 5% · Fee recipient is a registered DAP fee wallet (DAP Fee Wallet 2 · BitGo)". `summary` "Fee recipient 0x7d1e…a930 → 0x51ab…0e77", `payload` `{kind:"fees", g:{feeTo:"0x51ab…0e77"}}` | AC9, AC11, AC21 |
+| EX13 | Fees 탭에서 Fee recipient에 "0x51ab"를 넣고 제출 | Fee recipient 값 "0x51ab…0e77"(칸에도 "0x51ab…0e77"이 보인다). 배너 "Save check passes · Fee rates are between 0% and 5% · Fee recipient is a registered DAP fee wallet (DAP Fee Wallet 2 · BitGo)". `summary` "Fee recipient 0x7d1e…a930 → 0x51ab…0e77", `payload` `{kind:"fees", g:{feeTo:"0x51ab…0e77"}}` | AC9, AC11, AC21, AC30 |
 | EX14 | Fees 탭에서 Fee recipient에 " 0X7D1E " 를 넣는다 | Fee recipient 값 "0x7d1e…a930"(현재 값과 같음). Submit 비활성(변경 없음) | AC9, AC15 |
 | EX15 | Fees 탭에서 Fee recipient에 "0x9f00…" 를 넣는다 | 배너 "Save check fails · Fee recipient is not a registered DAP fee wallet". Submit 비활성 | AC11, AC13 |
 | EX16 | Fees 탭에서 Borrower Fee Rate를 6으로 바꾼다 | 배너 "Save check fails · Fee rates are between 0% and 5%". Submit 비활성 | AC11 |
@@ -136,6 +139,8 @@ API, DB 스키마, 컨트랙트 변경은 없다. 예시 데이터에 새 필드
 - 실제로 들어올 수 있는 형식 이탈
   - 숫자 입력 칸을 비운 경우(프로토타입은 0으로 읽는다). Q2
   - 소수 자릿수가 긴 숫자 입력. Q2
+  - LTV 0 · 음수 · 100 초과, 매우 큰 Min Lend. Q13
+  - 매우 긴 Fee recipient 입력. Q15
   - 승인 담보가 모두 잠겼거나 승인 담보가 없는 경우. Q9
   - 담보에 Active 마켓이 없는 경우(settingsCheck가 lowest LLTV를 100으로 본다). Q10
   - `requests`가 빈 목록인 경우: 잠금 없음으로 본다
@@ -178,7 +183,7 @@ E2E 테스트가 쓰는 고정 id다. 이름은 [추정]이다(어느 이름이�
 | 값을 바꿨다가 원래 값으로 되돌림 | 변경 없음으로 보고 Submit 비활성(AC14) [기획] 프로토타입 rcBody |
 | 저장 검사 실패 | 실패 배너, Submit 비활성(AC7, AC11) [기획] 이번 범위 |
 | 같은 대상에 검토 중인 `settings` 요청 | 잠금 배너, Submit 비활성, 입력은 가능(AC16) [기획] 프로토타입 rcLock |
-| 모달을 연 뒤 같은 대상이 잠김 | 제출해도 요청을 만들지 않고 잠금 배너(AC23) [기획] 이번 범위 "승인 대기 중 잠금" |
+| 모달을 연 뒤 같은 대상이 잠김 | 제출해도 요청을 만들지 않고 잠금 배너(AC23). 유지 여부는 Q11 [추정] |
 | Submit 연속 클릭 | 요청 1건만 생성(AC22) [기획] 프로토타입 rcBody |
 | 등록되지 않은 Fee recipient | 실패 배너 "Fee recipient is not a registered DAP fee wallet", Submit 비활성(EX15) [기획] §7.3 "등록 지갑 여부" |
 | Fee recipient 앞뒤 공백, 대소문자 차이 | AC9 규칙으로 정규화(EX14) [기획] 프로토타입 rcBody, 공통 문서 §8 AMATCH |
@@ -187,19 +192,32 @@ E2E 테스트가 쓰는 고정 id다. 이름은 [추정]이다(어느 이름이�
 | 승인 담보가 모두 잠김, 승인 담보 없음 | Q9 답변으로 확정한다 |
 | 담보에 Active 마켓이 없음 | Q10 답변으로 확정한다 |
 | `ops`가 아닌 역할이 모달을 엶 | Q3 답변으로 확정한다 |
-| 외부 호출 실패 | 이번 범위에는 외부 호출이 없다. 요청 생성은 화면이 가진 데이터에 1건을 더하는 것이다 [코드] 공통 문서 §7 "실제 체인 조회와 백엔드 연동은 이번 범위 밖" |
+| LTV 0 · 음수 · 100 초과, Min Lend 매우 큰 값 | Q13 답변으로 확정한다(검사 규칙은 LST-001) |
+| 이미 선택된 탭을 다시 누름 | Q14 답변으로 확정한다 |
+| Fee recipient에 매우 긴 값 | Q15 답변으로 확정한다 |
+| Esc, 모달 바깥 클릭, 다시 그린 뒤 포커스 | Q16 답변으로 확정한다 |
+| 새로 고침 뒤 만든 요청과 잠금 | Q17 답변으로 확정한다 |
+| 같은 대상에 검토 중인 요청 여러 건 | `requests`에서 가장 앞의 건을 배너에 보인다(AC16) [기획] 프로토타입 rcLock |
+| 외부 호출 실패 | 이번 범위에는 외부 호출이 없다. 요청 생성은 화면이 가진 데이터에 1건을 더하는 것이다 [기획] 공통 문서 §7 "실제 체인 조회와 백엔드 연동은 이번 범위 밖" |
 
 ## 7. 미결 질문
 
 | 번호 | 질문 | 답변 |
 |---|---|---|
-| Q1 | 입력 계약: 데이터(`collat`, `markets`, `globals`, `treasury`, `limits`, `requests`, `seq`)의 형식은 앞단(데이터 모듈 · 나중의 API 경계)이 보장한다고 보고 형식 이탈을 이 스펙에서 다루지 않는가, 아니면 이 기능이 처리하는가(처리한다면 규칙은)? | |
-| Q2 | 숫자 입력 칸을 비웠을 때 어떻게 하는가? 프로토타입은 0으로 읽어 Lender Fee 0%, Borrower Fee 0%가 검사를 통과한다. 또 LTV %, 요율 %, USDC 금액 각각 허용 소수 자릿수와 반올림 규칙은? (기획서 "[결정 대기] 반올림") | |
+| Q1 | 입력 계약: 데이터(`collat`, `markets`, `globals`, `treasury`, `limits`, `requests`, `seq`)의 형식은 앞단(데이터 모듈 · 나중의 API 경계)이 보장한다고 보고 형식 이탈을 이 스펙에서 다루지 않는가, 아니면 이 기능이 처리하는가(처리한다면 규칙은)? 처리한다면 정할 경우의 예: `collat`의 같은 이름 두 건, `max` · `a1` · `a2`가 숫자가 아님, `requests[].target` · `summary` 누락, `seq.req` 누락이나 기존 id와 충돌, `treasury` 빈 목록 | |
+| Q2 | 숫자 입력 칸을 비웠을 때 어떻게 하는가? 프로토타입은 0으로 읽어 Lender Fee 0%, Borrower Fee 0%, Max Borrow 0이 검사를 통과한다. 또 LTV %, 요율 %, USDC 금액 각각 허용 소수 자릿수와 반올림 규칙은? (기획서 "[결정 대기] 반올림") 자릿수를 제한하지 않으면 요약(`glv`: 요율 2자리, 금액 0자리)과 payload가 달라진다. 예: Borrower Fee 0.125 → 요약 "0.13%", payload 0.125. 0.5 → 0.501은 요약 "0.50% → 0.50%", Min Borrow 1000 → 1000.4는 "1,000 USDC → 1,000 USDC"가 된다 | |
 | Q3 | 모달을 열고 제출할 수 있는 역할은 `ops`만인가? 프로토타입은 역할 제한이 없고 `by`에 현재 역할을 적는다. 다른 역할이 열면 버튼을 숨기는가, 제출을 막는가? | |
 | Q4 | Fees 탭에 Lender Fee Rate 입력을 두는가? 화면 설명 A의 탭 설명은 "Borrower Fee · 수령 주소"만 적고, 프로토타입과 화면 설명 C(Lender Fee "변경 = 요청 → 승인")는 Lender Fee를 포함한다 | |
 | Q5 | Minimums 검사의 "Min Borrow ≤ lowest per-investor limit"는 대출 한도(`limits`)를 쓰는데, 대출 한도는 2단계이고 도입 여부가 결정 대기다. 1단계에서도 이 검사로 Minimums 제출을 막는가? (검사 규칙은 LST-001 settingsCheck 소관이며, 답은 LST-001과 함께 맞춘다) | |
-| Q6 | Fee recipient 일치 판정은 공통 문서 §8 AMATCH(앞 6글자, 대소문자 무시)를 그대로 쓰는가? 예시 데이터 주소가 줄인 표기라 생긴 규칙으로 보이며, 실제 제품에서 전체 주소 일치를 요구하는지 확인이 필요하다 | |
+| Q6 | Fee recipient 일치 판정은 공통 문서 §8 AMATCH(앞 6글자, 대소문자 무시)를 그대로 쓰는가? 예시 데이터 주소가 줄인 표기라 생긴 규칙으로 보이며, 실제 제품에서 전체 주소 일치를 요구하는지 확인이 필요하다. 기획서 본문(§7.3)은 "등록된 DAP 수수료 지갑만 허용"이라고만 적고 일치 규칙을 정하지 않는다. 현재 규칙에서는 "0x51abZZZZ"도 DAP Fee Wallet 2로 바뀌어 통과하고, `treasury[].addr`가 빈 문자열이면 빈 입력이 그 지갑과 일치하며, 앞 6글자가 같은 지갑이 둘이면 `treasury` 순서상 앞 지갑이 된다. 저장 검사(settingsCheck)도 같은 `treasuryOf`를 쓰므로 모달만 규칙을 바꾸면 검사와 어긋난다. 답은 LST-001과 같아야 한다 | |
 | Q7 | Fee recipient 칸 아래 도움말 "Examples: 0x51ab… passes (DAP Fee Wallet 2) · 0x9f00… fails (not a DAP fee wallet)"(프로토타입)를 제품에도 보이는가? 보인다면 예시 주소를 데이터에서 가져오는가? | |
 | Q8 | LTV steps 요청 요약 형식은 프로토타입의 "`<a>` steps 40/45/52 → 40/45/50"인가, 예시 데이터 REQ-L-0012의 "ACRED Alert 2 52% → 50%"(바뀐 항목만)인가? 본문은 프로토타입 형식으로 적었다 | |
 | Q9 | 승인 담보가 모두 잠겨 있으면 어느 담보를 기본으로 고르는가? 프로토타입은 `collat[0]`(승인 상태가 아닐 수 있음)을 고른다. 승인 담보가 하나도 없으면 Collateral LTV steps 탭을 어떻게 보이는가? | |
-| Q10 | 담보에 Active 마켓이 없으면 settingsCheck가 lowest LLTV를 100으로 보고 "lowest LLTV 100%"를 표시한다. 이 표시와 검사를 그대로 두는가? (LST-001 settingsCheck와 함께 맞춘다) | |
+| Q10 | 담보에 Active 마켓이 없으면 settingsCheck가 lowest LLTV를 100으로 보고 "lowest LLTV 100%"를 표시한다. 이 표시와 검사를 그대로 두는가? 그대로 두면 Alert 2가 99까지 통과한다. 또 만기가 지났지만 `status`가 "Active"인 마켓(예: MKT-1031)도 lowest LLTV 계산에 들어간다. (LST-001 settingsCheck와 함께 맞춘다) | |
+| Q11 | 모달을 연 뒤 같은 대상에 검토 중인 `settings` 요청이 생기면 제출 순간 다시 확인해 거절하는가(AC23)? 기획 문서와 프로토타입에는 없다. 프로토타입은 마지막으로 그린 시점의 payload로 요청을 만든다. 이 레포는 화면 하나의 메모리 데이터라 모달이 열린 동안 요청이 생길 경로가 없어 테스트에서 상태를 직접 바꿔야만 확인할 수 있다. AC23을 유지하는가(유지하면 거절 뒤 모달을 연 채 잠금 배너를 보이는가), 빼는가? | |
+| Q12 | 입력 값을 검사 · 변경 판정 · Submit 상태에 언제 반영하는가? 키 입력마다인가, 값 확정 때(칸을 벗어나거나 Enter, 프로토타입 `onchange`)인가? 값 확정 때면 마지막 칸을 고친 직후 Submit을 누를 때의 동작을, 키 입력마다면 Fee recipient 칸의 글자 조합 입력(IME) 처리를 정해야 한다. 입력 칸에서 Enter는 반영만 하는가, Submit이 활성이면 제출까지 하는가? | |
+| Q13 | 값 범위를 막는가? LST-001 settingsCheck 정의(docs/planning/lst-settings-view.md)는 LTV에서 `max < a1 < a2 < lowest LLTV`만 보고 하한이 없어 Max Borrow 0이나 음수(예: BUIDL -5 / 40 / 46)도 통과해 제출된다. Minimums는 "양수"와 "Min Borrow ≤ 가장 낮은 1인 한도"만 보고 Min Lend 상한이 없다. 하한 · 상한을 둔다면 값은? 검사 규칙은 LST-001 소관이므로 답은 LST-001과 같아야 한다. 검사 대신 입력 칸에서만 막는 선택지도 있다 | |
+| Q14 | 이미 선택된 탭을 다시 누르면 입력을 버리고 다시 여는가, 아무 일도 하지 않는가? 프로토타입 `rcTab`은 다시 연다(Collateral LTV steps 탭이면 지금 고른 담보가 아니라 기본 담보로 돌아간다). 탭 부품(`tabsH`)이 선택된 탭 클릭을 넘기는지는 FND-001에 달려 있다 | |
+| Q15 | Fee recipient 입력 길이에 상한을 두는가? 상한이 없으면 긴 값이 요약, payload, 잠금 배너에 그대로 들어간다. 상한을 두면 넘을 때 자르는가, 검사 실패로 보는가? | |
+| Q16 | 모달의 포커스와 닫기 동작은 이 스펙이 정하는가, FND-001 공통 모달 부품을 따르는가? 정할 것: 열 때 포커스 위치, Esc로 닫기, 모달 바깥 클릭으로 닫기, 포커스 가두기, 닫은 뒤 [Request change]로 포커스 복귀, 값이 바뀌어 다시 그린 뒤 같은 컨트롤로 포커스 유지. 정하지 않으면 AC28을 판정할 기준이 없다 | |
+| Q17 | 새로 고침이나 화면 이동 뒤 만든 요청과 잠금이 남는가? 예시 데이터의 메모리 사본이면 사라진다. 이 스펙에서 정하지 않고 FND-001 · 데이터 모듈에 맡기는가? | |
