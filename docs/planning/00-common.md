@@ -28,7 +28,7 @@ LP Console 메뉴(승인 LP 기관 사용자 전용, Admin Portal과 분리): Ho
 | FND-001 | 공통 틀 — 화면 틀 · 메뉴 · 역할 · 공통 부품 | 없음 | 전체 | 없음 |
 | DASH-001 | Dashboard — Earn · Borrow · Markets 요약 | DASH | dashboard | FND-001 |
 | APR-001 | Approvals › Lending — 요청 목록 | APR-L | approvals | FND-001 |
-| APR-002 | Approvals › Request — 검토 · 승인 · 반려 | APR-L | review | FND-001, APR-001 |
+| APR-002 | Approvals › Request — 검토 · 승인 · 반려 | APR-L | review | FND-001, APR-001, LST-001 |
 | EARN-001 | Earn › Vault List | EARN-01 | earn | FND-001 |
 | EARN-002 | Earn › Vault 토글 — New deposits · Exposed | EARN-01 | earn, vault | FND-001, EARN-001, APR-002 |
 | EARN-003 | Earn › Register vault (Modal) | EARN-M1 | earn (모달) | FND-001, EARN-001, APR-002 |
