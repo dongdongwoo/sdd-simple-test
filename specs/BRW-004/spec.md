@@ -1,0 +1,181 @@
+# BRW-004: Borrow › Position Detail
+
+- 상태: 초안
+- 기획 문서: docs/planning/brw-position-detail.md (공통 문서 docs/planning/00-common.md 포함)
+- 작성일: 2026-12-15
+
+## 0. 검토 요약
+
+- 크기: 요구사항 10개, AC 39개, 예시 20행, 미결 질문 5개
+- 추정 항목: 없음
+- 기획 문서 안에서 서로 다른 곳:
+  - 개발 요구사항(공통 문서 9장, P0 §3.2)은 "오라클 지연 시 마지막 Grade 유지"라고 하지만, 프로토타입 `gradeOf`와 `vPos`는 지연·정지 중에도 현재 가격으로 LTV와 Grade를 계산한다. 한쪽을 고르지 않고 Q2로 올렸다. 본문 AC는 공통 문서 8장의 Grade 정의를 그대로 참조하며, Q2 답에 따라 바뀔 수 있다.
+  - 화면 설명 A는 Resend notice 표시 조건을 "Alert 1 · 2 = 현재 LTV가 그 단계 이상"으로 적고, 프로토타입 `canResend`는 기획 문서 어디에도 정의가 없는 함수 `alv(p)`를 쓴다. 본문 문구(현재 LTV ≥ 해당 Alert 단계값)를 따랐다(AC10). 둘이 다른 것은 아니고 정의가 빠진 것이다.
+  - 게이지 아래 눈금 글자에는 Alert 2가 있지만, 프로토타입 게이지의 구간 경계는 Max, Alert 1, LLTV 세 곳뿐이다. 본문은 "LTV 단계 위에 현재 LTV"라고만 해 충돌은 아니며, 프로토타입대로 적었다(AC24, AC25).
+- 범위에서 뺀 것:
+  - Orders 탭, Open orders 카드, 체결 불가 표시: 기획 문서 "이번 범위에서 빼는 것", 차입자 주문이 없음(화면 설명 D).
+  - 상환, 담보 추가 등 고객 지시 대행 버튼: 원칙 3.
+  - Grade 변경·위험 알림의 자동 기록과 발송(공통 문서 8장 `recalcGrades`, 정책 §3.2의 Grade 알림 재발송 규칙): 이번 범위 목록에 없다. 이 화면은 기록된 사건을 보여 주기만 한다.
+  - 화면 틀, 화면 주소, 배지·표·탭·사유 입력 모달·토스트 부품, 감사 기록 함수, 현재 시각 함수: FND-001이 제공한다.
+  - 목록 화면과 목록에서 이 화면으로 들어오는 연결: BRW-001이 제공한다.
+
+## 1. 목적
+
+운영자가 차입 포지션 한 건의 상태(Grade, LTV, 청산가, Max Borrow LTV 복귀에 필요한 상환액·추가 담보)와 사건 이력을 한 화면에서 확인하고, 아직 유효한 마지막 알림을 사유와 함께 재발송할 수 있게 한다.
+
+## 2. 범위
+
+### 포함
+
+- 머리: 뒤로 가기 버튼, Position ID, Status · Grade · Hold 배지, 투자자 · 담보 · 만기 · 개설 시각 줄
+- [Resend notice] 버튼의 표시 조건, 사유 입력 모달 연결, 재발송 결과 기록(알림 상태, History, 감사 기록)
+- 상태 배너
+- Overview 탭: Position 카드(오라클 상태 배지 포함)와 LTV 게이지
+- History 탭: 사건 시간선 표
+
+### 제외
+
+- Orders 탭, Open orders 카드, 체결 불가 표시(차입자 주문 없음)
+- 상환, 담보 추가, 추가 차입, 담보 인출 등 고객 지시 대행(원칙 3)
+- Grade 변경·알림 사건의 자동 생성과 자동 발송
+- 2단계 요소 전부
+- FND-001, BRW-001이 맡는 부분(0장 "범위에서 뺀 것")
+
+## 3. 요구사항
+
+| ID | 요구사항 | 근거 |
+|---|---|---|
+| R1 | 화면 머리에 뒤로 가기 버튼, Position ID 제목, Status · Grade · Hold 배지, 투자자 · 담보 · 만기(D-day) · 개설 시각 줄을 보인다 | [기획] 이번 범위 "머리", 화면 설명 A, 1단계 화면 BRW-02, 프로토타입 `vPos` |
+| R2 | [Resend notice] 버튼은 마지막 알림이 아직 유효할 때만 보인다 | [기획] 화면 설명 A "마지막 알림이 아직 유효할 때만 표시", 프로토타입 `canResend` |
+| R3 | Grade가 있는 포지션에 상태 배너(Grade, LTV, 마지막 알림, 청산가, Max Borrow LTV 복귀에 필요한 상환액과 추가 담보)를 보인다 | [기획] 화면 설명 B, 프로토타입 `vPos` 배너 |
+| R4 | Overview와 History 두 탭으로 본문을 나눈다 | [기획] 이번 범위, 1단계 화면 BRW-02, BRW-02:History |
+| R5 | Overview 탭에 Position 카드(담보, 오라클 가격, 만기 상환액, 금리, LTV, Max Borrow LTV, Alert 1·2, LLTV)를 보인다 | [기획] 화면 설명 C, 1단계 화면 BRW-02 |
+| R6 | 오라클 가격 옆에 오라클 상태 배지(Paused, Delayed, Market closed)를 보인다 | [기획] 프로토타입 `vPos` Oracle price, 공통 문서 8장 오라클 판정 |
+| R7 | Overview 탭에 담보의 LTV 단계 위에 현재 LTV를 표시한 게이지를 보인다 | [기획] 화면 설명 C "LTV 게이지", 프로토타입 `vPos` gauge |
+| R8 | History 탭에 포지션 사건을 Time, Source, Event, Detail 표로 보인다 | [기획] 화면 설명 D, 1단계 화면 BRW-02:History |
+| R9 | [Resend notice]를 누르면 사유를 입력받아 마지막 알림을 재발송 처리하고 알림 상태, History, 감사 기록에 남긴다 | [기획] 화면 설명 A "사유 입력 · 감사 기록", 프로토타입 `resendPos` |
+| R10 | 범위에서 뺀 요소(Orders 탭, Open orders 카드, 고객 지시 대행 버튼)를 두지 않는다 | [기획] "이번 범위에서 빼는 것", 원칙 3 |
+
+## 4. 수용 기준 (AC)
+
+용어: "LTV", "Grade", "D-day 표기", "현재 시각"은 공통 문서 8장의 `ltv`, `gradeOf`, `ddl`, `now` 정의를 따른다. "담보"는 포지션 마켓(`mkt`)의 `col`에 해당하는 `collat` 항목, "가격"은 `price[col]`이다. 숫자 표기는 `fmt(값, 자릿수)`(en-US, 천 단위 쉼표, 고정 소수)다.
+
+| ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
+|---|---|---|---|---|---|
+| AC1 | R1 | 포지션 상세 화면을 연다 | 화면을 그린다 | 제목(H1)이 포지션 `id`다. 제목 옆 첫 배지는 `status` 글자이고 색조는 Active면 ok, 그 밖이면 neu다 | [기획] 프로토타입 `vPos` `ph(...)` 배지 인자 |
+| AC2 | R1 | 포지션에 Grade가 있다 | 화면을 그린다 | Status 배지 뒤에 Grade 글자 배지를 보이고, 색조는 `GT[Grade]`다. Grade가 없으면 Grade 배지를 그리지 않는다 | [기획] 프로토타입 `vPos`, 공통 문서 8장 `GT` |
+| AC3 | R1 | `hold`가 참이다 | 화면을 그린다 | "Hold" 배지를 bad 색조로 보인다. `hold`가 거짓이면 그리지 않는다 | [기획] 프로토타입 `vPos` `p.hold?B("Hold","bad")` |
+| AC4 | R1 | 포지션 상세 화면을 연다 | 화면을 그린다 | 제목 아래 줄이 `{inv} · {name} · {담보 col} · matures {마켓 mat} ({D-day 표기}) · opened {opened}` 형식이다 | [기획] 1단계 화면 BRW-02, 프로토타입 `vPos` |
+| AC5 | R1 | 만기일까지 남은 일수 n을 공통 `dday`로 구한다 | 머리 줄을 그린다 | n ≥ 0이면 `D-n`, n < 0이면 `D+{-n}`로 보인다 | [기획] 공통 문서 8장 `ddl` |
+| AC6 | R1 | 화면이 열려 있다 | "← Positions" 버튼을 누른다 | Borrow › Position List(BRW-001) 화면으로 이동한다 | [기획] 1단계 화면 `BUTTON: [← Positions] .back`, 프로토타입 `["Positions","go('borrow')"]` |
+| AC7 | R2 | 포지션 `notice`가 null이다 | 화면을 그린다 | [Resend notice] 버튼이 없다 | [기획] 화면 설명 A "숨김: 알림 이력 없음", 프로토타입 `canResend` |
+| AC8 | R2 | `status`가 Active가 아니거나 `debt` ≤ 0이다 | 화면을 그린다 | [Resend notice] 버튼이 없다 | [기획] 화면 설명 A "숨김: 상환 완료", 프로토타입 `canResend` |
+| AC9 | R2 | Active, `debt` > 0, `notice.t`가 Alert로 시작하지 않고 Liquidatable도 아니다(만기 알림 등) | 화면을 그린다 | [Resend notice] 버튼을 보인다 | [기획] 화면 설명 A "만기 알림 = 상환할 부채가 남아 있음", 프로토타입 `canResend` `return true` |
+| AC10 | R2 | Active, `debt` > 0, `notice.t`가 `Alert k`(k = 1 또는 2)다 | 화면을 그린다 | 현재 LTV가 담보의 Alert k 값(k=1이면 `a1`, k=2이면 `a2`) 이상이면 버튼을 보이고, 미만이면 보이지 않는다 | [기획] 화면 설명 A "Alert 1 · 2 = 현재 LTV가 그 단계 이상", "숨김: LTV가 내려와 알림 단계 아래" |
+| AC11 | R2 | Active, `debt` > 0, `notice.t`가 Liquidatable이다 | 화면을 그린다 | 현재 Grade가 Liquidatable이면 버튼을 보이고, 아니면 보이지 않는다 | [기획] 화면 설명 A "Liquidatable = 아직 청산 가능", 프로토타입 `canResend` |
+| AC12 | R2 | `notice.ok`가 거짓(발송 실패)이다 | 화면을 그린다 | 버튼 표시 여부는 AC7~AC11로만 정하며 `ok` 값에 영향받지 않는다 | [기획] 프로토타입 `canResend`(ok를 보지 않음) |
+| AC13 | R3 | 포지션에 Grade가 있다 / 없다 | 화면을 그린다 | Grade가 있으면 탭 위에 배너를 보이고, 없으면(Active가 아니거나 부채 0) 배너를 그리지 않는다 | [기획] 프로토타입 `vPos` `gr?banner:""` |
+| AC14 | R3 | 배너를 그린다 | Grade를 본다 | 배너 색조는 Liquidatable이면 bad, Caution이면 warn, Safe·Normal이면 neu다 | [기획] 프로토타입 `vPos` banner class |
+| AC15 | R3 | 배너를 그린다 | 앞부분을 만든다 | `{Grade} · LTV {fmt(LTV,1)}% · Last notice {알림}` 형식이다. {알림}은 `notice`가 있으면 `{t} · {at} · {sent 또는 failed}`(`ok`가 참이면 sent), 없으면 `—`다 | [기획] 1단계 화면 배너, 프로토타입 `vPos` |
+| AC16 | R3 | 배너를 그린다 | 청산가를 만든다 | 청산가 = `debt` ÷ (`qty` × 마켓 `lltv` ÷ 100). 배너에 ` · Liquidation price {fmt(청산가,3)} USD ({fmt((청산가 − 가격) ÷ 가격 × 100, 1)}%)`로 잇는다. 양수에 + 기호를 붙이지 않는다 | [기획] 화면 설명 B "청산가", 공통 문서 8장 `liqPrice`, 프로토타입 `vPos` |
+| AC17 | R3 | 배너를 그린다 | 복귀 필요량을 계산한다 | 상환액 = max(0, `debt` − 담보 `max` ÷ 100 × `qty` × 가격). 추가 담보 = max(0, ceil(`debt` ÷ (`max` ÷ 100) ÷ 가격 − `qty`)). 상환액 > 0이면 ` · To return to Max Borrow LTV {max}%: repay {fmt(상환액)} USDC or add {fmt(추가 담보,0)} {col}`을 잇고, 상환액이 0이면 이 부분을 그리지 않는다 | [기획] 화면 설명 B 예시 "(4,604.30 − 40% × 9,120) = 956.30", 프로토타입 `rep`, `addC` |
+| AC18 | R4 | 화면을 처음 연다 | 탭을 그린다 | Overview, History 두 탭이 이 순서로 있고 Overview가 선택되어 Overview 본문을 보인다 | [기획] 1단계 화면 BRW-02, 프로토타입 `UI.route.tab||"Overview"` |
+| AC19 | R4 | 화면이 열려 있다 | 다른 탭을 누른다 | 누른 탭이 선택 표시되고 본문이 그 탭 내용으로 바뀐다. 머리와 배너는 그대로다 | [기획] 1단계 화면 BRW-02:History, 프로토타입 `pTab` |
+| AC20 | R5 | Overview 탭 | 카드를 그린다 | 제목 "Position" 카드에 이 순서로 행이 있다: Collateral `{fmt(qty,0)} {col} · {fmt(qty×가격)} USD`, Oracle price `{fmt(가격,3)} USD`, Debt at maturity `{fmt(debt)} USDC`, Rate `{rate}% fixed`, LTV `{fmt(LTV,1)}%`, Max Borrow LTV `{max}%`, Alert 1 / Alert 2 `{a1}% / {a2}%`, LLTV `{lltv}%` | [기획] 1단계 화면 BRW-02, 프로토타입 `vPos` Overview |
+| AC21 | R5 | LTV가 null(부채 0 또는 담보 평가액 0)이거나 `rate`가 없거나 0이다 | 카드를 그린다 | 해당 값 칸에 `—`를 보인다 | [기획] 프로토타입 `vPos` `l?...:"—"`, `p.rate?...:"—"` |
+| AC22 | R5 | Overview 탭 | LTV 값을 그린다 | Grade가 Liquidatable이면 bad 글자 색조, Caution이면 warn 글자 색조, 그 밖이면 기본 색조로 보인다 | [기획] 프로토타입 `vPos` `t-bad`, `t-warn` |
+| AC23 | R6 | Overview 탭 | 오라클 가격 칸을 그린다 | 담보가 `oraclePaused`면 "Paused · corporate action"(bad) 배지, 아니고 지연으로 세면(공통 `delayCounted`: `oracleDelay`가 참이고 24/5 피드가 장외인 경우가 아님) "Delayed"(warn) 배지, 아니고 24/5 피드이며 `equityOpen`이 거짓이면 "Market closed · last price" 배지를 붙인다. 셋 다 아니면 배지가 없다 | [기획] 프로토타입 `vPos`, 공통 문서 8장 `pausedNow`, `delayCounted`, `closedNow` |
+| AC24 | R7 | LTV가 null이 아니다 | 게이지를 그린다 | 0%~70% 눈금 위에 Max Borrow LTV, Alert 1, LLTV 경계를 각 값 ÷ 70 × 100 위치에, 현재 LTV 표시를 min(LTV, 70) ÷ 70 × 100 위치에 둔다. LTV가 null이면 게이지를 그리지 않는다 | [기획] 화면 설명 C, 프로토타입 `vPos` gauge |
+| AC25 | R7 | 게이지를 그린다 | 눈금 글자를 그린다 | 게이지 아래에 `0%`, `Max {max}%`, `Alert 1 {a1}%`, `Alert 2 {a2}%`, `LLTV {lltv}%`, `70%`를 이 순서로 보인다 | [기획] 1단계 화면 BRW-02 마지막 줄, 프로토타입 `gl` |
+| AC26 | R8 | History 탭 | 표를 그린다 | 제목 "History" 카드에 머리 Time, Source, Event, Detail 표가 있고, `posEvents[id]`의 사건 한 건이 한 행이며 저장된 순서(맨 앞 = 맨 위)대로 보인다. 각 칸은 [시각, 출처, 사건, 상세]의 순서다 | [기획] 화면 설명 D "이벤트도 한 행씩", 1단계 화면 BRW-02:History, 프로토타입 `vPos` History |
+| AC27 | R8 | 사건 글자에 `multicall`이 들어 있다 | Event 칸을 그린다 | 사건 글자에서 ` · multicall`을 지우고 뒤에 "Multicall · 1 tx"(info) 배지를 붙인다. `multicall`이 없으면 사건 글자를 그대로 보인다 | [기획] 화면 설명 D "Multicall 뱃지", 프로토타입 `vPos` History |
+| AC28 | R8 | `posEvents[id]`가 없거나 빈 목록이다 | History 탭을 그린다 | 표 자리에 "No events"를 보인다 | [기획] 프로토타입 `table(...,"No events")` |
+| AC29 | R8, R9 | 데이터 값이나 사유 메모에 `<`, `&`, `"` 등 HTML 특수 문자가 있다 | 머리, 배너, 카드, History, 모달을 그린다 | 모든 데이터 값과 입력값을 `esc()`를 거쳐 글자 그대로 보인다(HTML로 해석되지 않는다) | [코드] CLAUDE.md "화면 규칙" |
+| AC30 | R9 | [Resend notice] 버튼이 보인다 | 버튼을 누른다 | FND-001의 사유 입력 모달이 열린다. 제목은 "Resend notice", 안내 문구는 `Resend the last notice ({notice.t}) to {inv}.`다 | [기획] 프로토타입 `resendPos` `reasonModal(...)` |
+| AC31 | R9 | 모달이 열려 있다 | 사유를 고른다 | Reason code는 필수 선택이고 목록은 `REASONS`, 초기값은 첫 항목이다. Memo는 선택 입력이다 | [기획] 공통 문서 8장 `reasonModal`, 5장 사유 목록 |
+| AC32 | R9 | 모달에서 Reason code와 Memo를 정했다 | "Apply now"를 누른다 | 사유 문자열 = Memo가 비어 있으면 Reason code, 아니면 `{Reason code} · {Memo}`다. 이 문자열을 AC33~AC35의 기록에 쓴다 | [기획] 공통 문서 8장 `reasonModal` onOk 인자 |
+| AC33 | R9 | Apply now를 눌렀다 | 알림 상태를 바꾼다 | 포지션 `notice.at`이 현재 시각(`MM-DD HH:mm`)으로, `notice.ok`가 참으로 바뀐다. `notice.t`는 그대로다. 배너의 마지막 알림이 새 시각과 `sent`로 보인다 | [기획] 프로토타입 `resendPos` `p.notice.ok=true;p.notice.at=now()` |
+| AC34 | R9 | Apply now를 눌렀다 | History에 남긴다 | `posEvents[id]`의 맨 앞에 [현재 시각, "Admin", "Notice resent", 사유 문자열] 한 건이 더해지고 History 표 맨 위 행에 보인다 | [기획] 프로토타입 `resendPos` `unshift([now(),'Admin','Notice resent',rs])` |
+| AC35 | R9 | Apply now를 눌렀다 | 감사 기록을 남긴다 | FND-001의 감사 기록 함수로 action "Resend notice", target 포지션 `id`, reason 사유 문자열인 기록 한 건이 더해진다 | [기획] 화면 설명 A "감사 기록", 프로토타입 `audit('Resend notice',id,rs)` |
+| AC36 | R9 | Apply now를 눌렀다 | 기록을 마친다 | 모달이 닫히고 "Notice resent" 토스트가 보인다. 버튼 표시 여부는 AC7~AC11로 다시 판정한다 | [기획] 프로토타입 `resendPos` `closeM();toast('Notice resent')` |
+| AC37 | R9 | 모달이 열려 있다 | Cancel 또는 ✕를 누른다 | 모달이 닫히고 `notice`, `posEvents`, 감사 기록이 바뀌지 않는다 | [기획] 공통 문서 8장 `reasonModal` Cancel |
+| AC38 | R9 | 재발송을 한 번 적용했다 | 같은 모달에서 Apply now가 두 번 이상 눌린다(연타 포함) | History 행과 감사 기록이 적용 한 번당 정확히 한 건씩만 더해진다. 모달이 닫힌 뒤 버튼을 다시 눌러 새로 적용하면 그때마다 한 건씩 더해진다 | [기획] 프로토타입 `resendPos`(적용 즉시 `closeM()`, 재발송 횟수 제한 없음) |
+| AC39 | R10 | 어떤 포지션이든 | 화면을 그린다 | Orders 탭, Open orders 카드, 체결 불가 표시, 상환·담보 추가·추가 차입·담보 인출 버튼이 없다 | [기획] "이번 범위에서 빼는 것", 화면 설명 D, 원칙 3 |
+
+### 4.1 예시
+
+기준 데이터는 `web/data/sample.js`(today 2026-11-17T08:00Z)다. "가정"이 붙은 행은 표시한 값만 바꾼 입력이다.
+
+| ID | 입력 | 기대 결과 | 관련 AC |
+|---|---|---|---|
+| EX1 | POS-0084 | 제목 "POS-0084", 배지 "Active"(ok), "Caution"(warn), Hold 배지 없음 | AC1, AC2, AC3 |
+| EX2 | POS-0084 | 머리 줄 "INV-0176 · Investor A · ACRED · matures 2026-12-09 (D-22) · opened 2026-10-30 14:02" | AC4, AC5 |
+| EX3 | POS-0084 | 배너(warn) "Caution · LTV 50.5% · Last notice Alert 1 · 11-15 09:12 · sent · Liquidation price 8.371 USD (-8.2%) · To return to Max Borrow LTV 40%: repay 956.30 USDC or add 263 ACRED" | AC14, AC15, AC16, AC17 |
+| EX4 | POS-0084 Overview | Collateral "1,000 ACRED · 9,120.00 USD", Oracle price "9.120 USD"(배지 없음), Debt at maturity "4,604.30 USDC", Rate "9.4% fixed", LTV "50.5%"(warn), Max Borrow LTV "40%", Alert 1 / Alert 2 "45% / 52%", LLTV "55%" | AC20, AC22, AC23 |
+| EX5 | POS-0084 Overview 게이지 | 경계 위치 Max 57.14%, Alert 1 64.29%, LLTV 78.57%, 현재 LTV 표시 72.12%(소수 둘째 자리 반올림). 눈금 글자 "0%", "Max 40%", "Alert 1 45%", "Alert 2 52%", "LLTV 55%", "70%" | AC24, AC25 |
+| EX6 | POS-0084 | [Resend notice] 보임(Alert 1, LTV 50.49 ≥ 45) | AC10 |
+| EX7 | POS-0084 History | 3행. 1행 "11-15 09:12", "Notice", "1st alert sent · Alert 1 (email)", "LTV 45.6% reached Alert 1 45% · Grade Normal → Caution". 2행 "11-02 16:40", "On-chain", "Liquidation · before maturity · partial". 3행 "10-30 14:02", "On-chain", Event "Supply collateral + Take"와 배지 "Multicall · 1 tx" | AC26, AC27 |
+| EX8 | POS-0091 | 배지 "Active", "Liquidatable"(bad), "Hold"(bad). 배너(bad) "Liquidatable · LTV 56.9% · Last notice Alert 2 · 11-16 18:02 · sent · Liquidation price 9.441 USD (3.5%) · To return to Max Borrow LTV 40%: repay 803.04 USDC or add 221 ACRED". [Resend notice] 보임(LTV 56.93 ≥ 52) | AC2, AC3, AC10, AC14~AC17 |
+| EX9 | POS-0102 | 배너(neu) "Safe · LTV 36.5% · Last notice — · Liquidation price 6.061 USD (-33.5%)", 복귀 문구 없음(상환액 0). [Resend notice] 없음(notice null) | AC7, AC15, AC16, AC17 |
+| EX10 | POS-0066 | 배지 "Active", "Caution", "Hold". 배너 "Caution · LTV 51.9% · Last notice D-7 · 11-13 10:00 · failed · Liquidation price 8.599 USD (-5.7%) · To return to Max Borrow LTV 40%: repay 756.90 USDC or add 208 ACRED". [Resend notice] 보임 | AC9, AC12, AC15~AC17 |
+| EX11 | POS-0070 (Repaid, qty 0, debt 0) | 배지 "Repaid"(neu)만, 배너 없음, [Resend notice] 없음. Collateral "0 ACRED · 0.00 USD", Debt at maturity "0.00 USDC", Rate "9.1% fixed", LTV "—", 게이지 없음. History 3행: "Withdraw collateral", "Repay (full)", "Supply collateral + Take" + 배지 "Multicall · 1 tx" | AC1, AC2, AC8, AC13, AC21, AC24, AC27 |
+| EX12 | POS-0110 (tAAPL, oraclePaused 참) | Oracle price "230.000 USD" + 배지 "Paused · corporate action"(bad). 배너 "Safe · LTV 39.1% · …" | AC23 |
+| EX13 | POS-0077 (BUIDL, oracleDelay 참, 24/5 아님) | Oracle price "1.000 USD" + 배지 "Delayed"(warn) | AC23 |
+| EX14 | POS-0061 | 머리 줄 "INV-0150 · Investor E · ACRED · matures 2026-11-20 (D-3) · opened 2026-10-02 09:30". 배너 "Caution · LTV 50.8% · Last notice D-7 · 11-13 10:00 · sent · Liquidation price 8.420 USD (-7.7%) · To return to Max Borrow LTV 40%: repay 2,555.20 USDC or add 701 ACRED" | AC4, AC15~AC17 |
+| EX15 | 가정: POS-0061, today 2026-11-21T08:00Z | 머리 줄의 만기 "(D+1)", Grade "Liquidatable"(만기 경과) | AC2, AC5 |
+| EX16 | 가정: POS-0091, ACRED 가격 10 | LTV 51.9%, Grade Caution, notice Alert 2 이므로 [Resend notice] 없음(51.92 < 52) | AC10 |
+| EX17 | 가정: POS-0084, ACRED 가격 12 | LTV 38.4%, Grade Safe, [Resend notice] 없음(38.37 < 45), 배너 복귀 문구 없음 | AC10, AC17 |
+| EX18 | 가정: POS-0084, ACRED 가격 6 | LTV 76.7%, Grade Liquidatable, 게이지 현재 LTV 표시 위치 100% | AC24 |
+| EX19 | POS-0066에서 [Resend notice] | 모달 제목 "Resend notice", 안내 "Resend the last notice (D-7) to INV-0201." Reason code "Protocol incident", Memo 비움 → Apply now: 사유 "Protocol incident", 배너 "Last notice D-7 · {현재 시각} · sent", History 맨 위 [현재 시각, "Admin", "Notice resent", "Protocol incident"], 감사 기록 1건(action "Resend notice", target "POS-0066") | AC30~AC36 |
+| EX20 | POS-0084에서 [Resend notice], Reason code "Other", Memo "Customer asked" | 사유 "Other · Customer asked". History 4행이 되고 맨 위가 [현재 시각, "Admin", "Notice resent", "Other · Customer asked"]. notice.t는 "Alert 1" 그대로. 토스트 "Notice resent" | AC32~AC36 |
+
+## 5. 인터페이스·데이터 변경
+
+- API, DB 스키마, 이벤트: 없음. 새 데이터 필드: 없음. 공통 문서 7장 `positions`, `posEvents`, `markets`, `collat`, `price`, `oracleDelay`, `oraclePaused`, `equityOpen`, `audit` 필드를 그대로 쓴다.
+- 재발송(Apply now)이 바꾸는 데이터
+  - `positions[i].notice.at`: 현재 시각 문자열(`MM-DD HH:mm`)
+  - `positions[i].notice.ok`: true
+  - `posEvents[id]` 맨 앞에 `[at, "Admin", "Notice resent", reason]` 추가
+  - `audit` 맨 앞에 `{at, who, role, action: "Resend notice", target: id, reason}` 추가(FND-001 감사 기록 함수)
+- 선행 스펙이 제공하는 것: 화면 주소(포지션 ID와 선택 탭을 담는 방식 포함), 배지·표·탭·모달·토스트 부품, 사유 입력 모달, 감사 기록 함수, 현재 시각 함수(FND-001), 목록에서 이 화면으로 들어오는 연결(BRW-001).
+
+### 5.1 입력 계약
+
+- 보장하는 곳: 미정 — Q1. 기획 문서와 기존 코드(`web/data/sample.js`, `web/app.js`)로 정할 수 없다.
+- 실제로 들어올 수 있는 형식 이탈
+  - 화면 주소의 포지션 ID가 `positions`에 없음
+  - `posEvents`에 해당 포지션 키가 없음(→ AC28 "No events")
+  - `notice`가 null(→ AC7, AC15 `—`)
+  - `rate`가 없거나 0(→ AC21 `—`)
+  - `qty` 또는 `debt`가 0(Repaid 등, → AC13, AC21)
+  - 포지션의 `mkt`가 `markets`에 없거나, 마켓의 `col`이 `collat` 또는 `price`에 없음, 가격이 0
+
+## 6. 엣지 케이스·오류 처리
+
+| 상황 | 기대 동작 |
+|---|---|
+| 포지션 ID가 없는 주소로 들어옴 | Q1 답변으로 확정한다 |
+| 마켓·담보·가격 참조가 없거나 가격이 0 | Q1 답변으로 확정한다 |
+| 포지션이 Repaid 또는 Liquidated | Grade 배지, 배너, [Resend notice] 없음. Overview는 저장값을 보이고 LTV는 `—`, 게이지 없음(AC2, AC8, AC13, AC21, AC24) |
+| 만기가 지난 Active 포지션 | LTV와 무관하게 Grade Liquidatable, 머리 줄 `D+n`(AC2, AC5, 공통 문서 8장) |
+| LTV가 70%를 넘음 | 게이지 현재 LTV 표시를 오른쪽 끝(100%)에 둔다(AC24) |
+| 사건 이력이 없음 | History에 "No events"(AC28) |
+| 마지막 알림 발송 실패(`ok` 거짓) | 배너에 `failed`로 보이고, 표시 조건을 만족하면 [Resend notice]를 보인다(AC12, AC15) |
+| 데이터·메모에 HTML 특수 문자 | 글자 그대로 보인다(AC29) |
+| 사유 입력 모달 취소 | 아무 데이터도 바꾸지 않는다(AC37) |
+| Apply now 중복 클릭 | 적용 한 번당 기록 한 건(AC38) |
+| 권한 없음: `lp` 역할 | Admin Portal에 들어올 수 없다(FND-001 역할 규칙, 공통 문서 4장) |
+| 권한: `appr`, `co` 역할의 [Resend notice] | Q3 답변으로 확정한다 |
+| 재발송 외부 호출 실패, 또는 모달이 열린 사이 조건이 더는 맞지 않음 | Q4 답변으로 확정한다 |
+| 오라클 Delayed 또는 Paused인 담보의 Grade·LTV | Q2 답변으로 확정한다 |
+| Alert 단계 변경이 승인됐으나 고객 고지 기간 중 | Q5 답변으로 확정한다 |
+
+## 7. 미결 질문
+
+| 번호 | 질문 | 답변 |
+|---|---|---|
+| Q1 | 입력 계약: 이 화면이 받는 데이터(`web/data/`에서 오는 포지션·마켓·담보·가격, 화면 주소의 포지션 ID)의 형식을 누가 보장하는가? (가) 앞단(데이터 모듈, 이후 백엔드 응답 검증)이 보장하고 이 화면은 형식이 맞는 입력만 받는다, (나) 이 화면이 처리한다. (나)라면 ① 없는 포지션 ID로 들어왔을 때 보일 화면(예: "Position not found"와 ← Positions 버튼), ② 마켓·담보·가격 참조가 없거나 가격이 0일 때 LTV·Grade·청산가·게이지 표시(예: 값 `—`, 배너·게이지 숨김)를 정해 달라. 프로토타입은 두 경우 모두 정의가 없다 |  |
+| Q2 | 담보 오라클이 Delayed 또는 Paused일 때 이 화면의 LTV, Grade, 배너, [Resend notice] 판정은 어느 가격·Grade로 하는가? 개발 요구사항(P0 §3.2)은 "오라클 지연 시 마지막 Grade 유지"인데, 프로토타입은 현재 저장된 가격으로 계산한다. "마지막 Grade"를 쓴다면 그 값의 출처(새 데이터 필드 필요 여부)도 정해 달라 |  |
+| Q3 | [Resend notice] 버튼을 `ops` 외에 `appr`(Approver), `co`(Compliance Officer) 역할에도 보이고 실행하게 하는가? 기획서 본문은 역할을 정하지 않았고 프로토타입은 역할을 검사하지 않는다 |  |
+| Q4 | 재발송의 실제 동작: 이 레포에는 발송 연동이 없으므로 Apply now는 AC33~AC35의 기록만 하고 발송은 성공(`ok` 참)으로 처리하면 되는가? 실제 발송이 실패하는 경우(또는 모달을 연 사이 포지션이 상환되는 등 표시 조건이 더는 맞지 않는 경우) 화면에 보일 결과(`notice.ok`, History 행, 오류 문구)를 정해야 하는가, 아니면 이번 범위 밖인가? |  |
+| Q5 | 정책 "Alert 단계 변경은 고객 고지 후 기존 포지션에도 적용 — [결정 대기] 고지 기간": Lending Settings의 Alert 단계 변경이 승인됐지만 고지 기간 중일 때, 이 화면의 Alert 1·2 표시, 게이지, Grade, [Resend notice] 판정은 이전 값과 새 값 중 무엇을 쓰는가? 이번 범위에서는 `collat`의 현재 값만 쓰는 것으로 해도 되는가? |  |
