@@ -6,20 +6,27 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 38개, 예시 12행, 미결 질문 7개
-- 추정 항목: R2의 같은 만기일 순서(AC7), 6장 "빈 목록" 행
+- 크기: 요구사항 12개, AC 38개, 예시 12행, 미결 질문 15개
+- 추정 항목: 없음
+- 답변 대기 AC: AC4(Q2), AC28(Q4), AC33(Q5), AC37(Q6), AC38(Q3). 답변 반영 전에는 테스트로 판정할 수 없다.
 - 기획 문서 안에서 서로 다른 곳:
   - 목록 대상: 본문 §5.2는 "Active 중 만기 D-7 이내 · 만기 경과", 프로토타입은 여기에 `debt>0` 조건을 더한다. 고르지 않고 Q2로 올렸다(AC4).
   - 오라클 상태 표시: 본문 "정책 · 확인 필요"는 오라클 지연 시 '가격 지연' 표시를 정하지만, 프로토타입 Maturity 뷰의 Grade 칸은 배지만 그리고 오라클 상태 배지를 그리지 않는다(All 뷰는 그린다). Q3으로 올렸다(AC38).
   - 재발송 결과: 범위는 "알림 발송 자체는 제외, 재발송 요청과 기록까지"인데 프로토타입은 확인 즉시 마지막 알림을 발송 성공(`ok=true`)으로 바꾼다. Q4로 올렸다(AC28).
-  - 검색 필터: 본문 §5.3은 Maturity Date 필터를 두지만 1단계 화면과 프로토타입의 Maturity 뷰에는 필터가 없다. 필터는 All 뷰(BRW-001) 범위로 보고 이 스펙에서 다루지 않았다.
-  - 재발송 표시 조건의 `alv()`는 이 스펙의 기획 문서와 공통 문서에 정의가 없다. 같은 원본 기획서 §5.5의 본문(docs/planning/brw-position-detail.md "A. 헤더")이 "Alert 1 · 2 = 현재 LTV가 그 단계 이상"으로 정하므로 그 문장을 근거로 AC23을 썼다.
+  - 검색 필터: 본문 §5.3은 Maturity Date를 포함한 Position 목록 필터를 두지만 1단계 화면과 프로토타입의 Maturity 뷰에는 필터가 없다. Q9로 올렸다.
+  - 열 이름: 본문 §5.2는 "Repayment Due · Last Notice", 1단계 화면과 프로토타입은 "Repayment due", "Last notice"다. 표기 차이만이며 Q11로 올렸다(AC9는 현재 1단계 화면 표기).
+  - 오라클 지연 시 Grade: 정책 "마지막 Grade 유지"가 지연 시작 시점의 Grade를 고정하는 뜻인지, 마지막 가격으로 계속 계산하는 뜻인지 기획 문서로 정할 수 없다. Q10으로 올렸다(6장).
+- 재발송 표시 조건의 알림 단계는 00-common §8 `alv`(LTV가 없거나 Active가 아니면 0, `a2` 이상 2, `a1` 이상 1, 그 밖 0)를 근거로 AC23에 옮겼다.
+- 사람이 다시 볼 것(사람 답변 점검): 없음(답변 없음)
 - 범위에서 뺀 것:
   - 화면 머리(H1, Export CSV), 탭 3개와 탭 전환: BRW-001 범위(brw-position-list-all.md "이번 범위")
   - All 뷰의 Grade 요약, 검색 필터, 포지션 표: BRW-001
   - Liquidation 뷰: BRW-003
   - Position Detail 화면과 그 화면의 [Resend notice]: BRW-004. 같은 표시 조건과 재발송 동작을 BRW-004도 정하므로 구현은 하나를 같이 쓰는 것이 맞다. 두 스펙의 내용이 달라지지 않게 확인이 필요하다.
-  - 알림 발송 자체(메일 발송 시스템): 기획 문서 "이번 범위에서 빼는 것"
+  - Position Detail에서 돌아올 때의 탭 유지: BRW-001(탭) · BRW-004(뒤로 가기) 범위
+  - Maturity 탭에서 [Export CSV]가 내보내는 내용: BRW-001 범위(화면 머리)
+  - 사유 입력 모달 부품(Reason code · Memo, ✕, Esc, 포커스)과 감사 기록 함수, 새로 고침 뒤 화면 상태 유지 방식: FND-001(fnd-common-shell.md "이번 범위" 공통 부품 · 감사 기록 · 예시 데이터 상태 유지). 이 스펙은 모달에 넣는 제목 · 설명과 확인 시 동작만 정한다.
+  - 알림 발송 자체(메일 발송 시스템): 기획 문서 "이번 범위에서 빼는 것". 다만 재발송 "요청"은 이 스펙 범위이며 요청 내용은 Q8로 올렸다.
   - 상환, 담보 추가, 추가 차입 버튼: 원칙 3, 본문 §5.1(고객 지시)
 
 ## 1. 목적
@@ -39,9 +46,9 @@
 
 - 화면 머리(제목, Export CSV)와 탭 3개, 탭 전환(BRW-001)
 - All 뷰(BRW-001), Liquidation 뷰(BRW-003), Position Detail 화면(BRW-004)
-- 화면 틀, 메뉴, 화면 주소, 공통 부품(표, 배지, 모달, 토스트), 감사 기록 함수(FND-001)
-- 알림 발송 자체(메일 발송 시스템)
-- 검색 필터(1단계 Maturity 뷰에 없음)
+- 화면 틀, 메뉴, 화면 주소, 공통 부품(표, 배지, 모달, 사유 입력 모달, 토스트), 감사 기록 함수, 화면 상태 유지 방식(FND-001)
+- 알림 발송 자체(메일 발송 시스템). 재발송 요청은 포함하며 요청 내용은 Q8
+- 검색 필터: 1단계 Maturity 뷰에 없다. 본문 §5.3과의 차이는 Q9
 - 상환, 담보 추가, 추가 차입 등 고객 지시 버튼(원칙 3)
 
 ## 3. 요구사항
@@ -56,7 +63,7 @@
 | R6 | 행을 고르면 그 포지션의 Position Detail로 이동한다. 동작 열의 버튼은 이동을 일으키지 않는다. | [기획] 프로토타입 `go('position',{id})`, `event.stopPropagation()` |
 | R7 | 마지막 알림이 아직 유효한 행에만 [Resend notice] 버튼을 보인다. | [기획] 프로토타입 `canResend`, brw-position-detail.md §5.5 "마지막 알림이 아직 유효할 때만 표시" |
 | R8 | [Resend notice]를 누르면 사유 입력 모달을 연다. | [기획] 이번 범위 "사유 입력", 프로토타입 `resendPos`, 00-common §8 `reasonModal` |
-| R9 | 모달에서 확인하면 재발송을 기록한다: 마지막 알림 갱신, 포지션 사건 이력 추가, 감사 기록 추가, 모달 닫기, 완료 토스트. | [기획] 이번 범위 "재발송 기록, 감사 기록", 프로토타입 `resendPos` |
+| R9 | 모달에서 확인하면 재발송을 요청하고 기록한다: 포지션 사건 이력 추가, 감사 기록 추가, 모달 닫기, 완료 토스트. 마지막 알림(`notice`)을 갱신하는지는 Q4, 요청 내용은 Q8 답변으로 확정한다. | [기획] 이번 범위 "재발송 기록, 감사 기록", 프로토타입 `resendPos` |
 | R10 | 모달을 취소하거나 닫으면 아무것도 바꾸지 않는다. | [기획] 00-common §8 `reasonModal`의 Cancel · ✕ = `closeM()` |
 | R11 | Maturity 뷰의 Admin 동작은 알림 재발송뿐이다. 상환, 담보 추가, 추가 차입 버튼을 두지 않는다. | [기획] §5.1 "Admin 액션 = 알림 재발송뿐", 00-common 원칙 3 |
 | R12 | Maturity 탭이 선택되면 화면 머리와 탭 아래에 이 카드 하나만 보인다. 머리와 탭은 BRW-001이 제공한다. | [기획] 1단계 화면 BRW-01:Maturity, 선행 스펙 |
@@ -73,7 +80,7 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | AC4 | R1 | 포지션 `status`가 Active이고 `debt`가 0 이하 | Maturity 뷰를 연다 | Q2 답변으로 확정한다 | [기획] §5.2와 프로토타입 차이 → Q2 |
 | AC5 | R1 | 포지션 D-day 값이 음수(만기 경과) | Maturity 뷰를 연다 | 경과 일수와 관계없이 행이 있다 | [기획] §5.2 "만기 경과" |
 | AC6 | R2 | 만기일이 다른 두 대상 포지션 | Maturity 뷰를 연다 | 만기일(YYYY-MM-DD)이 이른 포지션 행이 위에 있다 | [기획] 프로토타입 정렬 |
-| AC7 | R2 | 만기일이 같은 두 대상 포지션 | Maturity 뷰를 연다 | `positions` 배열에서 앞에 있는 포지션 행이 위에 있다 | [추정] 프로토타입의 안정 정렬 결과와 1단계 화면 순서에 맞춤 |
+| AC7 | R2 | 만기일이 같은 두 대상 포지션 | Maturity 뷰를 연다 | `positions` 배열에서 앞에 있는 포지션 행이 위에 있다 | [기획] 프로토타입 `sort`(안정 정렬)와 1단계 화면 순서(POS-0061, POS-0066). 배열 순서는 예시 데이터 `web/data/sample.js`의 `positions` 순서다 |
 | AC8 | R3 | 대상 포지션 N개 | Maturity 뷰를 연다 | 카드 제목이 "Due within 7 days or past due · N"이고 표 본문 행이 N개다 | [기획] 1단계 화면 H2 |
 | AC9 | R4 | 항상 | Maturity 뷰를 연다 | 표 머리가 Position, Investor, Market, D-day, Repayment due, Last notice, Grade, 빈 칸 순서다 | [기획] 1단계 화면 TABLE |
 | AC10 | R4 | 대상 행 | 표를 본다 | Position 칸은 `id`, Investor 칸은 "`inv` · `name`"이다 | [기획] 프로토타입 `${p.inv} · ${p.name}` |
@@ -86,13 +93,13 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | AC17 | R4 | 대상 행 | 표를 본다 | Grade 칸은 00-common §8 `gradeOf` 결과를 글자로 보인 배지이고 색조는 `GT`(Safe ok, Normal neu, Caution warn, Liquidatable bad)를 따른다 | [기획] 프로토타입 `gB`, 00-common §8 |
 | AC18 | R5 | D-day 값이 음수 | 표를 본다 | D-day 칸이 위험 강조(굵게, bad 색 토큰)로 표시된다. D-day 값이 0 이상이면 강조하지 않는다 | [기획] 프로토타입 `dday(...)<0?"t-bad b":""` |
 | AC19 | R5 | `notice`가 있고 `notice.ok`가 false | 표를 본다 | 그 행 전체가 위험 강조로 표시된다. 그 밖의 행은 강조하지 않는다 | [기획] 프로토타입 `hl-bad` |
-| AC20 | R6 | 대상 행 | 동작 열 밖의 행 영역을 클릭하거나 키보드로 실행한다 | 그 포지션 `id`의 Position Detail 화면(BRW-004)으로 이동한다 | [기획] 프로토타입 `go('position',{id})` |
+| AC20 | R6 | 대상 행 | 동작 열 밖의 행 영역을 클릭한다 | 그 포지션 `id`의 Position Detail 화면(BRW-004)으로 이동한다. 키보드 조작 방식은 Q13 답변으로 확정한다 | [기획] 프로토타입 `go('position',{id})` |
 | AC21 | R6 | [Resend notice]가 보이는 행 | 버튼을 누른다 | 화면 이동 없이 재발송 모달만 열린다 | [기획] 프로토타입 `event.stopPropagation()` |
 | AC22 | R7 | `notice`가 null | 표를 본다 | 동작 열이 비어 있다(버튼 없음) | [기획] 프로토타입 `canResend` `!p.notice` |
-| AC23 | R7 | `notice.t`가 "Alert n"(n은 숫자) | 표를 본다 | 현재 알림 단계가 n 이상일 때만 버튼이 있다. 현재 알림 단계는 LTV가 담보의 `a2` 이상이면 2, `a1` 이상이면 1, 그 밖이나 LTV를 계산할 수 없으면 0이다 | [기획] 프로토타입 `canResend`, brw-position-detail.md §5.5 "Alert 1 · 2 = 현재 LTV가 그 단계 이상" |
+| AC23 | R7 | `notice.t`가 "Alert n"(n은 숫자) | 표를 본다 | 현재 알림 단계가 n 이상일 때만 버튼이 있다. 현재 알림 단계는 LTV가 담보의 `a2` 이상이면 2, `a1` 이상이면 1, 그 밖이나 LTV를 계산할 수 없으면 0이다 | [기획] 프로토타입 `canResend`, 00-common §8 `alv` |
 | AC24 | R7 | `notice.t`가 "Liquidatable" | 표를 본다 | 현재 Grade가 Liquidatable일 때만 버튼이 있다 | [기획] 프로토타입 `canResend`, brw-position-detail.md §5.5 "Liquidatable = 아직 청산 가능" |
 | AC25 | R7 | `notice.t`가 "Alert n"도 "Liquidatable"도 아님(예: 만기 알림 "D-7") | 표를 본다 | 버튼이 있다 | [기획] 프로토타입 `canResend` `return true`, brw-position-detail.md §5.5 "만기 알림 = 상환할 부채가 남아 있음" |
-| AC26 | R8 | 버튼이 있는 행 | [Resend notice]를 누른다 | 제목 "Resend notice", 설명 배너, 필수 선택 상자 "Reason code"(`REASONS` 6개, 첫 값 선택), 선택 입력 "Memo"(안내 글 "Shown in the audit log"), 버튼 [Cancel]과 [Apply now]가 있는 모달이 열린다 | [기획] 00-common §8 `reasonModal`, 프로토타입 `resendPos` |
+| AC26 | R8 | 버튼이 있는 행 | [Resend notice]를 누른다 | 제목 "Resend notice", 설명 배너, 필수 선택 상자 "Reason code"(`REASONS` 6개, 첫 값 선택), 선택 입력 "Memo"(안내 글 "Shown in the audit log"), 버튼 [Cancel]과 [Apply now]가 있는 모달이 열린다. 모달 부품은 FND-001 사유 입력 모달을 쓴다 | [기획] 00-common §8 `reasonModal`, 프로토타입 `resendPos`, fnd-common-shell.md "이번 범위" 공통 부품 |
 | AC27 | R8 | 모달이 열림 | 설명 배너를 본다 | "Resend the last notice (`notice.t`) to `inv`." 이다 | [기획] 프로토타입 `resendPos` |
 | AC28 | R9 | 모달에서 [Apply now] | 확인한다 | 해당 포지션 `notice`의 상태와 시각 갱신은 Q4 답변으로 확정한다 | [기획] 범위와 프로토타입 차이 → Q4 |
 | AC29 | R9 | 모달에서 [Apply now] | 확인한다 | 해당 포지션의 `posEvents[id]` 맨 앞에 [기록 시각, "Admin", "Notice resent", 사유 문자열] 한 건이 더해진다. `posEvents[id]`가 없으면 새로 만든다 | [기획] 프로토타입 `resendPos` |
@@ -102,7 +109,7 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | AC33 | R9 | 모달에서 [Apply now] | 확인한다 | AC29, AC30의 기록 시각 기준과 형식은 Q5 답변으로 확정한다 | [기획] 프로토타입 `now()`는 시뮬레이터용 → Q5 |
 | AC34 | R10 | 모달이 열림 | [Cancel] 또는 ✕를 누른다 | 모달이 닫히고 `notice`, `posEvents`, 감사 기록이 바뀌지 않는다 | [기획] 00-common §8 `reasonModal` |
 | AC35 | R11 | 항상 | Maturity 뷰를 연다 | 표와 카드에 상환, 담보 추가, 추가 차입 버튼이 없다. 행의 버튼은 [Resend notice]뿐이다 | [기획] §5.1, 원칙 3 |
-| AC36 | R12 | Maturity 탭 선택 | 화면을 본다 | Maturity 탭이 선택 상태로 표시되고, 탭 아래에는 이 카드만 있다(Grade 요약, 검색 필터, Positions 표 없음) | [기획] 1단계 화면 BRW-01:Maturity |
+| AC36 | R12 | Maturity 탭 선택 | 화면을 본다 | 탭 아래에는 이 카드만 있다(Grade 요약, 검색 필터, Positions 표 없음). 탭의 선택 상태 표시는 BRW-001이 검증한다 | [기획] 1단계 화면 BRW-01:Maturity |
 | AC37 | R9 | [Resend notice]를 누를 수 있는 역할 | 버튼을 보거나 누른다 | Q6 답변으로 확정한다 | [기획] 역할별 제한 없음 → Q6 |
 | AC38 | R4 | 담보 오라클이 지연, 일시 정지, 장외(Market closed) 상태 | 표를 본다 | Grade 칸의 오라클 상태 표시는 Q3 답변으로 확정한다 | [기획] 정책 · 확인 필요와 프로토타입 차이 → Q3 |
 
@@ -112,7 +119,7 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 
 | ID | 입력 | 기대 결과 | 관련 AC |
 |---|---|---|---|
-| EX1 | 예시 데이터 초기값 | 표 행은 POS-0061, POS-0066 두 개, 이 순서. 제목 "Due within 7 days or past due · 2". POS-0091, POS-0084(MKT-1209, D-day 23), POS-0077, POS-0102, POS-0110(만기 2027-03-09 또는 2026-12-31)은 없다. POS-0070(Repaid)은 없다 | AC1, AC2, AC3, AC7, AC8 |
+| EX1 | 예시 데이터 초기값 | 표 행은 POS-0061, POS-0066 두 개, 이 순서. 제목 "Due within 7 days or past due · 2". POS-0091, POS-0084(MKT-1209, D-day round(21.67) = 22), POS-0077, POS-0102, POS-0110(만기 2027-03-09 또는 2026-12-31)은 없다. POS-0070(Repaid)은 없다 | AC1, AC2, AC3, AC7, AC8 |
 | EX2 | POS-0061(INV-0150, Investor E, MKT-1120, qty 2600, debt 12040, notice D-7 · ok true) | Position "POS-0061", Investor "INV-0150 · Investor E", Market "ACRED · 2026-11-20", D-day "D-3", Repayment due "12,040.00", Last notice "D-7 · Sent"(ok), Grade "Caution"(LTV 12040 ÷ 23712 × 100 = 50.78%), [Resend notice] 있음, 행 강조 없음 | AC10–AC14, AC17, AC25 |
 | EX3 | POS-0066(INV-0201, Investor B, MKT-1120, qty 700, debt 3310.5, notice D-7 · ok false) | D-day "D-3", Repayment due "3,310.50", Last notice "D-7 · Failed"(bad), Grade "Caution"(LTV 3310.5 ÷ 6384 × 100 = 51.86%), [Resend notice] 있음, 행 위험 강조 | AC13, AC15, AC17, AC19, AC25 |
 | EX4 | Active, debt>0 포지션의 마켓 만기 2026-11-24 | D-day 값 round(6.67) = 7, "D-7", 표에 있음 | AC1, AC12 |
@@ -141,7 +148,7 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | `SAMPLE.audit` | 쓰기(FND-001 감사 기록 함수) | `at`, `who`, `role`, `action` "Resend notice", `target` 포지션 id, `reason` |
 | `REASONS`, `GT`, `ROLES` | 읽기 | 사유 목록, Grade 색조, 역할 표시 이름 |
 
-메일 발송 시스템에 보내는 재발송 요청의 형식은 이 스펙에서 정하지 않는다(범위 밖). 이 레포에서 재발송은 위 기록으로만 나타난다. Q4 답에 따라 바뀔 수 있다.
+메일 발송 자체는 범위 밖이지만 재발송 요청은 이 스펙 범위다(기획 "이 스펙은 재발송 요청과 기록까지 정한다"). 요청이 담을 내용과 요청이 남는 곳은 Q8 답변으로 확정한다. 확인 뒤 `notice` 갱신과 발송 결과 표시는 Q4 답변으로 확정한다.
 
 ### 5.1 입력 계약
 
@@ -156,14 +163,21 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 
 | 상황 | 기대 동작 |
 |---|---|
-| 대상 포지션이 0개 | 제목 "Due within 7 days or past due · 0", 표는 FND-001 공통 표 부품의 빈 상태로 보인다. [추정] |
+| 대상 포지션이 0개 | 제목 "Due within 7 days or past due · 0", 표는 머리만 있고 본문에 "No results" 한 행(FND-001 공통 표의 기본 빈 문구)이 보인다. [기획] 프로토타입 Maturity 분기는 빈 문구를 넘기지 않음, fnd-common-shell.md `table(cols,rows,empty)` |
+| 대상 포지션이 많음 | 모든 대상 행을 한 표에 보인다(페이지 나눔 없음). 제목 숫자는 전체 행 수다. [기획] 1단계 화면, 프로토타입 `table(...)` |
 | `notice`가 null | Last notice "—", 버튼 없음(AC16, AC22). [기획] 프로토타입 |
 | 같은 포지션을 여러 번 재발송 | 표시 조건(AC22–AC25)이 맞는 동안 버튼이 계속 보이고, 확인할 때마다 사건 이력 1건과 감사 기록 1건이 더해진다. [기획] 프로토타입 `canResend`, `resendPos` |
 | 한 모달에서 [Apply now]를 연달아 누름 | 첫 확인에서 모달이 닫히므로 기록은 1건이다. [기획] 프로토타입 `closeM()` |
 | 모달이 열린 사이 포지션이 상환되거나 알림 조건이 사라짐 | Q7 답변으로 확정한다 |
 | 권한이 없는 역할이 재발송 시도 | Q6 답변으로 확정한다. `lp` 역할은 Admin Portal에 들어올 수 없다(FND-001). [기획] 00-common §4 |
 | 메일 발송 실패(외부 호출 실패) | Q4 답변으로 확정한다 |
-| 오라클 지연 · 일시 정지 · 장외 | Grade는 마지막 가격으로 계산한 값을 그대로 보인다. 상태 표시는 Q3. [기획] 정책 · 확인 필요 "마지막 Grade 유지" |
+| 오라클 지연 | 마지막 Grade를 유지한다. "유지"가 지연 시작 시점의 Grade 고정인지 마지막 가격으로 계속 계산하는 것인지는 Q10, 상태 배지는 Q3 답변으로 확정한다. [기획] 정책 · 확인 필요 "오라클 지연 시 마지막 Grade 유지", 00-common §9 P0 |
+| 주식 피드(24/5) 장외 | 마지막 가격으로 Grade를 계산하며 지연으로 세지 않는다. 'Market closed' 표시는 Q3. [기획] 정책 · 확인 필요 "장외에는 마지막 가격과 'Market closed' 표시" |
+| 오라클 일시 정지(Paused) | Grade 처리와 상태 배지는 Q3, Q10 답변으로 확정한다 |
+| LTV가 단계값(`max`, `a1`, `a2`, LLTV)과 수학적으로 같은데 부동소수 계산값이 조금 작음 | Q12 답변으로 확정한다 |
+| 확인 처리 중 사건 이력 · 감사 기록 · `notice` 갱신 중 일부만 성공 | Q14 답변으로 확정한다 |
+| Memo가 공백만, 줄바꿈 포함, 매우 긺 | Q15 답변으로 확정한다 |
+| 새로 고침 · 재시작 뒤 재발송 기록 | FND-001의 화면 상태 유지 방식을 따른다. [기획] fnd-common-shell.md "이번 범위" 예시 데이터 상태 유지 |
 | 마켓 · 담보 · 가격 참조가 없음 | Q1 답변으로 확정한다 |
 | Memo에 HTML 특수 문자 | 저장은 입력 그대로, 화면에 넣을 때 `esc()`를 거친다. [코드] CLAUDE.md "화면 규칙" |
 
@@ -174,7 +188,15 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | Q1 | 입력 계약: 포지션 · 마켓 · 담보 · 가격 데이터의 형식(마켓 참조 없음, 가격 없음, 필드 누락)을 누가 보장하는가? (가) 앞단(백엔드 응답 · 예시 데이터)이 보장하고 이 화면은 형식이 맞는 입력만 받는다, (나) 이 화면이 처리한다 — 예: 참조를 찾을 수 없는 포지션은 목록에서 빼거나 해당 칸을 "—"로 보이고 버튼을 숨긴다. (나)라면 처리 규칙을 정해 달라. |  |
 | Q2 | 본문 §5.2는 "Active 중 만기 D-7 이내 · 만기 경과"이고 프로토타입은 `debt>0`을 더 건다. `status`가 Active인데 `debt`가 0 이하인 포지션을 Maturity 목록에 넣는가, 빼는가? |  |
 | Q3 | 정책은 "오라클 지연 시 마지막 Grade 유지 + '가격 지연' 표시", 장외 시 'Market closed' 표시를 정하지만 프로토타입 Maturity 뷰는 Grade 배지만 보인다(All 뷰는 Price paused · Price delayed · Market closed 배지를 붙인다). Maturity 뷰의 Grade 칸에도 All 뷰와 같은 오라클 상태 배지를 붙이는가? |  |
-| Q4 | 범위는 "알림 발송 자체는 제외, 재발송 요청과 기록까지"인데 프로토타입은 확인 즉시 `notice.ok`를 true(Sent), `notice.at`을 현재 시각으로 바꾼다. 확인 직후 Last notice를 (가) 프로토타입대로 "Sent"로 바꾸는가, (나) 실제 발송 결과가 올 때까지 이전 값을 유지하는가(또는 별도 표시)? 발송이 실패하면 어떻게 보이는가? |  |
+| Q4 | 범위는 "알림 발송 자체는 제외, 재발송 요청과 기록까지"인데 프로토타입은 확인 즉시 `notice.ok`를 true(Sent), `notice.at`을 현재 시각으로 바꾼다. 확인 직후 Last notice를 (가) 프로토타입대로 "Sent"로 바꾸는가, (나) 실제 발송 결과가 올 때까지 이전 값을 유지하는가(또는 별도 표시)? 발송이 실패하거나 지연되면 어떻게 보이는가? |  |
 | Q5 | 재발송 기록 시각(`notice.at`, 사건 이력, 감사 기록)의 기준과 형식: 프로토타입 `now()`는 시뮬레이터용으로 `today`에 현재 분을 더해 "MM-DD HH:mm"으로 만든다. 이 레포에서는 무엇을 기준으로, 어떤 형식으로 기록하는가? |  |
-| Q6 | [Resend notice]를 보거나 쓸 수 있는 역할은? 프로토타입은 역할 검사가 없어 Admin Portal 역할(ops, appr, co) 모두 가능하다. 그대로 두는가, ops로 제한하는가? |  |
-| Q7 | 모달을 연 뒤 [Apply now]를 누르기 전에 포지션이 상환되거나 표시 조건(AC22–AC25)이 사라지면, 확인 시 조건을 다시 검사해 거절하는가? 거절한다면 안내 문구는? (프로토타입은 다시 검사하지 않는다) |  |
+| Q6 | [Resend notice]를 보거나 쓸 수 있는 역할은? 프로토타입은 역할 검사가 없어 Admin Portal 역할(ops, appr, co) 모두 가능하다. 그대로 두는가, ops로 제한하는가? 제한한다면 다른 역할에서 버튼을 숨기는가, 보이되 막는가? 권한 검사와 표시 조건 검사(AC22–AC25), 확인 시 재검사(Q7) 중 무엇을 먼저 보고 어떤 안내를 보이는가? |  |
+| Q7 | 모달을 연 뒤 [Apply now]를 누르기 전에 포지션이 상환되거나 표시 조건(AC22–AC25)이 사라지면, 확인 시 조건을 다시 검사해 거절하는가? 거절한다면 안내 문구와 모달 처리(닫기 또는 유지)는? 두 운영자가 같은 포지션을 동시에 확인하면 기록이 2건인가 1건인가? (프로토타입은 다시 검사하지 않는다) |  |
+| Q8 | 기획 문서는 "이 스펙은 재발송 요청과 기록까지 정한다"고 하지만 요청의 내용을 정하지 않는다. 재발송 요청에 담을 내용(예: 포지션 id, 알림 종류 `notice.t`, 대상 투자자, 사유)과 요청이 남는 곳(메일 발송 시스템 호출, 별도 요청 목록, 또는 이 레포에서는 사건 이력 · 감사 기록만)은 무엇인가? |  |
+| Q9 | 본문 §5.3은 Position 목록 검색 필터(Position ID · Investor · Market · Grade · Status · Maturity Date)를 두지만 1단계 화면과 프로토타입의 Maturity 뷰에는 필터가 없다. Maturity 뷰에 필터를 두는가? 둔다면 어떤 필터인가? |  |
+| Q10 | 정책 "오라클 지연 시 마지막 Grade 유지"는 (가) 지연 시작 시점의 Grade를 고정해 보이는 것(지연 중 만기가 지나거나 부채가 바뀌어도 Grade 불변, 마지막 Grade를 담을 필드 필요)인가, (나) 마지막 가격으로 계속 계산하는 것(지연 중 만기가 지나면 Liquidatable로 바뀜, AC24 버튼 표시도 바뀜)인가? 오라클 일시 정지(Paused)일 때도 같은가? |  |
+| Q11 | 열 이름 표기: 본문 §5.2는 "Repayment Due", "Last Notice", 1단계 화면과 프로토타입은 "Repayment due", "Last notice"다. 어느 표기로 하는가? |  |
+| Q12 | LTV와 단계값(`max`, `a1`, `a2`, LLTV) 비교의 부동소수 오차: 예) ACRED 가격 9.12, qty 1000, debt 4742.4면 LTV는 수학적으로 52%(= `a2`)지만 계산값이 51.99999999999999라 알림 단계 1이 되어 "Alert 2" 알림의 [Resend notice]가 숨는다. (가) 공통 계산 그대로 비교, (나) 정해진 자릿수로 반올림한 뒤 비교(자릿수 지정 필요, BRW-001 · BRW-004와 공통) 중 무엇인가? |  |
+| Q13 | 행 이동과 행 안 버튼의 키보드 조작: 행을 탭 순서에 넣고 Enter(또는 Space)로 이동하는가, Position 칸을 링크로 두는가? [Resend notice]에 포커스가 있을 때 Enter가 행 이동을 일으키지 않아야 하는가? |  |
+| Q14 | 확인 처리 중 `notice` 갱신, 사건 이력 추가, 감사 기록 추가 중 일부만 성공하면 (가) 모두 되돌리는가, (나) 된 것만 남기는가? |  |
+| Q15 | Memo 입력: 공백만 입력하면 (가) 프로토타입처럼 그대로 붙이는가("Other ·    "), (나) 앞뒤 공백을 지우고 비었으면 Memo 없음으로 보는가? 줄바꿈은 그대로 두는가 공백으로 바꾸는가? 길이 상한을 두는가, 두면 초과 시 자르는가 막는가? |  |
