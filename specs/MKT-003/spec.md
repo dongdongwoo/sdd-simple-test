@@ -6,11 +6,13 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 10개, AC 27개, 예시 12행, 미결 질문 9개
+- 크기: 요구사항 11개, AC 28개, 예시 13행, 미결 질문 15개
 - 추정 항목: 없음
+- 답변 대기로 아직 테스트로 판정할 수 없는 AC: AC3(Q3), AC4(Q1), AC5(Q4), AC14의 오라클 행 이름 · 값 · 위치(Q2). 답변 반영 때 문구와 값을 채운다.
+- 목록 표시의 경계: 이 스펙은 제출 뒤 데이터 상태(요청 생성, `mStatus` = Pending)와 Markets 목록 다시 그리기(R11, AC28)를 정한다. Pending 행의 표시 형식(배지, 토글 칸, 행 클릭)은 MKT-001이 정한다.
 - 기획 문서 안에서 서로 다른 곳
   - 화면 설명 A는 "미등록 마켓 자동 감지"라고 쓰고, 1단계 화면 배너와 공통 문서 9장(마켓 등록 "자동 감지 없음")은 "There is no automatic detection"이라고 쓴다. 고르지 않고 Q1에 올렸다. 배너 문구는 Q1 답으로 확정한다.
-  - 화면 설명 B의 온체인 조건 목록에는 "오라클"이 있으나 프로토타입의 조건 표에는 오라클 행이 없다. Q2에 올렸다.
+  - 화면 설명 B의 온체인 조건 목록에는 "오라클"이 있으나 프로토타입의 조건 표에는 오라클 행이 없다. 기획 문서의 "셋이 서로 다르면 기획서 본문(화면 설명)을 우선" 규칙에 따라 오라클 행을 넣는 것으로 두고(AC14), 본문이 정하지 않은 행 이름 · 값 · 위치를 Q2에 올렸다.
   - 1단계 화면의 입력 칸 도움말은 "0x4e2c… fails"라고 쓰지만, 1단계 프로토타입(`ok=m&&(!AC()||…)`)에서는 0x4e2c… 마켓도 제출할 수 있다. "fails"는 2단계 자동 검증 결과다. Q3에 올렸다.
 - 범위에서 뺀 것
   - 자동 검증 5종 표와 실패 시 제출 불가: 기획 문서가 2단계로 지정(`acT`는 class `p2`)
@@ -31,6 +33,7 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 - 입력한 ID와 미등록 마켓의 대조 규칙, 못 찾았을 때의 표시
 - 찾은 마켓의 온체인 조건 표(읽기 전용)
 - 제출 시 승인 요청 `mkt_register` 생성, 생성 뒤 그 마켓의 상태가 Pending으로 판정됨
+- 제출로 모달이 닫힌 뒤 Markets 탭 목록 다시 그리기(그 마켓이 목록에 Pending으로 나타남)
 
 ### 제외
 
@@ -38,7 +41,10 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 - 승인 · 반려 처리와 승인 후 반영(APR-002)
 - 마켓 조건 수정
 - [+ Register market] 버튼의 배치(MKT-001), 화면 틀 · 모달 틀 · 토스트 · 감사 기록 함수(FND-001)
+- Markets 목록의 Pending 행 표시 형식(배지 색, 토글 칸, 행 클릭 동작, 필터): MKT-001
 - 실제 체인 조회
+
+모달은 선행 스펙 MKT-001이 제공하는 [+ Register market]으로 연다. AC는 MKT-001이 구현된 상태에서 그 버튼으로 모달을 열어 확인한다(기획 문서 "선행 스펙").
 
 ## 3. 요구사항
 
@@ -50,10 +56,11 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 | R4 | 대조에 성공하면 입력 칸 값을 찾은 마켓의 `addr`로 바꾸고, 온체인 조건 표를 읽기 전용으로 보인다 | [기획] 화면 설명 B, 프로토타입 조건 표 |
 | R5 | 1단계에서는 마켓을 찾은 상태일 때만 [Submit for approval]이 활성화된다 | [기획] 프로토타입 `ok=m&&(!AC()||…)`, 정책 "1단계는 체인 값 읽기 + 필수 입력만" |
 | R6 | [Submit for approval]을 누르면 승인 요청 `mkt_register` 한 건을 공통 문서 6장 형식으로 만들고 모달을 닫는다 | [기획] 화면 설명 E, 프로토타입 `newReq('mkt_register',…)`, 공통 문서 8장 `newReq` |
-| R7 | 요청 생성 뒤 그 마켓의 상태는 Pending으로 판정된다(목록 표시는 MKT-001). Active · Exposed ON은 APR-002의 승인 반영 뒤에 나타난다 | [기획] 이번 범위 "마켓 상태가 목록에서 Pending", 공통 문서 8장 `mStatus` |
+| R7 | 요청 생성 뒤 그 마켓의 상태는 Pending으로 판정된다(목록 다시 그리기는 R11, Pending 행의 표시 형식은 MKT-001). Active · Exposed ON은 APR-002의 승인 반영 뒤에 나타난다 | [기획] 이번 범위 "마켓 상태가 목록에서 Pending", 공통 문서 8장 `mStatus` |
 | R8 | 등록은 DAP 쪽 기록이다. 제출해도 온체인 Tx 기록을 만들지 않고, 모달은 마켓 조건을 바꾸는 입력을 두지 않는다 | [기획] 정책 "등록은 DAP 쪽 기록이라 온체인 Tx 없음", "DAP는 마켓 조건을 정하지 않는다" |
 | R9 | [Cancel]이나 [✕]를 누르면 요청을 만들지 않고 모달을 닫는다 | [기획] 프로토타입 `closeM()` |
 | R10 | 1단계에서는 자동 검증 표(Auto check · Result)를 보이지 않는다 | [기획] 공통 문서 2장, 프로토타입 `acT`(class `p2`) |
+| R11 | 제출로 모달이 닫히면 새로 고침이나 화면 이동 없이 Markets 탭 목록을 제출 뒤 데이터로 다시 그려, 그 마켓이 목록에 Pending으로 보이게 한다. Pending 행의 표시 형식은 MKT-001이 정한다 | [기획] 이번 범위 "마켓 상태가 목록에서 Pending으로 보임", mkt-market-list.md 화면 설명 D "목록에는 등록 신청(Pending)과 등록 마켓만" |
 
 ## 4. 수용 기준 (AC)
 
@@ -72,7 +79,7 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 | AC11 | R3, R5 | 마켓을 찾아 조건 표가 보이는 상태 | 대조에 실패하는 값으로 다시 [Read from chain]을 누른다 | 조건 표가 사라지고 오류 배너가 보이며 [Submit for approval]이 비활성이 된다 | [기획] 프로토타입 `UI.rm.id=x?x.id:null` |
 | AC12 | R3, R4 | 오류 배너가 보이는 상태 | 대조에 성공하는 값으로 다시 [Read from chain]을 누른다 | 오류 배너가 사라지고 조건 표가 보인다 | [기획] 프로토타입 `UI.rm.nf=!x` |
 | AC13 | R4 | 대조에 성공 | [Read from chain]을 누른다 | 입력 칸 값이 찾은 마켓의 `addr` 전체 값으로 바뀐다 | [기획] 프로토타입 `if(x)UI.rm.addr=x.addr` |
-| AC14 | R4 | 대조에 성공 | 조건 표를 확인한다 | 머리글이 "On-chain term", "Value"인 표가 보이고 행 이름이 위에서부터 "Loan token · Collateral", "LLTV · Liquidation incentive", "Maturity · At maturity", "Enter gate · Liquidator gate"이다. 오라클 행은 Q2 답변으로 확정한다 | [기획] 프로토타입 조건 표 |
+| AC14 | R4 | 대조에 성공 | 조건 표를 확인한다 | 머리글이 "On-chain term", "Value"인 표가 보이고 행 이름이 위에서부터 "Loan token · Collateral", "LLTV · Liquidation incentive", "Maturity · At maturity", "Enter gate · Liquidator gate"이다. 이와 별도로 오라클 행이 하나 있다. 오라클 행의 이름 · 값 · 위치는 Q2 답변으로 확정한다 | [기획] 프로토타입 조건 표, 화면 설명 B "오라클"과 "기획서 본문(화면 설명)을 우선" |
 | AC15 | R4 | 대조에 성공 | 조건 표의 값을 확인한다 | "Loan token · Collateral"은 "USDC · " + `col`, "LLTV · Liquidation incentive"는 `lltv` + "% · " + `inc` + "%", "Maturity · At maturity"는 `mat` + " 00:00 UTC · unpaid debt can be liquidated in full, regardless of LTV"이다 | [기획] 프로토타입 조건 표 |
 | AC16 | R4 | 대조에 성공 | "Enter gate · Liquidator gate" 값을 확인한다 | Enter 게이트 주소는 마켓의 `eg`, 없으면 `DEF_EG`. Liquidator 게이트 주소는 `lg`, 없으면 `DEF_LG`. 각 주소와 `addr`가 같은 게이트가 `gates`에 있으면 그 `name`, 없으면 주소 + " (not registered)"를 " · "로 이어 보인다 | [기획] 공통 문서 8장 `mEG`, `mLG`, `gname` |
 | AC17 | R4, R8 | 조건 표가 보이는 상태 | 모달의 입력 컨트롤을 센다 | 입력 컨트롤은 Market ID 입력 칸 하나뿐이고, 조건 표의 값은 편집할 수 없다 | [기획] 화면 설명 B "읽기 전용", 정책 "DAP는 마켓 조건을 정하지 않는다" |
@@ -86,6 +93,7 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 | AC25 | R9 | 모달이 열린 상태(마켓을 찾았든 아니든) | [Cancel] 또는 [✕]를 누른다 | 모달이 닫히고 요청 목록, 감사 기록, `seq.req`, 마켓 데이터가 바뀌지 않는다 | [기획] 프로토타입 `closeM()` |
 | AC26 | R1, R9 | 이전에 모달에서 마켓을 읽었다가 닫음 | 모달을 다시 연다 | 읽은 결과, 조건 표, 오류 배너가 남아 있지 않고 AC6 상태로 열린다 | [기획] 프로토타입 `registerMarket`의 `UI.rm={…,id:null}` |
 | AC27 | R10 | 대조에 성공 | 모달을 확인한다 | "Auto check" 머리글의 표와 Pass · Fail 배지가 없다 | [기획] 공통 문서 2장, 프로토타입 `acT` |
+| AC28 | R11 | Markets 탭(목록 필터 초기값)에서 모달을 열어 AC19의 요청을 생성 | 모달이 닫힌 뒤 새로 고침이나 화면 이동 없이 목록을 확인한다 | 목록이 제출 뒤 데이터로 다시 그려져 있다. 제출 전 목록에 없던 그 마켓의 행이 나타나고 그 행의 Status 칸이 "Pending"이다. 행의 다른 칸과 행 클릭 동작은 MKT-001을 따른다 | [기획] 이번 범위 "마켓 상태가 목록에서 Pending으로 보임", mkt-market-list.md 프로토타입 `vMarkets`(`mStatus(m)!=="Unregistered"`) |
 
 ### 4.1 예시
 
@@ -105,6 +113,9 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 | EX10 | EX9 뒤 감사 기록과 마켓 상태 | 감사 기록 1건: `who` "Ops Lee", `role` "Ops · requester", `action` "Request created · Market registration", `target` "MKT-0909", `reason` "ACRED · 2027-09-09 · LLTV 55%". MKT-0909 상태 "Pending", MKT-0612 상태 "Unregistered". `txs` 5건 그대로 | AC20, AC22, AC24 |
 | EX11 | EX2 뒤 [Submit for approval] | 요청 `id` "REQ-L-0013", `target` "MKT-0612", `summary` "ACRED · 2027-06-12 · LLTV 50%", `payload` { `id`: "MKT-0612" } | AC19 |
 | EX12 | EX1 뒤 [Cancel] | 요청 목록 1건(REQ-L-0012) 그대로, 감사 기록 0건, `seq.req` 13, MKT-0909 상태 "Unregistered" | AC25 |
+| EX13 | EX9 뒤 Markets 탭 목록(필터 초기값) | 목록 행 수가 6에서 7로 늘고, MKT-0909(0x9a0b…cc12) 행이 나타나 Status 칸이 "Pending"이다. MKT-0612 행은 없다 | AC28 |
+
+EX1, EX2의 조건 표 값에는 오라클 행이 빠져 있다. 오라클 행 값은 Q2 답변으로 더한다.
 
 ## 5. 인터페이스·데이터 변경
 
@@ -144,7 +155,11 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 | 이전 등록 요청이 In Review가 아니게 된 Unregistered 마켓 | 다시 찾고 다시 제출할 수 있다(AC23, AC7) |
 | 모달을 열거나 제출할 권한이 없는 역할 | Q5 답변으로 확정한다 |
 | 체인 조회 실패 | 이 레포에서는 체인 읽기가 예시 데이터 조회라 외부 호출 실패가 없다(공통 문서 7장). 실제 체인 연동은 범위 밖이다 |
-| 읽기 전 [Submit for approval] | 비활성이라 요청이 생기지 않는다(AC6) |
+| 읽기 전 [Submit for approval] | 비활성이라 요청이 생기지 않는다(AC6). 비활성의 형식(속성, 포커스)은 Q11 |
+| Market ID 칸에서 Enter(IME 조합 중 Enter 포함) | Q10 답변으로 확정한다 |
+| 모달을 열 때 첫 포커스, [Read from chain] 뒤 포커스와 오류 배너 알림, 모달을 닫은 뒤 포커스 복귀 | Q12 답변으로 확정한다 |
+| 모달이 열린 채 새로 고침이나 화면 주소 변경, 새로 고침 뒤 만든 요청과 감사 기록 | Q13 답변으로 확정한다 |
+| 만기가 이미 지난 Unregistered 마켓을 찾음 | Q15 답변으로 확정한다 |
 | 모달을 닫음 | 요청과 데이터가 바뀌지 않고, 다시 열면 초기 상태다(AC25, AC26) |
 
 ## 7. 미결 질문
@@ -152,7 +167,7 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 | 번호 | 질문 | 답변 |
 |---|---|---|
 | Q1 | 화면 설명 A는 "미등록 마켓 자동 감지 · 선택 목록 없음", 1단계 화면 배너는 "Markets are created on-chain by the Market Risk Manager (STK). Enter the Market ID they sent. There is no automatic detection."이다(공통 문서 9장은 "자동 감지 없음"). 동작(입력 ID를 미등록 마켓과 대조)은 같지만 표현이 반대다. 배너 문구를 1단계 화면 그대로 쓰는가? |  |
-| Q2 | 화면 설명 B의 온체인 조건에는 "오라클"이 있으나 프로토타입 조건 표에는 오라클 행이 없다. 오라클 행을 넣는가? 넣는다면 행 이름과 값(예: 담보의 `collat.oracle` "Chainlink NAV")은 무엇인가? |  |
+| Q2 | 화면 설명 B의 온체인 조건에는 "오라클"이 있으나 프로토타입 조건 표에는 오라클 행이 없다. 기획 문서의 본문 우선 규칙에 따라 오라클 행을 넣는 것으로 두었다(AC14). 행 이름, 값(예: 담보의 `collat.oracle` "Chainlink NAV"), 표 안의 위치는 무엇인가? 오라클 행을 넣지 않는다면 그렇게 답한다 |  |
 | Q3 | 입력 칸 도움말 "Examples: 0x9a0b… passes · 0x4e2c… fails (not the DAP gate, Alert 2 52% ≥ LLTV 50%)"는 2단계 자동 검증 결과를 설명한다. 1단계에서는 0x4e2c…도 제출할 수 있다. 1단계에서 이 도움말을 그대로 보이는가, 바꾸는가(바꾼다면 문구), 없애는가? |  |
 | Q4 | 1단계 화면은 모달을 열 때 입력 칸에 "0x9a0b…cc12"가 미리 들어 있다(시뮬레이터 편의로 보임). 제품에서 초기값을 이 예시 ID로 두는가, 빈 칸으로 두는가? |  |
 | Q5 | 모달(및 [+ Register market])을 쓸 수 있는 역할은? 기획서 화면 MKT-M1의 역할은 `ops`다. `appr`, `co`가 열거나 제출할 수 있는가? 못 한다면 버튼을 숨기는가, 비활성으로 두는가? |  |
@@ -160,3 +175,9 @@ STK가 온체인에서 만든 마켓을 운영자가 Market ID로 찾아 온체�
 | Q7 | 마켓을 찾은 뒤 입력 칸 값만 고치고 [Read from chain]을 다시 누르지 않으면, 프로토타입은 이전에 찾은 마켓으로 제출된다. 입력을 고치면 읽은 결과를 지우고 제출을 비활성으로 하는가? |  |
 | Q8 | 대조 규칙 `AMATCH`는 앞 6자("0x" + 4자)만 비교해 "0x9a0bffff"도 MKT-0909와 맞는다. 줄인 표기의 예시 데이터에 맞춘 시뮬레이터 규칙으로 보인다. 이 스펙에서 앞 6자 비교를 그대로 구현하는가, 전체 ID 일치로 하는가? |  |
 | Q9 | 조건 표의 대출 토큰 "USDC"와 만기 처리 규칙 "unpaid debt can be liquidated in full, regardless of LTV"는 예시 데이터에 필드가 없어 프로토타입이 고정 문구로 쓴다. 레포 규칙("화면 코드에 데이터 값을 직접 적지 않는다")에 따라 `markets`에 필드를 추가하는가(필드 이름과 값), 고정 문구로 두는가? |  |
+| Q10 | Market ID 칸에서 Enter를 누르면 무엇을 하는가? (a) [Read from chain] 실행, (b) 아무 동작 없음, (c) [Submit for approval] 제출. (a)라면 IME 조합 중(한글 입력 등)의 Enter는 무시하는가? |  |
+| Q11 | 비활성 [Submit for approval]을 어떻게 막는가? (a) `disabled` 속성(Tab 포커스가 가지 않음), (b) `aria-disabled="true"` + 클릭 무시(포커스가 가고 비활성으로 읽힘). AC6, AC10, AC11의 판정 기준이 이 답에 따른다 |  |
+| Q12 | 포커스와 알림: 모달을 열 때 첫 포커스는 어디인가(Market ID 칸, [✕], FND-001 모달 틀 기본값)? [Read from chain] 뒤 포커스는 어디로 가는가(버튼에 남음, 성공 시 조건 표나 [Submit for approval], 실패 시 입력 칸)? 오류 배너를 보조기기에 알리는가(`role="alert"` 등)? 모달을 닫은 뒤 포커스는 어디로 돌아가는가(목록이 다시 그려진 뒤의 [+ Register market] 등)? |  |
+| Q13 | 새로 고침과 화면 이동: 만든 요청과 감사 기록이 새로 고침 뒤에도 남는가(메모리에만 둠, 브라우저 저장소에 둠, FND-001의 상태 관리를 따름)? 모달이 열린 채 새로 고침하거나 화면 주소가 바뀌면 모달은 닫히는가, 다시 열리는가? |  |
+| Q14 | [Read from chain], [Cancel], [Submit for approval], [✕]에 고정 id를 주는가? 준다면 id 이름은 무엇인가? (현재 스펙은 입력 칸 `mid`만 정한다) |  |
+| Q15 | 만기(`mat`)가 이미 지난 Unregistered 마켓도 찾고 제출할 수 있는가? 현재 R5 · AC18대로면 제출할 수 있고 승인자가 확인 항목으로 본다. 막는다면 못 찾음으로 처리하는가, 별도 배너를 보이는가(문구)? |  |
