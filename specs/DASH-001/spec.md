@@ -6,11 +6,15 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 7개, AC 18개, 예시 17행, 미결 질문 5개
+- 크기: 요구사항 7개, AC 18개, 예시 17행, 미결 질문 12개
 - 추정 항목: E9
 - 기획 문서 안에서 서로 다른 곳
   - 공통 문서 9장 P0 "오라클 지연 시 마지막 Grade 유지"와 공통 문서 8장 `gradeOf` 코드(지연과 무관하게 현재 가격으로 계산)가 다르다. 한쪽을 고르지 않고 Q2에 올렸다. AC8은 `gradeOf` 코드 기준으로 썼고 Q2 답에 따라 바뀔 수 있다.
   - 공통 문서 9장 P0 "장외는 'Market closed' 표시(Dashboard · 등록 검증 공통)"가 있으나 이 기획 문서의 1단계 화면과 프로토타입 `vDash`에는 해당 표시가 없다. Q3에 올렸다.
+  - 공통 문서 3장은 Dashboard의 화면 이름을 `dashboard`, 이동 대상을 `borrow (탭 All)`, `markets (탭 Markets)`로 정하지만 현재 코드(`web/app.js`)에는 `dashboard`, `earn`, `borrow` 화면 키가 없고 FND-001 스펙도 아직 없다. Q8에 올렸다.
+- 검토 반영(spec-review.md, spec-review-2.md)
+  - EX17은 프로토타입 식으로 계산하면 0.31 ÷ 3.1이 부동소수 오차로 0.1보다 작아 기대값이 갈렸다. 입력을 두 계산 방식 모두 정확히 0.1이 되는 값(0.25 ÷ 2.5)으로 바꿨고, 계산 방식 자체는 Q6에 올렸다.
+  - AC8 Normal 배지 색조의 근거는 공통 문서 8장 `GT`뿐이다. 프로토타입은 Normal에 색조 인자를 넘기지 않고(`B()` 기본값), `B()`의 기본 색조는 기획 문서에 없어 `neu`와 같은지 확인할 수 없다. 근거 칸을 나눠 적었다.
 - 범위에서 뺀 것
   - Needs attention 목록(처리 필요 7유형): 기획서가 2단계로 표시(`p2`, `T2`), 공통 문서 2장 "2단계로 미룬 것"에 있음. 공통 문서 9장 P1 "Dashboard 처리 필요 7유형 집계"도 같은 이유로 뺐다.
   - 각 메뉴 화면(Earn, Borrow, Markets)의 내용: 기획 문서 "이번 범위에서 빼는 것". EARN-001, BRW-001, MKT-001이 맡는다.
@@ -59,21 +63,21 @@
 |---|---|---|---|---|---|
 | AC1 | R1 | 어떤 데이터든 | Dashboard 화면을 그린다 | H1 "Dashboard"와 부제 "Earn · Borrow · Markets"가 있고, H2가 "Earn", "Borrow", "Markets"인 카드 3개가 이 순서로 있다 | [기획] 1단계 화면 DASH |
 | AC2 | R1 | 어떤 데이터든 | Dashboard 화면을 그린다 | 카드마다 글자가 "Open"인 버튼이 정확히 1개 있다 | [기획] 1단계 화면 DASH `BUTTON: [Open]` |
-| AC3 | R2 | 어떤 데이터든 | Earn 카드를 그린다 | TVL 값은 모든 `vaults`의 `tvl`(백만 USDC) 합을 `"USDC " + fmt(합, 1) + "M"`으로 표시한다 | [기획] 프로토타입 `vDash` |
+| AC3 | R2 | 어떤 데이터든 | Earn 카드를 그린다 | TVL 값은 모든 `vaults`의 `tvl`(백만 USDC) 합을 `"USDC " + fmt(합, 1) + "M"`으로 표시한다. 합의 계산 방식은 Q6을 따른다 | [기획] 프로토타입 `vDash` |
 | AC4 | R2 | 어떤 데이터든 | Earn 카드를 그린다 | Depositors 값은 모든 `vaults`의 `dapN` 합(정수)이다 | [기획] 프로토타입 `vDash` |
-| AC5 | R2 | 어떤 데이터든 | Earn 카드를 그린다 | Liquidity warnings 값은 `avail ÷ tvl`이 0.1보다 작은(같으면 제외) 볼트 수다 | [기획] 프로토타입 `v.avail/v.tvl<0.1` |
+| AC5 | R2 | 어떤 데이터든 | Earn 카드를 그린다 | Liquidity warnings 값은 `avail ÷ tvl`이 0.1보다 작은(같으면 제외) 볼트 수다. 비교의 계산 방식은 Q6, `tvl`이 0인 볼트는 Q4를 따른다 | [기획] 프로토타입 `v.avail/v.tvl<0.1` |
 | AC6 | R3 | 어떤 데이터든 | Borrow 카드를 그린다 | Active positions 값은 Active 포지션 수다. `status`가 Active가 아니거나 `debt`가 0 이하인 행은 세지 않는다 | [기획] 프로토타입 `p.status==="Active"&&p.debt>0` |
-| AC7 | R3 | 어떤 데이터든 | Borrow 카드를 그린다 | Borrowed 값은 Active 포지션 `debt` 합을 `"USDC " + fmt(합, 0)`으로 표시한다 | [기획] 프로토타입 `vDash` |
-| AC8 | R3 | 어떤 데이터든 | Borrow 카드를 그린다 | Grade 값은 배지 4개를 "S n", "N n", "C n", "L n" 순서로 보인다. n은 Active 포지션 중 `gradeOf`가 각각 Safe, Normal, Caution, Liquidatable인 수다. 배지 색조는 `GT`(Safe ok, Normal neu, Caution warn, Liquidatable bad)를 쓴다 | [기획] 프로토타입 `vDash`, 공통 문서 8장 `gradeOf`, `GT` |
-| AC9 | R3 | 어떤 데이터든 | Borrow 카드를 그린다 | LP supplied 값은 `lps`의 모든 마켓의 모든 행 중 `st`가 "Active"인 행의 `sup` 합을 `"USDC " + fmt(합, 0)`으로 표시한다. `st`가 Matured, Repaid, null인 행은 더하지 않는다 | [기획] 화면 설명 A "LP 공급 총액(Active)", 프로토타입 `vDash` |
+| AC7 | R3 | 어떤 데이터든 | Borrow 카드를 그린다 | Borrowed 값은 Active 포지션 `debt` 합을 `"USDC " + fmt(합, 0)`으로 표시한다. 합의 계산 방식은 Q6을 따른다 | [기획] 프로토타입 `vDash` |
+| AC8 | R3 | 어떤 데이터든 | Borrow 카드를 그린다 | Grade 값은 배지 4개를 "S n", "N n", "C n", "L n" 순서로 보인다. n은 Active 포지션 중 `gradeOf`가 각각 Safe, Normal, Caution, Liquidatable인 수다. 배지 색조는 `GT`(Safe ok, Normal neu, Caution warn, Liquidatable bad)를 쓴다. 담보 평가액이 0이거나 가격이 없는 포지션은 Q7, LTV 경계 비교의 계산 방식은 Q6을 따른다 | [기획] 프로토타입 `vDash`(배지 순서, 건수, Safe ok, Caution warn, Liquidatable bad), 공통 문서 8장 `gradeOf`, `GT`(Normal neu) |
+| AC9 | R3 | 어떤 데이터든 | Borrow 카드를 그린다 | LP supplied 값은 `lps`의 모든 마켓의 모든 행 중 `st`가 "Active"인 행의 `sup` 합을 `"USDC " + fmt(합, 0)`으로 표시한다. `st`가 Matured, Repaid, null인 행은 더하지 않는다. 합의 계산 방식은 Q6을 따른다 | [기획] 화면 설명 A "LP 공급 총액(Active)", 프로토타입 `vDash` |
 | AC10 | R4 | 어떤 데이터든 | Markets 카드를 그린다 | Active markets 값은 Active 마켓 수다 | [기획] 프로토타입 `mStatus(m)==="Active"` |
 | AC11 | R4 | 어떤 데이터든 | Markets 카드를 그린다 | Pending registration 값은 `mStatus`가 "Pending"인 마켓 수다. 곧 저장된 `status`가 "Unregistered"이고, `requests`에 `type` "mkt_register", `status` "In Review", `payload.id`가 그 마켓 `id`인 요청이 있는 마켓이다 | [기획] 프로토타입 `vDash`, 공통 문서 8장 `mStatus` |
 | AC12 | R4 | 어떤 데이터든 | Markets 카드를 그린다 | New borrow blocked 값은 Active 마켓 중 `blocked`가 true인 수다. Matured, Unregistered, Pending 마켓은 `blocked`가 true여도 세지 않는다 | [기획] 프로토타입 `actM.filter(m=>m.blocked)` |
-| AC13 | R4 | 어떤 데이터든 | Markets 카드를 그린다 | Maturing in 7 days 값은 Active 마켓 중 `dday(mat)`가 0 이상 7 이하인 수다 | [기획] 프로토타입 `dday(m.mat)>=0&&dday(m.mat)<=7` |
+| AC13 | R4 | 어떤 데이터든 | Markets 카드를 그린다 | Maturing in 7 days 값은 Active 마켓 중 `dday(mat)`가 0 이상 7 이하인 수다. 기준 시각에 따른 날짜 경계는 Q11을 따른다 | [기획] 프로토타입 `dday(m.mat)>=0&&dday(m.mat)<=7` |
 | AC14 | R4 | 어떤 데이터든 | Markets 카드를 그린다 | Oracle delayed · paused 값은 Active 마켓 중 담보(`col`)의 `oracleIssue`가 참인 마켓 수다. 한 마켓은 한 번만 센다 | [기획] 프로토타입 `actM.filter(m=>oracleIssue(m.col))` |
 | AC15 | R5 | 담보 a에 대해 | 오라클 문제를 판정한다 | `oraclePaused[a]`가 true이면 문제다. 아니면 `oracleDelay[a]`가 true이고, a가 주식 피드(`collat`의 `feed`가 "24/5")이면서 `equityOpen`이 false인 경우가 아닐 때 문제다. 그 밖은 문제가 아니다 | [기획] 공통 문서 8장 `delayCounted`, `pausedNow`, `oracleIssue` |
 | AC16 | R5 | 주식 피드가 아닌 담보(NAV 등) | `equityOpen`이 false일 때 판정한다 | `oracleDelay[a]`가 true이면 문제로 센다(장외 제외 규칙은 주식 피드에만 적용) | [기획] 공통 문서 8장 "주식 피드(24/5)는 장외일 때 지연으로 세지 않는다" |
-| AC17 | R6 | Dashboard 화면 | Earn, Borrow, Markets 카드의 [Open]을 각각 누른다 | 각각 화면 이름 earn, borrow, markets 화면으로 이동한다(FND-001의 화면 주소 규칙) | [기획] 프로토타입 `go('earn')`, `go('borrow')`, `go('markets')` |
+| AC17 | R6 | Dashboard 화면 | Earn, Borrow, Markets 카드의 [Open]을 각각 누른다 | 각각 화면 이름 earn, borrow, markets 화면으로 이동한다(FND-001의 화면 주소 규칙). 이동 대상 화면 키가 아직 없는 현재 코드에서의 처리와 이동 뒤 열리는 탭은 Q8을 따른다 | [기획] 프로토타입 `go('earn')`, `go('borrow')`, `go('markets')` |
 | AC18 | R7 | 어떤 데이터든 | Dashboard 화면을 그린다 | "Needs attention" 글자와 처리 필요 목록 표가 화면에 없다 | [기획] 화면 설명 B "(2단계)" |
 
 ### 4.1 예시
@@ -98,7 +102,7 @@
 | EX14 | SAMPLE에서 `oracleDelay.ACRED` true | Oracle delayed · paused 5(tAAPL, BUIDL, ACRED Active 마켓 3개 MKT-1120 · MKT-1209 · MKT-0309A, Matured MKT-1031 제외) | AC14, AC16 |
 | EX15 | SAMPLE에서 POS-0077 `debt` 17501 / 20000 / 25000 (각각 따로) | Grade가 각각 "S 2" "N 1" "C 3" "L 1" / "S 2" "N 0" "C 4" "L 1" / "S 2" "N 0" "C 3" "L 2" (LTV 35.002 > Max 35, 40 = Alert 1 40, 50 = LLTV 50) | AC8 |
 | EX16 | SAMPLE에서 POS-0102 `debt` 0 | Active positions 6, Borrowed "USDC 41,955", Grade "S 2" "N 0" "C 3" "L 1" | AC6, AC7, AC8 |
-| EX17 | SAMPLE에서 VLT-002 `avail` 0.31 | Liquidity warnings 0(0.31 ÷ 3.1 = 0.1, 같으면 제외) | AC5 |
+| EX17 | SAMPLE에서 VLT-002 `tvl` 2.5 (`avail` 0.25 그대로) | Liquidity warnings 0(0.25 ÷ 2.5 = 0.1, 같으면 제외) | AC5 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -144,6 +148,7 @@ API, DB 스키마, 이벤트 변경 없음. 데이터 필드 추가 없음.
 | E7 | `ops`, `appr`, `co` 역할 | 같은 데이터면 같은 수치를 보인다. 역할에 따라 수치나 버튼이 달라지지 않는다 | [기획] 프로토타입 `vDash`에 역할 분기 없음 |
 | E8 | 외부 호출 실패 | 1단계에서는 외부 호출이 없다(예시 데이터를 읽음). 해당 없음 | [기획] 공통 문서 7장 "실제 체인 조회와 백엔드 연동은 이번 범위 밖" |
 | E9 | 중복 요청: [Open]을 연달아 여러 번 누름 | 같은 대상 화면으로 이동할 뿐 데이터가 바뀌지 않는다 | [추정] |
+| E10 | Active 포지션의 담보 평가액(`qty × price`)이 0이거나 `price`에 담보 키가 없음 | 미결(Q7) | 미결 |
 
 ## 7. 미결 질문
 
@@ -154,3 +159,10 @@ API, DB 스키마, 이벤트 변경 없음. 데이터 필드 추가 없음.
 | Q3 | 공통 문서 9장 P0는 "장외는 'Market closed' 표시(Dashboard · 등록 검증 공통)"라고 하지만 1단계 화면과 프로토타입 Dashboard에는 이 표시가 없다. 1단계 Dashboard에 'Market closed'를 보여야 하는가? 보인다면 어느 카드, 어느 위치에, 어떤 조건(`equityOpen` false일 때 항상, 또는 주식 담보 Active 마켓이 있을 때만)으로 보이는가? |  |
 | Q4 | 볼트 `tvl`이 0일 때 Liquidity warnings에 세는가? 프로토타입 식(`avail/tvl<0.1`)은 0으로 나눠 우연히 세지 않게 되지만 의도인지 알 수 없다 |  |
 | Q5 | 결정 대기 "주말 · 공휴일 오라클 처리"(공통 문서 9장): 주말과 공휴일에 (1) 주식 피드 지연을 장외로 보아 세지 않는가(곧 `equityOpen`을 false로 두는가), (2) NAV 피드(ACRED, BUIDL)의 지연을 Oracle delayed · paused에 세는가? 결정 전까지는 데이터의 `oracleDelay`, `equityOpen` 값을 그대로 쓰는 것(AC15, AC16)으로 충분한가? |  |
+| Q6 | 금액 합계(TVL, Borrowed, LP supplied), `avail ÷ tvl < 0.1` 비교, LTV 경계 비교를 어떤 방식으로 계산하는가? (가) 프로토타입처럼 JavaScript 부동소수로 계산한다. 이 경우 `avail` 0.31, `tvl` 3.1은 0.31 ÷ 3.1 = 0.09999999999999999 < 0.1이라 경고로 세고, 합이 반올림 경계 근처면 `fmt` 결과가 정확한 합과 달라질 수 있다. (나) 정확한 십진 계산(예: `avail × 10 < tvl`, 금액을 정수 최소 단위로 합산)으로 한다. 이 경우 0.31 ÷ 3.1은 0.1과 같아 세지 않는다. 공통 기준 B22("금액과 수량은 부동소수로 계산하지 않는다")가 이 스펙(API 없음)에도 적용되는가? |  |
+| Q7 | Active 포지션의 담보 평가액(`qty × price`)이 0이거나 `price`에 담보 키가 없을 때 Grade를 무엇으로 세는가? 공통 문서 8장 `ltv`는 null을 돌려주고 `gradeOf`는 이를 Safe로 판정한다(만기 경과면 Liquidatable). (가) 그대로 Safe로 센다. (나) Liquidatable로 센다. (다) Grade 집계에서 빼고 Active positions와 Borrowed에는 센다(배지 합이 Active positions와 달라진다) |  |
+| Q8 | 현재 `web/app.js`의 메뉴 키는 `overview`, `markets`, `settings`뿐이고 `dashboard`, `earn`, `borrow` 키가 없으며 FND-001 스펙도 없다. (가) FND-001 구현 뒤에 DASH-001을 구현하고 AC17을 그때 확인한다. (나) 기존 키(예: `overview`)에 붙인다(화면 이름이 5장의 `dashboard`와 달라지고 `earn`, `borrow` 이동을 확인할 수 없다). (다) DASH-001이 `dashboard`, `earn`, `borrow` 키를 직접 추가한다(FND-001 범위와 겹치고 기존 E2E의 메뉴 링크 수가 바뀐다). 또 이동 뒤 Borrow는 탭 All, Markets는 탭 Markets로 열어야 하는가(공통 문서 3장 route 칸)? |  |
+| Q9 | [Open] 버튼 3개의 고정 id를 무엇으로 하는가(CLAUDE.md "모든 입력 컨트롤에 고정 id")? E2E 테스트가 이 이름을 쓴다 |  |
+| Q10 | 정수 값(Depositors, Active positions, Grade 배지 숫자, Markets 카드 5개 값)에 천 단위 구분을 넣는가? (가) 프로토타입처럼 그대로 쓴다(1234). (나) `fmt(n, 0)`으로 쓴다(1,234). 예시 데이터 값은 모두 1,000 미만이라 예시로 구분되지 않는다 |  |
+| Q11 | 공통 문서 8장 `dday`는 `Math.round`를 쓰므로 기준 시각이 만기일 12:00 UTC를 지나면 당일 만기 마켓이 D+1(Matured)이 되고, 7일 경계도 시각에 따라 하루 움직인다. 이로 인해 Active markets, Maturing in 7 days, New borrow blocked, Oracle delayed · paused, 만기 경과 Liquidatable 건수가 하루 중 시각에 따라 바뀐다. (가) 공통 식 그대로 둔다. (나) 날짜 단위 차이(UTC 또는 법인 현지 시간대 기준)로 비교한다 |  |
+| Q12 | 좁은 폭(예: 400px)에서 카드 3개를 어떻게 배치하는가? (가) 1열로 쌓는다. (나) 프로토타입처럼 3열을 유지한다. 또 0이 아닌 경고 수치(Liquidity warnings, New borrow blocked, Oracle delayed · paused 등)를 강조하는가? 프로토타입은 Grade 배지 외에 강조가 없다 |  |
