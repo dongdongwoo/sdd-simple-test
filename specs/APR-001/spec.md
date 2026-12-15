@@ -1,0 +1,158 @@
+# APR-001: Approvals › Lending — 요청 목록
+
+- 상태: 초안
+- 기획 문서: docs/planning/apr-lending-list.md (공통 문서 docs/planning/00-common.md 포함)
+- 작성일: 2026-12-15
+
+## 0. 검토 요약
+
+- 크기: 요구사항 9개, AC 20개, 예시 21행, 미결 질문 4개
+- 추정 항목: AC19(행을 키보드로 열 때 쓰는 키를 Enter로 정함)
+- 기획 문서 안에서 서로 다른 곳
+  - 화면 설명 A의 승인 권한 계정 유형(마켓 등록, 재노출, 차단 해제, 신규 예치 재개, 볼트 등록, 볼트 변경, Lending Settings 변경)과 프로토타입 `RT`의 `appr` 유형 5개: 재노출, 차단 해제, 신규 예치 재개가 `RT`에서는 `toggle_on`("Re-enable") 하나다. 내용은 같고 묶는 방식만 달라 `RT`(13종)를 따랐다. 질문으로 올리지 않았다.
+  - 예시 데이터의 요청 시각 `at`("11-17 09:20")이 기준 시각(2026-11-17 08:00 UTC)보다 늦다. 시간대가 정해지지 않았다. Q4로 올렸다.
+  - 프로토타입은 "Your request" 배지를 `info` 톤으로 그리는데, 기존 `web/styles.css`에는 `.badge.info`가 없다(ok, warn, bad, neu만 있음). Q2로 올렸다.
+- 범위에서 뺀 것
+  - 화면 설명 B(검토 화면, 승인 확인 항목, 승인 · 반려, 본인 요청 승인 불가, 반려 사유 10자): APR-002 범위
+  - 요청을 만드는 각 화면의 동작: 해당 스펙 범위
+  - Lending 외 다른 승인 탭: 기획 문서 "이번 범위에서 빼는 것"
+  - 화면 위치 표시(Home / Approvals), 메뉴의 Approvals 대기 건수, 역할 전환: FND-001 범위
+  - 1단계 화면 위치 줄의 "TO-BE · policy v0.1" 표시: 시뮬레이터 전용 장치(FND-001 기획 문서에서 제외)
+  - `gate_remove`(Gate removal) 요청은 게이트 해제가 2단계라 1단계에서 만들어지지 않지만, 표시 이름과 승인 역할은 13종 규칙에 그대로 두었다
+
+## 1. 목적
+
+두 번째 사람의 승인이 필요한 Lending 요청을 한 표에서 상태별로 보고, 행을 눌러 검토 화면으로 들어갈 수 있게 한다.
+
+## 2. 범위
+
+### 포함
+
+- Approvals 화면의 머리(제목, 부제)와 Lending 탭
+- 상태 필터(In Review, Approved, Rejected, All)
+- 요청 목록 표(열 8개)와 빈 목록 표시
+- 요청 유형 13종의 표시 이름과 승인 역할 표시
+- 현재 역할이 올린 요청에 "Your request" 배지 표시
+- 행을 누르면 그 요청의 검토 화면(APR-002)으로 이동
+
+### 제외
+
+- 요청 검토 화면, 승인 · 반려 처리, 승인 후 반영(APR-002)
+- 요청 생성(각 요청 화면의 스펙, 공통 함수는 APR-002)
+- Lending 외 다른 승인 탭
+- 화면 틀, 메뉴, 메뉴의 대기 건수, 화면 주소 규칙, 현재 역할 관리, 공통 부품(표, 선택 상자, 배지, 탭)(FND-001이 제공한다)
+
+## 3. 요구사항
+
+| ID | 요구사항 | 근거 |
+|---|---|---|
+| R1 | Approvals 화면은 제목 "Approvals", 부제 "Requests that need a second person", "Lending" 탭 하나를 보인다 | [기획] 1단계 화면 APR-L, 프로토타입 `vAppr` |
+| R2 | 상태 필터로 요청 목록을 상태별로 거른다. 기본값은 In Review이고, 선택값은 다른 화면에 다녀와도 유지된다 | [기획] 1단계 화면 `SELECT#apf`, 프로토타입 `UI.f.ap` |
+| R3 | 카드 제목은 "Lending · N"이고 N은 필터를 거친 행 수다 | [기획] 프로토타입 `Lending · ${list.length}` |
+| R4 | 요청 목록 표는 열 8개를 정한 순서로 보이고, 행은 요청 데이터 순서대로 보인다. 행이 없으면 "No requests"를 보인다 | [기획] 1단계 화면 TABLE, 프로토타입 `table(…,"No requests")` |
+| R5 | Type 열은 요청 유형의 표시 이름을, Approver role 열은 유형의 승인 역할을 보인다(13종) | [기획] 화면 설명 A, 프로토타입 `RT`, 공통 문서 6장 |
+| R6 | Requested by 열은 요청자 이름을 보이고, 요청자가 현재 역할이면 "Your request" 배지를 덧붙인다 | [기획] 이번 범위 "내가 올린 요청 표시", 프로토타입 `r.by===S.role` |
+| R7 | Status 열은 상태를 배지로 보이고, 상태마다 배지 톤이 다르다 | [기획] 프로토타입 `B(r.status,…)` |
+| R8 | 행을 누르면 그 요청의 검토 화면(APR-002)으로 이동한다. 키보드로도 같은 이동을 할 수 있다 | [기획] 이번 범위 "행을 누르면 요청 검토 화면(APR-002)으로 이동", 프로토타입 `go('review',{id})`; [코드] specs/_baseline.md B13 |
+| R9 | Request ID, Target, Key facts, Requested at 칸은 데이터 값을 바꾸지 않고 글자 그대로 보인다(HTML로 해석하지 않는다) | [기획] 프로토타입 `esc(r.target)`, `esc(r.summary)`; [코드] CLAUDE.md 화면 규칙 `esc()` |
+
+## 4. 수용 기준 (AC)
+
+| ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
+|---|---|---|---|---|---|
+| AC1 | R1 | Admin Portal 역할(ops, appr, co) | Approvals 화면을 연다 | 제목(h1) "Approvals"와 부제 "Requests that need a second person"이 보인다 | [기획] 1단계 화면 `H1: Approvals` |
+| AC2 | R1 | Approvals 화면 | 탭 줄을 본다, "Lending" 탭을 누른다 | 탭은 "Lending" 하나이고 선택 상태로 표시된다. 눌러도 필터 값과 표 내용이 바뀌지 않는다 | [기획] `BUTTON: [Lending] .tab.on`, 프로토타입 `tabsH(["Lending"],"Lending","void")` |
+| AC3 | R2 | Approvals 화면 | 상태 필터를 본다 | id가 `apf`인 선택 상자가 있고, 선택지는 In Review, Approved, Rejected, All 순서다 | [기획] `SELECT#apf` |
+| AC4 | R2 | 이번 앱 실행에서 Approvals 화면을 처음 연다 | 화면을 연다 | 필터 값은 In Review다 | [기획] 프로토타입 `UI.f.ap="In Review"` |
+| AC5 | R2 | 필터 값이 In Review, Approved, Rejected 중 하나 | 표를 그린다 | `status`가 필터 값과 같은 요청만 행으로 보인다 | [기획] 프로토타입 `r.status===f` |
+| AC6 | R2 | 필터 값이 All | 표를 그린다 | 상태와 관계없이 모든 요청이 행으로 보인다 | [기획] 프로토타입 `f==="All"` |
+| AC7 | R2 | 필터를 In Review가 아닌 값으로 바꾼 뒤 다른 화면(검토 화면 포함)으로 갔다가 Approvals로 돌아온다 | 화면을 다시 연다 | 필터 값과 표 내용은 마지막으로 고른 값 기준이다 | [기획] 프로토타입 `UI.f.ap` 유지 |
+| AC8 | R3 | 아무 필터 값 | 표를 그린다 | 카드 제목(h2)은 "Lending · N"이고 N은 표의 요청 행 수와 같다. 행이 없으면 N은 0이다 | [기획] 프로토타입 `Lending · ${list.length}` |
+| AC9 | R4 | Approvals 화면 | 표 머리를 본다 | 열 이름이 Request ID, Type, Target, Key facts, Approver role, Requested by, Requested at, Status 순서로 8개다 | [기획] 1단계 화면 TABLE |
+| AC10 | R4 | 필터를 통과한 요청이 2개 이상 | 표를 그린다 | 행 순서는 요청 데이터(`requests`) 배열의 순서와 같다. 정렬하지 않는다 | [기획] 프로토타입 `S.requests.filter(…)` |
+| AC11 | R4 | 필터를 통과한 요청이 0개 | 표를 그린다 | 표 머리는 그대로 보이고, 본문에 8칸을 합친 행 하나에 "No requests"가 보인다 | [기획] 프로토타입 `table(…,"No requests")`, FND-001 기획 `table()` |
+| AC12 | R5 | 요청 `type`이 공통 문서 6장의 유형 키 13종 중 하나 | 행을 그린다 | Type 칸은 그 유형의 표시 이름(`RT[type].label`)이다 | [기획] 프로토타입 `RT[r.type].label` |
+| AC13 | R5 | 요청 `type`의 승인 역할(`RT[type].role`) | 행을 그린다 | 승인 역할이 `co`면 Approver role 칸은 "Compliance Officer", 그 밖에는 "Approver"다. 현재 역할과 관계없다 | [기획] 프로토타입 `RT[r.type].role==="co"?…` |
+| AC14 | R6 | 요청 `by`가 역할 키 | 행을 그린다 | Requested by 칸은 `ROLES[by].name`으로 시작한다 | [기획] 프로토타입 `ROLES[r.by].name` |
+| AC15 | R6 | 요청 `by`가 현재 역할 키와 같다 | 행을 그린다 | Requested by 칸의 이름 뒤에 글자 "Your request"인 배지가 있다. 같지 않으면 배지가 없다 | [기획] 프로토타입 `r.by===S.role?B("Your request","info")` |
+| AC16 | R6 | Approvals 화면을 연 상태에서 현재 역할이 바뀐다(FND-001의 역할 전환) | 화면을 다시 그린다 | "Your request" 배지는 바뀐 현재 역할 기준으로 다시 붙는다 | [기획] 프로토타입 `S.role` 비교 |
+| AC17 | R7 | 요청 `status` | 행을 그린다 | Status 칸은 글자가 `status` 값인 배지다. 톤은 Approved면 ok, Rejected면 bad, In Review면 warn이다 | [기획] 프로토타입 `r.status==="Approved"?"ok":r.status==="Rejected"?"bad":"warn"` |
+| AC18 | R8 | 표에 요청 행이 있다 | 행의 아무 칸이나 누른다 | 그 행 요청 `id`의 검토 화면(APR-002) 주소로 이동한다. 주소 형식은 FND-001의 Request 상세 주소 규칙을 따른다 | [기획] 프로토타입 `go('review',{id:'${r.id}'})` |
+| AC19 | R8 | 표에 요청 행이 있다 | Tab 키로 행에 초점을 옮기고 Enter를 누른다 | AC18과 같은 검토 화면으로 이동한다 | [코드] specs/_baseline.md B13; [추정] 키를 Enter로 정함 |
+| AC20 | R9 | Request ID, Target, Key facts, Requested at 값 | 행을 그린다 | 각 칸의 글자는 데이터 값과 같다(형식 변환 없음). 값에 `<`, `>`, `&`, `"`, `'`가 있어도 글자 그대로 보이고 새 HTML 요소가 생기지 않는다 | [기획] 프로토타입 `${r.id}`, `esc(r.target)`, `esc(r.summary)`, `${r.at}`; [코드] CLAUDE.md `esc()` |
+
+### 4.1 예시
+
+예시 데이터는 `web/data/sample.js`의 `SAMPLE`(요청 1건 REQ-L-0012)이다. "합성 데이터 D"는 `requests`를 아래 3건으로 바꾼 것이다(배열 순서대로).
+
+- REQ-L-0014: `type` lp_register, `target` "Institution B", `summary` "Register LP", `by` co, `at` "11-17 10:00", `status` In Review
+- REQ-L-0013: `type` toggle_on, `target` "BUIDL · 2026-12-31", `summary` "Exposed ON", `by` ops, `at` "11-17 09:40", `status` Approved
+- REQ-L-0012: `SAMPLE`의 요청과 같고 `status`만 Rejected
+
+| ID | 입력 | 기대 결과 | 관련 AC |
+|---|---|---|---|
+| EX1 | `SAMPLE`, 현재 역할 ops, 필터 기본값 | 카드 제목 "Lending · 1". 행 1개: REQ-L-0012, Lending Settings change, ACRED LTV steps, ACRED Alert 2 52% → 50%, Approver, "Ops Lee" + 배지 "Your request", 11-17 09:20, 배지 "In Review"(warn) | AC4, AC8, AC12, AC13, AC14, AC15, AC17, AC20 |
+| EX2 | `SAMPLE`, 현재 역할 appr, 필터 기본값 | Requested by 칸은 "Ops Lee"이고 "Your request" 배지가 없다 | AC15 |
+| EX3 | `SAMPLE`, 현재 역할 co, 필터 기본값 | Requested by 칸은 "Ops Lee"이고 "Your request" 배지가 없다. Approver role 칸은 "Approver" | AC13, AC15 |
+| EX4 | `SAMPLE`, 필터 Approved | 카드 제목 "Lending · 0", 본문 "No requests" | AC5, AC8, AC11 |
+| EX5 | `SAMPLE`, 필터 Rejected | 카드 제목 "Lending · 0", 본문 "No requests" | AC5, AC8, AC11 |
+| EX6 | `SAMPLE`, 필터 All | 카드 제목 "Lending · 1", 행 REQ-L-0012 | AC6, AC8 |
+| EX7 | 합성 데이터 D, 현재 역할 co, 필터 All | 카드 제목 "Lending · 3". 행 순서 REQ-L-0014, REQ-L-0013, REQ-L-0012. Type은 LP registration, Re-enable, Lending Settings change. Approver role은 Compliance Officer, Approver, Approver. "Your request" 배지는 REQ-L-0014 행에만 있다. Status 배지는 In Review(warn), Approved(ok), Rejected(bad) | AC6, AC10, AC12, AC13, AC15, AC17 |
+| EX8 | 합성 데이터 D, 현재 역할 ops, 필터 In Review | 카드 제목 "Lending · 1", 행 REQ-L-0014. Requested by 칸은 "Dana Park"이고 배지가 없다 | AC5, AC14, AC15 |
+| EX9 | 합성 데이터 D, 현재 역할 ops, 필터 Approved | 카드 제목 "Lending · 1", 행 REQ-L-0013. Requested by 칸은 "Ops Lee" + 배지 "Your request" | AC5, AC15 |
+| EX10 | `SAMPLE`의 요청 `target`을 `<b>X</b>`로 바꾸고 필터 기본값 | Target 칸의 글자가 `<b>X</b>`이고 칸 안에 b 요소가 없다 | AC20 |
+| EX11 | `type` mkt_register | Type "Market registration", Approver role "Approver" | AC12, AC13 |
+| EX12 | `type` toggle_on | Type "Re-enable", Approver role "Approver" | AC12, AC13 |
+| EX13 | `type` vault_register | Type "Vault registration", Approver role "Approver" | AC12, AC13 |
+| EX14 | `type` vault_change | Type "Vault change", Approver role "Approver" | AC12, AC13 |
+| EX15 | `type` settings | Type "Lending Settings change", Approver role "Approver" | AC12, AC13 |
+| EX16 | `type` collat_add, collat_remove | Type "Approved collateral add", "Approved collateral remove". Approver role 둘 다 "Compliance Officer" | AC12, AC13 |
+| EX17 | `type` liq_add, liq_remove | Type "Liquidator add", "Liquidator remove". Approver role 둘 다 "Compliance Officer" | AC12, AC13 |
+| EX18 | `type` gate_register, gate_remove | Type "Gate registration", "Gate removal". Approver role 둘 다 "Compliance Officer" | AC12, AC13 |
+| EX19 | `type` lp_register, lp_revoke | Type "LP registration", "LP revoke". Approver role 둘 다 "Compliance Officer" | AC12, AC13 |
+| EX20 | `SAMPLE`, 필터를 Approved로 바꾼 뒤 Dashboard로 갔다가 Approvals로 돌아옴 | 필터 값 Approved, 카드 제목 "Lending · 0" | AC7 |
+| EX21 | `SAMPLE`, 필터 기본값, REQ-L-0012 행을 누름 | REQ-L-0012의 검토 화면으로 이동 | AC18 |
+
+## 5. 인터페이스·데이터 변경
+
+없음. 새 필드나 새 API를 만들지 않는다. 아래 기존 항목을 이름 그대로 읽기만 한다.
+
+| 항목 | 출처 | 쓰는 필드 |
+|---|---|---|
+| 요청 목록 | `SAMPLE.requests`(조작으로 바뀐 값은 FND-001이 정하는 화면 상태) | `id`, `type`, `target`, `summary`, `by`, `at`, `status` |
+| 요청 유형 | `RT`(web/data/sample.js) | `label`, `role` |
+| 역할 | `ROLES`(web/data/sample.js) | `name` |
+| 현재 역할 | FND-001이 제공한다(초기값 `SAMPLE.role`) | 역할 키 |
+| 검토 화면 주소 | FND-001 화면 주소 규칙의 Request 상세 주소 | 요청 `id` |
+
+### 5.1 입력 계약
+
+- 보장하는 곳: Q1 답변으로 확정한다.
+  - 요청 한 건의 형식은 공통 문서 6장을 따른다: `type`은 `RT`의 키 13종 중 하나, `by`는 `ROLES`의 키, `status`는 In Review, Approved, Rejected 중 하나, `id` · `target` · `summary` · `at`은 문자열.
+  - 기획 문서와 기존 코드는 이 형식을 누가 검증하는지(요청 생성 함수 `newReq`나 백엔드 응답 검증 같은 앞단인지, 이 화면인지) 정하지 않는다.
+- 실제로 들어올 수 있는 형식 이탈
+  - 요청 목록이 빈 배열(AC11)
+  - 필터를 통과한 요청이 0개(AC11)
+
+## 6. 엣지 케이스·오류 처리
+
+| 상황 | 기대 동작 |
+|---|---|
+| 요청 목록이 비어 있다 | 카드 제목 "Lending · 0", 표 본문 "No requests". 오류를 내지 않는다 |
+| 고른 상태의 요청이 없다 | 위와 같다. 필터 값은 그대로 둔다 |
+| 현재 역할이 lp | Admin Portal 메뉴가 없어 이 화면에 오지 않는다(FND-001이 처리한다). 이 화면에 따로 권한 검사를 두지 않는다 |
+| 현재 역할이 ops, appr, co | 셋 모두 같은 목록을 본다. 다른 점은 "Your request" 배지뿐이다. 승인 역할이 아닌 요청도 목록에서 빼지 않는다 |
+| `type`이 `RT`에 없거나 `by`가 `ROLES`에 없거나 `status`가 세 값 밖이다 | Q1 답변으로 확정한다 |
+| 같은 행을 빠르게 여러 번 누른다 | 같은 검토 화면으로 이동할 뿐이다. 이 화면은 데이터를 바꾸지 않으므로 중복 처리가 없다 |
+| 다른 화면에서 새 요청이 만들어졌다 | Approvals 화면을 다시 그리면 요청 데이터 배열 순서 그대로 보인다(새 요청은 `newReq`가 배열 앞에 넣는다) |
+| APR-002에서 요청이 승인 · 반려되었다 | 다시 그리면 바뀐 `status` 기준으로 필터와 배지가 적용된다. 필터 In Review에서는 그 행이 빠진다 |
+| 외부 호출 실패 | 해당 없음. 이 화면은 레포 안의 데이터만 읽는다(백엔드 연동은 공통 문서 7장에 따라 범위 밖) |
+
+## 7. 미결 질문
+
+| 번호 | 질문 | 답변 |
+|---|---|---|
+| Q1 | 입력 계약: 요청 데이터의 형식(`type`은 `RT` 키, `by`는 `ROLES` 키, `status`는 세 값)을 앞단(요청 생성 함수 `newReq`, 나중에는 백엔드 응답 검증)이 보장한다고 보고 이 화면은 형식 이탈을 다루지 않을지, 이 화면이 처리할지 정해 주세요. 처리한다면 규칙도 필요합니다(예: 모르는 `type`은 키를 그대로 보이고 Approver role은 `—`, 모르는 `by`는 키를 그대로, 세 값 밖 `status`는 neu 톤 배지). 프로토타입은 형식 이탈 시 화면 그리기가 실패합니다. |  |
+| Q2 | "Your request" 배지 톤: 프로토타입은 `info` 톤인데 `web/styles.css`에는 `.badge.info`가 없습니다. FND-001 공통 배지에 info 톤을 추가하는지, 기존 톤(예: neu) 중 하나를 쓸지 정해 주세요. |  |
+| Q3 | "내 요청" 판정 기준: 프로토타입은 요청자 역할 키와 현재 역할 키가 같으면 "Your request"를 붙입니다. 실제 제품에서 같은 역할의 다른 사용자가 올린 요청에도 붙여야 하는지(역할 기준), 본인 요청에만 붙여야 하는지(사용자 기준) 정해 주세요. 사용자 기준이면 요청 데이터에 요청자 사용자 식별 필드가 필요합니다(FND-001의 역할 결정 방식 질문과 연결). |  |
+| Q4 | Requested at 시간대: 예시 요청의 `at`("11-17 09:20")이 기준 시각 2026-11-17 08:00 UTC보다 늦습니다. `at`이 어느 시간대 값인지, 표에 시간대 표기를 붙여야 하는지 정해 주세요. 정해지기 전에는 저장된 문자열을 그대로 보입니다(AC20). |  |
