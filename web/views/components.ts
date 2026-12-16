@@ -65,13 +65,17 @@ export function field(label: string, inner: string, o: FieldOptions = {}): strin
   return `<div class="f"><label${forAttr}>${esc(label)}${req}</label>${inner}${help}${err}</div>`;
 }
 
-/** 선택 상자(R14). `on`은 값이 바뀔 때 실행할 동작 이름이다. 주지 않으면 값이 바뀔 때 화면을 다시 그린다. */
-export function select(id: string, options: readonly string[], value: string, on?: string): string {
+/**
+ * 선택 상자(R14). `on`은 값이 바뀔 때 실행할 동작 이름이다. 주지 않으면 값이 바뀔 때 화면을 다시 그린다.
+ * `ariaLabel`을 주면 보이는 라벨 없이 접근 이름을 단다(APR-001 AC25).
+ */
+export function select(id: string, options: readonly string[], value: string, on?: string, ariaLabel?: string): string {
   if (options.length === 0) throw new Error(`select#${id}: 선택지가 없다`);
   if (!options.includes(value)) throw new Error(`select#${id}: 선택값 ${value}이 선택지에 없다`);
   const onAttr = on !== undefined ? ` data-on="${esc(on)}"` : '';
+  const labelAttr = ariaLabel !== undefined ? ` aria-label="${esc(ariaLabel)}"` : '';
   const opts = options.map((o) => `<option value="${esc(o)}"${o === value ? ' selected' : ''}>${esc(o)}</option>`).join('');
-  return `<select id="${esc(id)}"${onAttr}>${opts}</select>`;
+  return `<select id="${esc(id)}"${onAttr}${labelAttr}>${opts}</select>`;
 }
 
 export interface ButtonOptions {

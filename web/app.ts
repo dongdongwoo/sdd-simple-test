@@ -18,6 +18,8 @@ import {
   signedInHtml,
 } from './views/shell.ts';
 import { dashboardHtml } from './views/dashboard.ts';
+import { APR_FILTER_ACTION, APR_OPEN_ACTION, APR_TABS, approvalsHtml } from './views/approvals.ts';
+import { filterValue } from './lib/approvals.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -441,6 +443,9 @@ function onClick(e: MouseEvent): void {
     return;
   }
   const act = t.closest<HTMLElement>('[data-action]');
+  // 동작이 붙은 요소(예: 표의 행) 안의 링크는 링크로만 처리한다. 브라우저가 주소를 옮기고 onLocation이 화면을 연다(APR-001 R8, Q6).
+  const anchor = t.closest<HTMLAnchorElement>('a[href]');
+  if (act && anchor && act !== anchor && act.contains(anchor)) return;
   if (act && !(act instanceof HTMLButtonElement && act.disabled)) {
     const name = act.dataset['action'] ?? '';
     const fn = ACTIONS.get(name);
@@ -544,5 +549,17 @@ function init(): void {
 
 // DASH-001: Dashboard 화면.
 registerView('dashboard', { render: (c) => dashboardHtml(c.data) });
+
+// APR-001: Approvals › Lending 요청 목록. 필터 값은 화면 조작 상태(ui)에 두어 메뉴를 누르면 In Review로 돌아간다(R2).
+registerAction(APR_FILTER_ACTION, (value) => {
+  ui['apf'] = filterValue(value);
+});
+registerAction(APR_OPEN_ACTION, (id) => {
+  navigate('review', id);
+});
+registerView('approvals', {
+  tabs: APR_TABS,
+  render: (c) => approvalsHtml({ requests: c.data.requests, role: c.role, filter: filterValue(c.ui['apf']) }),
+});
 
 init();
