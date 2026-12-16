@@ -8,7 +8,9 @@
 - 화면 등록과 동작: `web/app.ts` (`registerView('borrow', { tabs, render, results })`, 동작 `brw-q`, `brw-inv`, `brw-mk`, `brw-gr`, `brw-st`, `brw-card`, `brw-open`, `brw-csv`). 필터 값은 `ui['brw']`
 - 배치: `web/styles.css` (BRW-001 절: 카드 버튼 `button.stat`, 카드 금액 색조 `.stat .x.warn/.bad`, `tr.hl-bad`, `.brw-card` 표 여백·말줄임 `.clip`·줄바꿈 허용 칸)
 
-단위 테스트: `test/brw-001.test.ts`, E2E 테스트: `e2e/brw-001.test.ts`
+단위 테스트: `test/brw-001.test.ts`, `test/brw-001-change.test.ts`(스펙 변경), E2E 테스트: `e2e/brw-001.test.ts`, `e2e/brw-001-change.test.ts`(스펙 변경)
+
+스펙 변경으로 더한 테스트: AC14 · AC35 · AC37(카드 금액 반올림) Q31, AC22 · AC37 EX32(수량 반올림)는 `test/brw-001-change.test.ts`, AC31(굵기 700)은 `e2e/brw-001-change.test.ts`
 
 | AC | 구현 | 단위 테스트 | E2E |
 |---|---|---|---|
@@ -56,10 +58,24 @@
 | AC42 | views `clipCell`(`title`), styles `.brw-card .clip` | AC42 | AC42 |
 | AC43 | views `maxlength="500"` | AC11 AC35 AC43 | AC11 AC35 AC43 |
 | AC44 | views `borrowHtml`(머리 한 벌, 본문 "Not built yet."), app.ts `brw-csv` | AC2 AC44 | AC2 AC44 |
+| AC45 | app.ts `brw-card`(카드 버튼을 다시 만들지 않고 `#bg` 값과 결과 영역만 바꿈) | | `e2e/brw-001-change.test.ts` AC45 |
+| AC46 | views `BRW_IDS.csv`(`brw-csv`) | `test/brw-001-change.test.ts` AC46 | `e2e/brw-001-change.test.ts` AC46 |
+| AC47 | lib `normalizeFilter`(Market 값이 선택지에 없으면 세 선택 값 All) | `test/brw-001-change.test.ts` AC47 3개 | `e2e/brw-001-change.test.ts` AC47 |
+| AC48 | styles `.brw-card .c-pos/.c-inv/.c-mkt .clip` 최대 폭, `td.c-grade/.c-coll/.c-liq` 줄바꿈 허용, 배지 nowrap | | `e2e/brw-001-change.test.ts` AC48 2개 |
 | 6장 특수 문자 | views `esc()` | 6장 특수 문자 | |
 | B10, B11 | styles `.brw-card` 여백, 줄바꿈 허용 칸 | | B10 B11 |
 
 ## 실행한 명령과 결과
+
+### 스펙 변경(Q25~Q31 반영) 회차
+
+- `npm test`: 503개 통과, 실패 0
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 340개 모두 통과(직전 회차의 이의 대상 3개도 지금은 통과)
+- `npx stryker run --mutate web/lib/borrow.ts:294-301`(바꾼 `normalizeFilter`): 90.00%(20개 중 18개 잡힘, 기준 90 이상). 살아남은 2개는 Market 값이 유효할 때 Grade · Status 값 하나만 선택지 밖인 경우의 "All" 글자다(스펙이 정하지 않은 경우라 테스트로 고정하지 않음)
+
+### 최초 개발 회차
 
 - `npm test`: 482개 통과, 실패 0
 - `npm run lint`: 통과
@@ -75,7 +91,28 @@
 - `e2e/fnd-001.test.ts` "AC16 AC17 AC20 AC21 AC81 EX9~EX12": `/borrow`의 h1(`/position/POS-0091`은 그대로 "Borrow")
 - `e2e/fnd-001.test.ts` "AC22: 아직 구현되지 않은 화면은 메뉴 이름을 h1로 연다": 대상에서 Borrow를 뺐다(이 AC의 조건 "아직 구현되지 않은 화면"에서 빠졌다)
 
+## 스펙 변경 조치 내역
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC14 구분자 " · "(Q31) | 테스트만 추가 |
+| AC22 수량 반올림, EX32, 6장 `qty` 소수 행(Q29) | 테스트만 추가 |
+| AC31 굵기 700(Q30) | 테스트만 추가(E2E) |
+| AC35 입력 칸 id(Q31) | 테스트만 추가 |
+| AC37 카드 금액 · 수량 표시 반올림(Q29, Q31) | 테스트만 추가 |
+| AC45 카드 누름 뒤 포커스(Q25) | 테스트만 추가(E2E) |
+| AC46 Export CSV id `brw-csv`(Q26) | 테스트만 추가 |
+| AC47, 6장 Market 값이 선택지에 없음(Q27) | 구현 변경. 이전 구현은 Market · Grade · Status를 각자 자기 선택지에 없을 때만 "All"로 봤다(Q27 질문의 "현재 구현" 설명과 달랐다). 이제 Market 값이 선택지에 없으면 세 값을 모두 "All"로 본다(`normalizeFilter`). 테스트 추가 |
+| AC48, 6장 긴 값 행(Q28) | 테스트만 추가(E2E) |
+| 0장 검토 요약 | 변경 없음(구현 대상 아님) |
+
 ## 테스트 이의
+
+### 스펙 변경 회차
+
+없음. 아래 최초 개발 회차의 이의 3건은 지금 모두 통과한다(검증 담당 쪽에서 정리된 것으로 보임).
+
+### 최초 개발 회차
 
 세 테스트는 Borrow 화면이 아직 없던 때(FND-001 빈 자리, 제목은 메뉴 이름 "Borrow")를 고정한다. BRW-001이 이 화면을 채우므로 스펙대로 구현하면 실패한다. 검증 담당 파일이라 고치지 않고 실패한 채로 둔다. 실패 내용은 모두 h1 기대값 'Borrow' 대 실제 'Borrow — Positions' 하나뿐이고, 같은 테스트의 다른 단언(주소, 탭, 스크롤 위치)은 그 단언 앞에서 통과했다.
 
@@ -87,6 +124,13 @@
 
 ## 검증 담당에게 알릴 것
 
+### 스펙 변경 회차
+
+- AC47: Q27 질문에 적힌 "현재 구현"(Market 값이 선택지에 없으면 세 선택 값 모두 All)은 실제 이전 구현과 달랐다. 이전 구현은 Market만 All로 보고 Grade · Status는 그대로 적용했다. 이번에 스펙대로 고쳤다.
+- AC47: 화면의 선택 상자(`bm`, `bg`, `bs`)는 다시 그릴 때 정규화한 값("All")을 보인다. 화면 조작 상태(`ui['brw']`)의 값은 바꾸지 않는다.
+
+### 최초 개발 회차
+
 - 위 "테스트 이의" 3건.
 - B10: 1280px 예시 데이터에서 표 내용 폭이 표 영역(974px)과 꼭 같다. 더 긴 값(큰 금액 등)이 오면 표는 `.table-wrap` 안에서 가로로 스크롤된다(CLAUDE.md 넓은 표 규칙).
 - AC42 E2E는 `/dist/app.js`의 `state`를 바꾸고 `refresh()`로 다시 그려 긴 값을 만든다.
@@ -94,13 +138,10 @@
 
 ## 구현에서 정한 사항
 
-- 요약 카드를 누르면 화면 조작 상태의 Grade 값과 `#bg` 선택 상자 값만 바꾸고 결과 영역만 다시 그린다. 카드 버튼은 다시 만들지 않아 포커스가 카드에 남는다(AC10, AC40이 포커스 위치를 정하지 않음. 키보드로 이어 누를 수 있게 하는 쪽).
-- Export CSV 버튼 id는 `brw-csv`. 토스트가 보이는 동안에도 버튼을 막지 않는다(6장 "누를 때마다 토스트").
-- Market 선택 상자의 값은 선택지의 표시 글자이고, 거를 때 그 글자의 마켓 id로 바꿔 `mkt`와 비교한다. 선택 상자 값이 선택지에 없으면(데이터가 바뀐 경우) Market · Grade · Status 모두 "All"로 본다.
-- 1280px에서 표가 표 영역 안에 들어오도록 Collateral, Liq. price, Grade 칸은 줄바꿈을 허용했다(Grade 칸의 배지 하나하나는 줄바꿈하지 않는다). 말줄임 칸의 최대 폭은 Position 90px, Investor 150px, Market 150px.
+- 토스트가 보이는 동안에도 Export CSV 버튼을 막지 않는다(6장 "누를 때마다 토스트").
 - Maturity · Liquidation 탭 본문은 FND-001 빈 자리와 같은 `<p class="empty">Not built yet.</p>`이다.
-- `qty`에 소수가 있으면 Collateral 수량도 AC37과 같은 표시 반올림(소수 0자리, 절반은 0에서 먼 쪽)을 한다.
-- LTV 칸 강조의 굵기는 700(`.b`)이다. 공통 `.t-bad`(600)가 뒤에 선언돼 있어 `.brw-card td.c-ltv.b`로 700을 지정했다.
+- Market 값이 유효하고 Grade 또는 Status 값 하나만 선택지 밖이면 그 값만 "All"로 본다(이전 구현 유지. AC47은 Market 값이 선택지에 없는 경우만 정함).
+- AC47 경우 선택 상자 세 개는 "All"을 보이게 다시 그리고, 화면 조작 상태의 값은 그대로 둔다.
 
 ## 스펙과 다르게 구현한 부분
 

@@ -291,10 +291,13 @@ export function marketOptions(markets: readonly BrwMarket[]): MarketOption[] {
   });
 }
 
-/** 선택지에 없는 선택 값은 "All"로 본다. 필터 묶음과 결과가 같은 값을 쓴다. */
+/**
+ * 선택지에 없는 선택 값은 "All"로 본다. 필터 묶음과 결과가 같은 값을 쓴다.
+ * Market 값이 선택지에 없으면 Market · Grade · Status 세 값을 모두 "All"로 본다(AC47). 텍스트 필터는 그대로 둔다.
+ */
 export function normalizeFilter(f: BrwFilter, markets: readonly BrwMarket[]): BrwFilter {
-  const mk = marketOptions(markets).some((o) => o.label === f.mk) ? f.mk : 'All';
-  return { ...f, mk, gr: GRADE_OPTIONS.includes(f.gr) ? f.gr : 'All', st: STATUS_OPTIONS.includes(f.st) ? f.st : 'All' };
+  if (f.mk !== 'All' && !marketOptions(markets).some((o) => o.label === f.mk)) return { ...f, mk: 'All', gr: 'All', st: 'All' };
+  return { ...f, gr: GRADE_OPTIONS.includes(f.gr) ? f.gr : 'All', st: STATUS_OPTIONS.includes(f.st) ? f.st : 'All' };
 }
 
 /** 필터 조건을 모두 만족하는 포지션(AC12~AC17). 데이터 순서를 그대로 둔다. */
