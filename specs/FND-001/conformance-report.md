@@ -1,15 +1,14 @@
 판정: PASS
-회차: 2
-차수: 1
+회차: 1
+차수: 2
 
-# FND-001 정합 체크 리포트 (보강 차수 1)
+# FND-001 정합 체크 리포트 (보강 차수 2)
 
-- 기준: 보강된 spec.md 전체(AC1~AC132, EX1~EX51, 6절, Q1~Q51 답), `git diff main...HEAD -- . ':(exclude)specs'` (23개 파일)
-- 2회차: 1회차 리포트(0b7a6e5) 뒤 변경은 `web/app.ts` 23행 다시 내보내기 목록에 `toastMessage` 추가(ed6cae5), 개발 테스트 1건 추가(`e2e/fnd-001-change.test.ts` "5.2 Q46: web/app.ts가 toastMessage를 내보낸다"), 검증 테스트 파일 추가(`e2e/fnd-001-verify-6.test.ts` 2건)뿐이다. spec.md는 1회차 뒤 바뀌지 않았다. 나머지 행은 1회차 판정을 이 diff 기준으로 다시 확인해 유지했다.
-- (1회차 기록) 이전 차수 정합 체크(0e14741) 뒤 제품 코드 변경: `web/app.ts` `init`의 `history.scrollRestoration = 'manual'` 2줄(AC132). 나머지는 테스트 추가(`test/fnd-spec-change.test.ts`, `test/fnd-001-verify-5.test.ts`, `e2e/fnd-001-change.test.ts`, `e2e/fnd-001-verify-5.test.ts`)와 검증 테스트 1건 강화(`e2e/fnd-001-verify.test.ts`)다.
-- 직접 실행(2회차): `npm test` 146/146 통과, `npm run typecheck`·`npm run lint` 통과, `npm run e2e`(빌드 포함) 125/125 통과
-- 근거는 코드(web/app.ts, web/lib/route.ts, web/lib/state.ts, web/views/components.ts, web/views/shell.ts, web/index.html)와 테스트를 직접 읽어 판단했다. dev-notes.md와 verify-report.md의 주장은 근거로 쓰지 않았다.
-- 테스트 파일 약칭: `U-comp` test/fnd-components.test.ts, `U-exact` test/fnd-exact.test.ts, `U-route` test/fnd-route.test.ts, `U-state` test/fnd-state.test.ts, `U-ver` test/fnd-001-verify.test.ts, `U-ver4` test/fnd-001-verify-4.test.ts, `U-ver5` test/fnd-001-verify-5.test.ts, `U-chg` test/fnd-spec-change.test.ts, `E` e2e/fnd-001.test.ts, `E-ver` e2e/fnd-001-verify.test.ts, `E-ver2` e2e/fnd-001-verify-2.test.ts, `E-ver4` e2e/fnd-001-verify-4.test.ts, `E-ver5` e2e/fnd-001-verify-5.test.ts, `E-ver6` e2e/fnd-001-verify-6.test.ts, `E-chg` e2e/fnd-001-change.test.ts
+- 기준: 보강된 spec.md 전체(AC1~AC136, EX1~EX52, 6절, Q1~Q55 답, 5절), `git diff main...HEAD -- . ':(exclude)specs'` (27개 파일)
+- 이전 차수 정합 체크(9469b56, 차수 1 2회차) 뒤 바뀐 것: spec.md(R7·AC52·5.1·5.4의 상세 ID 인코딩과 바꿔 쓰기, R12·5.2 `registerView`의 탭 줄을 그리는 쪽, R16의 `inert`, R22·6절의 스크립트 이력 스크롤, AC133~AC136, EX52, Q52~Q55)와 테스트 파일 4개 추가(`test/fnd-spec-change-2.test.ts`, `test/fnd-001-verify-6.test.ts`, `e2e/fnd-001-change-2.test.ts`, `e2e/fnd-001-verify-7.test.ts`)뿐이다. 제품 코드(web/)는 바뀌지 않았다(`git diff --stat 9469b56..HEAD -- . ':(exclude)specs'`). 새 스펙 전체를 기준으로 모든 행을 다시 판정했고, 문구가 바뀐 R7·R12·R16·R22 관련 행(AC52, AC106, AC118, AC132, 6절)은 바뀐 문구로 코드를 다시 읽어 확인했다.
+- 직접 실행: `npm test` 152/152 통과, `npm run typecheck`·`npm run lint` 통과, `npm run e2e`(빌드 포함) 139/139 통과
+- 근거는 코드(web/app.ts, web/lib/route.ts, web/lib/state.ts, web/views/components.ts, web/views/shell.ts, web/index.html, web/styles.css)와 테스트를 직접 읽어 판단했다. dev-notes.md와 verify-report.md의 주장은 근거로 쓰지 않았다.
+- 테스트 파일 약칭: `U-comp` test/fnd-components.test.ts, `U-exact` test/fnd-exact.test.ts, `U-route` test/fnd-route.test.ts, `U-state` test/fnd-state.test.ts, `U-ver` test/fnd-001-verify.test.ts, `U-ver4` test/fnd-001-verify-4.test.ts, `U-ver5` test/fnd-001-verify-5.test.ts, `U-ver6` test/fnd-001-verify-6.test.ts, `U-chg` test/fnd-spec-change.test.ts, `U-chg2` test/fnd-spec-change-2.test.ts, `E` e2e/fnd-001.test.ts, `E-ver` e2e/fnd-001-verify.test.ts, `E-ver2` e2e/fnd-001-verify-2.test.ts, `E-ver4` e2e/fnd-001-verify-4.test.ts, `E-ver5` e2e/fnd-001-verify-5.test.ts, `E-ver6` e2e/fnd-001-verify-6.test.ts, `E-ver7` e2e/fnd-001-verify-7.test.ts, `E-chg` e2e/fnd-001-change.test.ts, `E-chg2` e2e/fnd-001-change-2.test.ts
 
 ## 대조표
 
@@ -68,7 +67,7 @@
 | AC49 | 충족 | app.ts `render`(`crumb.textContent`), shell.ts `crumbHtml` | E "AC49 EX17", U-comp | `#crumb b` 0개 |
 | AC50 | 충족 | app.ts `onClick` 같은 메뉴 분기 | E "AC50 AC64" | 감사 기록·요청 건수·역할 같음 |
 | AC51 | 충족 | `brandHtml` | E 두 화면 틀 테스트, U-comp "AC51 AC56" | |
-| AC52 | 충족 | route.ts `formatHash` | U-route "AC52 EX18~EX20", E "AC19 AC52 EX18", "AC52 EX19", "AC18 AC52 EX20" | |
+| AC52 | 충족 | route.ts `formatHash`(ID는 `encodeURIComponent`, 136행) | U-route "AC52 EX18~EX20", U-chg2 "AC52 Q52"(`a b`→`a%20b`, `VLT-001/x`→`VLT-001%2Fx`), E "AC19 AC52 EX18", "AC52 EX19", "AC18 AC52 EX20", E-chg2 "AC133 AC52"(`navigate()` 뒤 주소) | i는 `encodeURIComponent`로 인코딩한 값 |
 | AC53 | 충족 | shell.ts `notFoundHtml`, app.ts `data-nav` | E "AC53 AC93 …"(4종, 버튼 눌러 상위 목록, 콘솔 오류 없음) | |
 | AC54 | 충족 | `resolveRoute`(frame 검사가 상세 검사보다 먼저) | E "AC10 AC11 AC54 EX22", U-route, U-ver | |
 | AC55 | 충족 | `auditButtonHtml`, index.html `.who` 안 `#audit-slot` | E "AC1 … AC55", E "AC39 AC55 AC96" | |
@@ -90,7 +89,7 @@
 | AC71 | 충족 | `trapTab`, `onFocusIn`, `setInert` | E "AC71" | |
 | AC72 | 충족 | `closeModalInternal`, `findAgain` | E "AC31 AC72", E 재작업 1·2회차 테스트, E-ver "결함 AC72", E-ver2 AC72 4건 | ✕, Esc, Cancel 모두 |
 | AC73 | 충족 | `onKeydown` Enter preventDefault | E "AC69 AC73"(일반 Enter, IME 조합 중 Enter) | |
-| AC74 | 충족 | app.ts `navigate`/`onLocation`/같은 메뉴 분기의 `ui = {}`, `resolveRoute`의 탭 | E "AC74" | 표의 선택(`ui`)이 초기값, 주소의 탭 복원 확인. 필터 값도 같은 `ui`에 두므로 같은 처리로 초기화된다. 탭 복원 해석은 스펙 질문 2 |
+| AC74 | 충족 | app.ts `navigate`/`onLocation`/같은 메뉴 분기의 `ui = {}`, `resolveRoute`의 탭 | E "AC74" | 표의 선택(`ui`)이 초기값, 주소의 탭 복원 확인. 필터 값도 같은 `ui`에 두므로 같은 처리로 초기화된다. 탭 복원 범위는 R21(Q34 답)대로 AC113에서 확인 |
 | AC75 | 충족 | `onCompositionStart/End`, `onInput`의 `isComposing`, `delivered` | E "AC75"(CDP IME) | 조합 중 0회, 끝난 뒤 1회, 요소 유지 |
 | AC76 | 충족 | state.ts `matchText` | U-state, U-ver, U-ver4, E-ver4 "EX28" | |
 | AC77 | 충족 | components.ts 모든 글자 인자 `esc`, `toast`의 `textContent` | U-comp "AC77", E "AC33 AC77"(토스트) | |
@@ -122,7 +121,7 @@
 | AC103 | 충족 | `notFoundHtml`의 `listName` | E "AC53 … AC103", U-comp | |
 | AC104 | 충족 | `crumbText` market 분기 | E "AC53 … AC104", E "AC94 AC104 EX38", U-route | |
 | AC105 | 충족 | lib/route.ts `SCREENS`의 `tabs`(borrow, markets), views/shell.ts `placeholderHtml`(탭 목록이 있으면 `tabs(list, tab)`) | E-chg "AC105 AC112 EX40 EX41", U-chg "AC105 …" 3건, U-ver5 "AC105 5.4 EX40 EX41" | borrow·markets 탭 줄 이름과 순서, 선택 탭이 첫 탭, 나머지 9개 Admin 화면(상세 market 포함)에 tablist 0개 |
-| AC106 | 충족 | app.ts `tabsOf`(`VIEWS[key]?.tabs ?? SCREENS[key].tabs`)를 `resolveRoute`에 넘김 | E-chg "AC106", U-chg "AC106", U-ver5 "AC105 AC106 AC112 R12 불변식" | T 순서 탭 줄(화면 정의가 `tabs(T, ctx.tab)`로 그림), `?tab=Maturity`(T에 없음) → T의 첫 탭 Zeta와 주소 `?tab=Zeta`. 탭 줄을 누가 그리는지는 스펙 질문 2 |
+| AC106 | 충족 | app.ts `tabsOf`(`VIEWS[key]?.tabs ?? SCREENS[key].tabs`)를 `resolveRoute`에 넘김 | E-chg "AC106", U-chg "AC106", U-ver5 "AC105 AC106 AC112 R12 불변식" | T 순서 탭 줄(화면 정의가 `tabs(T, ctx.tab)`로 그림), `?tab=Maturity`(T에 없음) → T의 첫 탭 Zeta와 주소 `?tab=Zeta` |
 | AC107 | 충족 | route.ts `parseHash`(첫 `/` 뒤 전체를 ID로), `safeDecode`, `detailExists`(=== 비교) | E-chg "AC107 EX42~EX45", E-ver5 "AC107 AC108 …"(market), E-ver "B12 AC53 AC107 AC108 5.1", U-chg EX42~EX45, U-ver5 불변식 3건 | 해독, 실패 시 원문, `/` 포함, 대소문자 구분, 콘솔 오류 없음 |
 | AC108 | 충족 | `resolveRoute` 222행 `id = p.id ?? ''`, `notFoundHtml` | E-chg "AC108 EX46"(`#/vault`, `#/vault/` → "Vault  not found"), U-chg, U-ver5 "AC108 …" 2건 | 공백 두 칸 문구를 textContent로 정확히 비교 |
 | AC109 | 충족 | `SCREENS.market`에 tabs 없음 → `resolveTab`이 `{}` → 주소에 탭 없음 | E-chg "AC109 EX47", E-ver5 "AC109"(빈 탭 값), U-chg, U-ver5 | 안내, 주소 `#/market/MKT-9999`, history.length 그대로 |
@@ -134,7 +133,7 @@
 | AC115 | 충족 | `onLocation`·`setRole`의 `moved`일 때만 `ui = {}`, `setTab`은 ui를 건드리지 않음 | E-chg "AC115" | (1) 주소 수정·뒤로 가기·역할 변경(lp) 뒤 ui 비움 (2) 탭 변경 유지 (3) 같은 화면 appr 전환 유지 |
 | AC116 | 충족 | `showModal` 206행(입력 칸 없으면 첫 버튼), components.ts `modalFrame`(머리 ✕가 DOM 첫 버튼) | E-chg "AC116" | activeElement가 `.modal .mh [data-modal="close"]` |
 | AC117 | 충족 | `reasonModalBody`의 `<input type="text" id="rmemo">`, `onKeydown` Enter preventDefault | E-chg "AC117", U-chg "AC117" | tagName INPUT, type text, Enter 뒤 값 'ab', 모달 열림, 함수 호출 0회 |
-| AC118 | 충족 | `applyReason`의 `closeModalInternal(true)`, `navigate`·`onLocation`·`setRole`의 `closeModalInternal(false)` | E-chg "AC118" | (1) Apply now 뒤 포커스 open-reason (2) navigate, 주소 변경, 역할 변경(change 이벤트 직접 발송) 뒤 open-reason이 아님. 역할 변경을 사용자가 할 수 없는 점은 스펙 질문 3 |
+| AC118 | 충족 | `applyReason`의 `closeModalInternal(true)`, `navigate`·`onLocation`·`setRole`의 `closeModalInternal(false)` | E-chg "AC118" | (1) Apply now 뒤 포커스 open-reason (2) navigate, 주소 변경, 역할 변경(스크립트로 change 이벤트 발송, R16의 "스크립트로 역할을 바꿀 때") 뒤 open-reason이 아님 |
 | AC119 | 충족 | `showModal` 198행(열린 모달이 있으면 처음 opener 유지), 201행(처음 위치 유지) | E-chg "AC119"(✕, Esc, Cancel), E-ver5 "AC119 AC120 R16" 2건 | 포커스가 처음 버튼 |
 | AC120 | 충족 | `placeOf`, `sameKind`, `findAgain` | E-chg "AC120"(같은 id, 하나, 여럿·같은 개수, 여럿·다른 개수, id 사라짐), E-ver5 "AC120 R16", "AC119 AC120 R16" 2건 | 각 경우 대상 요소 또는 `document.body` |
 | AC121 | 충족 | `applyReason`의 try/finally(닫은 뒤 예외 전파) | E-chg "AC121" | 모달 0개, 페이지 오류에 'boom-from-apply' |
@@ -149,6 +148,10 @@
 | AC130 | 충족 | index.html `<title>DAP</title>`, 코드가 title을 바꾸지 않음 | E-chg "AC130"(4개 역할), U-chg "AC130" | |
 | AC131 | 충족 | state.ts `matchText` | U-chg "AC131 EX51", U-ver5 "AC131" 불변식·고정 입력 | |
 | AC132 | 충족 | app.ts `init` 526행 `history.scrollRestoration = 'manual'`, `onLocation`의 `scrollTo(0,0)` | E-chg "AC132"(3경로), E-ver5 "AC132 R22"(LP 2경로, 탭 화면, 아래쪽 메뉴) | 뒤로 간 뒤 scrollY 0 |
+| AC133 | 충족 | route.ts `parseHash`(ID `safeDecode`), `resolveRoute`(`id = p.id ?? ''`, `hash: formatHash(key, id, t.urlTab)`), `formatHash`의 `encodeURIComponent(id)`, app.ts `init`·`onLocation`의 `writeHash(…, false)`(주소가 다를 때만 `replaceState`) | U-chg2 "AC133 EX52", "AC133: 바른 주소는 …", U-ver6 3건(불변식, 네 상세 화면, 데이터에 있는 ID), E-chg2 "AC133 EX52"(새 페이지 6경우 주소·history.length·콘솔 오류, 열린 뒤 주소 수정은 이력 +1만), E-ver7 "AC133 …" 4건(네 상세 화면, market 데이터 ID, 뒤로·앞으로 가기, 탭 값이 붙은 상세) | 인코딩된 일반 글자, `/`, 공백, 풀 수 없는 퍼센트 인코딩, ID 없는 `#/vault`가 `#/<키>/<encodeURIComponent(읽은 ID)>`로 바뀌고 history.length 그대로. 이미 그 모양인 `#/vault/VLT-001`은 그대로 |
+| AC134 | 충족 | app.ts `renderView`(화면 정의가 있으면 `def.render(ctx())`만, 없을 때만 `placeholderHtml(route.key, route.tab)`), `tabsOf`(`VIEWS[key]?.tabs ?? SCREENS[key].tabs`)를 `resolveRoute`에 넘김 | E-chg2 "AC134"(render가 그린 탭 줄 1개, 탭 줄을 그리지 않는 render는 tablist 0개, 주소 탭 값을 T로 검사: `?tab=Q` 유지, `?tab=Gates`→`?tab=P`), E-ver7 "AC133 AC134 R7 R12", "AC134 R12 R10", "AC134 R12"(기본 탭 없는 화면에 tabs 등록, 탭을 눌러도 탭 줄 하나) | |
+| AC135 | 충족 | app.ts `setInert`(`#shell`, `#audit-root`의 `inert`), `showModal`의 `setInert(true)`, `closeModalInternal`의 `setInert(false)`. index.html에서 `#role`과 메뉴는 `#shell` 안, 패널은 `#audit-root` 안 | E-chg2 "AC135"(둘 다 inert, 메뉴·역할 선택 상자·패널 Close 누르기 뒤 주소·h1·역할·패널·모달 그대로, Tab 8번에 포커스가 틀·패널 밖, Esc로 닫으면 inert 해제), E-ver7 "AC135 R16" 2건(닫는 경로 8가지 모두 해제, 겹친 모달·Shift+Tab) | |
+| AC136 | 충족 | app.ts `init` 526행 `history.scrollRestoration = 'manual'`, `onLocation`의 `if (moved) window.scrollTo(0, 0)` | E-chg2 "AC136"(`scrollRestoration` 값 `manual` 확인, 세 경로에서 스크롤 1200 뒤 `navigate()`, 뒤로 가기 뒤 scrollY 0), E-ver7 "AC136 R22"(상세 화면 경로) | |
 
 ### 4.1 예시
 
@@ -185,6 +188,7 @@
 | EX49 | 충족 | E-chg 같은 테스트(lp, `#/lp_home`), U-chg "AC110 EX49" |
 | EX50 | 충족 | E-chg "AC111 EX50", U-chg "AC111 EX50" |
 | EX51 | 충족 | U-chg "AC131 EX51", U-ver5 "AC131 EX51 고정 입력" |
+| EX52 | 충족 | U-chg2 "AC133 EX52"(6경우 `r.hash`와 ID), E-chg2 "AC133 EX52"(브라우저에서 6경우 주소), U-ver6, E-ver7 |
 
 ### 엣지 케이스·오류 처리(6절)
 
@@ -207,11 +211,12 @@
 | 사유 입력 모달의 함수가 예외 | 충족 | `applyReason` try/finally | E-chg "AC121" |
 | 토스트 빈 문구·공백 문구 | 충족 | `toastMessage` | U-chg, E-chg "AC122" |
 | 텍스트 필터에 같은 값이 다시 옴 | 충족 | `deliverText` | E-chg "AC128" |
-| 스크립트 `navigate()` 뒤 뒤로 가기의 스크롤 | 충족 | 스펙이 정하지 않는 경우. 구현은 `scrollRestoration = 'manual'`로 맨 위에서 시작한다 | 판정 대상 동작 없음 |
+| 상세 ID가 `encodeURIComponent` 모양과 다름 | 충족 | `resolveRoute`의 `hash`, `formatHash`, `writeHash(…, false)` | U-chg2, U-ver6, E-chg2 "AC133 EX52", E-ver7 "AC133 …" |
+| 스크립트 `navigate()`로 쌓인 이력 항목의 뒤로 가기 | 충족 | `init`의 `scrollRestoration = 'manual'`, `onLocation`의 `scrollTo(0,0)` | E-chg2 "AC136", E-ver7 "AC136 R22" |
 | Apply now 두 번 | 충족 | `applyReason` | E "AC61" |
 | 감사 기록 0건 | 충족 | `auditListHtml` | E "AC39 …", U-comp "AC39" |
 | 감사 기록 수천 건 | 충족 | `auditListHtml`, `.audit .list` | U-comp "AC89", E "AC86" |
-| 모달이 열린 채 역할 변경 | 충족 | `setRole`의 `closeModalInternal(false)` | E "AC31 AC60", E-chg "AC118" |
+| 모달이 열린 채 역할 변경 | 충족 | `setInert`(사용자는 역할 선택 상자를 쓸 수 없음), 스크립트 역할 변경은 `setRole`의 `closeModalInternal(false)` | E-chg2 "AC135", E-ver7 "AC135 R16", E "AC31 AC60", E-chg "AC118" |
 | 모달이 열린 채 새로 고침·주소 변경 | 충족 | 메모리 상태, `onLocation` | E "AC31 AC60", E "AC59" |
 | 패널이 열린 채 이동·역할 변경 | 충족 | `auditOpen`, `renderPanel` | E "AC65 AC68", "AC66", E-ver "AC65 R20" |
 | 모달과 패널이 함께 열림 | 충족 | z-index, `onKeydown` | E "AC67 AC99" |
@@ -222,19 +227,19 @@
 
 | 항목 | 판정 | 근거 |
 |---|---|---|
-| B1 | 충족 | `npm test` 146/146, `npm run e2e` 125/125 통과(직접 실행, 2회차) |
+| B1 | 충족 | `npm test` 152/152, `npm run e2e` 139/139 통과(직접 실행) |
 | B2 | 충족 | `npm run lint`, `npm run typecheck` 통과 |
 | B3 | 충족 | 바뀐 기존 동작은 모두 스펙이 바꾸라고 한 것(아래 "기존 코드 수정") |
 | B10, B11, B12 | 충족 | E-ver "B10 B11 B12 AC16"(5.4 전 화면과 없는 ID, 1280px·400px), E-ver "B12 AC53 AC107 AC108 5.1", E-ver2 "B12" 2건 |
 | B13 | 충족 | E-ver "B13" 3건(메뉴·탭·패널, not found 버튼, 사유 입력 모달을 키보드만으로) |
-| B14 | 충족 | E-ver "B14" 2건(라이트·다크 대비 4.5:1 이상). 비활성 버튼을 넣는지는 스펙 질문 4 |
+| B14 | 충족 | E-ver "B14" 2건(라이트·다크 대비 4.5:1 이상). 비활성 버튼을 넣는지는 스펙 질문 1 |
 | B20~B22 | 해당 없음 | API 변경 없음 |
 
 ### 미결 질문 답변
 
 | 질문 | 판정 | 반영 확인 |
 |---|---|---|
-| Q1~Q28 | 충족 | 이전 차수와 같은 구현(이번 차수에 해당 코드 변경 없음). 위 AC 행 참고(AC9~AC11, AC31, AC35, AC36, AC52~AC104) |
+| Q1~Q28 | 충족 | 위 AC 행 참고(AC9~AC11, AC31, AC35, AC36, AC52~AC104) |
 | Q29 | 충족 | `SCREENS` 탭 목록, 빈 자리 탭 줄, `registerView` tabs(AC105, AC106) |
 | Q30 | 충족 | `parseHash`·`safeDecode`, 빈 ID(AC107, AC108) |
 | Q31 | 충족 | market 탭 값 지움(AC109) |
@@ -256,14 +261,18 @@
 | Q47 | 충족 | `<a href>`와 가로채기(AC129) |
 | Q48 | 충족 | `<title>DAP</title>`(AC130) |
 | Q49 | 충족 | `toLowerCase()` 양쪽(AC131) |
-| Q50 | 충족 | 사용자가 누른 이동은 뒤로 가기에서도 맨 위(AC132). 스크립트 이동 경우는 스펙이 정하지 않음 |
+| Q50 | 충족 | 사용자가 누른 이동은 뒤로 가기에서도 맨 위(AC132). 스크립트 이동 경우는 Q55 답으로 바뀜 |
 | Q51 | 충족 | `web/data/sample.ts` diff 없음, `structuredClone`, `audit(action, target, reason?)`, 같은 메뉴에 상태 유지, `state.data`·`state.role` |
+| Q52 | 충족 | 상세 ID `encodeURIComponent`, 인코딩 형태만 다른 주소 replace(AC52, AC133, EX52) |
+| Q53 | 충족 | 화면 정의가 있으면 `render`만 그리고 틀은 탭 줄을 그리지 않음, 탭 값 검사는 `tabsOf`(AC134) |
+| Q54 | 충족 | 모달이 열린 동안 `#shell`·`#audit-root` `inert`(AC135) |
+| Q55 | 충족 | `history.scrollRestoration = 'manual'`(AC136) |
 
 ## 인터페이스 불일치
 
-없음. 1회차의 불일치(web/app.ts가 `toastMessage`를 내보내지 않음)는 web/app.ts 23행에서 해소됐다.
+없음.
 
-web/app.ts는 `navigate`, `audit`, `toast`, `openModal`, `closeModal`, `reasonModal`, `pageHead`, `tabs`, `table`, `field`, `select`, `badge`, `filters`, `results`, `matchText`, `registerView`, `registerAction`, `refresh`, `currentRoute`, `state`, `button`, `toastMessage`를 5.2와 같은 이름과 형태로 내보낸다. 처리는 동작 이름으로 받는다(`select`의 `on`, `pageHead`의 `back.action`, 필터의 `on`). 5.3 `state.data`(SAMPLE `structuredClone`, `audit`만 `AuditEntry[]`), `state.role`. 5.4 화면 키 15개, 선택 메뉴, 위치 표시, 탭 목록이 lib/route.ts와 일치한다. `web/data/sample.ts`는 바뀌지 않았다.
+web/app.ts는 `navigate`, `audit`, `toast`, `openModal`, `closeModal`, `reasonModal`, `pageHead`, `tabs`, `table`, `field`, `select`, `badge`, `filters`, `results`, `matchText`, `registerView`, `registerAction`, `refresh`, `currentRoute`, `state`, `button`, `toastMessage`를 5.2와 같은 이름과 형태로 내보낸다. 처리는 동작 이름으로 받는다(`select`의 `on`, `pageHead`의 `back.action`, 필터의 `on`). 5.3 `state.data`(SAMPLE `structuredClone`, `audit`만 `AuditEntry[]`), `state.role`. 5.2 `registerView`의 `tabs`는 주소 탭 값 검사(`tabsOf`)에 쓰이고 탭 줄은 화면 정의의 `render`가 그린다(Q53). 5.4 화면 키 15개, 선택 메뉴, 위치 표시, 탭 목록, 상세 ID의 `encodeURIComponent`와 빈 ID `#/<화면 키>/`가 lib/route.ts와 일치한다. `web/data/sample.ts`는 바뀌지 않았다.
 
 ## 스펙 밖 변경
 
@@ -288,12 +297,9 @@ web/app.ts는 `navigate`, `audit`, `toast`, `openModal`, `closeModal`, `reasonMo
 
 ## 스펙 질문
 
-판정에 영향 없음. 이전 차수 질문 1~5는 Q48, Q34, Q29, Q30, Q33 답으로 정해져 옮기지 않았다.
+판정에 영향 없음. 이전 차수 질문 1~3은 Q52, Q53, Q54 답으로 정해져 옮기지 않았다.
 
-1. 상세 주소의 ID를 다시 쓰는 모양: `resolveRoute`는 상세 ID를 `encodeURIComponent`로 다시 인코딩한 주소를 "바른 주소"로 보고, 지금 주소와 다르면 replace한다. 예: `#/vault/VLT%2D001` → `#/vault/VLT-001`, `#/vault/VLT-001/x` → `#/vault/VLT-001%2Fx`, `#/vault` → `#/vault/`. 이력 항목은 늘지 않고 열리는 화면은 R7대로다. R7은 바꿔 쓰는 경우로 다섯 가지만 들고 ID를 주소에 쓸 때의 인코딩은 정하지 않았다(탭만 `encodeURIComponent`로 정함). AC52의 `#/k/i`에서 i에 `/`·공백이 있을 때 주소 모양을 정할 것인가?
-2. AC106·R12 "화면 스펙이 `registerView(key, { tabs })`로 바꿀 수 있다": 구현에서 등록한 `tabs`는 주소 탭 값 검사(`tabsOf`)에만 쓰이고, 화면 정의가 있으면 탭 줄은 화면 정의의 `render`가 `tabs(T, ctx.tab)`로 그려야 한다(틀이 자동으로 그리지 않는다). 빈 자리(R10)에만 틀이 탭 줄을 그리는 것이 의도인가?
-3. R16 "역할 변경으로 닫힌다": 모달이 열리면 화면 틀(`#shell`, 역할 선택 상자 포함)에 `inert`를 걸어 사용자가 모달을 연 채 역할을 바꿀 수 없다. 역할 변경으로 닫히는 경우는 스크립트로만 일어난다. 모달이 열린 채 역할 선택 상자를 쓸 수 있어야 하는가?
-4. B14와 비활성 컨트롤: `.btn:disabled{opacity:.55}`인 비활성 버튼 글자가 B14 "본문 글자"의 4.5:1 대상에 드는가?
+1. B14와 비활성 컨트롤: `.btn:disabled{opacity:.55}`인 비활성 버튼 글자가 B14 "본문 글자"의 4.5:1 대상에 드는가? (이전 차수에서 이어짐)
 
 ## 사람 확인 요청
 
@@ -301,12 +307,12 @@ web/app.ts는 `navigate`, `audit`, `toast`, `openModal`, `closeModal`, `reasonMo
 
 ## 변이 분류 이의
 
-없음. verify-report.md "다" 목록 19건을 코드에서 직접 확인했다.
+없음. verify-report.md "다" 목록 19건을 코드에서 직접 확인했다(제품 코드가 이전 차수와 같아 위치와 내용이 같다).
 
 - route.ts 121행, state.ts 34행 두 건, shell.ts 103행 두 건: 조건이 늘 거짓인 분기와 그 오류 문구. 모든 `ScreenKey`의 메뉴가 메뉴 목록에 있고, `SAMPLE.role`은 `'ops'`이며, `DetailKey` 넷은 모두 `detail`이 있다.
 - route.ts 153행: `new URLSearchParams("Stryker was here!").get('tab')`는 `null`이다.
 - components.ts 35·36·45·70·71·147행: 빈 목록이면 다음 검사에서 예외가 나고, 문구만 바뀌는 변이는 예외 여부가 같다.
-- shell.ts 96행 두 건(`list || tab !== undefined`, `tab !== undefined`→`true`): `placeholderHtml`은 app.ts `renderView`에서 화면 정의(`VIEWS[key]`)가 없을 때만 불리고, 그때 `tabsOf(key)`는 `SCREENS[key].tabs`와 같으므로 `resolveRoute`가 준 `route.tab`은 `SCREENS[key].tabs`가 있으면 늘 정의되고 없으면 늘 `undefined`다. 두 변이 모두 어떤 주소에서도 결과가 같다.
+- shell.ts 96행 두 건(`list || tab !== undefined`, `tab !== undefined`→`true`): `placeholderHtml`은 app.ts `renderView`에서 화면 정의(`VIEWS[key]`)가 없을 때만 불리고, 그때 `tabsOf(key)`는 `SCREENS[key].tabs`와 같으므로 `resolveRoute`가 준 `route.tab`은 `SCREENS[key].tabs`가 있으면 늘 정의되고 없으면 늘 `undefined`다. 두 변이 모두 어떤 주소에서도 결과가 같다. 화면 정의가 등록된 화면은 `renderView`가 `def.render`를 부르고 `placeholderHtml`을 부르지 않으므로(AC134) 등록한 `tabs`도 이 판단에 영향이 없다.
 - app.ts 234행 두 건: `{ index: -1, count: 0 }`은 연 요소가 없거나(`!opener`에서 끝남) id가 있을 때(`findAgain`이 id 줄에서 돌아감)만 쓰여 값이 읽히지 않는다.
 - app.ts 249행 `index >= 0`→`true`: `index`가 -1인 것은 id 없는 연 요소에 `data-action`이 없을 때뿐이고(`sameKind`가 `[data-action]`만 모음), 그때 닫을 때 목록도 비어 `found.length === count`(0)에서 `found[-1] ?? null`이 `null`이다.
 
@@ -316,4 +322,4 @@ web/app.ts는 `navigate`, `audit`, `toast`, `openModal`, `closeModal`, `reasonMo
 
 ## 개발 agent에게 요청할 수정 사항
 
-없음. 1회차 수정 사항 1(5.2, Q46 `toastMessage` 내보내기)은 반영됐다.
+없음.
