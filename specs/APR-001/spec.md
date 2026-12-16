@@ -6,9 +6,8 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 11개, AC 25개, 예시 22행, 미결 질문 13개(답 없는 질문: Q12, Q13)
+- 크기: 요구사항 11개, AC 27개, 예시 22행, 미결 질문 14개(답 없는 질문: Q14)
 - 추정 항목
-  - AC22(누를 수 있는 행 표시를 마우스 커서 pointer로 해석함. Q6 답변이 정하지 않아 Q12로 올렸다)
   - 6장 "필터를 바꾼 뒤 행을 눌러 검토 화면으로 갔다가 돌아온다" 행(Q7 답변을 FND-001 R21의 비우는 시점에 맞춰 풀어 씀)
 - 기획 문서 안에서 서로 다른 곳
   - 화면 설명 A의 승인 권한 계정 유형(마켓 등록, 재노출, 차단 해제, 신규 예치 재개, 볼트 등록, 볼트 변경, Lending Settings 변경)과 프로토타입 `RT`의 `appr` 유형 5개: 재노출, 차단 해제, 신규 예치 재개가 `RT`에서는 `toggle_on`("Re-enable") 하나다. Q5 답변으로 구분하지 않고 `RT` 13종 그대로 둔다(세 동작은 Key facts로 구분된다).
@@ -60,7 +59,7 @@
 | R8 | 행을 누르면 그 요청의 검토 화면(APR-002)으로 이동한다. Request ID 칸은 검토 화면으로 가는 링크이고, 키보드(Tab, Enter)로는 이 링크로 이동한다. 행 클릭은 마우스용 보조다 | [기획] 이번 범위 "행을 누르면 요청 검토 화면(APR-002)으로 이동", 프로토타입 `go('review',{id})`; [코드] specs/_baseline.md B13; [답변 Q6] 링크; [답변 Q11] 주소 |
 | R9 | Request ID, Target, Key facts, Requested at 칸은 데이터 값을 바꾸지 않고 글자 그대로 보인다(HTML로 해석하지 않는다) | [기획] 프로토타입 `esc(r.target)`, `esc(r.summary)`; [코드] CLAUDE.md 화면 규칙 `esc()` |
 | R10 | Request ID 칸은 굵은 글자로 보이고, 요청 행은 누를 수 있는 행으로 표시된다 | [기획] 프로토타입 `<td class="b">${r.id}</td>`, `<tr class="click">` |
-| R11 | Target, Key facts 칸의 값이 한 줄에 들어가지 않으면 한 줄 말줄임으로 보이고 전체 값을 `title` 속성으로 보인다 | [답변 Q8] |
+| R11 | Target, Key facts, Request ID, Type, Requested by, Requested at 칸의 값이 한 줄에 들어가지 않으면 한 줄 말줄임으로 보이고 전체 값을 `title` 속성으로 보인다 | [답변 Q8]; [답변 Q13] 나머지 네 칸 |
 
 ## 4. 수용 기준 (AC)
 
@@ -87,10 +86,12 @@
 | AC19 | R8 | 표에 요청 행이 있다 | Request ID 칸을 보고, Tab 키로 Request ID 링크에 초점을 옮긴 뒤 Enter를 누른다 | Request ID 칸의 글자는 주소가 `#/review/<그 행 요청 id>`인 링크(`a` 요소)다. Enter를 누르면 AC18과 같은 검토 화면으로 이동한다 | [코드] specs/_baseline.md B13; [답변 Q6] ID 칸 링크(Tab, Enter); [답변 Q11] 주소 |
 | AC20 | R9 | Request ID, Target, Key facts, Requested at 값 | 행을 그린다 | 각 칸의 글자는 데이터 값과 같다(형식 변환 없음, Requested at에 시간대 표기를 덧붙이지 않음). 값에 `<`, `>`, `&`, `"`, `'`가 있어도 글자 그대로 보이고 새 HTML 요소가 생기지 않는다 | [기획] 프로토타입 `esc(r.target)`, `esc(r.summary)`(Target, Key facts); [코드] CLAUDE.md 화면 규칙 `esc()`(Request ID, Requested at. 프로토타입은 이 둘을 `esc()` 없이 넣는다); [답변 Q4] 시간대 표기 없음 |
 | AC21 | R10 | 표에 요청 행이 있다 | 행을 그린다 | Request ID 칸 글자의 굵기(계산된 font-weight)가 같은 행 Type 칸 글자보다 크다 | [기획] 프로토타입 `<td class="b">` |
-| AC22 | R10 | 표에 요청 행이 있다 | 행 위에 마우스를 올린다 | 마우스 커서가 pointer다. "No requests" 행은 pointer가 아니다 | [기획] 프로토타입 `<tr class="click">`; [추정] 누를 수 있는 행 표시를 pointer로 해석함(Q12) |
+| AC22 | R10 | 표에 요청 행이 있다 | 행 위에 마우스를 올린다 | 마우스 커서가 pointer다. "No requests" 행은 pointer가 아니다 | [기획] 프로토타입 `<tr class="click">`; [답변 Q12] pointer |
 | AC23 | R11 | Target 또는 Key facts 값이 칸 너비의 한 줄에 들어가지 않는다 | 행을 그린다 | 그 칸의 글자는 한 줄로 말줄임되어 보이고(줄바꿈 없음), 그 칸의 `title` 속성 값은 데이터 값 전체와 같다. 값에 HTML 특수 문자가 있어도 `title` 값은 데이터 값 글자 그대로다. 문서 전체에 가로 스크롤이 생기지 않는다 | [답변 Q8]; [코드] CLAUDE.md 화면 규칙 `.table-wrap` |
 | AC24 | R4 | 필터를 통과한 요청이 1,000건 이상 | 표를 그린다 | 필터를 통과한 모든 요청이 한 표에 행으로 보이고 페이지 나눔이나 건수 상한이 없다 | [답변 Q9] |
 | AC25 | R2 | Approvals 화면 | 상태 필터의 접근 이름을 확인한다 | id `apf` 선택 상자의 `aria-label`이 "Status"이고, 이 선택 상자를 가리키는 보이는 `label` 요소가 없다 | [답변 Q10] |
+| AC26 | R8 | 표에 요청 행이 있다. 라이트 테마와 다크 테마 각각 | Tab 키로 Request ID 링크에 초점을 옮긴다 | 링크에 `styles.css`의 공통 `:focus-visible` 외곽선이 보인다(계산된 outline-style이 none이 아니고 outline-width가 0보다 크며, outline 색은 `styles.css` 색 토큰 값이다) | [답변 Q12] 초점 표시; [코드] web/styles.css `:focus-visible` |
+| AC27 | R11 | Request ID, Type, Requested by, Requested at 칸의 값이 칸 너비의 한 줄에 들어가지 않는다 | 행을 그린다 | 그 칸의 글자는 한 줄로 말줄임되어 보이고(줄바꿈 없음), 그 칸에 `title` 속성이 있다. `title` 값은 Request ID 칸이면 `id`, Type 칸이면 `RT[type].label`, Requested at 칸이면 `at`과 같고, Requested by 칸이면 `ROLES[by].name`을 포함한다("Your request" 글자를 넣는지는 Q14). 값에 HTML 특수 문자가 있어도 `title` 값은 글자 그대로다. 문서 전체에 가로 스크롤이 생기지 않는다 | [답변 Q13] |
 
 ### 4.1 예시
 
@@ -156,7 +157,7 @@
 | 현재 역할이 ops, appr, co | 셋 모두 같은 목록을 본다. 다른 점은 "Your request" 배지뿐이다. 승인 역할이 아닌 요청도 목록에서 빼지 않는다 |
 | `type`이 `RT`에 없거나 `by`가 `ROLES`에 없거나 `status`가 세 값 밖이다. 같은 `id`가 두 건, 빈 `id`, null이거나 없는 `target` · `summary` · `at` | 앞단이 막는 형식 이탈이다(5.1). 이 화면에는 처리 규칙을 두지 않는다 [답변 Q1] |
 | 필터를 바꾼 뒤 행을 눌러 검토 화면으로 갔다가 돌아온다 | 화면이 바뀌므로 필터 값은 FND-001 R21 규칙대로 비워져 In Review로 돌아간다 [추정] Q7 답변(메뉴를 누를 때 초기화)을 FND-001 R21의 비우는 시점에 맞춰 풀어 씀 |
-| Target, Key facts 값이 매우 길다 | 한 줄 말줄임과 `title` 속성(AC23) [답변 Q8] |
+| Target, Key facts, Request ID, Type, Requested by, Requested at 값이 매우 길다 | 한 줄 말줄임과 `title` 속성(AC23, AC27) [답변 Q8] [답변 Q13] |
 | 요청이 매우 많다 | 모두 한 표에 그리고 카드 제목 N은 천 단위 구분(AC8, AC24) [답변 Q9] |
 | 같은 행을 빠르게 여러 번 누른다 | 같은 검토 화면으로 이동할 뿐이다. 이 화면은 데이터를 바꾸지 않으므로 중복 처리가 없다 |
 | 다른 화면에서 새 요청이 만들어졌다 | Approvals 화면을 다시 그리면 요청 데이터 배열 순서 그대로 보인다(새 요청은 `newReq`가 배열 앞에 넣는다) |
@@ -178,5 +179,6 @@
 | Q9 | 요청이 매우 많을 때: 모두 한 표에 보일지(프로토타입과 같음), 페이지 나눔이나 건수 상한을 둘지 정해 주세요. 페이지를 나누면 카드 제목 N이 전체 건수인지 보이는 행 수인지도 정해야 합니다. N이 1000 이상일 때 천 단위 구분("1,000")을 붙이는지도 정해 주세요. — D19에서 정한 부분(페이지 나눔과 N의 뜻): 모두 한 표에 그린다(1단계). 제목 건수는 필터 뒤 보이는 건수다. — D52에서 정한 부분(1000 이상 천 단위 구분 부분): (나) fmt(n, 0)으로 쓴다(1,234). || D19·D52로 모두 정해짐: 한 표에 모두 그리고, N은 필터 뒤 보이는 건수이며 fmt(n, 0)으로 천 단위 구분을 붙인다. (테스트 판단: Claude) (반영: R3, R4, AC8, AC24, EX22, 6장) |
 | Q10 | 상태 필터 접근 이름: 1단계 화면에 `SELECT#apf`의 라벨이 없습니다. 보이는 라벨 없이 접근 이름(예: aria-label "Status")만 줄지, 보이는 라벨을 붙일지 정해 주세요. || 보이는 라벨 없이 aria-label "Status"만 준다(1단계 화면 유지). (테스트 판단: Claude) (반영: R2, AC25) |
 | Q11 | 선행 스펙 의존 판정: AC16(역할 전환), AC18(Request 상세 주소 규칙)은 FND-001 규칙에 기대는데 FND-001이 아직 없고 `web/app.js`에 approvals, review 화면 자리가 없습니다. FND-001이 이 스펙보다 늦게 확정되면 AC16, AC18을 무엇으로 판정할지(예: 검토 화면이 그 `id`로 열린다) 정해 주세요. || FND-001을 먼저 구현하고 그 뒤 이 스펙을 구현해 AC16, AC18을 FND-001 규칙(주소 #/review/<id>)으로 판정한다(DASH-001 Q8과 같다). (테스트 판단: Claude) (반영: R8, AC18, AC19, EX21, 5장, 0장) |
-| Q12 | Q6 답변(Request ID 링크, Tab · Enter)이 정하지 않은 두 가지를 정해 주세요. (1) 누를 수 있는 행 표시를 마우스 커서 pointer로 확정할지(AC22는 지금 [추정]) (2) Request ID 링크에 초점이 갔을 때의 표시(브라우저 기본 초점 표시를 그대로 둘지, 테두리 · 밑줄 등을 정할지. 색만으로 구분하지 않음). | (1) 누를 수 있는 행에 마우스 커서 pointer를 쓴다. (2) Request ID 링크의 초점 표시는 styles.css 토큰 색의 공통 `:focus-visible` 외곽선을 쓴다(라이트·다크 모두 보임) (테스트 판단: Claude) |
-| Q13 | Q8 답변(말줄임 + `title`)을 Target, Key facts 칸에 반영했습니다(AC23). Request ID, Type, Requested by, Requested at 칸의 값이 길 때도 같은 규칙(한 줄 말줄임 + `title`)을 적용할지, 칸 안 줄바꿈으로 둘지 정해 주세요. | Q8의 한 줄 말줄임과 `title` 규칙을 Request ID, Type, Requested by, Requested at 칸에도 같게 적용한다 (테스트 판단: Claude) |
+| Q12 | Q6 답변(Request ID 링크, Tab · Enter)이 정하지 않은 두 가지를 정해 주세요. (1) 누를 수 있는 행 표시를 마우스 커서 pointer로 확정할지(AC22는 지금 [추정]) (2) Request ID 링크에 초점이 갔을 때의 표시(브라우저 기본 초점 표시를 그대로 둘지, 테두리 · 밑줄 등을 정할지. 색만으로 구분하지 않음). | (1) 누를 수 있는 행에 마우스 커서 pointer를 쓴다. (2) Request ID 링크의 초점 표시는 styles.css 토큰 색의 공통 `:focus-visible` 외곽선을 쓴다(라이트·다크 모두 보임) (테스트 판단: Claude) (반영: AC22, AC26, 0장) |
+| Q13 | Q8 답변(말줄임 + `title`)을 Target, Key facts 칸에 반영했습니다(AC23). Request ID, Type, Requested by, Requested at 칸의 값이 길 때도 같은 규칙(한 줄 말줄임 + `title`)을 적용할지, 칸 안 줄바꿈으로 둘지 정해 주세요. | Q8의 한 줄 말줄임과 `title` 규칙을 Request ID, Type, Requested by, Requested at 칸에도 같게 적용한다 (테스트 판단: Claude) (반영: R11, AC27, 6장, 0장. Requested by의 `title` 값은 Q14) |
+| Q14 | Q13 답변으로 Requested by 칸에도 말줄임 + `title`을 적용합니다(AC27). 이 칸은 요청자 이름 뒤에 "Your request" 배지가 붙을 수 있습니다. (1) `title` 값을 이름(`ROLES[by].name`)만으로 할지, 배지 글자까지 넣을지(예: "Ops Lee · Your request") (2) 칸이 좁을 때 배지도 말줄임 안에서 잘릴 수 있는지, 배지는 늘 보이고 이름만 줄일지 정해 주세요. | |
