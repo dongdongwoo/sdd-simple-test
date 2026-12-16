@@ -3,15 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "node --test \"test/*.test.js\"",
-    "lint": "for f in $(find web test e2e -name '*.js'); do node --check \"$f\" || exit 1; done",
-    "e2e": "node --test --test-concurrency=1 \"e2e/*.test.js\"",
+    "build": "esbuild web/app.ts --bundle --format=esm --target=es2022 --sourcemap --outfile=web/dist/app.js --log-level=warning",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test \"test/*.test.ts\"",
+    "e2e": "npm run build && node --import tsx --test --test-concurrency=1 \"e2e/*.test.ts\"",
     "mutation": "stryker run"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^9.0.0",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.49.0",
-    "@stryker-mutator/core": "^9.0.0"
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
   }
 }
