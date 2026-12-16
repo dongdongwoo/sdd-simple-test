@@ -68,7 +68,8 @@ test('AC105 AC112 EX40 EX41: 화면 스펙이 탭을 등록하지 않은 빈 자
   });
   await withApp({}, async ({ page }) => {
     // '#/approvals'는 APR-001이 registerView로 Lending 탭을 등록해 이 AC의 조건(탭 등록 없음)에서 빠졌다.
-    for (const h of ['#/dashboard', '#/review/REQ-L-0012', '#/earn', '#/vault/VLT-001', '#/position/POS-0091', '#/market/MKT-1209', '#/lps', '#/settings']) {
+    // '#/vault/VLT-001'은 EARN-004 AC12가 Overview, Depositors 탭을 등록해 같은 이유로 빠졌다.
+    for (const h of ['#/dashboard', '#/review/REQ-L-0012', '#/earn', '#/position/POS-0091', '#/market/MKT-1209', '#/lps', '#/settings']) {
       await setHash(page, h);
       assert.equal(await page.locator('#view [role="tablist"]').count(), 0, h);
     }
@@ -101,7 +102,8 @@ test('AC106: registerView의 tabs T가 탭 줄과 주소의 탭 값 검사에 �
 test('AC107 EX42~EX45: 상세 주소의 ID(퍼센트 인코딩, 풀 수 없는 인코딩, /, 대소문자)', async () => {
   await withApp({ hash: '/vault/VLT%2D001' }, async ({ page, errors }) => {
     assert.equal(await page.locator('#view .notfound').count(), 0);
-    assert.equal(await h1(page), 'Earn');
+    // EARN-004 AC2(EX1): Vault Detail의 H1은 볼트 name이다.
+    assert.equal(await h1(page), 'Hanwha Earn Vault');
     assert.equal(await crumb(page), 'Home / Earn / Vaults / VLT-001');
     assert.deepEqual(errors, []);
   });

@@ -240,7 +240,8 @@ test('AC16 AC17 AC20 AC21 AC81 EX9~EX12: 5.4 표의 Admin 화면 주소를 열�
       assert.equal(await page.locator('#nav a[aria-current="page"]').count(), 1);
       assert.equal(await page.locator('#nav a[aria-current="page"] .lbl').innerText(), menu, h);
       // EARN-001 AC1이 Earn 화면 제목을 "Earn — Vaults"로 정했다.
-      assert.equal(await h1(page), h === '/earn' ? 'Earn — Vaults' : menu, h);
+      // EARN-004 AC2(EX1)가 Vault Detail 제목을 볼트 name으로 정했다.
+      assert.equal(await h1(page), h === '/earn' ? 'Earn — Vaults' : h === '/vault/VLT-001' ? 'Hanwha Earn Vault' : menu, h);
       assert.deepEqual(errors, []);
     });
   }

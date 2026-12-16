@@ -217,7 +217,7 @@ test('AC34: 다른 메뉴 다녀오기, 상세 갔다 뒤로 가기, 새로 고�
   });
 });
 
-test('AC24: New deposits, Exposed 칸 밖의 행 영역을 누르면 #/vault/<id>로 이동하고 Not built yet.', async () => {
+test('AC24: New deposits, Exposed 칸 밖의 행 영역을 누르면 #/vault/<id>로 이동하고 Vault Detail이 열린다', async () => {
   await withApp({ hash: '/earn' }, async ({ page, errors }) => {
     for (const i of [0, 1, 2, 3, 4, 5, 6, 9]) {
       await page.goto(page.url().replace(/#.*$/, '#/earn'));
@@ -225,7 +225,8 @@ test('AC24: New deposits, Exposed 칸 밖의 행 영역을 누르면 #/vault/<id
       await page.locator('#view tbody tr.click').nth(1).locator('td').nth(i).click({ position: { x: 2, y: 2 } });
       assert.equal(await hash(page), '#/vault/VLT-002', `칸 ${i}`);
     }
-    assert.match(await page.locator('#view').innerText(), /Not built yet\./);
+    // EARN-004 AC2: 빈 자리 대신 Vault Detail이 열리고 H1은 볼트 name이다.
+    assert.equal((await page.locator('#view h1').innerText()).trim(), 'Hanwha Earn Vault II');
     assert.deepEqual(errors, []);
   });
 });
