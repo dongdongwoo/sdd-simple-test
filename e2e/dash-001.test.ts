@@ -36,7 +36,8 @@ async function noPageScrollX(page: Page): Promise<boolean> {
 
 test('AC17 E9: 각 카드의 [Open]은 earn, borrow(All), markets(Markets) 화면으로 이동한다', async () => {
   const cases: Array<[string, string, string]> = [
-    ['#dash-open-earn', '#/earn', 'Earn'],
+    // EARN-001 AC1이 Earn 화면 제목을 "Earn — Vaults"로 정했다.
+    ['#dash-open-earn', '#/earn', 'Earn — Vaults'],
     ['#dash-open-borrow', '#/borrow', 'Borrow'],
     ['#dash-open-markets', '#/markets', 'Markets'],
   ];
