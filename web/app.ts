@@ -1,45 +1,80 @@
 // DOM 연결은 이 파일에서만 한다. 화면은 web/views/ 의 함수가 HTML 문자열로 만들어 돌려준다.
-import { esc } from './lib/format.ts';
-import { SAMPLE } from './data/sample.ts';
+// FND-001: 화면 틀, 메뉴, 역할 전환, 화면 주소, 모달, 토스트, 필터, 감사 기록, Audit log 패널.
+import type { AppState, AuditEntry, Data, RoleKey } from './lib/state.ts';
+import { addAudit, createState, isLpRole, isRoleKey, reasonText } from './lib/state.ts';
+import type { Route, ScreenKey } from './lib/route.ts';
+import { SCREENS, crumbText, formatHash, isDetailKey, isScreenKey, resolveRoute } from './lib/route.ts';
+import { modalFrame, reasonModalBody, toastMessage } from './views/components.ts';
+import {
+  auditButtonHtml,
+  auditListHtml,
+  auditPanelHtml,
+  brandHtml,
+  consoleTagHtml,
+  navHtml,
+  notFoundHtml,
+  placeholderHtml,
+  roleOptions,
+  signedInHtml,
+} from './views/shell.ts';
+import { dashboardHtml } from './views/dashboard.ts';
+import { APR_FILTER_ACTION, APR_OPEN_ACTION, APR_TABS, approvalsHtml } from './views/approvals.ts';
+import { filterValue } from './lib/approvals.ts';
+import type { EarnFilter } from './lib/earn.ts';
+import { filterFromUi, toggleStatus } from './lib/earn.ts';
+import type { EarnInput } from './views/earn.ts';
+import { EARN_ACTIONS, EARN_CSV_TOAST, EARN_IDS, earnHtml, earnResultsHtml } from './views/earn.ts';
 
-export type Data = typeof SAMPLE;
-export interface MenuItem {
-  key: string;
-  label: string;
+export type { Data, RoleKey, AuditEntry };
+// 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
+export { badge, button, field, filters, pageHead, results, select, table, tabs, toastMessage } from './views/components.ts';
+export { matchText } from './lib/state.ts';
+
+/** 화면 함수가 받는 값. `ui`는 화면의 필터 값과 표의 선택 같은 조작 상태이고 메뉴를 누르면 비운다(R21). */
+export interface ViewContext {
+  data: Data;
+  role: RoleKey;
+  key: ScreenKey;
+  id?: string;
+  tab?: string;
+  ui: Record<string, unknown>;
 }
 
-export const MENU: MenuItem[] = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'markets', label: 'Markets' },
-  { key: 'settings', label: 'Settings' },
-];
-
-// 메뉴 key → 화면 함수(data) => HTML 문자열. 아직 만든 화면이 없다.
-const VIEWS: Record<string, (data: Data) => string> = {};
-
-const HOME: MenuItem = MENU[0] ?? { key: '', label: '' };
-
-function currentKey(): string {
-  const key = location.hash.replace(/^#/, '');
-  return MENU.some((m) => m.key === key) ? key : HOME.key;
+/** 화면 정의. 다른 스펙이 registerView로 화면 자리를 채운다. */
+export interface ViewDef {
+  render: (ctx: ViewContext) => string;
+  /** 필터 값이 바뀌면 결과 영역(`data-results`)만 이 함수로 다시 그린다(R23). */
+  results?: (ctx: ViewContext) => string;
+  /** 화면의 탭. 주지 않으면 lib/route.ts의 SCREENS 값을 쓴다. */
+  tabs?: readonly string[];
 }
 
-function renderNav(key: string): void {
-  el('nav').innerHTML = MENU.map(
-    (m) => `<a href="#${m.key}"${m.key === key ? ' aria-current="page"' : ''}>${esc(m.label)}</a>`,
-  ).join('');
-}
+export type Action = (value: string, el: HTMLElement) => void;
 
-function renderView(key: string): void {
-  const view = el('view');
-  const item = MENU.find((m) => m.key === key) ?? HOME;
-  const fn = VIEWS[key];
-  if (fn) {
-    view.innerHTML = fn(SAMPLE);
-    return;
-  }
-  view.innerHTML = `<header class="page-head"><h1>${esc(item.label)}</h1></header><p class="empty">Not built yet.</p>`;
+/** 화면 상태(R21, 5.3). 새로 고침하면 예시 데이터 초기값으로 돌아간다. */
+export const state: AppState = createState();
+
+const VIEWS: Partial<Record<ScreenKey, ViewDef>> = {};
+const ACTIONS = new Map<string, Action>([['noop', () => undefined]]);
+
+let route: Route;
+let ui: Record<string, unknown> = {};
+let auditOpen = false;
+let currentHash = '';
+
+interface ModalState {
+  opener: HTMLElement | null;
+  /** 연 버튼이 같은 종류 요소(`sameKind`) 가운데 몇 번째였는지와 그때의 개수. 다시 그린 뒤 찾을 때 쓴다(R16, AC72). */
+  openerIndex: number;
+  openerCount: number;
+  onApply?: (reason: string) => void;
+  applied: boolean;
 }
+let modal: ModalState | null = null;
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+const composing = new WeakSet<EventTarget>();
+/** 필터 텍스트 칸마다 마지막으로 처리에 넘긴 값. 같은 값으로 두 번 부르지 않는다. */
+const delivered = new WeakMap<HTMLInputElement, string>();
 
 function el(id: string): HTMLElement {
   const found = document.getElementById(id);
@@ -47,11 +82,527 @@ function el(id: string): HTMLElement {
   return found;
 }
 
-function render(): void {
-  const key = currentKey();
-  renderNav(key);
-  renderView(key);
+function tabsOf(key: ScreenKey): readonly string[] | undefined {
+  return VIEWS[key]?.tabs ?? SCREENS[key].tabs;
 }
 
-window.addEventListener('hashchange', render);
-render();
+function ctx(): ViewContext {
+  const c: ViewContext = { data: state.data, role: state.role, key: route.key, ui };
+  if (route.id !== undefined) c.id = route.id;
+  if (route.tab !== undefined) c.tab = route.tab;
+  return c;
+}
+
+function resolve(hash: string): Route {
+  return resolveRoute(hash, state.role, state.data, tabsOf);
+}
+
+/** 주소를 쓴다. push가 아니면 현재 이력 항목을 바꿔 쓴다. */
+function writeHash(hash: string, push: boolean): void {
+  if (push) history.pushState(null, '', hash);
+  else if (location.hash !== hash) history.replaceState(null, '', hash);
+  currentHash = location.hash;
+}
+
+function sameScreen(a: Route, b: Route): boolean {
+  return a.key === b.key && a.id === b.id;
+}
+
+// ---- 다른 스펙이 부르는 함수(5.2) ----
+
+/** 화면 정의를 등록한다. 지금 열린 화면이면 다시 그린다. */
+export function registerView(key: ScreenKey, def: ViewDef): void {
+  VIEWS[key] = def;
+  if (route && route.key === key) {
+    route = resolve(location.hash);
+    writeHash(route.hash, false);
+    render();
+  }
+}
+
+/** HTML의 `data-action`, `data-on` 이름에 동작을 붙인다. */
+export function registerAction(name: string, fn: Action): void {
+  ACTIONS.set(name, fn);
+}
+
+/** 지금 열린 화면. */
+export function currentRoute(): Route {
+  return route;
+}
+
+/** 화면 상태가 바뀐 뒤 화면 틀과 본문을 다시 그린다. */
+export function refresh(): void {
+  render();
+}
+
+/** 화면을 옮긴다(R7, R22, 5.2). 열린 모달을 닫고 맨 위로 스크롤한다. Audit log 패널은 닫지 않는다. */
+export function navigate(key: ScreenKey, id?: string, tab?: string): void {
+  const next = resolve(formatHash(key, id, tab));
+  const same = sameScreen(next, route);
+  closeModalInternal(false);
+  writeHash(next.hash, !same && next.hash !== location.hash);
+  ui = {};
+  route = next;
+  render();
+  window.scrollTo(0, 0);
+}
+
+/** 감사 기록 함수(R19). */
+export function audit(action: string, target: string, reason?: string): AuditEntry {
+  const entry = addAudit(state, action, target, reason ?? '');
+  renderPanel();
+  return entry;
+}
+
+/** 토스트(R17). 빈 문구면 예외를 던진다. */
+export function toast(msg: string): void {
+  const text = toastMessage(msg);
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+  }
+  t.textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    document.getElementById('toast')?.remove();
+  }, 3200);
+}
+
+/** 모달을 연다(R16). `title`은 글자, `body`는 HTML이다. 열린 모달이 있으면 바꾼다. */
+export function openModal(title: string, body: string): void {
+  showModal(title, body, {});
+}
+
+/** 모달을 닫고 모달을 연 버튼으로 포커스를 돌린다(R16). */
+export function closeModal(): void {
+  closeModalInternal(true);
+}
+
+/** 사유 입력 모달(R18). Apply now를 누르면 사유 문자열로 `onApply`를 한 번 부른 뒤 스스로 닫는다. */
+export function reasonModal(title: string, desc: string, onApply: (reason: string) => void): void {
+  showModal(title, reasonModalBody(desc), { onApply });
+}
+
+// ---- 모달 ----
+
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function modalEl(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('#modal-root .modal');
+}
+
+function setInert(on: boolean): void {
+  el('shell').inert = on;
+  el('audit-root').inert = on;
+}
+
+function showModal(title: string, body: string, extra: { onApply?: (reason: string) => void }): void {
+  const active = document.activeElement;
+  const opener = modal ? modal.opener : active instanceof HTMLElement && active !== document.body ? active : null;
+  el('modal-root').innerHTML = modalFrame(title, body);
+  const kept = modal;
+  const place = kept ? { index: kept.openerIndex, count: kept.openerCount } : placeOf(opener);
+  modal = { opener, openerIndex: place.index, openerCount: place.count, applied: false };
+  if (extra.onApply) modal.onApply = extra.onApply;
+  setInert(true);
+  const m = modalEl();
+  const first = m?.querySelector<HTMLElement>('input:not([disabled]), select:not([disabled]), textarea:not([disabled])') ?? m?.querySelector<HTMLElement>('button:not([disabled])');
+  first?.focus();
+}
+
+function closeModalInternal(restoreFocus: boolean): void {
+  if (!modal) return;
+  const opener = modal.opener;
+  const index = modal.openerIndex;
+  const count = modal.openerCount;
+  modal = null;
+  el('modal-root').innerHTML = '';
+  setInert(false);
+  if (!restoreFocus || !opener) return;
+  const target = opener.isConnected ? opener : findAgain(opener, index, count);
+  target?.focus();
+}
+
+/** 연 버튼과 같은 태그, 같은 `data-action`과 `data-value`를 가진 요소들(문서 순서). */
+function sameKind(old: HTMLElement): HTMLElement[] {
+  const action = old.dataset['action'];
+  const value = old.dataset['value'];
+  return Array.from(document.querySelectorAll<HTMLElement>('[data-action]')).filter(
+    (e) => e.tagName === old.tagName && e.dataset['action'] === action && e.dataset['value'] === value,
+  );
+}
+
+/** 모달을 열 때 연 버튼이 같은 종류 요소 가운데 몇 번째인지 기억한다. */
+function placeOf(opener: HTMLElement | null): { index: number; count: number } {
+  if (!opener || opener.id) return { index: -1, count: 0 };
+  const list = sameKind(opener);
+  return { index: list.indexOf(opener), count: list.length };
+}
+
+/**
+ * 모달이 열린 사이 화면을 다시 그려 연 버튼이 새 요소로 바뀌었으면(R16, AC72)
+ * 같은 id, 없으면 같은 태그·`data-action`·`data-value`를 가진 요소를 찾는다.
+ * 그런 요소가 하나면 그것을, 여럿이면 열 때와 개수가 같을 때만 열 때와 같은 순서의 요소를 고른다.
+ * 정해지지 않으면 포커스를 돌리지 않는다.
+ */
+function findAgain(old: HTMLElement, index: number, count: number): HTMLElement | null {
+  if (old.id) return document.getElementById(old.id);
+  const found = sameKind(old);
+  if (found.length === 1) return found[0] ?? null;
+  if (found.length === count && index >= 0) return found[index] ?? null;
+  return null;
+}
+
+function applyReason(btn: HTMLButtonElement): void {
+  if (!modal || modal.applied || !modal.onApply) return;
+  modal.applied = true;
+  btn.disabled = true;
+  const code = document.querySelector<HTMLSelectElement>('#rcode')?.value ?? '';
+  const memo = document.querySelector<HTMLInputElement>('#rmemo')?.value ?? '';
+  const fn = modal.onApply;
+  try {
+    fn(reasonText(code, memo));
+  } finally {
+    closeModalInternal(true);
+  }
+}
+
+function trapTab(e: KeyboardEvent): void {
+  const m = modalEl();
+  if (!m) return;
+  const items = Array.from(m.querySelectorAll<HTMLElement>(FOCUSABLE));
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) {
+    e.preventDefault();
+    return;
+  }
+  const a = document.activeElement;
+  const inside = a instanceof Node && m.contains(a);
+  if (e.shiftKey && (a === first || !inside)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (a === last || !inside)) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+// ---- Audit log 패널 ----
+
+function renderPanel(): void {
+  const root = el('audit-root');
+  if (isLpRole(state.role) || !auditOpen) {
+    root.innerHTML = '';
+    return;
+  }
+  const list = document.getElementById('audit-list');
+  if (list) list.innerHTML = auditListHtml(state.data.audit);
+  else root.innerHTML = auditPanelHtml(state.data.audit);
+  placePanel();
+}
+
+/** 패널이 머리 영역("Audit log" 버튼)을 가리지 않게 머리 아래에서 시작한다. */
+function placePanel(): void {
+  const panel = document.getElementById('audit-panel');
+  if (!panel) return;
+  const top = Math.max(0, Math.round(document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0));
+  panel.style.top = `${top}px`;
+}
+
+function setAuditOpen(open: boolean): void {
+  auditOpen = open;
+  renderPanel();
+  document.getElementById('audit-btn')?.setAttribute('aria-expanded', String(open));
+  if (open) document.getElementById('audit-title')?.focus();
+  else document.getElementById('audit-btn')?.focus();
+}
+
+// ---- 그리기 ----
+
+function render(): void {
+  const role = state.role;
+  el('brand').innerHTML = brandHtml(role);
+  const focusedKey = document.activeElement instanceof HTMLElement ? document.activeElement.closest<HTMLElement>('#nav a')?.dataset['key'] : undefined;
+  el('nav').innerHTML = navHtml(role, state.data, route.key);
+  if (focusedKey) document.querySelector<HTMLElement>(`#nav a[data-key="${focusedKey}"]`)?.focus();
+  el('signed').innerHTML = signedInHtml(role);
+  el('console-tag').innerHTML = consoleTagHtml(role);
+  const crumb = el('crumb');
+  const text = crumbText(route, state.data);
+  crumb.textContent = text;
+  crumb.title = text;
+  const roleSel = el('role');
+  if (roleSel instanceof HTMLSelectElement) roleSel.value = role;
+  const slot = el('audit-slot');
+  if (isLpRole(role)) slot.innerHTML = '';
+  else if (!document.getElementById('audit-btn')) slot.innerHTML = auditButtonHtml(role, auditOpen);
+  else document.getElementById('audit-btn')?.setAttribute('aria-expanded', String(auditOpen));
+  renderPanel();
+  renderView();
+}
+
+function renderView(): void {
+  const v = el('view');
+  const def = VIEWS[route.key];
+  if (route.notFound && isDetailKey(route.key)) v.innerHTML = notFoundHtml(route.key, route.id ?? '');
+  else if (def) v.innerHTML = def.render(ctx());
+  else v.innerHTML = placeholderHtml(route.key, route.tab);
+}
+
+function refreshResults(): void {
+  const box = el('view').querySelector<HTMLElement>('[data-results]');
+  const def = VIEWS[route.key];
+  if (box && def?.results) box.innerHTML = def.results(ctx());
+}
+
+// ---- 조작 ----
+
+function setRole(role: RoleKey): void {
+  closeModalInternal(false);
+  state.role = role;
+  const next = resolve(location.hash);
+  const moved = !sameScreen(next, route);
+  writeHash(next.hash, false);
+  if (moved) ui = {};
+  route = next;
+  render();
+  if (moved) window.scrollTo(0, 0);
+}
+
+function setTab(name: string): void {
+  const next = resolve(formatHash(route.key, route.id, name));
+  writeHash(next.hash, false);
+  route = next;
+  renderView();
+  el('view').querySelector<HTMLElement>(`[data-tab="${CSS.escape(name)}"]`)?.focus();
+}
+
+function onLocation(): void {
+  if (location.hash === currentHash) return;
+  const next = resolve(location.hash);
+  closeModalInternal(false);
+  const moved = !sameScreen(next, route);
+  if (moved) ui = {};
+  writeHash(next.hash, false);
+  route = next;
+  render();
+  if (moved) window.scrollTo(0, 0);
+}
+
+function runOn(target: HTMLInputElement | HTMLSelectElement): void {
+  const name = target.dataset['on'];
+  if (name === undefined) return;
+  const fn = ACTIONS.get(name);
+  if (!fn) throw new Error(`등록되지 않은 동작 ${name}`);
+  fn(target.value, target);
+}
+
+function onClick(e: MouseEvent): void {
+  const t = e.target instanceof Element ? e.target : null;
+  if (!t) return;
+  const modalBtn = t.closest<HTMLButtonElement>('[data-modal]');
+  if (modalBtn) {
+    const kind = modalBtn.dataset['modal'];
+    if (kind === 'apply') applyReason(modalBtn);
+    else closeModalInternal(true);
+    return;
+  }
+  const link = t.closest<HTMLAnchorElement>('#nav a[data-key]');
+  if (link) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    const key = link.dataset['key'] ?? '';
+    if (!isScreenKey(key)) return;
+    if (key === route.key && route.id === undefined) {
+      // 같은 메뉴를 다시 누름: 주소와 이력은 그대로 두고 화면을 다시 연다(R7, R21, AC50, AC64).
+      closeModalInternal(false);
+      ui = {};
+      render();
+      window.scrollTo(0, 0);
+    } else navigate(key);
+    return;
+  }
+  const navBtn = t.closest<HTMLElement>('[data-nav]');
+  if (navBtn) {
+    const key = navBtn.dataset['nav'] ?? '';
+    if (isScreenKey(key)) navigate(key);
+    return;
+  }
+  const tab = t.closest<HTMLElement>('#view [data-tab]');
+  if (tab) {
+    setTab(tab.dataset['tab'] ?? '');
+    return;
+  }
+  if (t.closest('#audit-btn')) {
+    setAuditOpen(!auditOpen);
+    return;
+  }
+  if (t.closest('[data-audit="close"]')) {
+    setAuditOpen(false);
+    return;
+  }
+  const act = t.closest<HTMLElement>('[data-action]');
+  // 동작이 붙은 요소(예: 표의 행) 안의 링크는 링크로만 처리한다. 브라우저가 주소를 옮기고 onLocation이 화면을 연다(APR-001 R8, Q6).
+  const anchor = t.closest<HTMLAnchorElement>('a[href]');
+  if (act && anchor && act !== anchor && act.contains(anchor)) return;
+  if (act && !(act instanceof HTMLButtonElement && act.disabled)) {
+    const name = act.dataset['action'] ?? '';
+    const fn = ACTIONS.get(name);
+    if (!fn) throw new Error(`등록되지 않은 동작 ${name}`);
+    fn(act.dataset['value'] ?? '', act);
+  }
+}
+
+function onChange(e: Event): void {
+  const t = e.target;
+  // 필터 묶음 안의 체크박스(EARN-001 Status): 처리를 실행하고 결과 영역만 다시 그린다(AC35).
+  if (t instanceof HTMLInputElement && t.type === 'checkbox' && t.closest('[data-filters]')) {
+    runOn(t);
+    refreshResults();
+    return;
+  }
+  if (!(t instanceof HTMLSelectElement)) return;
+  if (t.id === 'role') {
+    if (isRoleKey(t.value)) setRole(t.value);
+    return;
+  }
+  if (t.closest('[data-filters]')) {
+    runOn(t);
+    refreshResults();
+    return;
+  }
+  const id = t.id;
+  const value = t.value;
+  const inView = t.closest('#view') !== null;
+  runOn(t);
+  render();
+  if (inView && id) {
+    const again = document.getElementById(id);
+    if (again instanceof HTMLSelectElement) {
+      if (Array.from(again.options).some((o) => o.value === value)) again.value = value;
+      again.focus();
+    }
+  }
+}
+
+function onInput(e: Event): void {
+  const t = e.target;
+  if (!(t instanceof HTMLInputElement) || t.type === 'checkbox' || !t.closest('[data-filters]')) return;
+  if ((e instanceof InputEvent && e.isComposing) || composing.has(t)) return;
+  deliverText(t);
+}
+
+function deliverText(t: HTMLInputElement): void {
+  if (delivered.get(t) === t.value) return;
+  delivered.set(t, t.value);
+  runOn(t);
+  refreshResults();
+}
+
+function onCompositionStart(e: Event): void {
+  if (e.target) composing.add(e.target);
+}
+
+function onCompositionEnd(e: Event): void {
+  const t = e.target;
+  if (!t) return;
+  composing.delete(t);
+  if (t instanceof HTMLInputElement && t.closest('[data-filters]')) deliverText(t);
+}
+
+function onKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape') {
+    if (modal) {
+      e.preventDefault();
+      closeModalInternal(true);
+    } else if (auditOpen && !isLpRole(state.role)) {
+      e.preventDefault();
+      setAuditOpen(false);
+    }
+    return;
+  }
+  if (!modal) return;
+  if (e.key === 'Tab') trapTab(e);
+  else if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault();
+}
+
+function onFocusIn(e: FocusEvent): void {
+  const m = modalEl();
+  if (!m || !(e.target instanceof Node) || m.contains(e.target)) return;
+  m.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+}
+
+function init(): void {
+  // 뒤로 가기로 돌아온 화면도 맨 위에서 시작하게 브라우저의 스크롤 되살리기를 끈다(R22, AC132).
+  history.scrollRestoration = 'manual';
+  el('role').innerHTML = roleOptions(state.role);
+  route = resolve(location.hash);
+  writeHash(route.hash, false);
+  render();
+  document.addEventListener('click', onClick);
+  document.addEventListener('change', onChange);
+  document.addEventListener('input', onInput);
+  document.addEventListener('compositionstart', onCompositionStart);
+  document.addEventListener('compositionend', onCompositionEnd);
+  document.addEventListener('keydown', onKeydown);
+  document.addEventListener('focusin', onFocusIn);
+  window.addEventListener('hashchange', onLocation);
+  window.addEventListener('popstate', onLocation);
+  window.addEventListener('scroll', placePanel, { passive: true });
+  window.addEventListener('resize', placePanel);
+}
+
+// DASH-001: Dashboard 화면.
+registerView('dashboard', { render: (c) => dashboardHtml(c.data) });
+
+// APR-001: Approvals › Lending 요청 목록. 필터 값은 화면 조작 상태(ui)에 두어 메뉴를 누르면 In Review로 돌아간다(R2).
+registerAction(APR_FILTER_ACTION, (value) => {
+  ui['apf'] = filterValue(value);
+});
+registerAction(APR_OPEN_ACTION, (id) => {
+  navigate('review', id);
+});
+registerView('approvals', {
+  tabs: APR_TABS,
+  render: (c) => approvalsHtml({ requests: c.data.requests, role: c.role, filter: filterValue(c.ui['apf']) }),
+});
+
+// EARN-001: Earn › Vault List. 필터 값은 화면 조작 상태(ui)의 `earn`에 두어 메뉴 이동·뒤로 가기·새로 고침이면 처음 상태로 돌아간다(AC34).
+let earnCsvBusy = false;
+function earnInput(c: ViewContext): EarnInput {
+  return { vaults: c.data.vaults, requests: c.data.requests, filter: filterFromUi(c.ui['earn']), csvBusy: earnCsvBusy };
+}
+function setEarnFilter(patch: Partial<EarnFilter>): void {
+  ui['earn'] = { ...filterFromUi(ui['earn']), ...patch };
+}
+registerAction(EARN_ACTIONS.q, (value) => setEarnFilter({ q: value }));
+registerAction(EARN_ACTIONS.cur, (value) => setEarnFilter({ cur: value }));
+registerAction(EARN_ACTIONS.ex, (value) => setEarnFilter({ ex: value }));
+registerAction(EARN_ACTIONS.st, (value, target) => {
+  const on = target instanceof HTMLInputElement && target.checked;
+  setEarnFilter({ st: toggleStatus(filterFromUi(ui['earn']).st, value, on) });
+});
+registerAction(EARN_ACTIONS.open, (id) => navigate('vault', id));
+// Export CSV: 알림만 보이고 파일은 만들지 않는다(AC26). 알림이 보이는 동안(3200ms) 버튼을 막는다(AC38, AC39).
+registerAction(EARN_ACTIONS.csv, (_value, target) => {
+  if (earnCsvBusy) return;
+  earnCsvBusy = true;
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  toast(EARN_CSV_TOAST);
+  setTimeout(() => {
+    earnCsvBusy = false;
+    const btn = document.getElementById(EARN_IDS.csv);
+    if (btn instanceof HTMLButtonElement) btn.disabled = false;
+  }, 3200);
+});
+registerView('earn', {
+  render: (c) => earnHtml(earnInput(c)),
+  results: (c) => earnResultsHtml(earnInput(c)),
+});
+
+init();
