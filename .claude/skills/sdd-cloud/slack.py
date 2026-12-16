@@ -6,7 +6,10 @@
   slack.py check
   slack.py send <채널> <스레드 ts 또는 -> <본문 파일>      -> 보낸 메시지의 ts 출력
   slack.py replies <채널> <스레드 ts> [<이 ts보다 뒤>]     -> 답 JSON 출력
+  slack.py upload <채널> <스레드 ts> <파일> <제목> [<댓글 파일>] -> 파일을 스레드에 올린다
+  slack.py cleanup <채널> [<남길 스레드 ts>]             -> 봇이 보낸 글(스레드 댓글 포함)을 지운다
 """
+import os
 import json, subprocess, sys, tempfile, time
 
 API = "https://slack.com/api/"
@@ -76,6 +79,40 @@ def main():
         out = [{"ts": m["ts"], "user": m.get("user"), "bot": bool(m.get("bot_id")), "text": m.get("text", "")}
                for m in msgs if m["ts"] != ts and float(m["ts"]) > after]
         print(json.dumps(out, ensure_ascii=False, indent=1))
+    elif a[0] == "upload":
+        ch, thread, path, title = a[1], a[2], a[3], a[4]
+        comment = open(a[5], encoding="utf-8").read().strip() if len(a) > 5 else ""
+        name = os.path.basename(path)
+        r = call("files.getUploadURLExternal", params={"filename": name, "length": str(os.path.getsize(path))})
+        up = subprocess.run(["curl", "-sS", "-m", "120", "-F", "filename=@" + path, r["upload_url"]], capture_output=True, text=True)
+        if up.returncode != 0:
+            sys.exit("slack upload: 파일 전송 실패: " + up.stderr.strip()[:300])
+        body = {"files": [{"id": r["file_id"], "title": title}], "channel_id": ch, "thread_ts": thread}
+        if comment:
+            body["initial_comment"] = comment[:3800]
+        call("files.completeUploadExternal", body=body)
+        print("ok " + r["file_id"])
+    elif a[0] == "cleanup":
+        ch = a[1]; keep = a[2] if len(a) > 2 else ""
+        tops, cursor = [], ""
+        while True:
+            p = {"channel": ch, "limit": "200"}
+            if cursor: p["cursor"] = cursor
+            r = call("conversations.history", params=p)
+            tops += r.get("messages", [])
+            cursor = (r.get("response_metadata") or {}).get("next_cursor", "")
+            if not cursor: break
+        n = 0
+        for m in tops:
+            if m["ts"] == keep:
+                continue
+            ids = [m["ts"]] if m.get("bot_id") else []
+            if m.get("reply_count"):
+                rr = call("conversations.replies", params={"channel": ch, "ts": m["ts"], "limit": "200"})
+                ids = [x["ts"] for x in rr.get("messages", []) if x.get("bot_id") and x["ts"] != m["ts"]] + ids
+            for t in ids:
+                call("chat.delete", body={"channel": ch, "ts": t}); n += 1; time.sleep(1.2)
+        print(f"ok deleted={n}")
     else:
         sys.exit(__doc__)
 
