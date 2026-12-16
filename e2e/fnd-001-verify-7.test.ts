@@ -247,7 +247,8 @@ test('AC136 R22: 스크립트 navigate()로 상세 화면으로 옮긴 뒤 뒤�
   const paths: Array<[string, string, [string, string?]]> = [
     // EARN-001 AC1: Earn 화면 제목은 "Earn — Vaults"다(EARN-001 검증 1회차, 테스트 이의 반영).
     ['/earn', 'Earn — Vaults', ['vault', 'VLT-001']],
-    ['/borrow', 'Borrow', ['market', 'MKT-1209']],
+    // BRW-001 AC1: Borrow 화면 제목은 "Borrow — Positions"다(BRW-001 검증 1회차, 테스트 이의 반영).
+    ['/borrow', 'Borrow — Positions', ['market', 'MKT-1209']],
     ['/vault/VLT-001', '', ['earn']],
   ];
   for (const [a, aTitle, [k, id]] of paths) {

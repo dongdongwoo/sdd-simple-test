@@ -257,7 +257,8 @@ test('B13 AC53 R24: not found 안내의 버튼을 키보드로 눌러 상위 목
     await tabTo(page, async (p) => (await activeText(p)) === '← Positions');
     await page.keyboard.press('Enter');
     assert.equal(await hash(page), '#/borrow');
-    assert.equal(await h1(page), 'Borrow');
+    // BRW-001 AC1: Borrow 화면 제목은 "Borrow — Positions"다(BRW-001 검증 1회차, 테스트 이의 반영).
+    assert.equal(await h1(page), 'Borrow — Positions');
   });
 });
 
@@ -322,7 +323,8 @@ test('AC19 R7: 뒤로 가기를 하면 앞 화면이 그 탭으로 열린다', a
     await page.goBack();
     await page.waitForTimeout(60);
     assert.equal(await hash(page), '#/borrow?tab=Maturity');
-    assert.equal(await h1(page), 'Borrow');
+    // BRW-001 AC44: Maturity 탭에서도 제목은 "Borrow — Positions"다(BRW-001 검증 1회차, 테스트 이의 반영).
+    assert.equal(await h1(page), 'Borrow — Positions');
     assert.equal(await page.locator('#view [aria-selected="true"]').innerText(), 'Maturity');
   });
 });
