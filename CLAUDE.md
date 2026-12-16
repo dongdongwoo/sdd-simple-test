@@ -4,30 +4,33 @@ agent는 아래 명령으로 통과 여부를 판정한다. 레포 루트에서 
 
 - 의존성 설치: `npm install`
 - 테스트: `npm test`
-- 린트: `npm run lint`
-- 타입체크: 없음
+- 린트: `npm run lint` (지금은 타입체크와 같다)
+- 빌드: `npm run build` (`web/app.ts`를 `web/dist/app.js`로 묶는다. E2E 명령이 먼저 실행한다)
+- 타입체크: `npm run typecheck`
 - E2E 테스트: `npm run e2e`
 - 변이 테스트: `npx stryker run --mutate {files}`
 - 변이 점수 기준: 90
 
-E2E 테스트는 `e2e/*.test.js`에 둔다. `e2e/helpers.js`의 `openApp()`이 `web/` 폴더를 로컬 서버로 띄우고 컴퓨터에 설치된 Chrome으로 연다. 단위 테스트(`test/`)와 따로 실행된다.
-변이 테스트의 `{files}`는 변경된 소스 파일을 쉼표로 이은 목록이다. 줄 범위를 붙일 수 있다. 예: `npx stryker run --mutate web/lib/format.js:10-20,web/app.js`. 실행에 몇 분이 걸린다. 결과는 터미널 표와 `reports/mutation.json`에 나온다.
+E2E 테스트는 `e2e/*.test.ts`에 둔다. `e2e/helpers.ts`의 `openApp()`이 `web/` 폴더를 로컬 서버로 띄우고 컴퓨터에 설치된 Chrome으로 연다. 단위 테스트(`test/`)와 따로 실행된다.
+변이 테스트의 `{files}`는 변경된 소스 파일을 쉼표로 이은 목록이다. 줄 범위를 붙일 수 있다. 예: `npx stryker run --mutate web/lib/format.ts:10-20,web/app.ts`. 실행에 몇 분이 걸린다. 결과는 터미널 표와 `reports/mutation.json`에 나온다.
 
 ## 구조
 
-- 기술 스택: 빌드 없는 정적 웹. 브라우저 ES 모듈, 외부 라이브러리 없음. 테스트는 Node.js 22의 node:test.
-- `web/index.html`: 진입점. 메뉴와 본문 틀만 있다.
-- `web/app.js`: 메뉴와 화면 전환, 이벤트 연결. DOM을 만지는 코드는 이 파일에만 둔다.
+- 기술 스택: TypeScript(strict) 정적 웹. 화면 코드는 esbuild로 `web/dist/app.js` 하나로 묶어 브라우저에서 연다. 실행 시 외부 라이브러리는 쓰지 않는다. 테스트는 Node.js 22의 node:test를 tsx로 실행한다.
+- 모든 코드는 `.ts`로 쓴다. 새 `.js` 파일을 만들지 않는다. `any`를 쓰지 않고, 화면 함수와 계산 함수의 인자와 반환 타입을 적는다. import는 `./lib/format.ts`처럼 확장자까지 적는다.
+- 스펙과 기획 문서에 적힌 `web/**/*.js`, `test/*.test.js`, `e2e/*.test.js` 경로는 같은 이름의 `.ts` 파일을 뜻한다(스펙은 JavaScript 시절에 썼다). 기획 문서의 프로토타입 코드는 JavaScript지만 동작만 참고하고 TypeScript로 옮긴다.
+- `web/index.html`: 진입점. 메뉴와 본문 틀만 있고 `dist/app.js`를 읽는다. `web/dist/`는 빌드 결과라 커밋하지 않는다.
+- `web/app.ts`: 메뉴와 화면 전환, 이벤트 연결. DOM을 만지는 코드는 이 파일에만 둔다.
 - `web/views/`: 화면. 화면 함수는 데이터를 받아 HTML 문자열을 돌려주는 순수 함수로 쓴다. Node에서 테스트할 수 있어야 한다.
 - `web/lib/`: 계산과 표시 도우미. DOM에 의존하지 않는다.
-- `web/data/sample.js`: 예시 데이터(`SAMPLE`과 상수들). 나중에 백엔드 응답으로 바뀔 자리다.
+- `web/data/sample.ts`: 예시 데이터(`SAMPLE`과 상수들). 타입은 값에서 추론한다(`typeof SAMPLE`). 나중에 백엔드 응답으로 바뀔 자리다.
 - `web/styles.css`: 색과 글꼴 토큰, 공통 부품(card, table, badge).
-- 테스트 위치와 파일 이름 규칙: 단위 테스트는 `test/*.test.js`, E2E 테스트는 `e2e/*.test.js`
+- 테스트 위치와 파일 이름 규칙: 단위 테스트는 `test/*.test.ts`, E2E 테스트는 `e2e/*.test.ts`
 
 ## 기획 문서
 
 - 기획 문서는 `docs/planning/`에 있다. 스펙 단위마다 한 파일이고, `00-common.md`는 모든 스펙이 함께 쓰는 공통 문서다.
-- 예시 데이터 `web/data/sample.js`는 기획서 시뮬레이터의 초기 데이터를 그대로 옮긴 것이다. 필드 이름과 뜻을 바꾸지 않는다. 항목 설명은 공통 문서 7장에 있다.
+- 예시 데이터 `web/data/sample.ts`는 기획서 시뮬레이터의 초기 데이터를 그대로 옮긴 것이다. 필드 이름과 뜻을 바꾸지 않는다. 항목 설명은 공통 문서 7장에 있다.
 - 이번 개발 범위는 기획서의 1단계(우선 개발)다. 2단계 요소는 만들지 않는다.
 
 ## 화면 규칙

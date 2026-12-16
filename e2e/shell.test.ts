@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openApp } from './helpers.js';
+import { openApp } from './helpers.ts';
 
 test('페이지를 열면 메뉴와 본문이 보이고 콘솔 오류가 없다', async () => {
   const app = await openApp();

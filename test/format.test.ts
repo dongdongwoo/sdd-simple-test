@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { esc, fmt } from '../web/lib/format.js';
+import { esc, fmt } from '../web/lib/format.ts';
 
 test('esc: HTML 특수 문자를 바꾼다', () => {
   assert.strictEqual(esc('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;');
