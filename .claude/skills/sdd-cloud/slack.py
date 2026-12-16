@@ -8,13 +8,14 @@
   slack.py replies <채널> <스레드 ts> [<이 ts보다 뒤>]     -> 답 JSON 출력
   slack.py upload <채널> <스레드 ts> <파일> <제목> [<댓글 파일>] -> 파일을 스레드에 올린다
   slack.py cleanup <채널> [<남길 스레드 ts>]             -> 봇이 보낸 글(스레드 댓글 포함)을 지운다
+  slack.py react <채널> <글 ts> <이모지 이름> [remove]   -> 글에 반응을 달거나 뗀다. 실패해도 멈추지 않는다
 """
 import os
 import json, subprocess, sys, tempfile, time
 
 API = "https://slack.com/api/"
 
-def call(method, params=None, body=None):
+def call(method, params=None, body=None, soft=False):
     cmd = ["curl", "-sS", "-m", "30", "--retry", "2"]
     if body is not None:
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
@@ -29,6 +30,8 @@ def call(method, params=None, body=None):
     except Exception:
         sys.exit(f"slack {method}: 응답을 읽지 못함: {out.stderr.strip()[:300]}")
     if not res.get("ok"):
+        if soft:
+            return res
         sys.exit(f"slack {method}: {res.get('error')}")
     return res
 
@@ -76,7 +79,9 @@ def main():
             cursor = (r.get("response_metadata") or {}).get("next_cursor", "")
             if not cursor:
                 break
-        out = [{"ts": m["ts"], "user": m.get("user"), "bot": bool(m.get("bot_id")), "text": m.get("text", "")}
+        me = call("auth.test").get("user_id")
+        mine = lambda m: [x["name"] for x in m.get("reactions", []) if me in x.get("users", [])]
+        out = [{"ts": m["ts"], "user": m.get("user"), "bot": bool(m.get("bot_id")), "mine": mine(m), "text": m.get("text", "")}
                for m in msgs if m["ts"] != ts and float(m["ts"]) > after]
         print(json.dumps(out, ensure_ascii=False, indent=1))
     elif a[0] == "upload":
@@ -113,6 +118,15 @@ def main():
             for t in ids:
                 call("chat.delete", body={"channel": ch, "ts": t}); n += 1; time.sleep(1.2)
         print(f"ok deleted={n}")
+    elif a[0] == "react":
+        ch, ts, name = a[1], a[2], a[3]
+        method = "reactions.remove" if len(a) > 4 and a[4] == "remove" else "reactions.add"
+        r = call(method, body={"channel": ch, "timestamp": ts, "name": name}, soft=True)
+        err = r.get("error")
+        if r.get("ok") or err in ("already_reacted", "no_reaction"):
+            print("ok")
+        else:
+            print(f"경고: {method} 실패: {err}")  # 반응 실패로 실행을 멈추지 않는다
     else:
         sys.exit(__doc__)
 
