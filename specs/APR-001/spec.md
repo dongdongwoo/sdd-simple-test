@@ -6,9 +6,9 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 11개, AC 41개, 예시 23행, 미결 질문 24개(답 없는 질문: 2개)
+- 크기: 요구사항 11개, AC 44개, 예시 23행, 미결 질문 24개(답 없는 질문: 0개)
 - 추정 항목: 없음(6장 "필터를 바꾼 뒤 행을 눌러 검토 화면으로 갔다가 돌아온다" 행은 Q22 답변으로 확정)
-- 분할 제안(AC 41개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 (1) 목록 내용과 필터: R1~R7, R9(AC1~AC17, AC20, AC24, AC25, AC37, AC40, AC41) (2) 이동과 키보드: R8(AC18, AC19, AC26, AC31, AC32) (3) 표 배치와 표시: R10, R11(AC21~AC23, AC27~AC30, AC33~AC36, AC38, AC39)로 나눌 수 있다
+- 분할 제안(AC 44개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 (1) 목록 내용과 필터: R1~R7, R9(AC1~AC17, AC20, AC24, AC25, AC37, AC40, AC41) (2) 이동과 키보드: R8(AC18, AC19, AC26, AC31, AC32, AC44) (3) 표 배치와 표시: R10, R11(AC21~AC23, AC27~AC30, AC33~AC36, AC38, AC39, AC42, AC43)로 나눌 수 있다
 - 기획 문서 안에서 서로 다른 곳
   - 화면 설명 A의 승인 권한 계정 유형(마켓 등록, 재노출, 차단 해제, 신규 예치 재개, 볼트 등록, 볼트 변경, Lending Settings 변경)과 프로토타입 `RT`의 `appr` 유형 5개: 재노출, 차단 해제, 신규 예치 재개가 `RT`에서는 `toggle_on`("Re-enable") 하나다. Q5 답변으로 구분하지 않고 `RT` 13종 그대로 둔다(세 동작은 Key facts로 구분된다).
   - 예시 데이터의 요청 시각 `at`("11-17 09:20")이 기준 시각(2026-11-17 08:00 UTC)보다 늦다. Q4 답변으로 `at`은 UTC 값으로 보고 저장된 문자열을 시간대 표기 없이 그대로 보인다.
@@ -22,7 +22,7 @@
   - `gate_remove`(Gate removal) 요청은 게이트 해제가 2단계라 1단계에서 만들어지지 않지만, 표시 이름과 승인 역할은 13종 규칙에 그대로 두었다
   - 메뉴 숫자 "99+" 줄임(Q8 답변의 일부): 메뉴의 Approvals 대기 건수는 FND-001 범위라 이 스펙에 옮기지 않았다
   - 공통 탭 부품 `tabs()`가 선택 탭에 class `on`을 붙이도록 바꾸는 것(Q21 답변): FND-001 후속 변경 후보로 두고, 이 스펙에서는 Approvals 화면만 선택 탭에 class `on`을 붙인다(AC2)
-- 선행 스펙 의존: AC2, AC7, AC11, AC15, AC16, AC18, AC19, AC37, AC41은 FND-001이 제공하는 공통 부품, 화면 상태 규칙, 역할 전환, 주소 규칙에 기댄다. Q11 답변으로 FND-001을 먼저 구현하고 AC16, AC18은 FND-001 규칙(주소 `#/review/<id>`)으로 판정한다.
+- 선행 스펙 의존: AC2, AC7, AC11, AC15, AC16, AC18, AC19, AC37, AC41, AC44는 FND-001이 제공하는 공통 부품, 화면 상태 규칙, 역할 전환, 주소 규칙에 기댄다. Q11 답변으로 FND-001을 먼저 구현하고 AC16, AC18은 FND-001 규칙(주소 `#/review/<id>`)으로 판정한다.
 
 ## 1. 목적
 
@@ -57,10 +57,10 @@
 | R5 | Type 열은 요청 유형의 표시 이름을, Approver role 열은 유형의 승인 역할을 보인다(`RT` 13종) | [기획] 화면 설명 A, 프로토타입 `RT`, 공통 문서 6장; [답변 Q5] |
 | R6 | Requested by 열은 요청자 이름을 보이고, 요청자 역할 키가 현재 역할 키와 같으면 "Your request" 배지(info 색조)를 덧붙인다 | [기획] 이번 범위 "내가 올린 요청 표시", 프로토타입 `r.by===S.role`; [답변 Q2] 색조; [답변 Q3] 역할 기준 |
 | R7 | Status 열은 상태를 배지로 보이고, 상태마다 배지 톤이 다르다 | [기획] 프로토타입 `B(r.status,…)` |
-| R8 | 행을 누르면 그 요청의 검토 화면(APR-002)으로 이동한다. Request ID 칸은 검토 화면으로 가는 링크이고, 키보드(Tab, Enter)로는 이 링크로 이동한다. 행 클릭은 마우스용 보조다. 링크를 보통 클릭하거나 Enter로 열면 이력은 한 칸만 더해진다. 링크를 수정 키(Ctrl/⌘, Shift)와 함께 누르거나 가운데 클릭하면 새 탭만 열리고 현재 탭은 `#/approvals`에 그대로 남는다 | [기획] 이번 범위 "행을 누르면 요청 검토 화면(APR-002)으로 이동", 프로토타입 `go('review',{id})`; [코드] specs/_baseline.md B13; [답변 Q6] 링크; [답변 Q11] 주소; [답변 Q15] 링크 클릭 동작 |
+| R8 | 행을 누르면 그 요청의 검토 화면(APR-002)으로 이동한다. Request ID 칸은 검토 화면으로 가는 링크이고, 키보드(Tab, Enter)로는 이 링크로 이동한다. 행 클릭은 마우스용 보조다. 링크를 보통 클릭하거나 Enter로 열면 이력은 한 칸만 더해진다. 링크를 수정 키(Ctrl/⌘, Shift)와 함께 누르거나 가운데 클릭하면 새 탭만 열리고 현재 탭은 `#/approvals`에 그대로 남는다. Request ID 링크 밖의 칸을 눌러 이동해도 이력은 정확히 한 칸 더해지고, 뒤로 가기를 누르면 `#/approvals`로 돌아온다 | [기획] 이번 범위 "행을 누르면 요청 검토 화면(APR-002)으로 이동", 프로토타입 `go('review',{id})`; [코드] specs/_baseline.md B13; [답변 Q6] 링크; [답변 Q11] 주소; [답변 Q15] 링크 클릭 동작; [답변 Q24] 행 클릭 이력 |
 | R9 | Request ID, Target, Key facts, Requested at 칸은 데이터 값을 바꾸지 않고 글자 그대로 보인다(HTML로 해석하지 않는다) | [기획] 프로토타입 `esc(r.target)`, `esc(r.summary)`; [코드] CLAUDE.md 화면 규칙 `esc()` |
 | R10 | Request ID 칸은 굵은 글자로 보이고, 요청 행은 누를 수 있는 행으로 표시된다(마우스를 올리면 칸 배경이 `--head` 토큰 색이 된다). Request ID 링크는 칸 글자색과 같은 글자색에 밑줄로 보인다 | [기획] 프로토타입 `<td class="b">${r.id}</td>`, `<tr class="click">`; [답변 Q18] 마우스 올림 배경; [답변 Q19] 링크 표시 |
-| R11 | Target, Key facts, Request ID, Type, Requested by, Requested at 칸의 값이 한 줄에 들어가지 않으면 한 줄 말줄임으로 보인다. 이 여섯 칸에는 값이 넘치지 않아도 늘 전체 값을 `title` 속성으로 단다(Requested by 칸은 이름만). Requested by 칸은 이름만 말줄임하고 "Your request" 배지는 늘 다 보인다. 표 칸 글자는 12px, 칸 좌우 여백은 6px이고, 칸 최대 폭은 Request ID 80px, Type 158px, Target 100px, Key facts 160px, Requested by(이름과 배지 합) 152px, Requested at 78px이다. Approver role 칸과 열 머리는 단어 사이 줄바꿈을 허용한다. 폭 1280px에서 표가 `.table-wrap` 안에 가로 스크롤 없이 들어가고, 예시 데이터 · `RT` 13종 표시 이름 · `ROLES` 이름과 배지 · 열 머리 8개는 잘리지 않으며 머리는 한 줄이다. 폭 400px에서는 표가 `.table-wrap` 안에서만 가로 스크롤된다 | [답변 Q8]; [답변 Q13] 나머지 네 칸; [답변 Q14] Requested by `title` · 배지 · 늘 `title` · 1280px; [답변 Q16] 글자 크기 · 여백 · 최대 폭 · 줄바꿈 · 1280px와 400px |
+| R11 | Target, Key facts, Request ID, Type, Requested by, Requested at 칸의 값이 한 줄에 들어가지 않으면 한 줄 말줄임으로 보인다. 이 여섯 칸에는 값이 넘치지 않아도 늘 전체 값을 `title` 속성으로 단다(Requested by 칸은 이름만). Requested by 칸은 이름만 말줄임하고 "Your request" 배지는 늘 다 보인다. 표 칸 글자는 12px, 칸 좌우 여백은 6px이고, 칸 최대 폭은 Request ID 80px, Type 158px, Target 100px, Key facts 160px, Requested by(이름과 배지 합) 152px, Requested at 78px이다. Approver role 칸과 열 머리는 단어 사이 줄바꿈을 허용한다. 열 머리(th)는 왼쪽 여백 6px, 오른쪽 여백 0, 글자 간격 0이고, Approver role 칸의 폭은 100px이다. 폭 1280px에서 표가 `.table-wrap` 안에 가로 스크롤 없이 들어가고, 예시 데이터 · `RT` 13종 표시 이름 · `ROLES` 이름과 배지 · 열 머리 8개는 잘리지 않으며 머리는 한 줄이다. 폭 400px에서는 표가 `.table-wrap` 안에서만 가로 스크롤된다 | [답변 Q8]; [답변 Q13] 나머지 네 칸; [답변 Q14] Requested by `title` · 배지 · 늘 `title` · 1280px; [답변 Q16] 글자 크기 · 여백 · 최대 폭 · 줄바꿈 · 1280px와 400px; [답변 Q23] 열 머리 여백 · 글자 간격, Approver role 칸 폭, 1,234건 표 |
 
 ## 4. 수용 기준 (AC)
 
@@ -107,6 +107,9 @@
 | AC39 | R10 | 표에 요청 행이 있다 | Request ID 링크의 계산된 스타일을 본다 | 링크의 글자색은 그 칸(td)의 글자색과 같고, text-decoration-line에 underline이 있다 | [답변 Q19] |
 | AC40 | R2 | Approvals 화면 | 상태 필터의 위치를 본다 | `#apf`와 카드 제목 h2("Lending · N")가 같은 카드 머리 요소 안에 있다 | [답변 Q20] |
 | AC41 | R2 | Approvals 화면 | 키보드로 `#apf` 값을 바꾼다 | 카드 제목과 표가 새 필터 값 기준으로 다시 그려지고, 다시 그린 뒤 초점(`document.activeElement`)이 `#apf`에 있다 | [답변 Q20] |
+| AC42 | R11 | Approvals 화면. 표에 요청 행이 있다 | 열 머리(th)와 Approver role 칸(td)의 스타일을 본다 | 열 머리 8개의 계산된 padding-left는 6px, padding-right는 0px, letter-spacing은 0px이다. Approver role 칸에는 폭 100px이 지정되어 있다(그 칸에 적용된 스타일 규칙의 width 값이 100px). Approver role 칸의 단어 사이 줄바꿈 허용(AC35)은 그대로다 | [답변 Q23] |
+| AC43 | R11 | 화면 폭 1280px. 필터를 통과한 요청이 1,234건이고, 말줄임 대상 여섯 칸의 값이 각 칸 최대 폭(AC33)보다 길다 | 표를 그린다 | 표를 감싼 `.table-wrap`에 가로 스크롤이 없고(scrollWidth가 clientWidth보다 크지 않다) 문서 전체에도 가로 스크롤이 없다. 열 머리 8개는 각각 한 줄이다 | [답변 Q23] |
+| AC44 | R8 | 주소 `#/approvals`. 표에 요청 행이 있다 | Request ID 링크 밖의 칸(예: Target 칸)을 누르고, 이어서 브라우저 뒤로 가기를 누른다 | 누른 뒤 주소는 `#/review/<그 행 요청 id>`이고 브라우저 이력(`history.length`)은 누르기 전보다 정확히 1 늘어난다. 뒤로 가기를 누르면 주소가 `#/approvals`로 돌아오고 목록 화면이 보인다 | [답변 Q24] |
 
 ### 4.1 예시
 
@@ -210,5 +213,5 @@
 | Q20 | 상태 필터(`#apf`)의 화면 배치를 정해 주세요. 1단계 화면은 필터 위치를 적지만 스펙 본문은 배치를 정하지 않았고, FND-001 공통 필터 줄(`filters()`)은 보이는 라벨을 붙여 R2 · AC25(보이는 라벨 없음)와 맞지 않습니다. (현재 구현: FND-001 `filters()`를 쓰지 않고 카드 머리에 카드 제목 "Lending · N"과 나란히 둔다. 공통 `select()`에 선택 인자 `ariaLabel`을 더해 `aria-label="Status"`를 단다. 값이 바뀌면 FND-001 기본 처리대로 다시 그리고 초점을 `#apf`로 돌린다) | 현재 구현대로 (테스트 판단: Claude) (반영: R2, AC40, AC41) |
 | Q21 | AC2는 선택 탭의 class `on`을 "FND-001 공통 탭 부품의 선택 class"라고 적었지만 FND-001 `tabs()`는 class `on`을 붙이지 않고 `aria-selected="true"`만 씁니다. 선택 탭 표시를 이 화면만 class `on`으로 더하면 되는지, 공통 탭 부품이 붙여야 하는지(그러면 FND-001 변경), AC2의 판정 기준을 `aria-selected`로 바꿀지 정해 주세요. (현재 구현: Approvals 화면이 공통 `tabs()` 출력 문자열에서 선택 탭에 class `on`을 덧붙인다. 선택 탭에는 `class="tab on"`과 `aria-selected="true"`가 둘 다 있다. 다른 화면의 탭은 바뀌지 않는다) | 현재 구현대로: 이 화면만 선택 탭에 class `on`을 붙인다. 공통 `tabs()` 변경은 FND-001 후속 변경 후보로 둔다 (테스트 판단: Claude) (반영: AC2, 0장) |
 | Q22 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? (1) 6장 "필터를 바꾼 뒤 행을 눌러 검토 화면으로 갔다가 돌아온다" 행: 화면이 바뀌므로 필터 값이 FND-001 R21 규칙대로 비워져 In Review로 돌아간다. (현재 구현: 검토 화면에 갔다가 뒤로 가기나 Approvals 메뉴로 돌아오면 필터 값은 In Review이고 "Lending · N"과 표도 In Review 기준이다. FND-001 `onLocation`/`navigate`가 화면 상태 `ui`를 비운다) | 현재 구현대로 (테스트 판단: Claude) (반영: 6장, 0장) |
-| Q23 | Approvals 표의 열 머리(th) 여백 · 글자 간격과 Approver role 칸 폭을 그대로 확정할지 정해 주세요. AC33은 요청 행 칸(td)의 글자 크기, 좌우 여백, 여섯 칸의 최대 폭만 정하고 열 머리 여백과 Approver role 칸 폭은 정하지 않습니다. 이 값은 폭 1280px에서 열 머리 8개를 한 줄로 두려고(AC34) 구현에서 정한 것입니다. (현재 구현: 열 머리(th)는 오른쪽 여백 0, 글자 간격 0이고 왼쪽 여백은 td와 같은 6px이다. Approver role 칸(td)은 `width:100px`이며 단어 사이 줄바꿈은 그대로 허용한다(AC35). 1,234건 · 최대 폭 값 표에서도 1280px `.table-wrap`과 문서에 가로 스크롤이 없고, 400px에서는 `.table-wrap` 안에서만 가로 스크롤된다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q24 | Request ID 링크 밖의 칸을 눌러 검토 화면으로 갈 때(AC18) 브라우저 이력을 몇 칸 더할지 정해 주세요. AC32는 링크를 보통 클릭하거나 Enter로 열 때만 이력 한 칸을 정하고, AC18은 행 클릭 뒤 주소만 정합니다. (현재 구현: 행 클릭은 `navigate('review', id)`로 주소를 `#/review/<id>`로 바꾸고 이력(`history.length`)을 정확히 한 칸 더한다. 뒤로 가기를 누르면 `#/approvals`로 돌아온다) | 현재 구현대로 (테스트 판단: Claude) |
+| Q23 | Approvals 표의 열 머리(th) 여백 · 글자 간격과 Approver role 칸 폭을 그대로 확정할지 정해 주세요. AC33은 요청 행 칸(td)의 글자 크기, 좌우 여백, 여섯 칸의 최대 폭만 정하고 열 머리 여백과 Approver role 칸 폭은 정하지 않습니다. 이 값은 폭 1280px에서 열 머리 8개를 한 줄로 두려고(AC34) 구현에서 정한 것입니다. (현재 구현: 열 머리(th)는 오른쪽 여백 0, 글자 간격 0이고 왼쪽 여백은 td와 같은 6px이다. Approver role 칸(td)은 `width:100px`이며 단어 사이 줄바꿈은 그대로 허용한다(AC35). 1,234건 · 최대 폭 값 표에서도 1280px `.table-wrap`과 문서에 가로 스크롤이 없고, 400px에서는 `.table-wrap` 안에서만 가로 스크롤된다) | 현재 구현대로 (테스트 판단: Claude) (반영: R11, AC42, AC43) |
+| Q24 | Request ID 링크 밖의 칸을 눌러 검토 화면으로 갈 때(AC18) 브라우저 이력을 몇 칸 더할지 정해 주세요. AC32는 링크를 보통 클릭하거나 Enter로 열 때만 이력 한 칸을 정하고, AC18은 행 클릭 뒤 주소만 정합니다. (현재 구현: 행 클릭은 `navigate('review', id)`로 주소를 `#/review/<id>`로 바꾸고 이력(`history.length`)을 정확히 한 칸 더한다. 뒤로 가기를 누르면 `#/approvals`로 돌아온다) | 현재 구현대로 (테스트 판단: Claude) (반영: R8, AC44) |
