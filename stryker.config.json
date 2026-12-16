@@ -1,11 +1,27 @@
 {
   "testRunner": "command",
-  "commandRunner": { "command": "node --test \"test/*.test.js\"" },
+  "commandRunner": {
+    "command": "node --import tsx --test \"test/*.test.ts\""
+  },
   "coverageAnalysis": "off",
-  "reporters": ["clear-text", "json"],
-  "jsonReporter": { "fileName": "reports/mutation.json" },
-  "clearTextReporter": { "allowColor": false, "reportTests": false, "reportMutants": true },
+  "reporters": [
+    "clear-text",
+    "json"
+  ],
+  "jsonReporter": {
+    "fileName": "reports/mutation.json"
+  },
+  "clearTextReporter": {
+    "allowColor": false,
+    "reportTests": false,
+    "reportMutants": true
+  },
   "concurrency": 4,
   "timeoutMS": 20000,
-  "tempDirName": ".stryker-tmp"
+  "tempDirName": ".stryker-tmp",
+  "mutate": [
+    "web/**/*.ts",
+    "!web/data/**",
+    "!web/dist/**"
+  ]
 }
