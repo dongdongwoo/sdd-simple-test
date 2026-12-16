@@ -79,7 +79,28 @@
 - `npm run e2e`: 288개 중 284개 통과, 4개 실패. 실패한 4개는 모두 아래 "테스트 이의"에 적은 기존 테스트다. 새 E2E `e2e/earn-004.test.ts` 25개는 모두 통과한다.
 - `npx stryker run --mutate web/lib/vault.ts,web/lib/requests.ts,web/views/vault.ts`: 변이 점수 94.17(기준 90 이상). 343개 중 323개 잡힘, 20개 살아남음(파일별 lib/requests.ts 92.86, lib/vault.ts 93.94, views/vault.ts 94.51). 살아남은 것은 HTML 틀 문자열(`<div class="stats">` 등), 음수 `min`의 `plainNumber` 분기(입력 계약상 `min`은 양수), 표에 없는 요청 유형의 label 처리(구현에서 정한 사항이라 테스트로 고정하지 않음) 등이다.
 
+### 재작업 1회차
+
+- `npm test`: 통과 (409개 통과, 0개 실패. 검증 테스트 포함)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`: 통과 (296개 통과, 0개 실패)
+
+## 재작업 조치 내역
+
+### 1회차 (verify-report.md 회차 1)
+
+| 번호 | 심각도 | 조치 내용 |
+|---|---|---|
+| 1 | 상 | 리포트 "테스트 이의 답변"대로 Vault Detail 빈 자리를 가정한 기존 E2E 단언 4곳을 EARN-004 기준으로 고쳤다. 구현 코드는 바꾸지 않았다. `e2e/fnd-001.test.ts` "AC16 AC17 AC20 AC21 AC81 EX9~EX12 …": `/vault/VLT-001`의 H1 기대값을 'Hanwha Earn Vault'로(EARN-004 AC2, 주석 추가). `e2e/fnd-001-change.test.ts` "AC105 AC112 EX40 EX41 …": 탭 등록 없는 화면 목록에서 `#/vault/VLT-001`을 뺐다(EARN-004 AC12, 주석 추가). 같은 파일 "AC107 EX42~EX45 …": H1 기대값 'Earn' → 'Hanwha Earn Vault'(EARN-004 AC2). `e2e/earn-001.test.ts` "AC24 …": "Not built yet." 단언을 `#view h1`이 'Hanwha Earn Vault II'라는 단언으로 바꾸고 테스트 이름을 "… 이동하고 Vault Detail이 열린다"로 고쳤다. 동작이 바뀐 구현은 없어 자기 테스트는 더하지 않았다(이 네 단언이 곧 바뀐 기대를 고정한다). |
+
+품질 지적 1~4는 심각도 "하"라 고치지 않았다.
+
 ## 테스트 이의
+
+없음 (1회차 재작업에서 아래 이전 이의는 검증 담당 답변대로 해소했다)
+
+### 이전 이의 (최초 개발, 해소됨)
 
 네 테스트는 Vault Detail 화면이 아직 없던 때(FND-001 빈 자리 "Not built yet.", 탭 줄 없음, 제목은 메뉴 이름 "Earn")를 고정한다. EARN-004가 이 화면을 채우므로 스펙대로 구현하면 실패한다. 고치지 않고 실패한 채로 둔다.
 
@@ -92,7 +113,7 @@
 
 ## 검증 담당에게 알릴 것
 
-- 위 네 테스트는 EARN-001 때 `/earn` 제목을 예외로 둔 것처럼 `/vault/VLT-001`도 EARN-004 화면 기준으로 바꿔야 한다.
+- (최초 개발) 위 네 테스트는 EARN-004 화면 기준으로 바꿔야 한다. → 1회차 재작업에서 바꿨다.
 - AC56의 "감사 기록 패널"은 패널이 열려 있을 때 화면에서 확인했고(E2E), 닫혀 있을 때는 FND-001 `audit()`대로 `audit` 데이터에만 남는다(spec-review-2 5-1).
 - AC14, AC38의 `history.length`는 이미 열린 화면에서 주소를 바꾼 뒤의 값으로 확인했다. 처음 열 때(`page.goto`)는 Playwright가 about:blank 항목을 남기므로 처음 값은 확인하지 않았다.
 
