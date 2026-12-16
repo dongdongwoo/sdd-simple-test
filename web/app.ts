@@ -208,7 +208,25 @@ function closeModalInternal(restoreFocus: boolean): void {
   modal = null;
   el('modal-root').innerHTML = '';
   setInert(false);
-  if (restoreFocus && opener && opener.isConnected) opener.focus();
+  if (!restoreFocus || !opener) return;
+  const target = opener.isConnected ? opener : findAgain(opener);
+  target?.focus();
+}
+
+/**
+ * 모달이 열린 사이 화면을 다시 그려 연 버튼이 새 요소로 바뀌었으면(R16, AC72)
+ * 같은 id, 없으면 같은 `data-action`과 `data-value`를 가진 요소 하나를 찾는다.
+ * 하나로 정해지지 않으면 포커스를 돌리지 않는다.
+ */
+function findAgain(old: HTMLElement): HTMLElement | null {
+  if (old.id) return document.getElementById(old.id);
+  const action = old.dataset['action'];
+  if (action === undefined) return null;
+  const value = old.dataset['value'];
+  const found = Array.from(document.querySelectorAll<HTMLElement>('[data-action]')).filter(
+    (e) => e.tagName === old.tagName && e.dataset['action'] === action && e.dataset['value'] === value,
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
 }
 
 function applyReason(btn: HTMLButtonElement): void {

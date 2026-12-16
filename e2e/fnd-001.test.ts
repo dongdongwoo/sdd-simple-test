@@ -707,6 +707,44 @@ test('AC31 AC72: ✕, Esc로 닫고 연 버튼으로 포커스가 돌아온다. 
   });
 });
 
+test('AC72 R16 재작업 1회차 결함 1: 모달이 열린 사이 화면을 다시 그려도 닫으면 연 버튼(id 없는 버튼 포함)으로 포커스가 돌아온다', async () => {
+  await withApp({}, async ({ page }) => {
+    await page.evaluate(async (u) => {
+      const m = (await import(u)) as Mod;
+      m.registerAction('openRefresh', () => m.reasonModal('Exposed OFF', 'Hidden right away', () => m.refresh()));
+      m.registerView('settings', {
+        render: () =>
+          m.pageHead({ title: 'S' }) +
+          m.button('Open by id', { action: 'openRefresh', id: 'open-by-id' }) +
+          '<button type="button" class="btn" data-action="openRefresh" data-value="row-7">Open no id</button>',
+      });
+      m.navigate('settings');
+    }, M);
+    const noId = page.locator('#view [data-action="openRefresh"][data-value="row-7"]');
+    const isNoId = (): Promise<boolean> =>
+      page.evaluate(() => {
+        const a = document.activeElement;
+        return a instanceof HTMLElement && a.dataset['value'] === 'row-7' && a.id === '';
+      });
+    // onApply 안에서 refresh()로 본문을 다시 그린다.
+    await page.locator('#open-by-id').click();
+    await page.locator('[data-modal="apply"]').click();
+    assert.equal(await page.locator('.modal').count(), 0);
+    assert.equal(await activeId(page), 'open-by-id');
+    // id 없는 버튼: 사유 코드를 바꿔 본문을 다시 그린 뒤 ✕, Esc, Cancel, Apply now로 닫는다.
+    for (const how of ['X', 'Escape', 'Cancel', 'Apply now']) {
+      await noId.click();
+      await page.keyboard.press('ArrowDown');
+      if (how === 'X') await page.locator('[data-modal="close"]').click();
+      else if (how === 'Escape') await page.keyboard.press('Escape');
+      else if (how === 'Cancel') await page.locator('[data-modal="cancel"]').click();
+      else await page.locator('[data-modal="apply"]').click();
+      assert.equal(await page.locator('.modal').count(), 0, how);
+      assert.equal(await isNoId(), true, how);
+    }
+  });
+});
+
 test('AC31 AC60: 화면 이동, 뒤로 가기, 주소 수정, 역할 변경으로 모달이 닫힌다', async () => {
   await withApp({}, async ({ page }) => {
     await mountModalView(page);

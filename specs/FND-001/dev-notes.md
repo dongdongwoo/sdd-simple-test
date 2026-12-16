@@ -62,6 +62,23 @@ E2E 테스트: `e2e/fnd-001.test.ts` (기존 `e2e/shell.test.ts`의 메뉴 수 3
 - `npm run e2e`(빌드 포함): 통과 (61개, 기존 shell 3개 포함)
 - 참고로 `npx stryker run --mutate web/lib/state.ts,web/lib/route.ts,web/views/components.ts,web/views/shell.ts`: route 95.86, state 96.88, components 93.08, shell 92.86. 남은 생존 변이는 오류 문구 문자열, 같은 결과가 되는 변이(빈 목록 검사가 includes 검사와 겹침 등), 아래 "구현에서 정한 사항" 1번의 탭 목록이다. `web/app.ts`는 DOM 코드라 단위 테스트가 아니라 E2E로 검증했고 변이 테스트 대상에서 뺐다.
 
+## 재작업 조치 내역
+
+### 1회차 (verify-report.md 회차 1)
+
+| 번호 | 조치 내용 |
+|---|---|
+| 결함 1 (AC72, R16, 상) | `web/app.ts` `closeModalInternal`: 모달이 열린 사이 화면을 다시 그려 저장해 둔 연 버튼이 문서에서 떨어졌으면(`isConnected`가 거짓), 새 함수 `findAgain`으로 다시 그려진 같은 버튼을 찾아 포커스를 돌린다. 찾는 순서는 같은 id, 그다음 같은 태그·`data-action`·`data-value`를 가진 요소가 정확히 하나일 때다. 사유 코드 변경(구현 결정 15의 다시 그리기)과 `onApply` 안의 `refresh()` 두 경우를 모두 고친다. 자기 테스트: `e2e/fnd-001.test.ts` "AC72 R16 재작업 1회차 결함 1"(id 있는 버튼 + onApply의 refresh, id 없는 버튼 + 사유 코드 변경 뒤 ✕/Esc/Cancel/Apply now). 수정 전 코드에서 실패, 수정 뒤 통과를 확인했다. 검증 테스트 `결함 AC72 R16`도 통과 |
+
+품질 지적 1, 2는 심각도 "하"라 고치지 않았다.
+
+### 1회차 실행한 명령과 결과
+
+- `npm test`: 통과 (111개)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 통과 (80개)
+
 ## 테스트 이의
 
 없음
@@ -98,6 +115,8 @@ E2E 테스트: `e2e/fnd-001.test.ts` (기존 `e2e/shell.test.ts`의 메뉴 수 3
 20. 5.3 화면 상태의 데이터 타입은 `typeof SAMPLE`에서 `audit`만 감사 기록 타입으로 바꾼 것이다(`SAMPLE.audit`은 빈 배열이라 never[]로 추론된다). `web/data/sample.ts`는 고치지 않았다.
 21. 메뉴 항목은 `<a href="#/<키>">`로 두어 새 탭 열기를 지원하고, 수정 키 없이 누르면 앱이 가로채 이력을 처리한다.
 22. 문서 제목(`<title>`)을 "Admin Starter"에서 "DAP"로 바꿨다(브랜드와 맞춤).
+
+23. (재작업 1회차) 모달을 연 버튼이 다시 그리기로 바뀌어 같은 id나 같은 `data-action`·`data-value` 요소 하나로 다시 찾을 수 없으면 포커스를 돌리지 않는다(어느 요소가 연 버튼인지 정할 수 없어서). 이 동작은 테스트로 고정하지 않았다.
 
 ## 스펙과 다르게 구현한 부분
 
