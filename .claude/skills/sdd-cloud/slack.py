@@ -11,6 +11,11 @@
   slack.py wait <채널> <스레드 ts> <이 ts보다 뒤> <초> <허용 사용자,쉼표> [<멈출 분>]
         -> 허용 사용자의 새 글이 올 때까지 기다린다(최대 540초). 오면 바로 eyes 반응을 달고 JSON으로 출력한다.
            <멈출 분>(UTC 분, 예약 실행 2분 전)이 되면 {"stop": true}로 돌아온다.
+  slack.py inbox <채널> <이 ts보다 뒤> <허용 사용자,쉼표>
+        -> 채널 전체(최상위 글과 모든 스레드)에서 허용 사용자가 쓴 새 글을 JSON으로 출력한다.
+           thread는 답을 달 스레드, mine은 봇이 그 글에 단 반응이다.
+  slack.py watch <채널> <이 ts보다 뒤> <초> <허용 사용자,쉼표> [<멈출 분>]
+        -> wait와 같지만 채널 전체를 본다. 글마다 thread가 붙는다.
   slack.py react <채널> <글 ts> <이모지 이름> [remove]   -> 글에 반응을 달거나 뗀다. 실패해도 멈추지 않는다
 """
 import os
@@ -39,6 +44,65 @@ def call(method, params=None, body=None, soft=False):
             return res
         sys.exit(f"slack {method}: {res.get('error')}")
     return res
+
+def scan(ch, after_s, allowed, with_mine=False):
+    """채널 전체에서 after 뒤에 허용 사용자가 쓴 글을 모은다. 실패하면 None."""
+    after = float(after_s) if after_s not in ("없음", "-") else 0.0
+    r = call("conversations.history", params={"channel": ch, "limit": "200"}, soft=True)
+    if not r.get("ok"):
+        return None
+    me = call("auth.test").get("user_id") if with_mine else None
+
+    def row(m, thread):
+        d = {"ts": m["ts"], "thread": thread, "user": m.get("user"), "text": m.get("text", "")}
+        if with_mine:
+            d["mine"] = [x["name"] for x in m.get("reactions", []) if me in x.get("users", [])]
+        return d
+
+    def ok(m):
+        return not m.get("bot_id") and m.get("user") in allowed and float(m["ts"]) > after
+
+    out = []
+    for m in r.get("messages", []):
+        if ok(m):
+            out.append(row(m, m["ts"]))  # 최상위 글: 답은 그 글의 스레드에 단다
+        if m.get("reply_count") and float(m.get("latest_reply") or 0) > after:
+            p = {"channel": ch, "ts": m["ts"], "limit": "200"}
+            if after:
+                p["oldest"] = after_s
+            rr = call("conversations.replies", params=p, soft=True)
+            if not rr.get("ok"):
+                return None
+            out += [row(x, m["ts"]) for x in rr.get("messages", []) if x["ts"] != m["ts"] and ok(x)]
+    out.sort(key=lambda d: float(d["ts"]))
+    return out
+
+
+def poll(ch, fresh, limit, stop_min):
+    """fresh()가 글을 돌려줄 때까지 기다린다. 글이 오면 eyes를 달고 출력한다."""
+    limit = max(1, min(limit, 540))
+    stop = False
+    if stop_min >= 0:
+        g = time.gmtime()
+        if g.tm_min in (stop_min, (stop_min + 1) % 60):
+            print(json.dumps({"messages": [], "stop": True})); return
+        left = ((stop_min - g.tm_min) % 60) * 60 - g.tm_sec
+        if left <= limit:
+            limit, stop = left, True
+    end = time.time() + limit
+    while True:
+        got = fresh()
+        if got:
+            time.sleep(4)  # 이어서 쓰는 글을 함께 받는다
+            got = fresh() or got
+            for m in got:
+                call("reactions.add", body={"channel": ch, "timestamp": m["ts"], "name": "eyes"}, soft=True)
+            print(json.dumps({"messages": got, "stop": False}, ensure_ascii=False, indent=1)); return
+        if time.time() + 8 >= end:
+            time.sleep(max(0, end - time.time()))
+            print(json.dumps({"messages": [], "stop": stop})); return
+        time.sleep(8 if got is not None else 20)
+
 
 def chunks(text, limit=3500):
     parts, cur = [], ""
@@ -126,18 +190,7 @@ def main():
     elif a[0] == "wait":
         ch, ts, after_s = a[1], a[2], a[3]
         after = float(after_s) if after_s not in ("없음", "-") else 0.0
-        limit = max(1, min(int(a[4]), 540))
         allowed = set(x for x in a[5].split(",") if x)
-        stop_min = int(a[6]) if len(a) > 6 else -1
-        stop = False
-        if stop_min >= 0:
-            g = time.gmtime()
-            if g.tm_min in (stop_min, (stop_min + 1) % 60):
-                print(json.dumps({"messages": [], "stop": True})); return
-            left = ((stop_min - g.tm_min) % 60) * 60 - g.tm_sec
-            if left <= limit:
-                limit, stop = left, True
-        end = time.time() + limit
 
         def fresh():
             p = {"channel": ch, "ts": ts, "limit": "200"}
@@ -146,22 +199,20 @@ def main():
             r = call("conversations.replies", params=p, soft=True)
             if not r.get("ok"):
                 return None
-            return [m for m in r.get("messages", [])
+            return [{"ts": m["ts"], "thread": ts, "user": m.get("user"), "text": m.get("text", "")}
+                    for m in r.get("messages", [])
                     if m["ts"] != ts and float(m["ts"]) > after and not m.get("bot_id") and m.get("user") in allowed]
 
-        while True:
-            got = fresh()
-            if got:
-                time.sleep(4)  # 이어서 쓰는 글을 함께 받는다
-                got = fresh() or got
-                for m in got:
-                    call("reactions.add", body={"channel": ch, "timestamp": m["ts"], "name": "eyes"}, soft=True)
-                out = [{"ts": m["ts"], "user": m.get("user"), "text": m.get("text", "")} for m in got]
-                print(json.dumps({"messages": out, "stop": False}, ensure_ascii=False, indent=1)); return
-            if time.time() + 8 >= end:
-                time.sleep(max(0, end - time.time()))
-                print(json.dumps({"messages": [], "stop": stop})); return
-            time.sleep(8 if got is not None else 20)
+        poll(ch, fresh, int(a[4]), int(a[6]) if len(a) > 6 else -1)
+    elif a[0] == "inbox":
+        got = scan(a[1], a[2], set(x for x in a[3].split(",") if x), with_mine=True)
+        if got is None:
+            sys.exit("slack inbox: 채널을 읽지 못함")
+        print(json.dumps(got, ensure_ascii=False, indent=1))
+    elif a[0] == "watch":
+        ch, after_s = a[1], a[2]
+        allowed = set(x for x in a[4].split(",") if x)
+        poll(ch, lambda: scan(ch, after_s, allowed), int(a[3]), int(a[5]) if len(a) > 5 else -1)
     elif a[0] == "react":
         ch, ts, name = a[1], a[2], a[3]
         method = "reactions.remove" if len(a) > 4 and a[4] == "remove" else "reactions.add"
