@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""SDD 봇의 Slack API 호출. 토큰은 다루지 않는다.
+클라우드 환경의 네트워크 시크릿이 slack.com 요청에 Authorization 헤더를 붙인다.
+
+사용:
+  slack.py check
+  slack.py send <채널> <스레드 ts 또는 -> <본문 파일>      -> 보낸 메시지의 ts 출력
+  slack.py replies <채널> <스레드 ts> [<이 ts보다 뒤>]     -> 답 JSON 출력
+"""
+import json, subprocess, sys, tempfile, time
+
+API = "https://slack.com/api/"
+
+def call(method, params=None, body=None):
+    cmd = ["curl", "-sS", "-m", "30", "--retry", "2"]
+    if body is not None:
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(body, f, ensure_ascii=False)
+        cmd += ["-X", "POST", "-H", "Content-Type: application/json; charset=utf-8", "--data-binary", "@" + f.name, API + method]
+    else:
+        q = "&".join(f"{k}={v}" for k, v in (params or {}).items())
+        cmd += [API + method + ("?" + q if q else "")]
+    out = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        res = json.loads(out.stdout)
+    except Exception:
+        sys.exit(f"slack {method}: 응답을 읽지 못함: {out.stderr.strip()[:300]}")
+    if not res.get("ok"):
+        sys.exit(f"slack {method}: {res.get('error')}")
+    return res
+
+def chunks(text, limit=3500):
+    parts, cur = [], ""
+    for para in text.split("\n\n"):
+        add = (("\n\n" if cur else "") + para)
+        if len(cur) + len(add) > limit and cur:
+            parts.append(cur); cur = para
+        else:
+            cur += add
+    if cur:
+        parts.append(cur)
+    return parts
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        sys.exit(__doc__)
+    if a[0] == "check":
+        r = call("auth.test"); print(f"ok bot={r.get('user')} team={r.get('team')}")
+    elif a[0] == "send":
+        ch, thread, path = a[1], a[2], a[3]
+        text = open(path, encoding="utf-8").read().strip()
+        first_ts = None
+        for i, part in enumerate(chunks(text)):
+            body = {"channel": ch, "text": part, "unfurl_links": False, "unfurl_media": False}
+            t = thread if thread != "-" else first_ts
+            if t:
+                body["thread_ts"] = t
+            r = call("chat.postMessage", body=body)
+            first_ts = first_ts or r["ts"]
+            time.sleep(1.2)
+        print(first_ts)
+    elif a[0] == "replies":
+        ch, ts = a[1], a[2]
+        after = float(a[3]) if len(a) > 3 and a[3] not in ("없음", "-") else 0.0
+        msgs, cursor = [], ""
+        while True:
+            p = {"channel": ch, "ts": ts, "limit": "200"}
+            if cursor:
+                p["cursor"] = cursor
+            r = call("conversations.replies", params=p)
+            msgs += r.get("messages", [])
+            cursor = (r.get("response_metadata") or {}).get("next_cursor", "")
+            if not cursor:
+                break
+        out = [{"ts": m["ts"], "user": m.get("user"), "bot": bool(m.get("bot_id")), "text": m.get("text", "")}
+               for m in msgs if m["ts"] != ts and float(m["ts"]) > after]
+        print(json.dumps(out, ensure_ascii=False, indent=1))
+    else:
+        sys.exit(__doc__)
+
+if __name__ == "__main__":
+    main()
