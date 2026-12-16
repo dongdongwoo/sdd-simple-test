@@ -50,5 +50,6 @@ E2E 테스트는 `e2e/*.test.js`에 둔다. `e2e/helpers.js`의 `openApp()`이 `
 
 ## Slack 질문
 - 전송: 봇
+- 스레드: 하나
 - 보낼 곳: D0CT1CSNTPT
 - 답변 허용: U0AH524UAAD
