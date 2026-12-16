@@ -28,6 +28,9 @@ import { depositorFilterFromUi, pendingFor, submitVaultEdit } from './lib/vault.
 import { requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
 import type { VaultViewInput } from './views/vault.ts';
 import { VAULT_ACTIONS, VAULT_IDS, VAULT_TABS, VAULT_TEXT, vaultEditBody, vaultHtml, vaultResultsHtml } from './views/vault.ts';
+import type { BrwFilter } from './lib/borrow.ts';
+import { filterFromUi as brwFilterFromUi } from './lib/borrow.ts';
+import { BRW_ACTIONS, BRW_CSV_TOAST, BRW_IDS, BRW_TABS, borrowHtml, borrowResultsHtml } from './views/borrow.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -685,6 +688,32 @@ registerView('vault', {
   tabs: VAULT_TABS,
   render: (c) => vaultHtml(vaultInput(c)),
   results: (c) => vaultResultsHtml(vaultInput(c)),
+});
+
+// BRW-001: Borrow › Position List — All 뷰. 필터 값은 화면 조작 상태(ui)의 `brw`에 두어 메뉴를 누르면 처음 상태로 돌아간다(AC38).
+const BRW_UI = 'brw';
+function setBrwFilter(patch: Partial<BrwFilter>): void {
+  ui[BRW_UI] = { ...brwFilterFromUi(ui[BRW_UI]), ...patch };
+}
+registerAction(BRW_ACTIONS.q, (value) => setBrwFilter({ q: value }));
+registerAction(BRW_ACTIONS.inv, (value) => setBrwFilter({ inv: value }));
+registerAction(BRW_ACTIONS.mk, (value) => setBrwFilter({ mk: value }));
+registerAction(BRW_ACTIONS.gr, (value) => setBrwFilter({ gr: value }));
+registerAction(BRW_ACTIONS.st, (value) => setBrwFilter({ st: value }));
+// 요약 카드: Grade 선택 상자 값만 바꾸고 결과 영역만 다시 그린다. 카드 버튼의 포커스는 그대로 남는다(AC10, AC40).
+registerAction(BRW_ACTIONS.card, (grade) => {
+  setBrwFilter({ gr: grade });
+  const sel = document.getElementById(BRW_IDS.gr);
+  if (sel instanceof HTMLSelectElement) sel.value = grade;
+  refreshResults();
+});
+registerAction(BRW_ACTIONS.open, (id) => navigate('position', id));
+// Export CSV: 누를 때마다 토스트만 보이고 파일은 만들지 않는다(AC33, AC44).
+registerAction(BRW_ACTIONS.csv, () => toast(BRW_CSV_TOAST));
+registerView('borrow', {
+  tabs: BRW_TABS,
+  render: (c) => borrowHtml({ data: c.data, tab: c.tab ?? (BRW_TABS[0] as string), filter: brwFilterFromUi(c.ui[BRW_UI]) }),
+  results: (c) => borrowResultsHtml({ data: c.data, filter: brwFilterFromUi(c.ui[BRW_UI]) }),
 });
 
 init();

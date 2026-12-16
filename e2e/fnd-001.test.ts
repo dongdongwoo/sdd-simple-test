@@ -241,7 +241,9 @@ test('AC16 AC17 AC20 AC21 AC81 EX9~EX12: 5.4 표의 Admin 화면 주소를 열�
       assert.equal(await page.locator('#nav a[aria-current="page"] .lbl').innerText(), menu, h);
       // EARN-001 AC1이 Earn 화면 제목을 "Earn — Vaults"로 정했다.
       // EARN-004 AC2(EX1)가 Vault Detail 제목을 볼트 name으로 정했다.
-      assert.equal(await h1(page), h === '/earn' ? 'Earn — Vaults' : h === '/vault/VLT-001' ? 'Hanwha Earn Vault' : menu, h);
+      // BRW-001 AC1이 Borrow 화면 제목을 "Borrow — Positions"로 정했다.
+      const title = h === '/earn' ? 'Earn — Vaults' : h === '/vault/VLT-001' ? 'Hanwha Earn Vault' : h === '/borrow' ? 'Borrow — Positions' : menu;
+      assert.equal(await h1(page), title, h);
       assert.deepEqual(errors, []);
     });
   }
@@ -299,8 +301,8 @@ test('AC52 EX19: 상세 화면으로 옮기면 #/vault/VLT-001', async () => {
 
 test('AC22: 아직 구현되지 않은 화면은 메뉴 이름을 h1로 연다', async () => {
   await withApp({}, async ({ page, errors }) => {
-    // Earn은 EARN-001이 구현해 이 AC의 조건(아직 구현되지 않은 화면)에서 빠졌다.
-    for (const l of ADMIN_ITEMS.filter((x) => x !== 'Earn')) {
+    // Earn은 EARN-001, Borrow는 BRW-001이 구현해 이 AC의 조건(아직 구현되지 않은 화면)에서 빠졌다.
+    for (const l of ADMIN_ITEMS.filter((x) => x !== 'Earn' && x !== 'Borrow')) {
       await page.locator('#nav a', { hasText: l }).click();
       assert.equal(await h1(page), l);
     }

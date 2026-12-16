@@ -187,3 +187,25 @@ tr.hl-warn td.t-warn{color:var(--warn)}
 .page-head .sub{overflow-wrap:anywhere}
 .vault-dep .results h2{margin:0 0 12px}
 .vault-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:start}
+
+/* Borrow › Positions(BRW-001): 요약 카드 버튼, 위험·경고 강조, 말줄임 칸. */
+button.stat{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.stat:hover{background:var(--head)}
+button.stat>span{display:block}
+.stat .x.warn{color:var(--warn);font-weight:600}
+.stat .x.bad{color:var(--bad);font-weight:600}
+tr.hl-bad td{background:var(--bad-bg)}
+.brw-card td.t-bad{color:var(--bad)}
+.brw-card td.t-warn{color:var(--warn)}
+.brw-card td.c-ltv.b{font-weight:700}
+.brw-card .results h2{margin:0 0 12px}
+.brw-card th,.brw-card td{padding:8px 6px}
+.brw-card th{letter-spacing:0;white-space:normal}
+.brw-card td{font-size:12px}
+.brw-card .clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brw-card .c-pos .clip{max-width:90px}
+.brw-card .c-inv .clip{max-width:150px}
+.brw-card .c-mkt .clip{max-width:150px}
+.brw-card .c-pos a{color:inherit;text-decoration:underline}
+.brw-card td.c-grade,.brw-card td.c-coll,.brw-card td.c-liq{white-space:normal}
+.brw-card td.c-grade .badge{white-space:nowrap}

@@ -1,0 +1,165 @@
+// Borrow › Position List — All 뷰 화면(BRW-001). 데이터를 받아 HTML 문자열을 돌려주는 순수 함수다.
+import { GT } from '../data/sample.ts';
+import { esc } from '../lib/format.ts';
+import { formatHash } from '../lib/route.ts';
+import { dec } from '../lib/dashboard.ts';
+import type { BrwData, BrwFilter, BrwPosition } from '../lib/borrow.ts';
+import {
+  GRADE_OPTIONS,
+  STATUS_OPTIONS,
+  collateralValue,
+  fmtDec,
+  fmtRatio,
+  gradeCards,
+  gradeOfPosition,
+  liqGapPct,
+  liqPriceOf,
+  ltvOf,
+  marketCell,
+  marketOptions,
+  normalizeFilter,
+  oracleBadge,
+  visiblePositions,
+} from '../lib/borrow.ts';
+import type { Tone } from './components.ts';
+import { badge, button, field, pageHead, results, select, table, tabs } from './components.ts';
+
+/** 화면 탭(R1). */
+export const BRW_TABS: readonly string[] = ['All', 'Maturity', 'Liquidation'];
+
+/** 컨트롤과 버튼의 고정 id(AC11, AC35). */
+export const BRW_IDS = {
+  q: 'bq',
+  inv: 'binv',
+  mk: 'bm',
+  gr: 'bg',
+  st: 'bs',
+  csv: 'brw-csv',
+} as const;
+
+/** 동작 이름(app.ts의 registerAction). */
+export const BRW_ACTIONS = {
+  q: 'brw-q',
+  inv: 'brw-inv',
+  mk: 'brw-mk',
+  gr: 'brw-gr',
+  st: 'brw-st',
+  card: 'brw-card',
+  open: 'brw-open',
+  csv: 'brw-csv',
+} as const;
+
+/** 텍스트 필터 최대 길이(AC43). */
+export const BRW_Q_MAX = 500;
+
+/** 표 머리(AC19). */
+export const BRW_COLUMNS: readonly string[] = ['Position', 'Investor', 'Hold', 'Market', 'Collateral', 'Debt', 'LTV', 'Liq. price', 'Grade', 'Status', 'Rate'];
+
+/** Export CSV 토스트 문구(AC33). */
+export const BRW_CSV_TOAST = 'CSV exported';
+
+/** 구현 전 탭의 본문(AC44). */
+export const BRW_NOT_BUILT = 'Not built yet.';
+
+export interface BrwInput {
+  data: BrwData;
+  tab: string;
+  filter: BrwFilter;
+}
+
+const GRADE_TONE = GT as Readonly<Record<string, Tone>>;
+
+/** 요약 카드 금액 줄의 색조(AC34). */
+const CARD_TONE: Readonly<Record<string, string>> = { Caution: 'warn', Liquidatable: 'bad' };
+
+/** 요약 카드 4개(AC8, AC34, AC40). 카드는 버튼이다. */
+function cardsHtml(data: BrwData): string {
+  const cards = gradeCards(data)
+    .map((c) => {
+      const tone = CARD_TONE[c.grade];
+      return (
+        `<button type="button" class="stat link" data-action="${BRW_ACTIONS.card}" data-value="${esc(c.grade)}">` +
+        `<span class="l">${esc(c.grade)}</span><span class="v">${esc(String(c.count))}</span>` +
+        `<span class="x${tone ? ` ${tone}` : ''}">${esc(`USDC ${fmtDec(c.amount, 0)}`)}</span></button>`
+      );
+    })
+    .join('');
+  return `<div class="stats brw-stats">${cards}</div>`;
+}
+
+function textInput(id: string, value: string, on: string, placeholder: string): string {
+  return `<input type="text" id="${id}" value="${esc(value)}" data-on="${on}" placeholder="${esc(placeholder)}" maxlength="${BRW_Q_MAX}">`;
+}
+
+/** 필터 5개(AC11, AC14~AC16, AC35, AC43). 값이 바뀌어도 이 묶음은 다시 그리지 않는다(FND-001 R23). */
+function filtersHtml(data: BrwData, f: BrwFilter): string {
+  const mks = ['All', ...marketOptions(data.markets).map((o) => o.label)];
+  return (
+    '<div class="filters" data-filters>' +
+    field('Position ID', textInput(BRW_IDS.q, f.q, BRW_ACTIONS.q, 'POS-'), { for: BRW_IDS.q }) +
+    field('Investor ID / Name', textInput(BRW_IDS.inv, f.inv, BRW_ACTIONS.inv, 'Search investor'), { for: BRW_IDS.inv }) +
+    field('Market', select(BRW_IDS.mk, mks, f.mk, BRW_ACTIONS.mk), { for: BRW_IDS.mk }) +
+    field('Grade', select(BRW_IDS.gr, GRADE_OPTIONS, f.gr, BRW_ACTIONS.gr), { for: BRW_IDS.gr }) +
+    field('Status', select(BRW_IDS.st, STATUS_OPTIONS, f.st, BRW_ACTIONS.st), { for: BRW_IDS.st }) +
+    '</div>'
+  );
+}
+
+/** 말줄임 칸(AC42): 줄바꿈 없이 말줄임하고 `title`에 전체 값을 담는다. */
+function clipCell(cls: string, full: string, inner: string): string {
+  return `<td class="${cls}" title="${esc(full)}"><span class="clip">${inner}</span></td>`;
+}
+
+/** 포지션 한 행(AC6, AC7, AC20~AC27, AC31, AC32, AC42). */
+function rowHtml(p: BrwPosition, data: BrwData): string {
+  const m = data.markets.find((x) => x.id === p.mkt);
+  if (!m) throw new Error(`마켓 ${p.mkt}이 없다`);
+  const gr = gradeOfPosition(p, data);
+  const hl = gr === 'Liquidatable' ? 'bad' : gr === 'Caution' ? 'warn' : '';
+  const ltv = ltvOf(p, data);
+  const lp = liqPriceOf(p, data);
+  const gap = liqGapPct(p, data);
+  const investor = `${p.inv} · ${p.name}`;
+  const mkt = marketCell(m, data.today);
+  const ob = gr ? oracleBadge(m.col, data) : null;
+  const gradeHtml = gr ? badge(gr, GRADE_TONE[gr] ?? 'neu') + (ob ? ` ${badge(ob.text, ob.tone)}` : '') : '—';
+  const liq = lp && gap ? `${fmtRatio(lp, 3)} · ${fmtRatio(gap, 1)}%` : '—';
+  const liqN = p.liqN > 0 ? `<br><span class="muted">${esc(`liquidated ×${p.liqN}`)}</span>` : '';
+  const rate = p.rate !== undefined && p.rate !== 0 ? `${p.rate}%` : '—';
+  return (
+    `<tr class="click${hl ? ` hl-${hl}` : ''}" data-action="${BRW_ACTIONS.open}" data-value="${esc(p.id)}">` +
+    clipCell('c-pos b', p.id, `<a href="${esc(formatHash('position', p.id))}">${esc(p.id)}</a>`) +
+    clipCell('c-inv', investor, esc(investor)) +
+    `<td>${p.hold ? badge('Hold', 'bad') : '—'}</td>` +
+    clipCell('c-mkt', mkt, esc(mkt)) +
+    `<td class="c-coll">${esc(`${fmtDec(dec(p.qty), 0)} · ${fmtDec(collateralValue(p, data), 0)} USD`)}</td>` +
+    `<td>${esc(fmtDec(dec(p.debt), 2))}</td>` +
+    `<td class="c-ltv${hl ? ` t-${hl} b` : ''}">${esc(ltv ? `${fmtRatio(ltv, 1)}%` : '—')}</td>` +
+    `<td class="c-liq">${esc(liq)}</td>` +
+    `<td class="c-grade">${gradeHtml}</td>` +
+    `<td>${esc(p.status)}${liqN}</td>` +
+    `<td>${esc(rate)}</td>` +
+    '</tr>'
+  );
+}
+
+/** 결과 영역 안쪽: 표 제목과 표(AC19~AC32). 필터 값이 바뀌면 이 부분만 다시 그린다(AC18). */
+export function borrowResultsHtml(o: Omit<BrwInput, 'tab'>): string {
+  const list = visiblePositions(o.data, o.filter);
+  return `<h2>${esc(`Positions · ${list.length}`)}</h2>${table(BRW_COLUMNS, list.map((p) => rowHtml(p, o.data)))}`;
+}
+
+/** Borrow — Positions 화면(R1~R13). 페이지 머리는 어느 탭에서도 한 벌만 그린다(AC44). */
+export function borrowHtml(o: BrwInput): string {
+  const tab = BRW_TABS.includes(o.tab) ? o.tab : (BRW_TABS[0] as string);
+  const head =
+    pageHead({ title: 'Borrow — Positions', actions: button('Export CSV', { id: BRW_IDS.csv, action: BRW_ACTIONS.csv }) }) + tabs(BRW_TABS, tab);
+  if (tab !== 'All') return `${head}<p class="empty">${esc(BRW_NOT_BUILT)}</p>`;
+  const f = normalizeFilter(o.filter, o.data.markets);
+  return (
+    head +
+    cardsHtml(o.data) +
+    `<section class="card brw-filters">${filtersHtml(o.data, f)}</section>` +
+    `<section class="card brw-card">${results(borrowResultsHtml({ data: o.data, filter: f }))}</section>`
+  );
+}
