@@ -6,8 +6,9 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 15개, AC 57개, 예시 42행, 미결 질문 47개(답이 없는 것 12개: Q36~Q47)
-- 추정 항목: AC24의 검색 입력 칸 id(`dq`). Vault gate 결정 규칙(AC17)은 공통 문서 8장 `vVG`, `gname` 정의로 근거를 `[기획]`으로 바꿨다.
+- 크기: 요구사항 15개, AC 65개, 예시 47행, 미결 질문 47개(답이 없는 것 0개)
+- 추정 항목: 없음. AC24의 검색 입력 칸 id(`dq`)는 Q47 답변으로 `[답변 Q47]`이 되었다. Vault gate 결정 규칙(AC17)은 공통 문서 8장 `vVG`, `gname` 정의로 근거를 `[기획]`으로 바꿨다.
+- Q36~Q47 답변(모두 "현재 구현대로")을 반영했다: AC5, AC24, AC27, AC29, AC31, AC51, AC56 수정, AC58~AC65 추가, EX43~EX47 추가.
 - 답변 전에는 판정할 수 없는 부분: 없음
 - Q21 답변이 바뀌어(정수부 상한 없음, 공통 결정 D43 유지) 이전 반영의 "정수부 1~9자리" 제한을 지우고 Q4 · Q17 답변의 철회 표시를 거뒀다(AC31, EX31, EX37).
 - Q30 답변으로 Q5 답변의 "0 이상이면 `+`를 붙여 ok 색조"를 0에 대해 철회했다. 반올림한 값이 0이면 "0.00"(`+` 없음, neu 토큰 색)이다(AC27, AC37, AC55).
@@ -17,7 +18,7 @@
   - Overview 요약 카드: 화면 설명은 "목록 항목 · 볼트 게이트 · 마켓별 배분 비중 · 수익률 시계열", 1단계 화면은 TVL · Available liquidity · APY · Depositors · Vault gate만 있다. 수익률 시계열은 1단계 화면에 없어 2단계로 보고 뺐다. Q11 답변으로 1단계 화면의 다섯 칸으로 확정했다(R5).
   - Depositors 요약의 Depositors 값은 볼트의 `dapN`(142), 표 제목의 건수와 On hold는 예치자 목록(3행)에서 센다. Q7 답변으로 프로토타입대로 두었다(R7, AC20).
   - Depositors 표의 행 클릭: 화면 설명 D는 Investor Detail 이동, 기획 문서 범위는 "Investor 상세 화면 이동"을 제외하고 프로토타입 행에는 클릭 동작이 없다. Q13 답변(1단계 화면에 없는 요소는 2단계)으로 행 클릭을 만들지 않는다(AC28).
-- 분할 제안(AC 57개): (1) 머리 · 잠금 · 탭 · 주소(R1~R4, R12~R14: AC1~AC14, AC34, AC35, AC38, AC40, AC41 중 Export CSV, AC44, AC46, AC52), (2) Overview(R5, R6: AC15~AC19, AC47 중 alloc), (3) Depositors(R7~R9: AC20~AC28, AC36, AC37, AC43, AC47 중 예치자, AC50, AC53, AC55), (4) Edit vault 모달과 요청 생성(R10, R11, R15: AC29~AC33, AC39, AC41 중 Edit, AC42, AC45, AC48, AC49, AC51, AC54, AC56, AC57). (4)는 (1)의 잠금 표시에 기대므로 (1) 뒤에 한다.
+- 분할 제안(AC 65개): (1) 머리 · 잠금 · 탭 · 주소(R1~R4, R12~R14: AC1~AC14, AC34, AC35, AC38, AC40, AC41 중 Export CSV, AC44, AC46, AC52, AC63, AC64, AC65 중 머리), (2) Overview(R5, R6: AC15~AC19, AC47 중 alloc, AC65 중 요약), (3) Depositors(R7~R9: AC20~AC28, AC36, AC37, AC43, AC47 중 예치자, AC50, AC53, AC55, AC65 중 요약 · 필터), (4) Edit vault 모달과 요청 생성(R10, R11, R15: AC29~AC33, AC39, AC41 중 Edit, AC42, AC45, AC48, AC49, AC51, AC54, AC56~AC62, AC65 중 모달). (4)는 (1)의 잠금 표시에 기대므로 (1) 뒤에 한다.
 - 범위에서 뺀 것
   - History 탭: 2단계(공통 문서 2장, 기획 문서 범위).
   - Overview의 수익률 시계열: 1단계 화면에 없다(2단계).
@@ -45,6 +46,7 @@
 - [Export CSV] 버튼(토스트만, Q3)
 - 화면 주소의 볼트 id가 데이터에 없을 때의 안내(Q1)
 - 공통 요청 생성 함수(공통 문서 8장 `newReq` 정의 중 요청을 만들어 넣고 `seq.req`를 늘리는 부분, 볼트 전용이 아님, Q29)
+- 머리 아래 줄의 긴 주소 줄바꿈(FND-001 머리를 쓰는 모든 화면의 아래 줄에 함께 적용, Q45)
 
 ### 제외
 
@@ -86,7 +88,7 @@
 | AC2 | R1 | 아무 볼트 | 화면을 연다 | H1은 볼트 `name`이다. 상태 배지 글자는 `status` 값이고, `status`가 "Active"면 ok 색조, 그 밖은 warn 색조다 | [기획] 프로토타입 `B(v.status, v.status==="Active"?"ok":"warn")` |
 | AC3 | R1 | 아무 볼트 | 화면을 연다 | `exposed`가 참이면 "Exposed" 배지(ok 색조), 거짓이면 "Hidden" 배지(neu 색조)를 상태 배지 뒤에 보인다 | [기획] 프로토타입 `B(v.exposed?"Exposed":"Hidden",...)` |
 | AC4 | R1 | 아무 볼트 | 화면을 연다 | 제목 아래 줄은 `{id} · Curator {curator} · {addr} · Min deposit {min을 소수 0자리 천 단위 구분} USDC`이고 주소는 고정폭 글꼴로 보인다 | [기획] 프로토타입 `ph` 둘째 인자, `fmt(v.min,0)`, `class="mono"` |
-| AC5 | R2 | 아무 볼트 | 화면을 연다 | 머리 버튼은 Export CSV, Edit, Exposed 버튼, New deposits 버튼 순서로 보인다 | [기획] 1단계 화면 머리, 프로토타입 `acts` |
+| AC5 | R2 | 아무 볼트 | 화면을 연다 | 머리 버튼은 Export CSV, Edit, Exposed 버튼, New deposits 버튼 순서로 보인다. 네 버튼의 id는 차례로 `vault-csv`, `vault-edit`, `vault-exposed`, `vault-newdep`이다 | [기획] 1단계 화면 머리, 프로토타입 `acts`; id는 [답변 Q42] |
 | AC6 | R2 | 아무 볼트 | 화면을 연다 | Exposed 버튼 글자는 `exposed`가 참이면 "Exposed OFF", 거짓이면 "Exposed ON"이다 | [기획] 프로토타입 `v.exposed?"Exposed OFF":"Exposed ON"` |
 | AC7 | R2 | 아무 볼트 | 화면을 연다 | New deposits 버튼 글자는 `newDep`이 참이면 "Close to new deposits", 거짓이면 "Reopen"이다(화면 설명 A의 글자) | [기획] 화면 설명 A "[Close to new deposits] / [Reopen]", 프로토타입 `v.newDep?...`, [답변 Q2] |
 | AC8 | R2 | AC9의 요청이 없다 | 화면을 연다 | Exposed 버튼과 New deposits 버튼이 AC5의 자리에 활성으로 보인다. 두 버튼을 눌렀을 때의 조작과 그 뒤 화면 갱신은 EARN-002가 정한다. EARN-002가 연결되기 전의 동작은 AC52다 | [기획] 이번 범위 "이 스펙은 버튼의 표시만 정한다", 공통 문서 3장 "스펙 사이의 경계", [답변 Q26] |
@@ -105,14 +107,14 @@
 | AC21 | R8 | Depositors 탭 | Investor ID / Name 칸에 글자를 입력한다 | 입력값의 앞뒤 공백을 지운 값이 예치자의 `inv`와 `name`을 이어 붙인 문자열에 대소문자 구분 없이 포함된 예치자만 표에 남는다(FND-001 R23 `matchText`). 앞뒤 공백을 지운 값이 비어 있으면 거르지 않는다 | [기획] 프로토타입 `(d.inv+d.name).toLowerCase().includes(f.q.toLowerCase())`, [답변 Q27] |
 | AC22 | R8 | Depositors 탭 | Hold 선택 상자를 본다 | 선택지는 All, Hold only이고 처음 값은 All이다. Hold only를 고르면 `hold`가 참인 예치자만, All이면 모두 남는다 | [기획] 1단계 화면 `SELECT#dh: *All / Hold only`, 프로토타입 `f.hold` |
 | AC23 | R8 | Depositors 탭 | 검색어와 Hold를 함께 정한다 | 두 조건을 모두 만족하는 예치자만 표에 남는다 | [기획] 프로토타입 필터의 `&&` |
-| AC24 | R8 | Depositors 탭 | 검색 칸에 한 글자씩 입력한다 | 입력할 때마다 표와 제목 건수가 바로 바뀌고, 검색 칸 요소는 다시 그려지지 않아 같은 요소에 포커스가 유지된다. 검색 칸 id는 `dq`, Hold 선택 상자 id는 `dh`다 | [기획] 프로토타입 `oninput ... rerenderKeep(this)`, `sel("dh",...)`, [답변 Q19]; 검색 칸 id는 [추정] |
+| AC24 | R8 | Depositors 탭 | 검색 칸에 한 글자씩 입력한다 | 입력할 때마다 표와 제목 건수가 바로 바뀌고, 검색 칸 요소는 다시 그려지지 않아 같은 요소에 포커스가 유지된다. 검색 칸 id는 `dq`, Hold 선택 상자 id는 `dh`다 | [기획] 프로토타입 `oninput ... rerenderKeep(this)`, `sel("dh",...)`, [답변 Q19]; 검색 칸 id는 [답변 Q47] |
 | AC25 | R9 | Depositors 탭 | 화면을 연다 | 표 카드의 제목은 `Depositors · {필터를 통과한 예치자 수}`다 | [기획] 프로토타입 `Depositors · ${list.length}` |
 | AC26 | R9 | Depositors 탭 | 화면을 연다 | 표의 열은 Investor, Hold, Shares, Principal, Current value, Accrued yield, Since, Last activity 순서다. 행은 데이터 순서이고, 필터를 통과한 예치자를 페이지 나눔 없이 모두 한 표에 그린다 | [기획] 1단계 화면 표, 프로토타입 `table([...])`, [답변 Q7](D19) |
-| AC27 | R9 | Depositors 탭의 한 행 | 화면을 연다 | Investor는 `{inv} · {name}`, Hold는 `hold`가 참이면 "Hold" 배지(bad 색조) 아니면 "—", Shares는 `shares` 그대로, Principal은 `prin` 소수 2자리, Current value는 `cur` 소수 2자리, Accrued yield는 `cur − prin`을 소수 2자리로 반올림한 값이 0보다 크면 `+{반올림한 값}`, 0이면 `+` 없이 "0.00"(AC55), 음수면 `+` 없이 `-{|반올림한 값|}`, Since는 `since`, Last activity는 `act` 그대로다. `cur − prin`은 부동소수 뺄셈이 아니라 정확한 십진 값으로 구하고, 반올림은 표시할 때 소수 2자리로 한 번만 하며 절반은 0에서 먼 쪽으로 올린다 | [기획] 프로토타입 Depositors 행, [답변 Q5], [답변 Q28], [답변 Q30], [답변 Q34]; 절반 처리는 [코드] web/lib/dashboard.ts `roundFixed` |
+| AC27 | R9 | Depositors 탭의 한 행 | 화면을 연다 | Investor는 `{inv} · {name}`, Hold는 `hold`가 참이면 "Hold" 배지(bad 색조) 아니면 "—", Shares는 `shares` 그대로, Principal은 `prin` 소수 2자리, Current value는 `cur` 소수 2자리, Accrued yield는 `cur − prin`을 소수 2자리로 반올림한 값이 0보다 크면 `+{반올림한 값}`, 0이면 `+` 없이 "0.00"(AC55), 음수면 `+` 없이 `-{|반올림한 값|}`, Since는 `since`, Last activity는 `act` 그대로다. Accrued yield의 반올림한 값은 양수와 음수 모두 천 단위 구분(소수 2자리)으로 쓴다(`+3,912.30`, `-1,234.00`). `cur − prin`은 부동소수 뺄셈이 아니라 정확한 십진 값으로 구하고, 반올림은 표시할 때 소수 2자리로 한 번만 하며 절반은 0에서 먼 쪽으로 올린다 | [기획] 프로토타입 Depositors 행, [답변 Q5], [답변 Q28], [답변 Q30], [답변 Q34], [답변 Q41]; 절반 처리는 [코드] web/lib/dashboard.ts `roundFixed` |
 | AC28 | R9 | Depositors 탭 | 행을 누른다 | 화면 주소와 화면 내용이 바뀌지 않는다. 행 클릭은 1단계 화면에 없는 요소(2단계)라 만들지 않는다 | [기획] 화면 설명 D "Investor Detail로 이동", 이번 범위 "Investor 상세 화면 이동" 제외, [답변 Q13] |
-| AC29 | R10 | 잠금이 아닐 때 | Edit 버튼을 누른다 | 제목 "Edit vault" 모달이 열린다. Display Name 칸(id `en`)에는 현재 `name`, Min Deposit (USDC) 칸(id `em`, `type="text"`, `inputmode="decimal"`)에는 현재 `min`이 미리 채워져 있고, 두 칸 모두 필수 표시가 있다. Min Deposit 칸에 입력한 문자열은 브라우저가 바꾸지 않고 그대로 AC31 규칙으로 검사한다. Min Deposit 칸에 "New value applies to new deposits after approval" 안내가 붙는다 | [기획] 프로토타입 `editVault`, [답변 Q33] |
+| AC29 | R10 | 잠금이 아닐 때 | Edit 버튼을 누른다 | 제목 "Edit vault" 모달이 열린다. Display Name 칸(id `en`)에는 현재 `name`, Min Deposit (USDC) 칸(id `em`, `type="text"`, `inputmode="decimal"`)에는 현재 `min`이 미리 채워져 있고(글자 형식은 AC59), 두 칸 모두 필수 표시와 `required` 속성이 있다. 두 칸은 form 안에 있지 않아 `required`로 브라우저 검사가 일어나지 않고, 검사는 AC31 규칙으로만 한다. Min Deposit 칸에 입력한 문자열은 브라우저가 바꾸지 않고 그대로 AC31 규칙으로 검사한다. Min Deposit 칸에 "New value applies to new deposits after approval" 안내가 붙는다. Submit for approval 버튼의 id는 `vault-edit-submit`이다 | [기획] 프로토타입 `editVault`, [답변 Q33], [답변 Q42] |
 | AC30 | R10 | Edit vault 모달이 열려 있다 | Cancel 또는 ✕를 누른다 | 모달이 닫히고 요청이 만들어지지 않는다 | [기획] 프로토타입 `closeM()` |
-| AC31 | R10 | Edit vault 모달 | Submit for approval을 누른다 | 먼저 Display Name을 검사해, 앞뒤 공백을 지운 값이 비면 토스트 "Fill the required fields"를 보인다. Display Name이 통과하면 Min Deposit을 검사한다. Min Deposit은 앞뒤 공백을 지운 값이 `정수부` 또는 `정수부.소수부` 형식이고 0보다 클 때만 통과한다. 정수부는 숫자 1자리 이상이고 "0" 한 자리가 아니면 0으로 시작하지 않으며(`0.5`는 통과, `020000`은 거절), 소수부는 숫자 1~6자리다. 정수부 자릿수에는 상한이 없다. 그 밖의 값(빈 값, 0, 음수, `+5`, `2e4`, `020000`, 소수 7자리 이상)이면 토스트 "Enter a positive amount"를 보인다. 토스트는 한 번에 하나만 보이고 요청은 만들어지지 않으며, 모달은 열린 채 두 칸의 입력값이 그대로 남는다. `globals.minLend`와는 비교하지 않고, 두 값이 현재 값과 같아도 통과한다. 거절 뒤 포커스는 AC57이다 | [기획] 프로토타입에 검증 없음, [답변 Q4], [답변 Q16], [답변 Q17], [답변 Q21] |
+| AC31 | R10 | Edit vault 모달 | Submit for approval을 누른다 | 먼저 Display Name을 검사해, 앞뒤 공백을 지운 값이 비면 토스트 "Fill the required fields"를 보인다. Display Name이 통과하면 Min Deposit을 검사한다. Min Deposit은 앞뒤 공백을 지운 값이 `정수부` 또는 `정수부.소수부` 형식이고 0보다 클 때만 통과한다. 여기서 숫자는 ASCII `0`~`9`만이고, 전각 숫자(`２００００`) 같은 그 밖의 숫자 글자는 형식이 맞지 않는 값으로 거절한다. 정수부는 숫자 1자리 이상이고 "0" 한 자리가 아니면 0으로 시작하지 않으며(`0.5`는 통과, `020000`은 거절), 소수부는 숫자 1~6자리다. 정수부 자릿수에는 상한이 없다. 그 밖의 값(빈 값, 0, 음수, `+5`, `2e4`, `020000`, 소수 7자리 이상)이면 토스트 "Enter a positive amount"를 보인다. 토스트는 한 번에 하나만 보이고 요청은 만들어지지 않으며, 모달은 열린 채 두 칸의 입력값이 그대로 남는다. `globals.minLend`와는 비교하지 않고, 두 값이 현재 값과 같아도 통과한다. 거절 뒤 포커스는 AC57이다 | [기획] 프로토타입에 검증 없음, [답변 Q4], [답변 Q16], [답변 Q17], [답변 Q21], [답변 Q37] |
 | AC32 | R11 | Edit vault 모달에 이름 N, 최소 예치 M을 입력했고 AC31의 검사를 통과한다 | Submit for approval을 누른다 | 공통 요청 생성 규칙(공통 문서 6장 · 8장 `newReq`)으로 요청 한 건이 만들어진다. `type`은 `vault_change`, `target`은 볼트 `id`, `summary`는 `{제출 시점의 현재 name} · name {N'} · min {M을 숫자로 바꾼 값을 fmt 천 단위 구분으로 쓴 값}`, `payload`는 `{id: 볼트 id, name: N', min: M을 숫자로 바꾼 값}`, `by`는 현재 역할 키, `status`는 "In Review"다. N'은 N의 앞뒤 공백을 지우고 줄바꿈을 공백 하나로 바꾼 값이다. summary의 min은 M(앞뒤 공백을 지운 값)에 소수부가 없으면 머리의 Min deposit과 같은 소수 0자리 천 단위(`20,000`), 소수부가 있으면 끝자리 0을 포함해 입력한 소수 자릿수 그대로 천 단위(`20,000.123456`, `20,000.50`, `20,000.0`)로 쓴다. 모달은 닫힌다 | [기획] 프로토타입 `newReq('vault_change',...)`, 공통 문서 6장, [답변 Q4](D9), [답변 Q10](실행 시점 값), [답변 Q16], [답변 Q17], [답변 Q22], [답변 Q31] |
 | AC33 | R11 | AC32로 요청을 만들었다 | 화면을 본다 | 다시 그린 화면에 AC10의 배너가 새 요청으로 보이고 AC9의 잠금이 걸린다 | [기획] 프로토타입 `pendingFor`, `newReq`의 `status:"In Review"` |
 | AC34 | R12 | 볼트의 `name`, `min`이 이 볼트 대상 `vault_change` 요청 payload의 `name`, `min`과 같고, 그 요청의 `status`가 "Approved"이며, `requests`에 이 볼트 대상 "In Review" 요청이 없다 | 화면을 연다 | H1은 볼트 `name`, Min deposit은 볼트 `min`(AC4 형식)으로 보인다. 배너가 없고 버튼 4개가 모두 활성이다 | [기획] 화면 설명 A "변경 요청 → 승인", 공통 문서 3장 "스펙 사이의 경계", 프로토타입 `ph(v.name,...)`, `pendingFor` |
@@ -132,13 +134,21 @@
 | AC48 | R10, R11 | Edit vault 모달 | Display Name 칸에 입력한다 | Display Name 칸(`en`)은 500자를 넘게 입력할 수 없다(`maxlength` 500). 제출 때 앞뒤 공백을 지우고 줄바꿈은 공백 하나로 바꾸며, 가운데 공백은 그대로 둔다. 다른 볼트와 같은 이름도 통과한다 | [답변 Q4](D9), [답변 Q16] |
 | AC49 | R10 | 잠금이 아닐 때 | Edit 버튼으로 모달을 열고 키보드로 조작한다 | 열면 Display Name 칸(`en`)에 포커스가 있다. Esc를 누르면 Cancel과 같이 닫히고 요청이 만들어지지 않는다. 모달 바깥을 눌러도 닫히지 않는다. 입력 칸에서 Enter를 누르면 아무 일이 없다(제출하지 않는다). Tab 포커스는 모달 안에 머문다. 닫은 뒤 포커스 위치는 AC51이다 | [답변 Q18], [답변 Q25] |
 | AC50 | R8 | Depositors 탭 | 검색 칸에 한글을 조합 입력(IME)하거나 Hold 선택 상자를 바꾼다 | 조합 중에는 표를 다시 거르지 않고 `compositionend` 뒤에 거른다. Hold를 바꾸면 표와 제목 건수만 다시 그려지고 포커스는 선택 상자(`dh`)에 남는다 | [답변 Q19] |
-| AC51 | R10, R11 | Edit vault 모달이 열려 있다 | 모달을 닫는다(Cancel, ✕, Esc, 제출, AC42로 거절) | 닫은 뒤 다시 그린 화면에서 Edit 버튼이 활성이면 포커스는 Edit 버튼에 있다. Edit 버튼이 `disabled`이면(AC32의 제출, 같은 볼트 대상 요청이 생겨 AC42로 거절) 포커스는 상세 화면 제목 H1에 있고, H1에는 `tabindex="-1"`이 있다. 이 `tabindex`는 `web/app.ts`가 포커스를 옮기기 직전에 달고, FND-001 공통 H1 부품은 고치지 않는다. 볼트가 `vaults`에서 없어져 AC42로 거절되면 다시 그린 not found 안내(AC46)의 "← Vaults" 버튼에 포커스가 있다 | [답변 Q18], [답변 Q25], [답변 Q32], [답변 Q35] |
+| AC51 | R10, R11 | Edit vault 모달이 열려 있다 | 모달을 닫는다(Cancel, ✕, Esc, 제출, AC42로 거절) | 닫은 뒤 다시 그린 화면에서 Edit 버튼이 활성이면 포커스는 Edit 버튼에 있다. Edit 버튼이 `disabled`이면(AC32의 제출, 같은 볼트 대상 요청이 생겨 AC42로 거절) 포커스는 상세 화면 제목 H1에 있고, H1에는 `tabindex="-1"`이 있다. 이 `tabindex`는 `web/app.ts`가 포커스를 옮기기 직전에 달고, FND-001 공통 H1 부품은 고치지 않는다. 볼트가 `vaults`에서 없어져 AC42로 거절되면 다시 그린 not found 안내(AC46)의 "← Vaults" 버튼에 포커스가 있다. Cancel, ✕, Esc로 닫을 때는 화면을 다시 그리지 않고 Edit 버튼으로 포커스를 돌린다(모달이 열린 사이 데이터가 바뀐 경우는 AC62) | [답변 Q18], [답변 Q25], [답변 Q32], [답변 Q35], [답변 Q40] |
 | AC52 | R2 | AC9의 요청이 없고 EARN-002가 아직 연결되지 않았다 | Exposed 버튼 또는 New deposits 버튼을 누른다 | 아무 일도 없다. 모달이 열리지 않고 화면 주소가 바뀌지 않으며 토스트가 없다 | [답변 Q26] |
 | AC53 | R8 | Depositors 탭 | 검색 칸에 입력한다 | 검색 칸(`dq`)은 500자를 넘게 입력할 수 없다(`maxlength` 500) | [답변 Q27] |
 | AC54 | R15 | `web/lib/`의 요청 생성 함수에 `type`, `target`, `summary`, `payload`를 준다 | DOM 없이(Node 단위 테스트에서) 함수를 부른다 | `id`가 `REQ-L-{seq.req를 4자리로 0 채움}`인 요청을 `requests` 맨 앞에 넣고 `seq.req`를 1 늘리며 `id`를 돌려준다. 요청의 `type`, `target`, `summary`, `payload`는 준 값, `by`는 현재 역할 키, `at`은 공통 문서 8장 `now()` 값, `status`는 "In Review"다. 함수는 DOM에 의존하지 않고 토스트를 보이지 않는다(토스트와 감사 기록 패널은 AC56). `vault_change`가 아닌 `type`에도 같은 규칙으로 동작한다 | [기획] 공통 문서 8장 `newReq`, [답변 Q29] |
 | AC55 | R9 | Depositors 탭의 한 행에서 `cur − prin`이 정확히 0이거나, 0이 아니지만 소수 2자리로 반올림하면 0이다(양수 · 음수 모두) | 화면을 연다 | Accrued yield는 `+`와 `-` 없이 "0.00"이고 neu 토큰 색 글자다(ok 색조와 bad 토큰 색을 쓰지 않는다) | [답변 Q28], [답변 Q30] |
-| AC56 | R11, R15 | 화면에서 Submit for approval로 요청이 만들어졌다(AC32) | 화면을 본다 | 감사 기록 "Request created · {요청 유형 표의 label}"(대상 `target`, 사유 `summary`)이 남아 다시 그린 감사 기록 패널에 보이고, 토스트 "{id} created — waiting in Approvals › Lending"을 보인다. 토스트와 감사 기록 패널 다시 그리기는 화면(`web/app.ts`)이 한다 | [기획] 공통 문서 8장 `newReq`, [답변 Q29] |
+| AC56 | R11, R15 | 화면에서 Submit for approval로 요청이 만들어졌다(AC32) | 화면을 본다 | 감사 기록 "Request created · {요청 유형 표의 label}"(대상 `target`, 사유 `summary`)이 `audit` 데이터에 남고(FND-001 `audit()`), 토스트 "{id} created — waiting in Approvals › Lending"을 보인다. 감사 기록 패널이 열려 있으면 다시 그려 새 기록을 보이고, 닫혀 있으면 패널을 열지 않는다. 토스트와 감사 기록 패널 다시 그리기는 화면(`web/app.ts`)이 한다 | [기획] 공통 문서 8장 `newReq`, [답변 Q29], [답변 Q44] |
 | AC57 | R10 | Edit vault 모달 | Submit for approval을 눌러 AC31의 검사에 걸린다 | 모달이 열린 채 포커스가 처음 걸린 칸에 있다. Display Name에서 걸리면 `en`, Display Name은 통과하고 Min Deposit에서 걸리면 `em`이다 | [답변 Q35] |
+| AC58 | R11 | Edit vault 모달에서 Min Deposit에 AC31의 형식을 통과하는 자릿수가 많은 값을 넣었다 | Submit for approval을 누른다 | 거절하지 않고 요청을 만든다. `payload.min`은 앞뒤 공백을 지운 입력을 JavaScript `Number`로 바꾼 값 그대로이고, summary의 min은 그 값을 fmt 천 단위 구분으로, 입력한 소수 자릿수만큼(AC32) 쓴 값이다. 16자리를 넘는 정수처럼 `Number`로 바꾸면 입력과 다른 숫자가 되는 값도 바꾼 값 그대로 쓰고, `Number`로 바꾼 값이 Infinity이면 `payload.min`은 Infinity, summary의 min은 "∞"다. Min Deposit 칸(`em`)에는 `maxlength`가 없다 | [답변 Q36] |
+| AC59 | R10 | 잠금이 아닐 때 | Edit 버튼으로 모달을 연다 | Min Deposit 칸(`em`)에 미리 채운 현재 `min`은 지수 표기가 없는 십진 글자다. 10000은 "10000", 1e21은 "1000000000000000000000", 0은 "0"이고, 음수는 "-" 뒤에 절댓값을 같은 형식으로 쓴 글자다 | [답변 Q38] |
+| AC60 | R11, R15 | 요청 유형 표(`RT`)에 없는 `type`으로 요청 생성 함수를 부르고, 화면이 감사 기록을 남긴다 | 함수를 부른다 | 거절하지 않고 AC54대로 요청을 만든다. 감사 기록 "Request created · {label}"의 label 자리에는 `type` 값을 그대로 쓴다 | [답변 Q39] |
+| AC61 | R3, R10 | 화면을 그린 뒤 데이터가 바뀌어 볼트가 `vaults`에서 없어졌거나 같은 볼트 대상 "In Review" 요청이 생겼고, 화면에는 Edit 버튼이 아직 활성으로 보인다 | Edit 버튼을 누른다 | 모달을 열지 않고 화면을 다시 그린다. 볼트가 없으면 not found 안내(AC46), 잠겼으면 배너와 잠금(AC9, AC10)이 보인다 | [답변 Q40] |
+| AC62 | R10 | Edit vault 모달이 열린 사이 데이터가 바뀌어 볼트가 없어졌거나 같은 볼트 대상 "In Review" 요청이 생겼다 | Cancel, ✕, Esc 중 하나로 닫는다 | 모달이 닫히고 요청이 만들어지지 않는다. 화면을 다시 그리지 않고 포커스는 Edit 버튼으로 돌아간다 | [답변 Q40] |
+| AC63 | R13 | 토스트 "CSV exported"가 보이는 동안 | Export CSV 버튼을 다시 누른다 | 막지 않고 누를 때마다 토스트 "CSV exported"를 다시 보인다 | [답변 Q43] |
+| AC64 | R1 | 화면 폭 400px | 화면을 연다 | 머리 아래 줄(AC4)의 긴 주소가 줄 안에서 줄바꿈되어 본문 전체가 가로로 스크롤되지 않는다. 이 줄바꿈은 FND-001 머리를 쓰는 모든 화면의 머리 아래 줄에 같이 적용된다 | [답변 Q45] |
+| AC65 | R1, R5, R7, R8, R10 | 아무 볼트 | 화면을 열고 Edit vault 모달을 연다 | 머리는 FND-001 `pageHead`와 같은 `page-head` 틀 안에 `ph-main`(뒤로 가기, 제목 · 배지, 아래 줄)과 버튼 묶음을 둔다. Overview · Depositors 요약 칸은 `stats` 묶음 안에 있다. Depositors 필터 두 개는 한 카드(`card`) 안의 `filters` 묶음에 있다. Edit vault 모달의 두 입력 칸은 `filters vault-edit` 묶음 안에 있다 | [답변 Q46] |
 
 ### 4.1 예시
 
@@ -188,6 +198,11 @@
 | EX40 | VLT-001 INV-0233의 `cur`를 9999.995로 둔다(`prin` 10000, 정확한 차 -0.005) | Accrued yield "-0.01", bad 토큰 색 | AC27, AC37 |
 | EX41 | 역할 `ops`, VLT-001 Edit 모달을 연 뒤 `vaults`에서 VLT-001을 지우고 Submit for approval | 새 요청 없음, 모달 닫힘, 토스트 "Changed by another action. Try again.", 안내 "Vault VLT-001 not found", 포커스는 "← Vaults" 버튼 | AC42, AC46, AC51 |
 | EX42 | VLT-001 Edit에서 Display Name을 비우고 Min Deposit "0" 제출 / Display Name "Vault X", Min Deposit "0" 제출 | 앞은 토스트 "Fill the required fields", 포커스 `en` / 뒤는 토스트 "Enter a positive amount", 포커스 `em`. 둘 다 모달 열림, 요청 없음 | AC31, AC57 |
+| EX43 | 역할 `ops`, `seq.req`=13, VLT-001 Edit에서 Display Name "Vault X", Min Deposit "12345678901234567890" 제출 / "1" 뒤에 "0" 400개 제출 | `payload.min` 12345678901234567000, `summary` "Hanwha Earn Vault · name Vault X · min 12,345,678,901,234,567,000" / `payload.min` Infinity, `summary` "Hanwha Earn Vault · name Vault X · min ∞". 둘 다 요청이 만들어짐 | AC58 |
+| EX44 | VLT-001 Edit에서 Display Name "Vault X", Min Deposit "２００００"(전각) 제출 | 토스트 "Enter a positive amount", 요청 없음, 모달 열림 | AC31 |
+| EX45 | VLT-001의 `min`을 10000 / 1e21 / 0 / -5로 두고 Edit 모달을 연다 | Min Deposit 칸 값 "10000" / "1000000000000000000000" / "0" / "-5" | AC59 |
+| EX46 | VLT-001 INV-0233의 `cur`를 8766으로 둔다(`prin` 10000, 차 -1234) | Accrued yield "-1,234.00", bad 토큰 색 | AC27, AC37 |
+| EX47 | 요청 생성 함수에 `type` "unknown_type"을 주고 화면이 감사 기록을 남긴다 | 요청이 `requests` 맨 앞에 만들어지고, 감사 기록 동작 "Request created · unknown_type" | AC60 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -211,7 +226,7 @@
 | `type` | `vault_change` |
 | `target` | 볼트 `id` |
 | `summary` | `{제출 시점의 현재 name} · name {정리한 입력 이름} · min {입력 최소 예치를 숫자로 바꿔 fmt 천 단위 구분으로 쓴 값}` (소수부가 없으면 0자리, 있으면 끝자리 0을 포함해 입력한 소수 자릿수. AC32) |
-| `payload` | `{ id: string, name: string, min: number }`. `name`은 앞뒤 공백을 지우고 줄바꿈을 공백 하나로 바꾼 값(AC48) |
+| `payload` | `{ id: string, name: string, min: number }`. `name`은 앞뒤 공백을 지우고 줄바꿈을 공백 하나로 바꾼 값(AC48). `min`은 앞뒤 공백을 지운 입력을 `Number`로 바꾼 값 그대로이며 Infinity일 수 있다(AC58) |
 | `id`, `by`, `at`, `status` | 공통 요청 생성 규칙(공통 문서 8장 `newReq`, 이 스펙이 `web/lib/`에 만든다, AC54)을 따른다. 토스트와 감사 기록 패널 다시 그리기는 화면이 한다(AC56) |
 
 화면 주소: 볼트 id와 탭을 담는 Vault Detail 화면 주소는 FND-001이 정한다. 이 스펙은 탭 값으로 Overview, Depositors만 쓴다(대소문자 구분). 탭을 바꾸거나 없는 탭 값을 Overview로 고칠 때는 브라우저 이력을 바꿔 쓴다(replace, AC14, AC38, AC44).
@@ -241,7 +256,7 @@
 | `tvl`이 0이다 | Available liquidity 비율을 "0%"로 보인다 (AC16) |
 | 예치자 목록이 비었거나 필터 결과가 0건이다 | 제목은 "Depositors · 0"이고 표 본문에 "No results"를 보인다 (AC47, EX12, EX30) |
 | `alloc`이 빈 목록이다 | 표 본문에 "No results"를 보인다 (AC47, EX23) |
-| `cur`가 `prin`보다 작다(손실 반영) | Accrued yield를 "+" 없이 "-300.00"처럼 bad 토큰 색으로 보인다 (AC27, AC37, EX22) |
+| `cur`가 `prin`보다 작다(손실 반영) | Accrued yield를 "+" 없이 "-300.00", "-1,234.00"처럼 천 단위 구분해 bad 토큰 색으로 보인다 (AC27, AC37, EX22, EX46) |
 | `cur − prin`을 부동소수로 빼면 오차가 나는 값이다(9999.995 − 10000) | 정확한 십진 값(-0.005)으로 빼고 표시할 때 한 번만 반올림해 "-0.01"(bad 토큰 색)로 보인다 (AC27, EX40) |
 | Vault gate 주소와 같은 `gates` 항목이 없다 | `{주소} (not registered)`를 보인다 (AC17, EX17) |
 | 볼트의 `vg`가 null이다 | Vault gate를 "not set"으로 보인다 (AC17, EX18) |
@@ -250,7 +265,13 @@
 | Edit 모달 입력이 비었거나 형식이 틀렸다(빈 이름, 빈 · 0 · 음수 · 숫자 아님 최소 예치) | 이름을 먼저 검사해 "Fill the required fields", 다음으로 최소 예치를 검사해 "Enter a positive amount"를 토스트로 하나만 보이고 요청을 만들지 않는다. 모달은 열린 채 입력값을 그대로 두고, 포커스를 처음 걸린 칸으로 옮긴다 (AC31, AC57, EX24, EX25, EX31, EX42) |
 | 두 값이 현재 값과 같다, 최소 예치가 `globals.minLend`보다 작다 | 검사하지 않고 제출을 허용한다 (AC31) |
 | Display Name의 앞뒤 공백, 공백만 있는 이름, 줄바꿈, 500자 초과, 다른 볼트와 같은 이름 | 앞뒤 공백을 지우고 공백만이면 빈 이름으로 거절한다. 줄바꿈은 공백 하나로 바꾼다. 500자를 넘게 입력할 수 없다. 같은 이름은 허용한다 (AC31, AC48, EX26, EX27) |
-| Min Deposit에 `2e4`, `020000`, `+5` 입력 | 칸이 `type="text"`라 입력한 문자열 그대로 검사해 형식이 맞지 않는 값으로 거절한다 (AC29, AC31, EX25, EX31) |
+| Min Deposit에 `2e4`, `020000`, `+5`, 전각 숫자(`２００００`) 입력 | 칸이 `type="text"`라 입력한 문자열 그대로 검사해 형식이 맞지 않는 값으로 거절한다. 숫자는 ASCII `0`~`9`만 본다 (AC29, AC31, EX25, EX31, EX44) |
+| Min Deposit에 16자리를 넘는 정수, `Number`로 바꾸면 Infinity가 되는 값 | 거절하지 않는다. `payload.min`은 `Number`로 바꾼 값 그대로, summary는 그 값을 fmt로 쓴 값("∞" 포함)이다. `em`에 길이 상한이 없다 (AC58, EX43) |
+| 화면을 그린 뒤 볼트가 없어졌거나 잠겼는데 활성으로 보이는 Edit 버튼을 누른다 | 모달을 열지 않고 화면을 다시 그린다(not found 안내 또는 잠금 표시) (AC61) |
+| Edit 모달이 열린 사이 볼트가 없어졌거나 잠긴 뒤 Cancel, ✕, Esc로 닫는다 | 요청 없이 닫고 화면을 다시 그리지 않으며 포커스는 Edit 버튼으로 돌아간다 (AC62) |
+| 토스트 "CSV exported"가 보이는 동안 Export CSV를 다시 누른다 | 막지 않고 누를 때마다 토스트를 다시 보인다 (AC63) |
+| 요청 유형 표에 없는 `type`으로 요청을 만든다 | 거절하지 않고 만들며, 감사 기록 label은 `type` 값 그대로다 (AC60, EX47) |
+| 폭 400px에서 머리 아래 줄의 주소가 길다 | 아래 줄 안에서 줄바꿈되어 본문이 가로로 스크롤되지 않는다 (AC64) |
 | Min Deposit에 `20000.50`, `0.5`, 앞뒤 공백이 있는 숫자, 소수 7자리 이상, 자릿수가 많은 정수(`1000000000`) | 앞뒤 공백을 지우고, 정수부 자릿수 상한 없이 소수 6자리까지 허용한다. 소수 7자리 이상은 "Enter a positive amount"로 거절한다. summary에는 소수부 끝자리 0을 포함해 입력한 소수 자릿수를 그대로 쓴다 (AC31, AC32, EX26, EX31, EX32, EX37, EX39) |
 | Edit 모달에서 Enter, Esc를 누른다, 제출 뒤 키보드 포커스 위치 | Enter는 아무 동작이 없고 Esc는 Cancel과 같다. 닫은 뒤 포커스는 Edit 버튼이 활성이면 Edit 버튼, `disabled`이면 H1(`tabindex="-1"`), 볼트가 없어져 거절되면 not found 안내의 "← Vaults" 버튼이다 (AC49, AC51, EX36, EX41) |
 | 검색 칸에 한글을 조합 입력(IME)한다 | 조합 중에는 거르지 않고 `compositionend` 뒤에 거른다. 검색 칸은 다시 그리지 않는다 (AC24, AC50) |
@@ -305,15 +326,15 @@
 | Q33 | (검토 spec-review 5-1, spec-review-2 5-1) Min Deposit 칸 `em`이 `type="number"`면 브라우저가 " 0.5 ", "+5"를 바꿔 AC31 규칙을 판정할 수 없다. 칸 형식을 어떻게 하는가? | `em`은 `type="text"`, `inputmode="decimal"`로 두어 입력한 문자열을 그대로 AC31 규칙으로 검사한다. (테스트 판단: Claude) (반영: AC29, 6장 Min Deposit 형식 행) |
 | Q34 | (검토 spec-review 4-1) Accrued yield의 차이 값을 부동소수 뺄셈으로 구하는가? | 정확한 십진 값(`web/lib/dashboard.ts`의 십진 도우미)으로 빼고 반올림은 표시할 때 한 번만 한다. 9999.995 − 10000은 -0.005라 "-0.01"(bad 색)이다. (테스트 판단: Claude) (반영: AC27, 6장 부동소수 행, EX40) |
 | Q35 | (검토 spec-review 4-2, spec-review-2 5-4) AC31로 거절돼 모달이 열린 채 남을 때 포커스, 그리고 FND-001 H1 부품에 `tabindex` 옵션이 없는 문제 | 거절되면 포커스를 처음 걸린 칸(Display Name이면 `en`, Min Deposit이면 `em`)으로 옮긴다. H1의 `tabindex="-1"`은 `web/app.ts`가 포커스를 옮기기 직전에 단다(공통 부품은 고치지 않는다). (테스트 판단: Claude) (반영: AC31, AC51, AC57, 6장 Edit 입력 행, EX42) |
-| Q36 | (개발 · 검증 중 생김, spec-review-2 4-1) Min Deposit의 매우 큰 값을 어떻게 처리하는가? 정수부 상한이 없고(Q21) `payload.min`은 Number로 바꾼 값이라, 16자리를 넘는 정수는 summary와 payload가 입력과 다른 숫자가 되고(`12345678901234567890` → payload 12345678901234567000, summary "12,345,678,901,234,567,000"), 아주 큰 값(`1` 뒤에 0 400개)은 Infinity가 되어 summary가 "∞"인 요청이 만들어진다. 이대로 두는가, 거절(문구 포함)하거나 `em`에 길이 상한을 두는가? (현재 구현: `Number(입력)`을 그대로 쓰고 `fmt(값, 입력 소수 자릿수)`로 summary를 쓴다. 거절하지 않고 `em`에 maxlength가 없다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q37 | (개발 중 생김, spec-review-2 4-5) AC31의 "숫자"에 전각 숫자("２００００") 등 ASCII 밖의 숫자를 포함하는가? (현재 구현: ASCII 0~9만 숫자로 보아 전각 숫자는 "Enter a positive amount"로 거절한다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q38 | (개발 · 검증 중 생김, spec-review-2 4-2, 변이 web/lib/vault.ts:156~159) Edit vault 모달의 Min Deposit 칸(`em`)에 미리 채우는 현재 `min`의 글자 형식은 무엇인가(지수 표기 여부)? `min`이 0이거나 음수일 때는 무엇을 채우는가? (현재 구현: 지수 표기 없는 십진 글자로 채운다. 10000 → "10000", 1e21 → "1000000000000000000000". 음수는 "-" 뒤에 절댓값 글자, 0은 "0") | 현재 구현대로 (테스트 판단: Claude) |
-| Q39 | (개발 · 검증 중 생김, spec-review-2 4-3, 변이 web/lib/requests.ts:62) 요청 생성 함수(R15)에 요청 유형 표(`RT`)에 없는 `type`이 오면 요청을 만드는가? 만든다면 감사 기록 "Request created · {label}"의 label은 무엇인가? (현재 구현: 거절하지 않고 요청을 만들며, label은 `type` 값을 그대로 쓴다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q40 | (개발 · 정합 체크 중 생김, spec-review 4-4, 변이 web/app.ts:656) 화면을 그린 뒤 데이터가 바뀌어 볼트가 없어졌거나 같은 볼트 대상 "In Review" 요청이 생겼는데 아직 활성으로 보이는 Edit 버튼을 누르면 무엇을 하는가? 모달이 열린 사이 그렇게 바뀐 뒤 Cancel, ✕, Esc로 닫으면 포커스와 화면은 어떻게 되는가? (현재 구현: Edit을 누르면 모달을 열지 않고 화면을 다시 그린다(볼트가 없으면 not found 안내, 잠겼으면 잠금 표시). Cancel, ✕, Esc로 닫으면 다시 그리지 않고 Edit 버튼으로 포커스를 돌린다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q41 | (개발 · 검증 중 생김, spec-review 5-1) Accrued yield에 천 단위 구분을 쓰는가? 양수는 EX9("+3,912.30")가 정하지만 AC27 문장은 `+{반올림한 값}`만 적었고, 음수(예: -1234)의 표시는 예시가 없다. (현재 구현: `roundFixed`로 한 번 반올림한 뒤 `fmt(..., 2)`로 천 단위 구분한다. 음수도 "-1,234.00"처럼 구분한다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q42 | (개발 · 검증 중 생김) 스펙에 없는 컨트롤 속성을 이대로 확정하는가? 머리 버튼 id `vault-csv`, `vault-edit`, `vault-exposed`, `vault-newdep`, 모달 제출 버튼 id `vault-edit-submit`, Display Name(`en`) · Min Deposit(`em`) 칸의 `required` 속성. (현재 구현: 위 id를 쓰고, `en`, `em`에 필수 표시와 함께 `required` 속성을 단다. form이 아니라 브라우저 검사는 일어나지 않는다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q43 | (개발 · 검증 중 생김) Vault Detail의 Export CSV 버튼을 토스트 "CSV exported"가 보이는 동안 다시 누르면 막는가(EARN-001은 막는다)? (현재 구현: 막지 않는다. 누를 때마다 토스트를 다시 보인다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q44 | (검증 중 생김, spec-review-2 5-1) AC56 "다시 그린 감사 기록 패널에 보인다"는 감사 기록 패널이 닫혀 있을 때 무엇을 뜻하는가(패널을 여는가, 기록만 남기는가)? (현재 구현: FND-001 `audit()`대로 기록을 `audit` 데이터에 남기고, 패널이 열려 있을 때만 다시 그려 보인다. 닫혀 있으면 열지 않는다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q45 | (정합 체크 중 생김) AC4 머리 아래 줄의 긴 주소가 폭 400px에서 넘치지 않도록 넣은 `.page-head .sub{overflow-wrap:anywhere}` 규칙이 FND-001 머리를 쓰는 모든 화면의 아래 줄에 적용된다. 다른 화면에도 적용되는 것을 허용하는가, 이 화면에만 적용해야 하는가? (현재 구현: `web/styles.css`의 EARN-004 절에 넣어 모든 화면의 머리 아래 줄에 적용된다. 현재 데이터의 다른 화면 표시는 같다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q46 | (변이 web/views/vault.ts:89, 104, 110, 145, 148, 152, 180, 183) 머리 틀, Overview · Depositors 요약 카드 묶음, 필터 카드, Edit vault 모달 입력 칸 묶음의 배치(감싸는 틀 구조)를 스펙에서 정하는가? 지금 스펙은 항목과 순서만 정하고 배치는 정하지 않아, 틀을 없애는 변이가 테스트를 통과한다. (현재 구현: 머리는 FND-001 `pageHead`와 같은 `page-head`/`ph-main` 구조, 요약은 `stats` 묶음, 필터는 필터 카드, 모달 입력은 `filters vault-edit` 묶음으로 감싼다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q47 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? (1) AC24의 Depositors 검색 칸 id `dq`. (현재 구현: 검색 칸 id는 `dq`다) | 현재 구현대로 (테스트 판단: Claude) |
+| Q36 | (개발 · 검증 중 생김, spec-review-2 4-1) Min Deposit의 매우 큰 값을 어떻게 처리하는가? 정수부 상한이 없고(Q21) `payload.min`은 Number로 바꾼 값이라, 16자리를 넘는 정수는 summary와 payload가 입력과 다른 숫자가 되고(`12345678901234567890` → payload 12345678901234567000, summary "12,345,678,901,234,567,000"), 아주 큰 값(`1` 뒤에 0 400개)은 Infinity가 되어 summary가 "∞"인 요청이 만들어진다. 이대로 두는가, 거절(문구 포함)하거나 `em`에 길이 상한을 두는가? (현재 구현: `Number(입력)`을 그대로 쓰고 `fmt(값, 입력 소수 자릿수)`로 summary를 쓴다. 거절하지 않고 `em`에 maxlength가 없다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC58, 5장 payload, 6장 큰 Min Deposit 행, EX43) |
+| Q37 | (개발 중 생김, spec-review-2 4-5) AC31의 "숫자"에 전각 숫자("２００００") 등 ASCII 밖의 숫자를 포함하는가? (현재 구현: ASCII 0~9만 숫자로 보아 전각 숫자는 "Enter a positive amount"로 거절한다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC31, 6장 Min Deposit 형식 행, EX44) |
+| Q38 | (개발 · 검증 중 생김, spec-review-2 4-2, 변이 web/lib/vault.ts:156~159) Edit vault 모달의 Min Deposit 칸(`em`)에 미리 채우는 현재 `min`의 글자 형식은 무엇인가(지수 표기 여부)? `min`이 0이거나 음수일 때는 무엇을 채우는가? (현재 구현: 지수 표기 없는 십진 글자로 채운다. 10000 → "10000", 1e21 → "1000000000000000000000". 음수는 "-" 뒤에 절댓값 글자, 0은 "0") | 현재 구현대로 (테스트 판단: Claude) (반영: AC29, AC59, EX45) |
+| Q39 | (개발 · 검증 중 생김, spec-review-2 4-3, 변이 web/lib/requests.ts:62) 요청 생성 함수(R15)에 요청 유형 표(`RT`)에 없는 `type`이 오면 요청을 만드는가? 만든다면 감사 기록 "Request created · {label}"의 label은 무엇인가? (현재 구현: 거절하지 않고 요청을 만들며, label은 `type` 값을 그대로 쓴다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC60, 6장 없는 type 행, EX47) |
+| Q40 | (개발 · 정합 체크 중 생김, spec-review 4-4, 변이 web/app.ts:656) 화면을 그린 뒤 데이터가 바뀌어 볼트가 없어졌거나 같은 볼트 대상 "In Review" 요청이 생겼는데 아직 활성으로 보이는 Edit 버튼을 누르면 무엇을 하는가? 모달이 열린 사이 그렇게 바뀐 뒤 Cancel, ✕, Esc로 닫으면 포커스와 화면은 어떻게 되는가? (현재 구현: Edit을 누르면 모달을 열지 않고 화면을 다시 그린다(볼트가 없으면 not found 안내, 잠겼으면 잠금 표시). Cancel, ✕, Esc로 닫으면 다시 그리지 않고 Edit 버튼으로 포커스를 돌린다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC51, AC61, AC62, 6장 낡은 Edit 버튼 · 열린 모달 닫기 행) |
+| Q41 | (개발 · 검증 중 생김, spec-review 5-1) Accrued yield에 천 단위 구분을 쓰는가? 양수는 EX9("+3,912.30")가 정하지만 AC27 문장은 `+{반올림한 값}`만 적었고, 음수(예: -1234)의 표시는 예시가 없다. (현재 구현: `roundFixed`로 한 번 반올림한 뒤 `fmt(..., 2)`로 천 단위 구분한다. 음수도 "-1,234.00"처럼 구분한다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC27, 6장 손실 행, EX46) |
+| Q42 | (개발 · 검증 중 생김) 스펙에 없는 컨트롤 속성을 이대로 확정하는가? 머리 버튼 id `vault-csv`, `vault-edit`, `vault-exposed`, `vault-newdep`, 모달 제출 버튼 id `vault-edit-submit`, Display Name(`en`) · Min Deposit(`em`) 칸의 `required` 속성. (현재 구현: 위 id를 쓰고, `en`, `em`에 필수 표시와 함께 `required` 속성을 단다. form이 아니라 브라우저 검사는 일어나지 않는다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC5, AC29) |
+| Q43 | (개발 · 검증 중 생김) Vault Detail의 Export CSV 버튼을 토스트 "CSV exported"가 보이는 동안 다시 누르면 막는가(EARN-001은 막는다)? (현재 구현: 막지 않는다. 누를 때마다 토스트를 다시 보인다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC63, 6장 Export CSV 반복 행) |
+| Q44 | (검증 중 생김, spec-review-2 5-1) AC56 "다시 그린 감사 기록 패널에 보인다"는 감사 기록 패널이 닫혀 있을 때 무엇을 뜻하는가(패널을 여는가, 기록만 남기는가)? (현재 구현: FND-001 `audit()`대로 기록을 `audit` 데이터에 남기고, 패널이 열려 있을 때만 다시 그려 보인다. 닫혀 있으면 열지 않는다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC56) |
+| Q45 | (정합 체크 중 생김) AC4 머리 아래 줄의 긴 주소가 폭 400px에서 넘치지 않도록 넣은 `.page-head .sub{overflow-wrap:anywhere}` 규칙이 FND-001 머리를 쓰는 모든 화면의 아래 줄에 적용된다. 다른 화면에도 적용되는 것을 허용하는가, 이 화면에만 적용해야 하는가? (현재 구현: `web/styles.css`의 EARN-004 절에 넣어 모든 화면의 머리 아래 줄에 적용된다. 현재 데이터의 다른 화면 표시는 같다) | 현재 구현대로 (테스트 판단: Claude) (반영: 2장 범위, AC64, 6장 폭 400px 행) |
+| Q46 | (변이 web/views/vault.ts:89, 104, 110, 145, 148, 152, 180, 183) 머리 틀, Overview · Depositors 요약 카드 묶음, 필터 카드, Edit vault 모달 입력 칸 묶음의 배치(감싸는 틀 구조)를 스펙에서 정하는가? 지금 스펙은 항목과 순서만 정하고 배치는 정하지 않아, 틀을 없애는 변이가 테스트를 통과한다. (현재 구현: 머리는 FND-001 `pageHead`와 같은 `page-head`/`ph-main` 구조, 요약은 `stats` 묶음, 필터는 필터 카드, 모달 입력은 `filters vault-edit` 묶음으로 감싼다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC65) |
+| Q47 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? (1) AC24의 Depositors 검색 칸 id `dq`. (현재 구현: 검색 칸 id는 `dq`다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC24 근거, 0장 추정 항목) |
