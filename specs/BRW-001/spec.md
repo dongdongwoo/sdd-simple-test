@@ -6,7 +6,7 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 13개, AC 48개, 예시 32행, 미결 질문 31개(Q1~Q31 모두 답변 반영)
+- 크기: 요구사항 13개, AC 48개, 예시 32행, 미결 질문 33개(Q1~Q31 답변 반영, Q32 · Q33 답변 대기)
 - 추정 항목: 없음(AC14 구분자, AC35, AC37 카드 금액 반올림은 Q31 답으로 확정)
 - 검토 반영(spec-review.md, spec-review-2.md): AC1 · AC31 근거 정정, AC3 문구 수정(카드 · 행을 누르는 수단과의 충돌 제거), AC11에 선택 상자 id 추가, AC34(요약 카드 금액 색조) · AC35 추가, 제외에 대기 주문 추가, 6장에 행 추가, Q1 · Q2 · Q6 보강, Q9~Q18 추가
 - 답변 반영(Q1~Q18): R13, AC2 · AC3 · AC5 · AC14 · AC18 · AC20 · AC24 · AC26 · AC29 · AC32 · AC33 수정, AC36~AC43 추가, EX23~EX29 추가, 5장 · 5.1 · 6장 갱신
@@ -265,3 +265,5 @@
 | Q29 | (verify-report 스펙 질문 3, dev-notes) `qty`에 소수가 있을 때 Collateral 칸의 수량(소수 0자리, AC22)을 어떻게 반올림하는가? AC37의 표시 반올림 규칙(절반은 0에서 먼 쪽)을 수량에도 쓰는가? (현재 구현: 수량도 AC37과 같이 소수 0자리에서 절반을 0에서 먼 쪽으로 올린다. 예: `qty` 2.5 → "3") | 현재 구현대로 (테스트 판단: Claude) (반영: AC22, AC37, 6장, EX32) |
 | Q30 | (verify-report 스펙 질문 5, dev-notes) AC31의 LTV 칸 강조 "굵게"의 굵기를 얼마로 하는가? (현재 구현: font-weight 700. 공통 `.t-bad`(600)보다 우선하도록 `.brw-card td.c-ltv.b`로 지정) | 현재 구현대로 (테스트 판단: Claude) (반영: AC31) |
 | Q31 | (spec.md에 남은 `[추정]`) 다음 `[추정]` 항목을 현재 구현대로 확정하는가? ① AC14의 같은 표시 이름 마켓 구분 형식 "`col` · `mat` · `id`"(구분자 " · ") (현재 구현: " · " 구분자로 "ACRED · 2026-12-09 · MKT-1209"처럼 보인다) ② AC35의 텍스트 입력 칸 id (현재 구현: Position ID `bq`, Investor ID / Name `binv`) ③ AC37 마지막 문장, 요약 카드 금액의 표시 반올림도 절반을 0에서 먼 쪽으로 올림 (현재 구현: `debt` 합을 정확한 십진 값으로 더한 뒤 소수 0자리에서 절반을 0에서 먼 쪽으로 올려 "USDC 4,099"처럼 보인다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC14, AC35, AC37, 0장) |
+| Q32 | (verify-report 스펙 질문 1, 변이 "나" web/lib/borrow.ts:300:60 · 300:110, conformance-report 스펙 질문 1, dev-notes 구현에서 정한 사항) Market 값은 선택지에 있고(또는 "All"이고) Grade 또는 Status 값만 선택지(Grade: All · Safe · Normal · Caution · Liquidatable, Status: All · Active · Repaid · Liquidated) 밖일 때 어떻게 거르는가? AC47은 Market 값이 선택지에 없는 경우만 정한다. 화면의 선택 상자와 카드로는 이런 값을 만들 수 없고, 화면 조작 상태(`ui['brw']`)에 저장된 값이 선택지 밖일 때만 생긴다. (현재 구현: `normalizeFilter`가 선택지 밖인 그 값만 "All"로 보고 거르며, 나머지 선택 값과 텍스트 필터 두 개는 그대로 적용한다. 선택 상자도 그 값을 "All"로 그린다. 예: Market 유효, Grade "Foo", Status "Repaid" → Grade 조건 없이 Market과 Status "Repaid"로 거른다) | |
+| Q33 | (verify-report 스펙 질문 2, dev-notes 구현에서 정한 사항 · 검증 담당에게 알릴 것) AC47 경우(Market 값이 선택지에 없음) 화면 조작 상태에 저장된 필터 값을 언제 "All"로 바꾸는가? 사용자가 아무 필터도 바꾸지 않은 사이 데이터가 다시 바뀌어 그 마켓이 선택지에 돌아오면 예전 Market · Grade · Status 필터가 다시 적용되는데, 이 동작이 맞는가, 아니면 AC47이 적용되는 순간 세 값을 "All"로 확정해야 하는가? (현재 구현: 다시 그릴 때는 `normalizeFilter`로 세 선택 상자를 "All"로 보이고 "All"로 거르지만 저장된 값(사라진 마켓 글자, 이전 Grade · Status)은 바꾸지 않는다. 그래서 그 마켓이 선택지에 돌아오면 예전 세 값이 다시 적용된다. 사용자가 필터 하나(선택 상자, 입력 칸, 요약 카드)를 바꾸는 순간 `web/app.ts` `setBrwFilter`가 `patchFilter`를 불러 저장된 값을 먼저 `normalizeFilter`한 값(Market · Grade · Status "All", 텍스트 두 개 그대로)으로 바꾼 뒤 바꾼 값 하나를 덮어써 저장한다. 이때 Q32 경우의 선택지 밖 Grade · Status 값도 "All"로 저장된다) | |
