@@ -1,23 +1,46 @@
-판정: FAIL
-회차: 1
+판정: PASS
+회차: 2
 차수: 0
 
 # EARN-004 검증 리포트
 
+## 회차 이력
+
+- 1회차: FAIL, 결함 1건(상 1: 기존 E2E 4곳이 Vault Detail 빈 자리를 가정해 실패), 품질 지적 4건(모두 하)
+
+## 이전 회차 지적 확인
+
+- 결함 1: 해결. 재작업 커밋 `dd53763`이 `e2e/fnd-001.test.ts`(243행 H1 기대값), `e2e/fnd-001-change.test.ts`(71행 목록에서 `#/vault/VLT-001` 제외, 104행 H1 'Hanwha Earn Vault'), `e2e/earn-001.test.ts`(테스트 이름과 `#view h1` 'Hanwha Earn Vault II' 단언)를 1회차 "테스트 이의 답변"대로 고쳤다. 단언은 느슨해지지 않았다(빈 자리 글자 단언을 EARN-004 AC2의 H1 정확 일치로 바꿈). `npm run e2e` 296개 모두 통과를 직접 확인했다.
+- 품질 지적 1~4(하): 고치지 않았다. 모두 "하"라 판정에 영향 없다. 그대로 남긴다.
+- `git diff --stat 43a5e2c HEAD`: 바뀐 파일은 `e2e/` 세 파일과 `specs/EARN-004/` 상태 문서뿐이다. `web/` 구현과 `test/`는 바뀌지 않았다. 수정으로 새로 생긴 문제는 없다.
+
 ## 실행한 명령과 결과
+
+### 2회차
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | 통과 (409개, 실패 0. 검증 테스트 12개 포함) |
+| `npm test` | 통과 (409개, 실패 0) |
 | `npm run lint` | 통과 |
 | `npm run typecheck` | 통과 |
-| `npm run e2e` | **실패**: 296개 중 292개 통과, 4개 실패. 실패한 4개는 개발 담당이 "테스트 이의"로 적은 기존 E2E 테스트다(결함 1). 새 E2E `e2e/earn-004.test.ts` 25개와 `e2e/earn-004-verify.test.ts` 8개는 모두 통과 |
+| `npm run e2e` | 통과 (296개, 실패 0) |
+| `changed-ranges.sh 43a5e2c` (1회차 리포트 커밋 이후 바뀐 소스 줄) | 출력 없음. 바뀐 소스 줄이 없어 변이 테스트를 돌리지 않았다 |
+
+### 1회차 (참고)
+
+| 명령 | 결과 |
+|---|---|
+| `npm test` | 통과 (409개) |
+| `npm run e2e` | 실패 (296개 중 4개, 결함 1) |
 | `npx stryker run --mutate "web/app.ts:27-30,web/app.ts:612-689,web/lib/requests.ts,web/lib/vault.ts,web/views/vault.ts"` | 아래 "변이 테스트" |
-| `npx stryker run --mutate "web/lib/vault.ts:150-160,web/views/vault.ts:169"` (검증 테스트를 더한 뒤 다시 실행) | 18개 중 14개 잡음. 처음 실행에서 살아남은 "가" 3건(157:59, 157:68, views 169:137)이 이번에 잡혔다 |
+| `npx stryker run --mutate "web/lib/vault.ts:150-160,web/views/vault.ts:169"` | 18개 중 14개 잡음. "가" 3건이 잡혔다 |
 
 ## 변이 테스트
 
-대상: `changed-ranges.sh main` 출력 그대로(`web/app.ts:27-30,web/app.ts:612-689,web/lib/requests.ts,web/lib/vault.ts,web/views/vault.ts`).
+2회차: 1회차 리포트 커밋(`43a5e2c`) 이후 바뀐 소스 줄이 없다(`changed-ranges.sh 43a5e2c` 출력 없음, 바뀐 것은 `e2e/` 테스트 파일뿐). 변이 테스트를 돌리지 않았다. 아래 점수와 분류는 1회차 전체 실행 결과를 그대로 옮긴 것이다.
+재작업 줄 변이: 전체 0, 잡음 0, 살아남음 0
+
+대상(1회차): `changed-ranges.sh main` 출력 그대로(`web/app.ts:27-30,web/app.ts:612-689,web/lib/requests.ts,web/lib/vault.ts,web/views/vault.ts`).
 Stryker는 단위 테스트만 돌리므로 `web/app.ts`(DOM 코드) 변이 73건은 모두 살아남는다. Stryker의 변이 전환은 브라우저 번들 안에서 동작하지 않아, `web/app.ts`의 살아남은 변이 73건은 작업 폴더 안 임시 사본에 변이를 하나씩 넣고 `e2e/earn-004.test.ts`, `e2e/earn-004-verify.test.ts`를 돌려 확인했다(사본은 지웠다).
 
 변이 점수: 78.37% (전체 416, 잡음 326, 살아남음 90)
@@ -76,6 +99,8 @@ Stryker는 단위 테스트만 돌리므로 `web/app.ts`(DOM 코드) 변이 73�
 
 ## E2E 테스트
 
+2회차에 추가한 E2E는 없다. 1회차에 추가한 흐름(아래)은 이번 `npm run e2e`에서 모두 통과했다.
+
 추가한 흐름(`e2e/earn-004-verify.test.ts`)
 - B10: 1280px에서 Overview, Depositors(잠금, Pending, 배너, Hold, 손실 값), Edit 모달의 잘림과 영역 안 가로 스크롤
 - B11: 400px에서 잠긴 머리, 배너, Depositors 표, not found 안내의 문서 가로 스크롤과 `.table-wrap`
@@ -87,9 +112,7 @@ Stryker는 단위 테스트만 돌리므로 `web/app.ts`(DOM 코드) 변이 73�
 
 ## 결함 목록
 
-| 번호 | 관련 스펙 항목 | 심각도 | 재현 방법 | 기대값 | 실제값 |
-|---|---|---|---|---|---|
-| 1 | 공통 기준 B1(기존 테스트가 모두 통과), EARN-004 AC2, AC12, R1~R9 | 상 | `npm run e2e` | 296개 모두 통과 | 4개 실패: `e2e/earn-001.test.ts` "AC24: … Not built yet.", `e2e/fnd-001-change.test.ts` "AC105 AC112 EX40 EX41 …", "AC107 EX42~EX45 …", `e2e/fnd-001.test.ts` "AC16 AC17 AC20 AC21 AC81 EX9~EX12 …". 네 테스트가 Vault Detail 빈 자리를 가정한 단언 때문에 실패한다. 개발 담당이 고쳐야 한다(아래 "테스트 이의 답변") |
+없음. (1회차 결함 1은 해결됨. 위 "이전 회차 지적 확인")
 
 ## 품질 지적
 
@@ -102,16 +125,11 @@ Stryker는 단위 테스트만 돌리므로 `web/app.ts`(DOM 코드) 변이 73�
 
 ## 테스트 이의 답변
 
-이의가 맞다. 네 테스트는 Vault Detail 화면이 없던 때를 단언한다. EARN-004는 그 자리를 채우도록 정한다. H1은 볼트 `name`(AC2, EX1 "Hanwha Earn Vault")이고, 탭은 Overview와 Depositors다(AC12). 따라서 "Not built yet.", 탭 줄 없음, H1 "Earn"은 이 스펙과 맞지 않는다.
-
-다만 실패한 채로 둘 테스트가 아니다. 네 테스트는 다른 스펙의 개발 담당이 쓴 테스트 파일이다(검증 담당의 `*-verify` 파일이 아니다). 앞선 스펙도 같은 경우에 자기 구현 커밋에서 이런 단언을 고쳤다. EARN-001은 `5ba42d0`에서 fnd-001 계열 테스트의 Earn H1 단언을, APR-001은 `5274201`에서 approvals 탭 단언을 고쳤다. 이 스펙이 요구한 변경이므로 B3 위반도 아니다. 검증 담당은 개발 담당 파일을 고치지 않으므로 결함 1로 올린다. **개발 담당 재작업**으로 다음처럼 고친다(아래 내용으로 바꾼 임시 사본에서 네 테스트가 모두 통과함을 확인했다).
-
-- `e2e/fnd-001.test.ts` 243행: H1 기대값에 `/vault/VLT-001`이면 `'Hanwha Earn Vault'`를 더한다(예: `h === '/earn' ? 'Earn — Vaults' : h === '/vault/VLT-001' ? 'Hanwha Earn Vault' : menu`). 바꾼 이유를 주석으로 남긴다(EARN-004 AC2).
-- `e2e/fnd-001-change.test.ts` 71행: 탭을 등록하지 않은 화면 목록에서 `'#/vault/VLT-001'`을 뺀다(EARN-004 AC12가 탭을 등록함. approvals 주석과 같은 방식).
-- `e2e/fnd-001-change.test.ts` 104행: `assert.equal(await h1(page), 'Earn')`을 `'Hanwha Earn Vault'`로 바꾼다(EARN-004 AC2).
-- `e2e/earn-001.test.ts` 228행: `/Not built yet\./` 단언을 Vault Detail이 열렸다는 단언으로 바꾼다(예: `#view h1`이 `'Hanwha Earn Vault II'`). 테스트 이름의 "Not built yet."도 함께 고친다.
+없음. 2회차 dev-notes.md의 "테스트 이의"는 "없음"이다. 1회차 이의는 1회차 답변대로 개발 담당이 고쳐 해소됐다.
 
 ## 추가하거나 고친 테스트 파일
+
+2회차에는 추가하거나 고친 테스트 파일이 없다. 1회차에 추가한 파일은 다음과 같다.
 
 - `test/earn-004-verify.test.ts` (새 파일, 12개)
   - 불변식(씨앗 고정, 실패하면 입력 출력): 필터 결과는 순서를 지킨 부분집합이고 AND는 교집합(AC21~AC23, AC26). 제목 건수는 행 수와 같고 요약은 필터와 관계없다(AC20, AC25, AC47). Accrued yield는 천분의 1 단위 정수 정답과 대조하고, cur와 prin을 바꾸면 대칭이다(AC27, AC37, AC55). Min Deposit 형식 통과/거절과 summary 글자(AC31, AC32). 잠금 요청과 배너(AC9~AC11). 미리 채운 min을 그대로 제출하면 통과한다(AC29, AC31).
@@ -120,6 +138,7 @@ Stryker는 단위 테스트만 돌리므로 `web/app.ts`(DOM 코드) 변이 73�
 
 ## 스펙 질문
 
+spec.md에 답이 적히지 않아 1회차 질문을 그대로 옮긴다.
 dev-notes.md의 "구현에서 정한 사항"과 검토에서 `미정`으로 남은 칸을 옮겼다. 판정에는 넣지 않는다.
 
 1. Min Deposit의 매우 큰 값(spec-review-2 4-1): `parseMinDeposit('1' + '0'.repeat(400))` → `{ value: Infinity, text: '∞' }`이라 요청이 만들어진다. `12345678901234567890` → payload 12345678901234567000, summary "12,345,678,901,234,567,000"(입력과 다름). `em`에 maxlength가 없다. 스펙 문장("Number로 바꾼 값")과는 맞지만 이대로 둘지 정해야 한다.
