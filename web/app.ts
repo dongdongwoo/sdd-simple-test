@@ -24,6 +24,10 @@ import type { EarnFilter } from './lib/earn.ts';
 import { filterFromUi, toggleStatus } from './lib/earn.ts';
 import type { EarnInput } from './views/earn.ts';
 import { EARN_ACTIONS, EARN_CSV_TOAST, EARN_IDS, earnHtml, earnResultsHtml } from './views/earn.ts';
+import { depositorFilterFromUi, pendingFor, submitVaultEdit } from './lib/vault.ts';
+import { requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
+import type { VaultViewInput } from './views/vault.ts';
+import { VAULT_ACTIONS, VAULT_IDS, VAULT_TABS, VAULT_TEXT, vaultEditBody, vaultHtml, vaultResultsHtml } from './views/vault.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -603,6 +607,84 @@ registerAction(EARN_ACTIONS.csv, (_value, target) => {
 registerView('earn', {
   render: (c) => earnHtml(earnInput(c)),
   results: (c) => earnResultsHtml(earnInput(c)),
+});
+
+// EARN-004: Earn › Vault Detail. Depositors 필터 값은 화면 조작 상태(ui)의 `vaultDep`에 두어 메뉴를 누르면 처음 상태로 돌아간다(AC43).
+const VAULT_UI = 'vaultDep';
+function vaultInput(c: ViewContext): VaultViewInput {
+  return {
+    id: c.id ?? '',
+    vaults: c.data.vaults,
+    depositors: c.data.depositors,
+    gates: c.data.gates,
+    requests: c.data.requests,
+    tab: c.tab ?? (VAULT_TABS[0] as string),
+    filter: depositorFilterFromUi(c.ui[VAULT_UI]),
+  };
+}
+/** Edit vault 모달이 열려 있는 볼트. 모달이 닫히면 제출을 받지 않는다(AC39). */
+let vaultEditId: string | null = null;
+
+/** Edit vault 모달을 닫은 뒤 다시 그린 화면의 포커스(AC51): Edit 버튼 → 제목 H1(tabindex="-1") → not found 안내의 "← Vaults" 버튼. */
+function focusAfterVaultEdit(): void {
+  const edit = document.getElementById(VAULT_IDS.edit);
+  if (edit instanceof HTMLButtonElement && !edit.disabled) {
+    edit.focus();
+    return;
+  }
+  const h1 = el('view').querySelector<HTMLElement>('.page-head h1');
+  if (h1) {
+    h1.setAttribute('tabindex', '-1');
+    h1.focus();
+    return;
+  }
+  el('view').querySelector<HTMLElement>('.notfound button')?.focus();
+}
+
+registerAction(VAULT_ACTIONS.back, () => navigate('earn'));
+registerAction(VAULT_ACTIONS.csv, () => toast(VAULT_TEXT.csvToast));
+registerAction(VAULT_ACTIONS.q, (value) => {
+  ui[VAULT_UI] = { ...depositorFilterFromUi(ui[VAULT_UI]), q: value };
+});
+registerAction(VAULT_ACTIONS.hold, (value) => {
+  ui[VAULT_UI] = { ...depositorFilterFromUi(ui[VAULT_UI]), hold: value };
+});
+registerAction(VAULT_ACTIONS.edit, () => {
+  const id = route.id ?? '';
+  const v = state.data.vaults.find((x) => x.id === id);
+  // 화면을 그린 뒤 데이터가 바뀌어 볼트가 없거나 잠겼으면 모달을 열지 않고 다시 그린다.
+  if (!v || pendingFor(state.data.requests, id)) {
+    render();
+    return;
+  }
+  vaultEditId = id;
+  openModal(VAULT_TEXT.editTitle, vaultEditBody(v));
+});
+registerAction(VAULT_ACTIONS.submit, () => {
+  const id = vaultEditId;
+  if (!modal || id === null) return;
+  const name = document.getElementById(VAULT_IDS.name);
+  const min = document.getElementById(VAULT_IDS.min);
+  if (!(name instanceof HTMLInputElement) || !(min instanceof HTMLInputElement)) return;
+  const r = submitVaultEdit(state, id, name.value, min.value);
+  if (r.kind === 'invalid') {
+    toast(r.field === 'en' ? VAULT_TEXT.required : VAULT_TEXT.amount);
+    document.getElementById(r.field)?.focus();
+    return;
+  }
+  vaultEditId = null;
+  closeModalInternal(false);
+  if (r.kind === 'created') {
+    audit(requestCreatedAction(r.type), r.target, r.summary);
+    toast(requestCreatedToast(r.id));
+  } else toast(VAULT_TEXT.stale);
+  render();
+  focusAfterVaultEdit();
+});
+registerView('vault', {
+  tabs: VAULT_TABS,
+  render: (c) => vaultHtml(vaultInput(c)),
+  results: (c) => vaultResultsHtml(vaultInput(c)),
 });
 
 init();

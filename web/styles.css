@@ -179,3 +179,11 @@ tr.hl-warn td.t-warn{color:var(--warn)}
 .earn-card th{letter-spacing:0}
 .earn-card th{white-space:normal}
 .earn-card .c-sw .pend{display:block;margin:2px 0 0}
+
+/* EARN-004 Vault Detail */
+.t-ok{color:var(--ok);font-weight:600}
+.t-neu{color:var(--neu);font-weight:600}
+.t-bad{color:var(--bad);font-weight:600}
+.page-head .sub{overflow-wrap:anywhere}
+.vault-dep .results h2{margin:0 0 12px}
+.vault-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:start}
