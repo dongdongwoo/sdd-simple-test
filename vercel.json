@@ -7,7 +7,8 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
-      "sdd/*": false
+      "sdd/*": false,
+      "sdd-state": false
     }
   }
 }
