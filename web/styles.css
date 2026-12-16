@@ -133,3 +133,24 @@ th{background:var(--head);color:var(--mute);font-size:11px;font-weight:700;text-
   .brand{flex-basis:100%}
   #signed{flex-basis:100%}
 }
+
+/* Approvals › Lending(APR-001): 요청 표. 말줄임 칸은 안쪽 .clip이 한 줄로 줄이고 칸(td)에 title을 단다. */
+.b{font-weight:700}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--head)}
+.apr-head{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}
+.apr-card .apr-head h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.apr-table .clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apr-table a.clip{color:inherit;text-decoration:underline}
+.apr-table .by{display:flex;align-items:center;gap:6px}
+.apr-table .by .clip{min-width:0}
+.apr-table .by .badge{flex:none}
+.apr-table th,.apr-table td{padding:8px 6px}
+.apr-table td{font-size:12px}
+.apr-table th,.apr-table td.c-role{white-space:normal}
+.apr-table .c-id .clip{max-width:80px}
+.apr-table .c-type .clip{max-width:158px}
+.apr-table .c-target .clip{max-width:100px}
+.apr-table .c-facts .clip{max-width:160px}
+.apr-table .c-by .by{max-width:152px}
+.apr-table .c-at .clip{max-width:78px}

@@ -67,7 +67,8 @@ test('AC105 AC112 EX40 EX41: 화면 스펙이 탭을 등록하지 않은 빈 자
     assert.equal(await histLen(page), base);
   });
   await withApp({}, async ({ page }) => {
-    for (const h of ['#/dashboard', '#/approvals', '#/review/REQ-L-0012', '#/earn', '#/vault/VLT-001', '#/position/POS-0091', '#/market/MKT-1209', '#/lps', '#/settings']) {
+    // '#/approvals'는 APR-001이 registerView로 Lending 탭을 등록해 이 AC의 조건(탭 등록 없음)에서 빠졌다.
+    for (const h of ['#/dashboard', '#/review/REQ-L-0012', '#/earn', '#/vault/VLT-001', '#/position/POS-0091', '#/market/MKT-1209', '#/lps', '#/settings']) {
       await setHash(page, h);
       assert.equal(await page.locator('#view [role="tablist"]').count(), 0, h);
     }
