@@ -1,15 +1,34 @@
 판정: PASS
-회차: 1
+회차: 2
 차수: 0
+
+## 회차 이력
+
+- 1회차: PASS, 결함 0건 (품질 지적 하 3건)
+
+## 2회차 지시 수행
+
+지시: 추적 검사에서 테스트가 없다고 나온 E5, E8의 테스트를 추가하라. 브라우저에서만 확인할 수 있는 항목은 E2E로 추가하라.
+
+- E5(계약 밖 형식 이탈은 앞단이 막고 이 화면은 처리 규칙을 두지 않음): 계약 밖 입력을 화면에 넣는 테스트는 5.1에 따라 두지 않았다. 대신 앞단 쪽 약속을 검사한다. `web/data/`가 내보내는 SAMPLE과 앱이 Dashboard에 넘기는 `createState().data`가 5.1의 "계약 밖" 목록(오라클 키 없음, `mkt`·`col` 참조 없음)에 하나도 걸리지 않고, 그 데이터로 오류 없이 그린다. 검사 함수가 이탈 3종을 실제로 찾는지도 함께 확인한다(test/dash-001-verify-2.test.ts).
+- E8(1단계는 외부 호출 없음, 예시 데이터를 읽음): 브라우저에서만 확인할 수 있는 부분은 E2E로 추가했다. Dashboard를 다시 읽고 [Open] 3개를 눌렀다 돌아오는 동안 브라우저 요청이 모두 로컬 서버의 정적 파일(document, script, stylesheet)뿐이고, 페이지 안 fetch·XHR·WebSocket·EventSource·sendBeacon 호출이 0회이며, 외부 주소 요청을 모두 실패시켜도 SAMPLE 수치가 그대로이고 콘솔 오류가 없다(e2e/dash-001-verify-2.test.ts). 테스트가 실제로 잡는지 빌드 결과(`web/dist/app.js`, 커밋 대상 아님)에 외부 fetch 한 줄을 임시로 붙여 실행해 실패하는 것을 확인하고 다시 빌드했다. 단위 테스트로는 Dashboard 계산·화면 코드, `web/app.ts`, `web/index.html`에 네트워크 API가 없고, 앱 데이터로 그린 HTML이 예시 데이터로 그린 HTML과 같음을 본다.
+
+이전 회차 결함은 없었고, 품질 지적 3건(모두 하)은 1회차 리포트 커밋(c227beb) 뒤 제품 코드가 바뀌지 않아 그대로 남아 있다.
 
 ## 실행한 명령과 결과
 
+2회차
 | 명령 | 결과 |
 |---|---|
-| `npm test` | 214개 통과, 실패 0 (검증 테스트 15개 포함) |
+| `npm test` | 218개 통과, 실패 0 (2회차 검증 테스트 4개 포함) |
 | `npm run lint` | 통과 |
 | `npm run typecheck` | 통과 |
-| `npm run e2e` (빌드 포함) | 155개 통과, 실패 0 (검증 E2E 10개 포함) |
+| `npm run e2e` (빌드 포함) | 156개 통과, 실패 0 (2회차 검증 E2E 1개 포함) |
+| `bash .claude/skills/sdd-build/changed-ranges.sh c227beb` | 출력 없음. 1회차 리포트 커밋 뒤 바뀐 제품 코드 줄이 없어(바뀐 파일은 specs/DASH-001/build-state.md뿐) 변이 테스트를 돌리지 않았다 |
+
+1회차(참고)
+| 명령 | 결과 |
+|---|---|
 | `npx stryker run --mutate "web/app.ts:20-20,web/app.ts:545-547,web/lib/dashboard.ts,web/views/dashboard.ts"` | 두 번 실행(검증 테스트 추가 전, 추가 후). 두 번 모두 같은 결과 |
 
 변이 대상은 `changed-ranges.sh main`의 출력을 그대로 썼다. `web/styles.css`는 변이 대상이 아니라 E2E(AC24, AC27, AC28, R9, B10, B11)로 본다.
@@ -18,6 +37,8 @@
 
 변이 점수: 91.14% (전체 350, 잡음 319, 살아남음 31)
 살아남은 변이 분류: 가 0건, 나 0건, 다 28건, E2E로 확인 3건, 범위 밖 0건
+
+재작업 줄 변이: 전체 0, 잡음 0, 살아남음 0 (2회차는 바뀐 제품 코드 줄이 없어 실행하지 않음. 위 점수와 분류는 1회차 전체 실행 결과를 옮긴 것)
 
 점수 기준 90 이상이다.
 
@@ -73,6 +94,11 @@ B. 스펙 입력 계약(5.1) 안의 입력에서는 실행되지 않거나 결�
 
 ## E2E 테스트
 
+2회차 추가 흐름(e2e/dash-001-verify-2.test.ts)
+- E8: `#/dashboard`를 다시 읽고 [Open] 3개(`dash-open-earn`, `dash-open-borrow`, `dash-open-markets`)를 눌렀다 돌아오는 동안 요청 출처와 종류, 페이지 안 네트워크 API 호출 수, 외부 요청 차단 시 수치와 콘솔 오류 확인
+
+1회차 내용
+
 개발 담당 E2E(e2e/dash-001.test.ts): AC17 이동과 탭, AC17 Enter, AC24·AC28(400, 767px 1열), AC27(768, 1280px 3열).
 
 검증 담당이 추가한 흐름(e2e/dash-001-verify.test.ts)
@@ -110,6 +136,8 @@ E2E로 보지 못한 항목
   - 불변식(씨앗 고정, 입력 400개, 실패하면 입력 JSON 출력): 임의 데이터에서 카드 값 12개가 스펙 식을 BigInt 최소 단위 정수로 따로 계산한 기준값과 같다(AC3~AC16, AC21, AC23, AC26). 목록 순서를 섞어도 HTML이 같다. Grade 배지 합 = Active positions. blocked·Maturing·Oracle ≤ Active markets. 오라클 값만 바꾸면 Grade 배지가 같다(AC19)
   - 고정 입력: TVL·Borrowed·LP supplied 반올림 경계와 부동소수 누적(AC3, AC7, AC9), LTV 경계 ±0.000001(AC8), 가격 0(AC21, E10), 만기 경과 마켓 포지션 L(AC26), 23:59:59.999 기준 dday 1(AC13), 역할 무관(E7), Depositors·Liquidity warnings·Pending·Maturing의 천 단위(AC23)
 - e2e/dash-001-verify.test.ts (새 파일): 위 "E2E 테스트" 목록
+- 2회차 test/dash-001-verify-2.test.ts (새 파일): E5(SAMPLE과 `createState().data`가 5.1 입력 계약 안, 검사 함수가 이탈 3종을 찾음, 오류 없이 그림), E8(Dashboard 계산·화면 코드와 앱 진입점에 네트워크 API 없음, 앱 데이터와 예시 데이터로 그린 HTML이 같음)
+- 2회차 e2e/dash-001-verify-2.test.ts (새 파일): E8 브라우저 요청 검사
 
 ## 스펙 질문
 
