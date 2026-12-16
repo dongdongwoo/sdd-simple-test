@@ -1,33 +1,37 @@
-판정: FAIL
-회차: 1
+판정: PASS
+회차: 2
 차수: 2
 
-# FND-001 검증 리포트 (보강 차수 2, 1회차)
+# FND-001 검증 리포트 (보강 차수 2, 2회차)
 
-스펙 변경 2회(Q52~Q55 답 "현재 구현대로")로 R7, R12, R16, R22, AC52, 5.1, 5.2, 5.4, 6절이 고쳐지고 AC133~AC136, EX52가 더해졌다. 이전 차수 마지막 검증 리포트 커밋(3154d1f) 뒤 제품 코드는 바뀌지 않았다(`git diff --stat 3154d1f HEAD -- . ':(exclude)specs'`: `e2e/fnd-001-change-2.test.ts`, `test/fnd-spec-change-2.test.ts` 두 테스트 파일 추가뿐). 새 스펙 전체를 기준으로 새 항목(AC133~AC136, EX52, 고친 R7/R12/R16/R22)의 테스트를 읽고 보강했다.
+## 회차 이력
 
-판정이 FAIL인 이유는 하나다. 개발 담당이 더한 단위 테스트 `AC136 Q55`(test/fnd-spec-change-2.test.ts)가 `web/app.ts`의 소스 글자를 정규식으로 검사해, `web/app.ts` 526행이 변이 대상에 들어가면 CLAUDE.md의 변이 테스트 명령이 초기 실행에서 실패한다(품질 지적 3).
+- 1회차: FAIL, 결함 0건, 품질 지적 중 1건(3: 소스 글자를 검사하는 단위 테스트 `AC136 Q55` 때문에 변이 테스트 명령이 초기 실행에서 실패)
+
+## 이전 지적 해결 확인
+
+- 품질 지적 3(중): 해결됨. 커밋 f8696f3이 `test/fnd-spec-change-2.test.ts`에서 `AC136 Q55` 테스트와 `readFileSync` import를 지웠다. 1회차 리포트 커밋(87160c7) 뒤의 변경은 이 테스트 파일과 specs/ 산출물뿐이고 제품 코드는 바뀌지 않았다(`git diff --stat 87160c7 HEAD`). 1회차에 실패하던 `npx stryker run --mutate web/app.ts:526-526`이 이제 끝까지 실행된다(아래). 남은 단위 테스트 중 소스를 읽는 것은 `test/fnd-spec-change.test.ts`의 `web/index.html` 읽기뿐인데, `.html`은 변이 대상(`web/**/*.ts`)이 아니어서 같은 문제가 나지 않는다.
+- AC136(R22 `history.scrollRestoration = 'manual'`)은 단위 테스트가 빠져도 E2E가 검사한다: 개발 `AC136`(e2e/fnd-001-change-2.test.ts), 검증 `AC136 R22`(e2e/fnd-001-verify-7.test.ts). 두 테스트 모두 이번 `npm run e2e`에서 통과했다.
+- 품질 지적 1, 2(하): 제품 코드가 바뀌지 않아 그대로 남는다.
 
 ## 실행한 명령과 결과
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | 통과 (153개, 이번에 3개 더함) |
+| `npm test` | 통과 (152개. 1회차 153개에서 `AC136 Q55` 하나가 빠짐) |
 | `npm run lint` | 통과 |
 | `npm run typecheck` | 통과 |
-| `npm run e2e` (빌드 포함) | 통과 (139개, 이번에 9개 더함) |
-| `npx stryker run --mutate web/app.ts:526-526` | **실패**. `ERROR Stryker There were failed tests in the initial test run.` 실패한 테스트는 `not ok 118 - AC136 Q55: 앱 시작 때 history.scrollRestoration을 manual로 둔다`(`The input did not match the regular expression /history\.scrollRestoration = 'manual'/`) |
-| `npx stryker run --mutate "web/app.ts:1-525,web/app.ts:527-544,web/lib/route.ts:121-121,web/lib/route.ts:153-153,web/lib/state.ts:34-34,web/views/components.ts:35-36,web/views/components.ts:45-45,web/views/components.ts:70-71,web/views/components.ts:147-147,web/views/shell.ts:96-96,web/views/shell.ts:103-103"` | 실행됨. 전체 570, 잡음 31, 살아남음 539 (아래) |
+| `npm run e2e` (빌드 포함) | 통과 (139개) |
+| `npx stryker run --mutate web/app.ts:526-526` | 실행됨(1회차에는 초기 실행 실패). 전체 1, 잡음 0, 살아남음 1(`'manual'`→`""`, 아래 "E2E로 확인"의 그 변이) |
 
 ## 변이 테스트
 
 변이 점수: 50.83% (전체 1086, 잡음 552, 살아남음 534)
 살아남은 변이 분류: 가 0건, 나 0건, 다 19건, E2E로 확인 6건, 범위 밖 0건, 분류 못 함 509건(web/app.ts)
 
-- 제품 코드가 이전 차수 리포트(3154d1f) 뒤로 바뀌지 않고 테스트만 늘었으므로 전체 실행을 하지 않고, 이전 차수의 살아남은 변이가 있는 줄만 대상으로 돌렸다. 대상은 이전 "다" 16건이 있는 route.ts, state.ts, components.ts, shell.ts의 줄과, 살아남은 변이가 퍼져 있는 `web/app.ts` 전체다.
-- `web/app.ts` 526행(이전 "E2E로 확인" `'manual'`→`""`이 있는 줄)을 대상에 넣으면 위 표처럼 명령이 초기 실행에서 실패한다. Stryker가 526행을 변이 전환 코드로 바꿔 쓰면 소스 글자가 `history.scrollRestoration = 'manual'`과 달라져 개발 테스트 `AC136 Q55`가 실패하기 때문이다. 기본 설정(`stryker.config.json`의 `mutate: web/**/*.ts`)으로 전체를 돌려도 526행이 들어가므로 같은 실패가 난다. 그래서 526행만 빼고 다시 돌렸다.
-- 526행을 뺀 실행 결과: route.ts, state.ts, components.ts, shell.ts의 살아남은 변이는 이전 "다" 16건과 위치, 변이 내용이 모두 같다(새로 잡힌 것 없음). app.ts 변이 523개는 모두 살아남았다(단위 테스트가 app.ts를 실행하지 않는다. 이전 "E2E로 확인" 5건과 "다" 3건, "분류 못 함"이 여기 들어 있다). 이전 전체 실행 때 app.ts 변이 수(518)와 다른 것은 줄 범위로 나누어 넘겨 Stryker가 만드는 변이 묶음이 달라진 탓으로 보며, 새로 살아남은 변이가 생긴 것이 아니다(app.ts 소스는 이전 전체 실행 때와 같다).
-- 새로 잡힌 변이가 0건이라 점수와 분류는 이전 차수 전체 실행 결과를 그대로 옮겼다. 기준 90 미달 이유는 이전 차수와 같다(app.ts DOM 코드는 변이 테스트가 돌리는 단위 테스트가 닿지 않음). "가"가 0건이라 점수 미달은 판정에 넣지 않는다. 다만 변이 명령 자체가 526행에서 실패하는 것은 판정에 넣는다(품질 지적 3).
+- 1회차 리포트 커밋(87160c7) 뒤 제품 코드에 바뀐 줄이 없어 재작업 줄 대상 변이 테스트는 돌리지 않았다. 재작업 줄 변이: 전체 0, 잡음 0, 살아남음 0.
+- 1회차에 실행이 막혔던 `web/app.ts:526`만 따로 돌려 명령이 성공하는지 확인했다. 살아남은 변이 1건은 이전과 같은 "E2E로 확인" 건이다.
+- 점수와 분류 목록은 1회차(이전 차수 전체 실행 결과)를 그대로 옮긴다. 기준 90 미달이지만 "가"가 0건이라 판정에 넣지 않는다.
 
 ### E2E로 확인 (6건, 이전 차수에서 옮김)
 
@@ -70,7 +74,7 @@
 
 ## E2E 테스트
 
-`e2e/fnd-001-verify-7.test.ts`를 더했다(9개).
+이번 회차에 더한 E2E는 없다. 1회차에 더한 `e2e/fnd-001-verify-7.test.ts`(9개)가 그대로 통과한다. 그 흐름:
 
 - `AC133 EX52 R7`: 네 상세 화면(review, vault, position, market) 모두 `#/<키>`→`#/<키>/`, `#/<키>/A%2DB`→`#/<키>/A-B`, `#/<키>/a+b/c`→`#/<키>/a%2Bb%2Fc`로 바뀌고 `history.length`가 그대로인지(개발 테스트는 vault만 봄).
 - `AC133 EX52 R7 R24`: 모든 글자를 `%XX`로 쓴 `#/market/%4D%4B%54%2D1209`가 데이터의 마켓(위치 표시 `Home / Markets / ACRED · 2026-12-09`)을 열고 주소가 `#/market/MKT-1209`가 되는지.
@@ -82,13 +86,13 @@
 - `AC135 R16` (겹친 모달): 모달 안에서 사유 입력 모달을 열어도 inert가 유지되고, Shift+Tab 10번에도 포커스가 틀과 패널로 가지 않으며, 패널 Close 누르기가 무시되다가 모달을 닫은 뒤에는 동작하는지.
 - `AC136 R22`: 스크립트 `navigate()`로 상세 화면(Earn→VLT-001, Borrow→MKT-1209)과 상세→목록(VLT-001→Earn)으로 옮기고 뒤로 가면 앞 화면이 `scrollY` 0에서 시작하는지.
 
-번들을 고쳐 테스트가 결함을 잡는지 확인했다(확인 뒤 `npm run build`로 되돌림, 소스는 건드리지 않음): `scrollRestoration = "manual"`을 `"auto"`로 바꾸면 `AC136 R22` 검증 테스트가, `el("shell").inert = on;`을 지우면 `AC135` 검증 테스트 둘이 실패했다.
+(1회차 확인) 번들을 고쳐 테스트가 결함을 잡는지 확인했다(확인 뒤 `npm run build`로 되돌림, 소스는 건드리지 않음): `scrollRestoration = "manual"`을 `"auto"`로 바꾸면 `AC136 R22` 검증 테스트가, `el("shell").inert = on;`을 지우면 `AC135` 검증 테스트 둘이 실패했다.
 
 이전 차수의 검증 E2E(`e2e/fnd-001-verify*.test.ts`)는 그대로 통과한다.
 
 ## 결함 목록
 
-없음 (제품 코드의 스펙 항목 미충족은 재현되지 않았다)
+없음
 
 ## 품질 지적
 
@@ -96,7 +100,8 @@
 |---|---|---|---|
 | 1 | 하 | web/app.ts `navigate`, `setRole`, `onLocation`, `onClick`(같은 메뉴) | (이전 차수에서 이어짐) 화면 전환 순서(모달 닫기, 주소 쓰기, `ui` 비우기, 그리기, 스크롤)가 네 곳에 조금씩 다르게 되풀이된다 |
 | 2 | 하 | web/lib/route.ts:121, web/lib/state.ts:34, web/views/shell.ts:96(`tab !== undefined`), web/views/shell.ts:103 | (이전 차수에서 이어짐) 실행되지 않는 방어 분기 |
-| 3 | 중 | test/fnd-spec-change-2.test.ts `AC136 Q55: 앱 시작 때 history.scrollRestoration을 manual로 둔다` | 동작이 아니라 `web/app.ts`의 소스 글자를 `readFileSync`와 정규식 `/history\.scrollRestoration = 'manual'/`로 검사한다. Stryker는 변이 대상 줄을 변이 전환 코드로 바꿔 쓰므로, 526행이 대상에 들어가면 이 테스트가 초기 실행에서 실패해 CLAUDE.md의 변이 테스트 명령이 실패한다. 재현: `npx stryker run --mutate web/app.ts:526-526` → `There were failed tests in the initial test run.`(`not ok 118 - AC136 Q55 …`). 기본 설정의 전체 실행(`npx stryker run`)과 /sdd-build 릴리스 관문의 변이 실행도 같은 이유로 실패한다. 같은 동작은 E2E(`e2e/fnd-001-change-2.test.ts` `AC136`이 브라우저에서 `history.scrollRestoration === 'manual'`과 `scrollY` 0을 본다, 검증 `AC136 R22`)가 이미 검사하므로, 이 단위 테스트를 지우거나 소스 글자에 의존하지 않는 검사로 바꿔야 한다 |
+
+1회차 품질 지적 3(중)은 해결되어 뺐다.
 
 ## 테스트 이의 답변
 
@@ -104,21 +109,9 @@
 
 ## 추가하거나 고친 테스트 파일
 
-- `test/fnd-001-verify-6.test.ts` (새 파일, 3개)
-  - `AC133 R7 불변식`: 씨앗 고정(20261216) 임의 상세 주소 400개(네 상세 키, `/`, `%`, 풀 수 없는 인코딩, 대소문자 `%2d`, `+`, 공백, 한글, 탭 이외의 쿼리와 `?tab=` 섞음, 역할 ops/appr/co)에 대해 바른 주소가 `#/<키>/<encodeURIComponent(R7로 읽은 ID)>`이고, 그 주소를 다시 열면 주소·화면·ID·notFound가 그대로인지(AC133 "이미 그 모양인 주소는 바뀌지 않는다"). 실패하면 입력과 결과를 메시지에 넣는다.
-  - `AC133 EX52`: 네 상세 화면 × 세 Admin 역할에서 ID 없음, `%2D`/`%2d`, `%41`, `/`, 공백, `+`, 풀 수 없는 인코딩, 한글, 소문자 퍼센트 인코딩의 바른 주소.
-  - `AC133 EX52`: 데이터에 있는 모든 상세 대상 ID를 대문자·소문자 `%XX`로 쓴 주소가 그 대상을 열고(notFound 아님) 바른 주소가 원래 ID 모양인지.
-- `e2e/fnd-001-verify-7.test.ts` (새 파일, 9개): 위 "E2E 테스트" 목록.
-
-개발 담당의 테스트 파일은 고치지 않았다. 이전 차수의 검증 테스트 중 새 스펙과 어긋나는 것은 없었다. `test/fnd-001-verify-5.test.ts`의 `AC107 R7 불변식`은 바른 주소(`r.hash`)를 보지 않아 새 R7보다 느슨하지만, 같은 입력 범위를 바른 주소까지 보는 `test/fnd-001-verify-6.test.ts`의 `AC133 R7 불변식`이 덮으므로 그대로 두었다.
+없음 (이번 회차에 더한 테스트 없음. 1회차에 더한 `test/fnd-001-verify-6.test.ts`, `e2e/fnd-001-verify-7.test.ts`는 그대로 통과)
 
 ## 스펙 질문
-
-이전 차수 스펙 질문의 처리:
-
-- 이전 2(상세 주소의 인코딩 형태 바꿔 쓰기): Q52 답으로 정해졌다(R7, AC133, EX52). 옮기지 않는다.
-- 이전 3-1(모달이 열린 동안 `inert`): Q54 답으로 정해졌다(R16, AC135). 옮기지 않는다.
-- 이전 3-3(`history.scrollRestoration = 'manual'`): Q55 답으로 정해졌다(R22, AC136). 옮기지 않는다.
 
 spec.md에 답이 적히지 않아 그대로 옮기는 것:
 
