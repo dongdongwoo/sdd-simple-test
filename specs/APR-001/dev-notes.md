@@ -56,6 +56,14 @@
 | 6장 "폭 400px" | 위 AC36 | | AC36 6장(400px) |
 | 6장 "수정 키 · 가운데 클릭" | 위 AC31 | | AC31 |
 
+스펙 변경(Q23, Q24)으로 더한 AC. 구현은 바꾸지 않았다. 단위 테스트는 `test/apr-001-change-2.test.ts`, E2E는 `e2e/apr-001-change-2.test.ts`에 둔다.
+
+| AC | 구현 | 단위 테스트 | E2E(`e2e/apr-001-change-2.test.ts`) |
+|---|---|---|---|
+| AC42 | styles `.apr-table th,.apr-table td{padding:8px 6px}`, `.apr-table th{padding-right:0;letter-spacing:0}`, `.apr-table td.c-role{width:100px}`, `.apr-table th,.apr-table td.c-role{white-space:normal}` | AC42, AC42 AC35 | AC42(ops, appr, co) |
+| AC43 | styles 칸 최대 폭 + 위 AC42 규칙, FND-001 `.table-wrap` | | AC43(ops, appr, co) |
+| AC44 | views 행 `data-action="apr-open" data-value=<id>`(링크는 Request ID 칸에만), app.ts `apr-open` → `navigate('review', id)` | AC44 | AC44(Request ID 밖 일곱 칸 각각) |
+
 ## 실행한 명령과 결과
 
 최초 개발
@@ -72,6 +80,13 @@
 - `npm run e2e`(빌드 포함): 206개 통과, 실패 0
 - 변이 테스트: 이번 회차에 바꾼 소스는 `web/styles.css` 두 줄뿐이고 TypeScript 소스는 바꾸지 않아 실행하지 않았다(Stryker의 변이 대상이 아님).
 
+스펙 변경(Q23, Q24) 회차
+- `npm test`: 275개 통과, 실패 0
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 209개 통과, 실패 0
+- 변이 테스트: 소스 파일을 바꾸지 않아(테스트만 추가) 실행하지 않았다.
+
 ## 스펙 변경 조치 내역
 
 | 스펙 항목 | 조치 |
@@ -87,12 +102,23 @@
 | 6장 "검토 화면에 갔다가 돌아온다"(Q22, [추정] 해제) | 테스트만 추가(E2E 6장(Q22), 뒤로 가기와 메뉴 두 경로) |
 | 0장(분할 제안, FND-001 후속 후보) | 변경 없음 |
 
+스펙 변경(Q23, Q24) 회차
+
+| 스펙 항목 | 조치 |
+|---|---|
+| R11, AC42(Q23) | 테스트만 추가(단위 AC42, AC42 AC35, E2E AC42). 지금 구현이 이미 같다 |
+| R11, AC43(Q23) | 테스트만 추가(E2E AC43). 지금 구현이 이미 같다 |
+| R8, AC44(Q24) | 테스트만 추가(단위 AC44, E2E AC44). 지금 구현이 이미 같다 |
+| 0장(크기, 분할 제안, 선행 스펙 의존에 AC42~AC44 추가) | 변경 없음 |
+
 ## 테스트 이의
 
 없음
 
 ## 검증 담당에게 알릴 것
 
+- (Q23, Q24 회차) AC42의 열 머리 letter-spacing: 규칙은 `letter-spacing:0`인데 Chrome은 0(0px로 적어도)의 계산값을 "0px"가 아니라 "normal"로 돌려준다(CSS Text 3에서 normal은 추가 간격 0). `getComputedStyle(th).letterSpacing === '0px'`로 판정하면 구현과 관계없이 실패한다. `e2e/apr-001-change-2.test.ts` AC42는 계산값 "normal" 또는 "0px"를 받고, th에 적용된 규칙의 letter-spacing 값이 0px인지 따로 본다.
+- (Q23, Q24 회차) AC43 조건 "말줄임 대상 여섯 칸의 값이 각 칸 최대 폭보다 길다" 중 Type과 Requested by는 값이 `RT` 표시 이름과 `ROLES` 이름에서만 온다(5.1 입력 계약). 가장 긴 `RT` 표시 이름("Approved collateral remove")도 약 155px로 Type 최대 폭 158px보다 짧아, 계약 안의 데이터로는 이 두 칸을 최대 폭보다 길게 만들 수 없다. E2E AC43은 Request ID, Target, Key facts, Requested at에 300자 값을 넣고 Type과 Requested by에는 `RT` 13종과 `ROLES` 전부를 돌려 넣어(현재 역할 ops, appr, co 각각, 배지 포함) 계약 안의 가장 긴 값으로 본다. 참고로 그려진 DOM의 Type · Requested by 글자를 계약 밖의 긴 글자로 바꿔 두 칸도 최대 폭까지 차게 하면, 여섯 칸 최대 폭과 td 여백(AC33), Approver role 100px(AC42), Status 칸을 더한 폭(약 980px)이 1280px의 `.table-wrap` 폭(974px)보다 커서 Approver role 칸이 약 94px로 줄고 "Approver role" 머리가 두 줄이 된다(`.table-wrap`과 문서 가로 스크롤은 여전히 없다). 스펙이 정한 값들로는 이 경우를 한 줄로 만들 수 없다. 실제 데이터로 생기지 않는 경우라 구현을 바꾸지 않았다.
 - (스펙 변경 회차) `e2e/apr-001-verify.test.ts`의 "B10 AC30: 1280px에서 RT 13종 …" 테스트는 열 머리가 한 줄인지를 `th` 높이가 모두 같은지로 본다. 같은 행의 `th`는 늘 높이가 같아서 머리가 두 줄로 접혀도 통과한다. 실제로 이번 회차 전 구현에서 "Requested at" 머리가 두 줄이었는데 이 테스트는 통과했다. 머리 글자의 줄 수(Range의 client rect 줄 수 등)로 확인해야 AC34를 잡는다(`e2e/apr-001-change.test.ts` AC34 참고).
 
 - 기존 E2E `e2e/fnd-001-change.test.ts`의 "AC105 AC112 EX40 EX41" 테스트에서 `'#/approvals'`를 탭 줄 없음 확인 목록에서 뺐다. 이 테스트의 조건은 "화면 스펙이 탭을 등록하지 않았다"인데 APR-001(R1, AC2)이 Approvals에 Lending 탭을 등록해 조건에서 빠졌다. 나머지 주소는 그대로 확인한다. FND-001 개발 담당의 자기 테스트(검증 담당 파일 `*-verify*` 아님)이며 다른 확인은 바꾸지 않았다.
@@ -101,8 +127,7 @@
 
 ## 구현에서 정한 사항
 
-- 열 머리 여백과 Approver role 열 폭(AC34를 맞추려고 이번 회차에 정함): 스펙은 요청 행 칸(td)의 글자 크기, 여백, 칸 최대 폭만 정한다(AC33). 1280px에서 예시 데이터, RT 13종, ROLES 이름과 배지를 한 표에 함께 그릴 때 열 머리 8개가 한 줄이 되도록 Approvals 표의 열 머리(th)는 오른쪽 여백 0, 글자 간격 0으로 두고(왼쪽 여백 6px은 td와 같아 글자 왼쪽 줄이 맞는다), Approver role 칸(td)에 `width:100px`을 주었다. 이유: 자동 표 배치에서 Approver role 칸의 "Compliance Officer"가 한 줄 폭(약 121px)을 요구해 다른 열의 머리가 접혔다. 폭을 정해도 Approver role 칸은 단어 사이 줄바꿈을 허용하고(AC35), 모든 칸 값이 최대 폭인 1,234건 표에서도 `.table-wrap`과 문서에 가로 스크롤이 없다(기존 AC27 AC30 E2E 통과). 400px에서는 `.table-wrap` 안에서만 가로 스크롤된다.
-- 링크 밖 칸을 누를 때의 이동: 행의 `apr-open` 동작이 `navigate('review', id)`를 부른다(이력 한 칸). Q6 답변(공통 결정 D21, 행 안 컨트롤은 행 이동을 일으키지 않는다)에 맞춰 링크 클릭은 행 동작을 실행하지 않는다.
+없음(앞 회차의 "열 머리 여백과 Approver role 열 폭"은 Q23 답변으로 R11 · AC42 · AC43이, "링크 밖 칸을 누를 때의 이동"은 Q24 답변으로 R8 · AC44가 정해 지웠다)
 
 ## 스펙과 다르게 구현한 부분
 
