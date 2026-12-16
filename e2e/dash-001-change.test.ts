@@ -1,4 +1,4 @@
-// DASH-001 스펙 변경 E2E 테스트(AC29, AC30, AC31, E9). 실제 브라우저에서 배치를 본다.
+// DASH-001 스펙 변경 E2E 테스트(AC29, AC30, AC31, AC35, E9). 실제 브라우저에서 배치를 본다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Frame, Page } from 'playwright-core';
@@ -60,18 +60,15 @@ function longData(): typeof SAMPLE {
   return d;
 }
 
-test('AC29: 768px에서 값과 Grade 배지 줄이 카드 폭보다 길면 카드 안에서 줄바꿈되고 카드 오른쪽 끝을 넘지 않는다', async () => {
-  const html = dashboardHtml(longData());
-  await withApp({ hash: '/dashboard', width: 768 }, async ({ page, errors }) => {
-    await page.evaluate((h) => {
-      const v = document.getElementById('view');
-      if (v) v.innerHTML = h;
-    }, html);
-    const b = await cardBoxes(page);
-    assertThreeColumns(b, '768');
-    // 세 카드 폭이 같다
-    for (const x of b) assert.ok(Math.abs(x.width - b[0]!.width) < 0.5, `폭 ${x.width} ${b[0]!.width}`);
-    const r = await page.locator('#view .dash-card').evaluateAll((cards) => {
+interface WrapResult {
+  out: string[];
+  wrapped: number;
+  longRows: number;
+}
+
+/** 카드 안 줄바꿈 검사: 가로 스크롤·말줄임·카드 밖 글자가 없고, 한 줄에 안 들어가는 라벨·값 줄은 값이 다음 줄로 내려간다. */
+async function wrapCheck(page: Page): Promise<WrapResult> {
+  return page.locator('#view .dash-card').evaluateAll((cards) => {
       const out: string[] = [];
       let wrapped = 0;
       let longRows = 0;
@@ -98,9 +95,14 @@ test('AC29: 768px에서 값과 Grade 배지 줄이 카드 폭보다 길면 카�
           const v = row.querySelector('.v')!;
           const vr = v.getBoundingClientRect();
           const rowWidth = row.getBoundingClientRect().width;
-          const range = document.createRange();
-          range.selectNodeContents(v);
-          const textWidth = Array.from(range.getClientRects()).reduce((a, x) => a + x.width, 0);
+          // 값을 한 줄로 놓았을 때의 폭: Grade 배지 줄은 배지 폭과 간격(4px)의 합, 그 밖은 글자 폭
+          const badges = Array.from(v.querySelectorAll('.badge'));
+          let textWidth = badges.reduce((a, b) => a + b.getBoundingClientRect().width, 0) + 4 * Math.max(0, badges.length - 1);
+          if (badges.length === 0) {
+            const range = document.createRange();
+            range.selectNodeContents(v);
+            textWidth = Array.from(range.getClientRects()).reduce((a, x) => a + x.width, 0);
+          }
           if (k.width + textWidth + 12 > rowWidth) {
             longRows += 1;
             if (vr.top >= k.bottom - 0.5) wrapped += 1;
@@ -110,6 +112,20 @@ test('AC29: 768px에서 값과 Grade 배지 줄이 카드 폭보다 길면 카�
       }
       return { out, wrapped, longRows };
     });
+}
+
+test('AC29: 768px에서 값과 Grade 배지 줄이 카드 폭보다 길면 카드 안에서 줄바꿈되고 카드 오른쪽 끝을 넘지 않는다', async () => {
+  const html = dashboardHtml(longData());
+  await withApp({ hash: '/dashboard', width: 768 }, async ({ page, errors }) => {
+    await page.evaluate((h) => {
+      const v = document.getElementById('view');
+      if (v) v.innerHTML = h;
+    }, html);
+    const b = await cardBoxes(page);
+    assertThreeColumns(b, '768');
+    // 세 카드 폭이 같다
+    for (const x of b) assert.ok(Math.abs(x.width - b[0]!.width) < 0.5, `폭 ${x.width} ${b[0]!.width}`);
+    const r = await wrapCheck(page);
     assert.deepEqual(r.out, []);
     assert.ok(r.longRows > 0, '긴 값 줄이 있어야 한다(전제)');
     assert.equal(r.wrapped, r.longRows);
@@ -117,6 +133,58 @@ test('AC29: 768px에서 값과 Grade 배지 줄이 카드 폭보다 길면 카�
     const texts = await page.locator('#view .dash-card .v').allInnerTexts();
     assert.ok(texts.some((t) => t.replace(/\s+/g, ' ').includes('S 0 N 0 C 0 L 1,200')), texts.join('|'));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    assert.deepEqual(errors, []);
+  });
+});
+
+// ---- AC35 ----
+/** 400px 1열 카드 폭보다 값과 Grade 배지 줄(라벨 포함)이 긴 데이터: AC29보다 더 큰 금액(E12, 상한 없음)과 네 등급 모두 큰 건수. */
+function longerData(): typeof SAMPLE {
+  const d = structuredClone(SAMPLE);
+  const p = d.positions.find((x) => x.id === 'POS-0110')!; // tAAPL 담보 마켓
+  d.price.tAAPL = 1;
+  const debts = [30, 42, 50, 60]; // 평가액 100 → S, N, C, L
+  d.positions = debts.flatMap((debt, g) => Array.from({ length: 333333 + g }, (_, i) => ({ ...p, id: `G${g}-${i}`, qty: 100, debt })));
+  const big = 123456789012345678000;
+  d.vaults = d.vaults.map((v) => ({ ...v, tvl: big, avail: big, dapN: big }));
+  for (const rows of Object.values(d.lps)) for (const l of rows) l.sup = big;
+  return d;
+}
+
+test('AC35: 400px 1열에서 값과 Grade 배지 줄이 카드 폭보다 길면 카드 안에서 줄바꿈되고 카드 오른쪽 끝을 넘지 않으며 본문 가로 스크롤이 없다', async () => {
+  const html = dashboardHtml(longerData());
+  await withApp({ hash: '/dashboard', width: 400 }, async ({ page, errors }) => {
+    await page.evaluate((h) => {
+      const v = document.getElementById('view');
+      if (v) v.innerHTML = h;
+    }, html);
+    assertOneColumn(await cardBoxes(page), '400');
+    const r = await wrapCheck(page);
+    assert.deepEqual(r.out, []);
+    assert.ok(r.longRows > 0, '긴 값 줄이 있어야 한다(전제)');
+    assert.equal(r.wrapped, r.longRows);
+    // Grade 배지 줄이 라벨과 한 줄에 들어가지 않아 다음 줄로 내려가고, 네 배지가 카드 안에 있다
+    const g = await page.locator('#view .dash-card[data-card="borrow"]').evaluate((card) => {
+      const cr = card.getBoundingClientRect();
+      const row = Array.from(card.querySelectorAll('.kv-row')).find((x) => x.querySelector('.grades'))!;
+      const k = row.querySelector('.k')!.getBoundingClientRect();
+      const badges = Array.from(row.querySelectorAll('.badge')).map((b) => b.getBoundingClientRect());
+      const oneLine = k.width + 12 + badges.reduce((a, b) => a + b.width, 0) + 4 * (badges.length - 1);
+      return {
+        n: badges.length,
+        long: oneLine > row.getBoundingClientRect().width,
+        below: badges.every((b) => b.top >= k.bottom - 0.5),
+        inside: badges.every((b) => b.left >= cr.left - 0.5 && b.right <= cr.right + 0.5),
+      };
+    });
+    assert.deepEqual(g, { n: 4, long: true, below: true, inside: true });
+    // 모든 글자가 그대로 보인다
+    const texts = await page.locator('#view .dash-card .v').allInnerTexts();
+    assert.ok(texts.some((t) => t.replace(/\s+/g, ' ').includes('S 333,333 N 333,334 C 333,335 L 333,336')), texts.join('|'));
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth && document.body.scrollWidth <= document.documentElement.clientWidth),
+      '본문 가로 스크롤',
+    );
     assert.deepEqual(errors, []);
   });
 });

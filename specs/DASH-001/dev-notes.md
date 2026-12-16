@@ -37,6 +37,7 @@ E2E 테스트: `e2e/dash-001.test.ts`, 스펙 변경분 `e2e/dash-001-change.tes
 | AC29 | styles.css `.dash-cards`(`repeat(3, minmax(0, 1fr))`), `.kv-row`(`flex-wrap`), `.k`·`.v`(`overflow-wrap:anywhere`), `.grades`(`flex-wrap`) | | dash-001-change (768px, 큰 금액과 Grade 1,200건) |
 | AC30 | styles.css `@media (min-width:768px)` | | dash-001-change (1280→400→1280 창 크기 변경, CSSOM 규칙과 767px·768px) |
 | AC31 | styles.css `.dash-cards{gap:16px}` | | dash-001-change (400px 세로, 1280px 가로 간격) |
+| AC35 | styles.css `.kv-row`(`flex-wrap`), `.k`·`.v`(`overflow-wrap:anywhere`), `.grades`(`flex-wrap`), `.dash-cards`(1열 `minmax(0,1fr)`), `.dash-card{min-width:0}` (AC29와 같은 CSS) | | dash-001-change (400px, 매우 큰 금액과 Grade 333,333건대) |
 | AC32 | views/dashboard.ts `card`, `row` | dash-001-change | |
 | AC33, EX28 | lib/dashboard.ts `dec`·`sumDec`·`cmp`, `isActivePosition` | dash-001-change | |
 | AC34, EX29, EX30 | lib/dashboard.ts `gradeOf`(`mul`·`cmp`) | dash-001-change | |
@@ -62,6 +63,13 @@ E2E 테스트: `e2e/dash-001.test.ts`, 스펙 변경분 `e2e/dash-001-change.tes
 - `npm run e2e`(빌드 포함): 161개 통과, 실패 0 (기존 E2E 포함)
 - 소스 파일을 바꾸지 않아 변이 테스트는 다시 돌리지 않았다.
 
+스펙 변경 2차(git diff a4db4b7 HEAD -- specs/DASH-001/spec.md, Q23)
+- `npm test`: 239개 통과, 실패 0
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 165개 통과, 실패 0 (기존 E2E 포함)
+- 소스 파일을 바꾸지 않아 변이 테스트는 다시 돌리지 않았다.
+
 ## 스펙 변경 조치 내역
 
 | 스펙 항목 | 조치 |
@@ -83,13 +91,23 @@ E2E 테스트: `e2e/dash-001.test.ts`, 스펙 변경분 `e2e/dash-001-change.tes
 | E13 | 테스트만 추가: 앞단 데이터 금액이 최소 단위 자릿수 이내. 화면의 초과 자릿수 처리는 테스트로 고정하지 않음 |
 | 자기 테스트 점검 | 예전 결정(최소 단위보다 자릿수가 많은 금액을 정확히 계산)을 고정한 자기 테스트는 없었다. `dec(1.5e-7)` 테스트는 자릿수 제한이 없는 `qty`·`price`를 읽는 데도 쓰는 함수의 테스트라 그대로 둔다 |
 
+스펙 변경 2차(git diff a4db4b7 HEAD -- specs/DASH-001/spec.md)
+
+| 스펙 항목 | 조치 |
+|---|---|
+| 0. 검토 요약(AC 35개, 질문 23개) | 변경 없음 |
+| 3. R9(1열과 3열 모두 카드 폭을 넘는 내용은 줄바꿈, Q23 "현재 구현대로") | 테스트만 추가(AC35 E2E). 1열도 3열과 같은 CSS로 이미 줄바꿈하고 있어 코드는 고치지 않았다 |
+| AC35 | 테스트만 추가: `e2e/dash-001-change.test.ts`의 `AC35: 400px 1열에서 ...`. 400px에서 1열 배치, 카드 안 가로 스크롤·말줄임 없음, 모든 글자가 카드 좌우 끝 안, 라벨과 값이 한 줄에 안 들어가는 줄은 값이 다음 줄로 내려감(Grade 배지 줄 포함, 네 배지가 카드 안), 값 글자가 그대로 보임, 본문 가로 스크롤 없음 |
+| 자기 테스트 점검 | AC29 테스트의 카드 안 줄바꿈 검사를 `wrapCheck` 함수로 빼서 AC35와 함께 쓴다. 값 한 줄 폭 계산에서 Grade 배지 줄은 `Range.getClientRects()`가 배지 요소와 글자 상자를 겹쳐 세므로, 배지 폭과 간격(4px)의 합으로 재도록 고쳤다(AC29의 판정 내용은 같다) |
+| Q23 | 변경 없음(질문 기록) |
+
 ## 테스트 이의
 
 없음
 
 ## 검증 담당에게 알릴 것
 
-없음
+- AC35 자기 테스트는 Grade 배지 줄이 라벨과 한 줄에 들어가지 않아 다음 줄로 내려가는 경우까지 본다. 400px 1열에서 배지 줄 자체가 카드 안쪽 폭보다 길어 배지끼리 여러 줄로 내려가는 경우(등급별 수백만 건)는 데이터가 너무 커서 E2E로 보지 않았다. 같은 CSS(`.grades`의 `flex-wrap`)가 768px에서 배지 여러 줄을 만드는 것은 `e2e/dash-001-verify-3.test.ts`의 AC29 테스트가 본다
 
 ## 구현에서 정한 사항
 
