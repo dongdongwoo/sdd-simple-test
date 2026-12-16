@@ -10,8 +10,8 @@
 - DOM 연결(주소, 역할, 모달, 토스트, 필터, 패널, 키보드): `web/app.ts`
 - 틀 HTML: `web/index.html`, 스타일: `web/styles.css`
 
-단위 테스트: `test/fnd-state.test.ts`, `test/fnd-route.test.ts`, `test/fnd-components.test.ts`, `test/fnd-exact.test.ts`
-E2E 테스트: `e2e/fnd-001.test.ts` (기존 `e2e/shell.test.ts`의 메뉴 수 3 → 7, 스펙 0장 "기존 코드와 다른 곳"대로)
+단위 테스트: `test/fnd-state.test.ts`, `test/fnd-route.test.ts`, `test/fnd-components.test.ts`, `test/fnd-exact.test.ts`, 스펙 변경분 `test/fnd-spec-change.test.ts`
+E2E 테스트: `e2e/fnd-001.test.ts`, 스펙 변경분 `e2e/fnd-001-change.test.ts` (기존 `e2e/shell.test.ts`의 메뉴 수 3 → 7, 스펙 0장 "기존 코드와 다른 곳"대로)
 
 | AC | 구현 | 단위 테스트 | E2E |
 |---|---|---|---|
@@ -53,6 +53,20 @@ E2E 테스트: `e2e/fnd-001.test.ts` (기존 `e2e/shell.test.ts`의 메뉴 수 3
 | AC88 | state.ts `countLabel` | fnd-state, fnd-components | - |
 | AC90 | index.html `#role`(항상 보임) | - | fnd-001 |
 | AC91, AC92, AC100~AC102 | route.ts `resolveTab`, `parseHash`, `formatHash`; app.ts `writeHash`(replace) | fnd-route, fnd-exact | fnd-001 |
+| AC105, AC106, AC112 | route.ts `SCREENS.tabs`, `resolveTab`, `resolveRoute`(tabsOf); shell.ts `placeholderHtml`; app.ts `tabsOf`, `registerView` | fnd-spec-change | fnd-001-change |
+| AC107, AC108 | route.ts `parseHash`, `safeDecode`, `resolveRoute`, `detailExists`; shell.ts `notFoundHtml` | fnd-spec-change | fnd-001-change |
+| AC109~AC111 | route.ts `resolveRoute`(`keyKept`, `hash`); app.ts `writeHash`(replace), `init`, `onLocation` | fnd-spec-change | fnd-001-change |
+| AC113~AC115 | app.ts `onClick`(같은 메뉴, 다른 메뉴는 `navigate`), `onLocation`, `setRole`, `setTab`, `ui` | - | fnd-001-change |
+| AC116, AC118~AC120 | app.ts `showModal`, `closeModalInternal`, `placeOf`, `findAgain` | - | fnd-001-change |
+| AC117, AC121 | components.ts `reasonModalBody`; app.ts `onKeydown`(Enter), `applyReason`(try/finally) | fnd-spec-change | fnd-001-change |
+| AC122 | components.ts `toastMessage`; app.ts `toast` | fnd-spec-change | fnd-001-change |
+| AC123~AC125 | app.ts `setAuditOpen`, `placePanel`; index.html `#audit-root`(화면 틀 앞); styles.css `.audit` | - | fnd-001-change |
+| AC126, AC127 | app.ts `onChange`; components.ts `reasonModalBody`(`rcode`의 `noop`) | - | fnd-001-change |
+| AC128 | app.ts `deliverText`(`delivered`) | - | fnd-001-change |
+| AC129 | shell.ts `navHtml`(`<a href>`); app.ts `onClick`(수정 키 검사) | fnd-spec-change | fnd-001-change |
+| AC130 | index.html `<title>DAP</title>` | fnd-spec-change | fnd-001-change |
+| AC131 | state.ts `matchText` | fnd-spec-change | - |
+| AC132 | app.ts `init`(`history.scrollRestoration = 'manual'`), `onLocation`(scrollTo) | - | fnd-001-change |
 
 ## 실행한 명령과 결과
 
@@ -94,6 +108,43 @@ E2E 테스트: `e2e/fnd-001.test.ts` (기존 `e2e/shell.test.ts`의 메뉴 수 3
 - `npm run typecheck`: 통과
 - `npm run e2e`(빌드 포함): 통과 (87개)
 
+## 스펙 변경 조치 내역
+
+### 1회 (`git diff 55d8a7f HEAD -- specs/FND-001/spec.md`, Q29~Q51 답 "현재 구현대로" 반영)
+
+| 스펙 항목 | 조치 |
+|---|---|
+| R10, R12, AC105, AC106, 5.4 탭 목록, EX40, EX41 (Q29) | 테스트만 추가 |
+| R7, AC107, AC108, EX42~EX46 (Q30) | 테스트만 추가 |
+| AC109, EX47 (Q31) | 테스트만 추가 |
+| R7, AC110, EX48, EX49 (Q32) | 테스트만 추가 |
+| R7, AC111, EX50 (Q33) | 테스트만 추가 |
+| R7, R21, AC112, AC113, AC114 (Q34) | 테스트만 추가 |
+| R21, AC115 (Q35) | 테스트만 추가 |
+| R16, AC116 (Q36) | 테스트만 추가 |
+| R18, AC117 (Q37) | 테스트만 추가 |
+| R16, AC118, AC119 (Q38) | 테스트만 추가 |
+| R16, AC120 (Q39) | 테스트만 추가(같은 종류 개수가 달라졌을 때와 연 요소가 사라졌을 때 `document.body`도 고정) |
+| R18, AC121 (Q40) | 테스트만 추가 |
+| R17, AC122 (Q41) | 테스트만 추가 |
+| R20, AC123 (Q42) | 테스트만 추가 |
+| R20, AC124, AC125 (Q43) | 테스트만 추가 |
+| R14, AC126, AC127 (Q44) | 테스트만 추가 |
+| R23, AC128 (Q45) | 테스트만 추가 |
+| 5.2 (Q46, Q51) | 변경 없음(기존 형태 그대로. 기존 테스트가 쓰는 함수 이름과 형태와 같다) |
+| R10, AC129 (Q47) | 테스트만 추가 |
+| R1, AC130 (Q48) | 테스트만 추가 |
+| R23, AC131, EX51 (Q49) | 테스트만 추가 |
+| R22, AC132 (Q50) | 구현 변경. Q50의 "현재 구현" 설명과 달리, 화면 A를 스크롤한 뒤 메뉴로 B(Borrow, Lending Settings 등)로 옮기고 뒤로 가면 Chrome의 스크롤 되살리기가 `onLocation`의 `scrollTo(0, 0)` 뒤에 돌아 A가 13px, 125px 같은 위치에서 시작했다(Dashboard→Earn만 0이라 기존 검사는 통과했다). `web/app.ts` `init`에서 `history.scrollRestoration = 'manual'`로 바꿔 뒤로 가기에서도 앱의 `scrollTo(0, 0)`만 적용되게 했다. 고치기 전 자기 테스트 `AC132`가 실패하고 고친 뒤 통과함을 확인했다 |
+| R21, AC36, AC50, 5.3 (Q51) | 변경 없음(기존 테스트 AC36, AC50이 이미 같은 동작을 검사) |
+
+### 스펙 변경 실행한 명령과 결과
+
+- `npm test`: 통과 (132개)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 통과 (115개)
+
 ## 테스트 이의
 
 없음
@@ -103,35 +154,18 @@ E2E 테스트: `e2e/fnd-001.test.ts` (기존 `e2e/shell.test.ts`의 메뉴 수 3
 - 이 스펙 범위에는 모달, 사유 입력 모달, 필터, 토스트를 실제로 쓰는 화면이 없다. E2E에서 이것들을 검증하려면 페이지 안에서 `await import('/dist/app.js')`로 번들 모듈을 가져와(스크립트 태그와 같은 URL이라 같은 인스턴스다) `registerView`, `registerAction`, `openModal`, `reasonModal`, `toast`, `audit`, `navigate`, `state`를 쓴다. 예: `e2e/fnd-001.test.ts`의 `mountModalView`.
 - tsx가 `page.evaluate`에 넘기는 함수 안의 이름 있는 화살표 함수에 `__name` 도우미를 넣는다. 브라우저에 그 함수가 없어 `ReferenceError: __name is not defined`가 난다. `e2e/fnd-001.test.ts`의 `withApp`처럼 `globalThis.__name = (f) => f`를 먼저 넣으면 된다.
 - AC75(IME)는 CDP `Input.imeSetComposition`과 `Input.insertText`로 조합을 흉내 냈다.
-- 이 스펙의 화면은 모두 빈 자리라 "탭이 있는 화면"은 아래 "구현에서 정한 사항" 1번의 `borrow`, `markets`뿐이다. 내 E2E는 탭 이름을 고정하지 않고 화면에 그려진 탭을 읽어 쓴다. 공백이 든 탭(AC100~AC102)은 `registerView`로 탭을 준 화면에서 검증했다.
+- 이 스펙의 화면은 모두 빈 자리라 "탭이 있는 화면"은 5.4 탭 목록의 `borrow`, `markets`뿐이다. 공백이 든 탭(AC100~AC102)은 `registerView`로 탭을 준 화면에서 검증했다.
 - AC28, AC29, AC88은 DOM 동작이 없어 단위 테스트로만 검증했다.
+- 검증 테스트 `R22 AC19: 브라우저 뒤로 가기로 화면을 옮겨도 맨 위에서 시작한다`는 Dashboard→Earn 한 경로만 본다. 이 경로는 스펙 변경 전 코드에서도 0이었지만, Earn→Borrow, Earn→Lending Settings 경로는 뒤로 가기 뒤 13px, 125px에서 시작했다(AC132 결함, 이번에 고침). AC132 검증은 누른 메뉴가 화면 아래쪽에 있는 경로도 넣어야 드러난다.
+- AC118의 "역할 변경으로 닫힘"은 모달이 열린 사이 화면 틀이 `inert`라 사용자 조작으로는 일어날 수 없다. 내 테스트는 역할 선택 상자에 `change` 이벤트를 직접 보내 검증했다.
 
 ## 구현에서 정한 사항
 
-1. 탭 목록: 공통 문서 3장 표가 탭으로 적은 화면만 탭을 둔다. `borrow`는 All, Maturity, Liquidation, `markets`는 Markets, Gates(`web/lib/route.ts` `SCREENS`). 빈 자리 화면에 탭 줄을 함께 그린다. 스펙 예시(EX20, 5.4)가 `#/borrow?tab=Maturity`를 쓰는데 탭이 없으면 AC92대로 지워지기 때문이다. 화면 스펙이 `registerView(key, { tabs })`로 바꿀 수 있다. 이 목록 자체는 테스트로 고정하지 않았다.
-2. 주소가 바른 형식과 다르면(모르는 화면 키, 역할이 열 수 없는 화면, 빈 주소, 상세가 아닌 화면에 붙은 ID, 탭 이외의 쿼리) 연 화면의 바른 주소로 현재 이력 항목을 바꿔 쓴다(replace). 스펙은 AC62, AC91, AC92에서만 주소를 고치라고 정했고, 나머지도 같은 방식으로 맞췄다. 이력 항목은 더하지 않는다.
-3. 탭이 있는 화면을 탭 값 없이 열면 첫 탭을 열고 주소에 탭을 더하지 않는다.
-4. 다른 메뉴를 누르면 탭 없는 주소(`#/<키>`)로 가서 첫 탭이 열린다. 같은 메뉴를 다시 누르면 지금 주소(탭 포함)를 그대로 두고 화면 조작 상태를 비운 뒤 다시 그리고 맨 위로 스크롤한다(프로토타입 `go()`의 scrollTo). R21 "주소에 담긴 탭만 복원"을 이렇게 읽었다.
-5. 화면 조작 상태(`ViewContext.ui`, 필터 값과 표의 선택을 둘 곳)는 메뉴를 누를 때와 화면(키, ID)이 바뀔 때(뒤로 가기, 주소 수정, 역할 변경으로 화면이 바뀔 때 포함) 비운다. 탭 변경과 같은 화면에 머무는 Admin 역할끼리의 변경에서는 유지한다.
-6. 상세 화면 주소에 ID가 없으면(`#/vault`, `#/vault/`) 빈 ID로 보고 R24의 not found 안내를 보인다("Vault  not found").
-7. 버튼만 있는 모달의 "첫 버튼"은 DOM 순서의 첫 버튼, 곧 머리의 ✕ 버튼이다.
-8. Memo 입력 칸은 프로토타입의 textarea 대신 한 줄 `<input type="text">`로 했다. R16 "모달 안 입력 칸에서 Enter는 아무 동작도 하지 않는다"를 지키기 위해서다(textarea는 Enter가 줄을 바꾼다). 모달 안 input에서 Enter는 기본 동작도 막는다.
-9. 모달이 열리면 화면 틀과 Audit log 패널에 `inert`를 걸어 누르기와 포커스를 막는다. 모달 바깥 겹침 영역 누르기는 아무것도 하지 않는다.
-10. 모달을 닫을 때 포커스를 돌리는 것은 ✕, Esc, Cancel, Apply now로 닫을 때다. 화면 이동, 주소 변경, 역할 변경으로 닫힐 때는 돌리지 않는다. 모달이 열린 채 다른 모달을 열면 처음 모달을 연 요소를 그대로 기억한다.
-11. 사유 입력 모달에 넘긴 함수가 예외를 던져도 모달은 닫고 예외는 그대로 올린다(Q12 "스스로 닫는다").
-12. 토스트는 프로토타입처럼 띄울 때 `#toast` 요소를 만들고 3200ms 뒤 지운다. 예외는 빈 문자열(`''`)일 때만 던지고 공백만 있는 문구는 그대로 보인다.
-13. Audit log 패널의 Close 버튼으로 닫아도 "Audit log" 버튼으로 포커스를 돌린다(Close 버튼이 사라지므로).
-14. Audit log 패널은 화면 오른쪽에 고정하고, 위쪽은 머리 영역("Audit log" 버튼이 있는 줄) 아래에서 시작해 버튼을 가리지 않는다(스크롤과 창 크기 변경 때 다시 맞춘다). DOM에서는 화면 틀 앞에 두어 패널 안에서 Tab을 누르면 왼쪽 메뉴로 간다(AC98).
-15. 필터 묶음 밖의 선택 상자 값이 바뀌면 처리를 실행하고 화면 틀과 본문을 다시 그린 뒤, 같은 id의 선택 상자에 고른 값을 다시 넣고 포커스를 둔다(AC44 "선택 상자에 새 값이 선택되어 있다", 키보드 조작 유지). 모달 안의 선택 상자는 처리를 실행하고 화면 틀과 본문을 다시 그리되 모달은 다시 그리지 않아 값과 포커스가 그대로 남는다. 사유 입력 모달의 `rcode`는 아무것도 하지 않는 처리(`noop`)를 준다(프로토타입 `"0"`).
-16. 필터 텍스트 칸은 직전에 처리에 넘긴 값과 같은 값이면 다시 부르지 않는다(조합 끝의 input과 compositionend가 함께 와도 한 번만 부르기 위해).
-17. 결과 영역 지정(5.2 "구현이 정한다"): 본문 안의 `data-results` 요소(`results()` 부품)를 화면 정의의 `results(ctx)`로 다시 그린다. 화면 정의에 `results`가 없으면 처리만 실행한다.
-18. 5.2 공통 함수 이름과 형태: `navigate(key, id?, tab?)`, `audit(action, target, reason?)`, `toast(msg)`, `openModal(title, bodyHtml)`, `closeModal()`, `reasonModal(title, desc, onApply)`는 `web/app.ts`, `pageHead(options 객체)`, `tabs(list, current)`, `table(cols, rows, empty?)`, `field(label, innerHtml, {req, help, err, for})`, `select(id, options, value, on?)`, `badge(text, tone?)`, `filters(controls)`는 `web/views/components.ts`(app.ts에서도 다시 내보냄), `matchText`는 `web/lib/state.ts`. 문자열로 동작을 넘길 수 없어 처리는 "동작 이름"으로 받는다(`select`의 `on`, `pageHead`의 `back.action`, 필터의 `on`). 이름에 함수를 붙이는 `registerAction(name, fn)`을 더했다. 페이지 머리의 배지는 HTML이 아니라 `{ text, tone }` 목록으로 받는다(R11 HTML 인자는 버튼 영역, 표 행, 입력 칸 안쪽 컨트롤뿐이므로).
-19. 5.2에 없던 함수를 더했다: `registerView(key, def)`(화면 스펙이 빈 자리를 채우는 곳), `registerAction`, `refresh()`(상태를 바꾼 뒤 다시 그리기, AC14), `currentRoute()`, `state`(5.3 화면 상태), `button()`(R25 비활성 표현), `results()`(결과 영역), `toastMessage()`(빈 문구 검사).
-20. 5.3 화면 상태의 데이터 타입은 `typeof SAMPLE`에서 `audit`만 감사 기록 타입으로 바꾼 것이다(`SAMPLE.audit`은 빈 배열이라 never[]로 추론된다). `web/data/sample.ts`는 고치지 않았다.
-21. 메뉴 항목은 `<a href="#/<키>">`로 두어 새 탭 열기를 지원하고, 수정 키 없이 누르면 앱이 가로채 이력을 처리한다.
-22. 문서 제목(`<title>`)을 "Admin Starter"에서 "DAP"로 바꿨다(브랜드와 맞춤).
+스펙 변경(Q29~Q51 답)으로 이전 항목 1~8, 10, 11, 13~23과 12의 예외 조건은 스펙이 정했으므로 지웠다. 남은 항목:
 
-23. (재작업 1회차, 2회차에 고침) 모달을 연 버튼이 다시 그리기로 바뀌었는데 같은 id가 없고, 같은 종류 요소(태그·`data-action`·`data-value`)가 여럿이면서 그 개수가 열 때와 다르면(다시 그리며 버튼이 늘거나 줄면) 어느 요소가 연 버튼인지 정할 수 없어 포커스를 돌리지 않는다. 연 버튼이 사라진 경우도 같다. 이 동작은 테스트로 고정하지 않았다.
+1. 모달이 열리면 화면 틀과 Audit log 패널에 `inert`를 걸어 누르기와 포커스를 막는다(R16 "바깥 겹침 영역을 눌러도 닫히지 않는다", Tab 가두기를 지키는 방법). 그래서 모달이 열린 사이 역할 선택 상자는 마우스나 키보드로 바꿀 수 없다.
+2. 토스트는 프로토타입처럼 띄울 때 `#toast` 요소를 만들고 3200ms 뒤 지운다.
+3. `history.scrollRestoration`을 `manual`로 둔다(AC132를 지키기 위해). 이 때문에 R22가 정하지 않은 "스크립트로 `navigate()`해 쌓인 이력 항목으로 뒤로 가기"에서도 화면이 바뀌면 맨 위에서 시작한다. 이 경우는 테스트로 고정하지 않았다.
 
 ## 스펙과 다르게 구현한 부분
 

@@ -522,6 +522,8 @@ function onFocusIn(e: FocusEvent): void {
 }
 
 function init(): void {
+  // 뒤로 가기로 돌아온 화면도 맨 위에서 시작하게 브라우저의 스크롤 되살리기를 끈다(R22, AC132).
+  history.scrollRestoration = 'manual';
   el('role').innerHTML = roleOptions(state.role);
   route = resolve(location.hash);
   writeHash(route.hash, false);
