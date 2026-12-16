@@ -77,12 +77,21 @@ test('B10 B11 B12 AC16: 5.4 표의 모든 화면(없는 ID 포함)을 1280px과 
   }
 });
 
-test('B12 AC53 5.1: 형식이 틀린 상세 주소(해독할 수 없는 퍼센트, ID 안의 /, 빈 ID)도 콘솔 오류 없이 Admin 화면 틀로 열린다', async () => {
-  for (const h of ['/vault/%E0%A4', '/market/a/b', '/position/', '/review', '/vault/%', '/market/%3Cb%3Ex%3C%2Fb%3E']) {
+test('B12 AC53 AC107 AC108 5.1: 형식이 틀린 상세 주소(해독할 수 없는 퍼센트, ID 안의 /, 빈 ID)도 콘솔 오류 없이 Admin 화면 틀로 열리고 R7대로 읽은 ID의 not found가 보인다', async () => {
+  // 보강 차수 1: Q30 답(AC107, AC108)으로 ID 읽기가 정해져 안내 문구까지 본다.
+  const cases: Array<[string, string]> = [
+    ['/vault/%E0%A4', 'Vault %E0%A4 not found'],
+    ['/market/a/b', 'Market a/b not found'],
+    ['/position/', 'Position  not found'],
+    ['/review', 'Request  not found'],
+    ['/vault/%', 'Vault % not found'],
+    ['/market/%3Cb%3Ex%3C%2Fb%3E', 'Market <b>x</b> not found'],
+  ];
+  for (const [h, msg] of cases) {
     await withApp({ hash: h }, async ({ page, errors }) => {
       assert.equal(await page.locator('#brand b').innerText(), 'DAP', h);
       assert.equal(await page.locator('#view b, #crumb b').count(), 0, h);
-      assert.ok((await page.locator('#view').innerText()).length > 0, h);
+      assert.equal(await page.locator('#view .notfound p').evaluate((e) => e.textContent ?? ''), msg, h);
       assert.deepEqual(errors, [], h);
     });
   }
