@@ -143,7 +143,7 @@ test('AC110 EX48 EX49: 바른 형식이 아닌 주소는 연 화면의 바른 �
   const cases: Array<[string, string, string]> = [
     ['/foo', '#/dashboard', 'Dashboard'],
     ['', '#/dashboard', 'Dashboard'],
-    ['/earn/VLT-001', '#/earn', 'Earn'],
+    ['/earn/VLT-001', '#/earn', 'Earn — Vaults'],
     ['/borrow?tab=Maturity&x=1', '#/borrow?tab=Maturity', 'Borrow'],
     ['/lp_home', '#/dashboard', 'Dashboard'],
   ];
@@ -629,7 +629,7 @@ test('AC130: 4개 역할 모두 문서 제목이 DAP', async () => {
 });
 
 test('AC132: 화면 A를 스크롤하고 메뉴로 B로 옮긴 뒤 뒤로 가면 A가 맨 위에서 시작한다', async () => {
-  for (const [a, aTitle, b] of [['/earn', 'Earn', 'Borrow'], ['/earn', 'Earn', 'Lending Settings'], ['/dashboard', 'Dashboard', 'Earn']] as const) {
+  for (const [a, aTitle, b] of [['/earn', 'Earn — Vaults', 'Borrow'], ['/earn', 'Earn — Vaults', 'Lending Settings'], ['/dashboard', 'Dashboard', 'Earn']] as const) {
     await withApp({ hash: a, height: 500 }, async ({ page }) => {
       await page.evaluate(() => {
         document.getElementById('view')!.style.minHeight = '3000px';

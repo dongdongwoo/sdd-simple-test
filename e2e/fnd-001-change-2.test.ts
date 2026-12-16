@@ -171,7 +171,7 @@ test('AC135: 모달이 열린 동안 #shell과 Audit log 패널은 inert라 누�
 // ---- AC136: 스크립트 navigate()로 쌓인 이력 항목의 뒤로 가기 ----
 
 test('AC136: 화면 A를 스크롤한 뒤 navigate()로 B로 옮기고 뒤로 가면 A가 맨 위에서 시작한다', async () => {
-  for (const [a, aTitle, b] of [['/earn', 'Earn', 'borrow'], ['/earn', 'Earn', 'settings'], ['/dashboard', 'Dashboard', 'earn']] as const) {
+  for (const [a, aTitle, b] of [['/earn', 'Earn — Vaults', 'borrow'], ['/earn', 'Earn — Vaults', 'settings'], ['/dashboard', 'Dashboard', 'earn']] as const) {
     await withApp({ hash: a, height: 500 }, async ({ page }) => {
       assert.equal(await page.evaluate(() => history.scrollRestoration), 'manual');
       await page.evaluate(() => {

@@ -20,6 +20,10 @@ import {
 import { dashboardHtml } from './views/dashboard.ts';
 import { APR_FILTER_ACTION, APR_OPEN_ACTION, APR_TABS, approvalsHtml } from './views/approvals.ts';
 import { filterValue } from './lib/approvals.ts';
+import type { EarnFilter } from './lib/earn.ts';
+import { filterFromUi, toggleStatus } from './lib/earn.ts';
+import type { EarnInput } from './views/earn.ts';
+import { EARN_ACTIONS, EARN_CSV_TOAST, EARN_IDS, earnHtml, earnResultsHtml } from './views/earn.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -456,6 +460,12 @@ function onClick(e: MouseEvent): void {
 
 function onChange(e: Event): void {
   const t = e.target;
+  // 필터 묶음 안의 체크박스(EARN-001 Status): 처리를 실행하고 결과 영역만 다시 그린다(AC35).
+  if (t instanceof HTMLInputElement && t.type === 'checkbox' && t.closest('[data-filters]')) {
+    runOn(t);
+    refreshResults();
+    return;
+  }
   if (!(t instanceof HTMLSelectElement)) return;
   if (t.id === 'role') {
     if (isRoleKey(t.value)) setRole(t.value);
@@ -482,7 +492,7 @@ function onChange(e: Event): void {
 
 function onInput(e: Event): void {
   const t = e.target;
-  if (!(t instanceof HTMLInputElement) || !t.closest('[data-filters]')) return;
+  if (!(t instanceof HTMLInputElement) || t.type === 'checkbox' || !t.closest('[data-filters]')) return;
   if ((e instanceof InputEvent && e.isComposing) || composing.has(t)) return;
   deliverText(t);
 }
@@ -560,6 +570,39 @@ registerAction(APR_OPEN_ACTION, (id) => {
 registerView('approvals', {
   tabs: APR_TABS,
   render: (c) => approvalsHtml({ requests: c.data.requests, role: c.role, filter: filterValue(c.ui['apf']) }),
+});
+
+// EARN-001: Earn › Vault List. 필터 값은 화면 조작 상태(ui)의 `earn`에 두어 메뉴 이동·뒤로 가기·새로 고침이면 처음 상태로 돌아간다(AC34).
+let earnCsvBusy = false;
+function earnInput(c: ViewContext): EarnInput {
+  return { vaults: c.data.vaults, requests: c.data.requests, filter: filterFromUi(c.ui['earn']), csvBusy: earnCsvBusy };
+}
+function setEarnFilter(patch: Partial<EarnFilter>): void {
+  ui['earn'] = { ...filterFromUi(ui['earn']), ...patch };
+}
+registerAction(EARN_ACTIONS.q, (value) => setEarnFilter({ q: value }));
+registerAction(EARN_ACTIONS.cur, (value) => setEarnFilter({ cur: value }));
+registerAction(EARN_ACTIONS.ex, (value) => setEarnFilter({ ex: value }));
+registerAction(EARN_ACTIONS.st, (value, target) => {
+  const on = target instanceof HTMLInputElement && target.checked;
+  setEarnFilter({ st: toggleStatus(filterFromUi(ui['earn']).st, value, on) });
+});
+registerAction(EARN_ACTIONS.open, (id) => navigate('vault', id));
+// Export CSV: 알림만 보이고 파일은 만들지 않는다(AC26). 알림이 보이는 동안(3200ms) 버튼을 막는다(AC38, AC39).
+registerAction(EARN_ACTIONS.csv, (_value, target) => {
+  if (earnCsvBusy) return;
+  earnCsvBusy = true;
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  toast(EARN_CSV_TOAST);
+  setTimeout(() => {
+    earnCsvBusy = false;
+    const btn = document.getElementById(EARN_IDS.csv);
+    if (btn instanceof HTMLButtonElement) btn.disabled = false;
+  }, 3200);
+});
+registerView('earn', {
+  render: (c) => earnHtml(earnInput(c)),
+  results: (c) => earnResultsHtml(earnInput(c)),
 });
 
 init();

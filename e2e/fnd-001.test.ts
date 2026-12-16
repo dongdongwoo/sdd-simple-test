@@ -239,7 +239,8 @@ test('AC16 AC17 AC20 AC21 AC81 EX9~EX12: 5.4 표의 Admin 화면 주소를 열�
       assert.equal(await crumb(page), c, h);
       assert.equal(await page.locator('#nav a[aria-current="page"]').count(), 1);
       assert.equal(await page.locator('#nav a[aria-current="page"] .lbl').innerText(), menu, h);
-      assert.equal(await h1(page), menu, h);
+      // EARN-001 AC1이 Earn 화면 제목을 "Earn — Vaults"로 정했다.
+      assert.equal(await h1(page), h === '/earn' ? 'Earn — Vaults' : menu, h);
       assert.deepEqual(errors, []);
     });
   }
@@ -278,7 +279,7 @@ test('AC19 AC52 EX18: 화면을 두 번 옮기고 뒤로 가면 바로 앞 화�
     await page.goBack();
     await page.waitForTimeout(50);
     assert.equal(await hash(page), '#/earn');
-    assert.equal(await h1(page), 'Earn');
+    assert.equal(await h1(page), 'Earn — Vaults');
     await page.goBack();
     await page.waitForTimeout(50);
     assert.equal(await hash(page), '#/dashboard');
@@ -297,7 +298,8 @@ test('AC52 EX19: 상세 화면으로 옮기면 #/vault/VLT-001', async () => {
 
 test('AC22: 아직 구현되지 않은 화면은 메뉴 이름을 h1로 연다', async () => {
   await withApp({}, async ({ page, errors }) => {
-    for (const l of ADMIN_ITEMS) {
+    // Earn은 EARN-001이 구현해 이 AC의 조건(아직 구현되지 않은 화면)에서 빠졌다.
+    for (const l of ADMIN_ITEMS.filter((x) => x !== 'Earn')) {
       await page.locator('#nav a', { hasText: l }).click();
       assert.equal(await h1(page), l);
     }
@@ -351,7 +353,7 @@ test('AC50 AC64: 같은 메뉴를 다시 누르면 화면 상태와 이력이 �
     await page.locator('#nav a', { hasText: 'Earn' }).click();
     assert.equal(await histLen(page), len);
     assert.equal(await hash(page), '#/earn');
-    assert.equal(await h1(page), 'Earn');
+    assert.equal(await h1(page), 'Earn — Vaults');
     const after = await page.evaluate(async (u) => {
       const m = (await import(u)) as Mod;
       return [m.state.data.audit.length, m.state.data.requests.length, m.state.role];
@@ -430,7 +432,7 @@ test('AC92: 탭 없는 화면의 탭 값은 주소에서 지운다', async () =>
     base = await histLen(page);
   });
   await withApp({ hash: '/earn?tab=X' }, async ({ page }) => {
-    assert.equal(await h1(page), 'Earn');
+    assert.equal(await h1(page), 'Earn — Vaults');
     assert.equal(await hash(page), '#/earn');
     assert.equal(await histLen(page), base);
   });
