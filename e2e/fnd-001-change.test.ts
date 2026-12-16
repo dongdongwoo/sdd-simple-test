@@ -146,7 +146,8 @@ test('AC110 EX48 EX49: 바른 형식이 아닌 주소는 연 화면의 바른 �
     ['/foo', '#/dashboard', 'Dashboard'],
     ['', '#/dashboard', 'Dashboard'],
     ['/earn/VLT-001', '#/earn', 'Earn — Vaults'],
-    ['/borrow?tab=Maturity&x=1', '#/borrow?tab=Maturity', 'Borrow'],
+    // BRW-001 AC1, AC44: Borrow 화면 제목은 어느 탭에서도 "Borrow — Positions"다.
+    ['/borrow?tab=Maturity&x=1', '#/borrow?tab=Maturity', 'Borrow — Positions'],
     ['/lp_home', '#/dashboard', 'Dashboard'],
   ];
   for (const [h, want, title] of cases) {

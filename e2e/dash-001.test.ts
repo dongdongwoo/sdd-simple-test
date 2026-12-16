@@ -38,7 +38,8 @@ test('AC17 E9: 각 카드의 [Open]은 earn, borrow(All), markets(Markets) 화�
   const cases: Array<[string, string, string]> = [
     // EARN-001 AC1이 Earn 화면 제목을 "Earn — Vaults"로 정했다.
     ['#dash-open-earn', '#/earn', 'Earn — Vaults'],
-    ['#dash-open-borrow', '#/borrow', 'Borrow'],
+    // BRW-001 AC1이 Borrow 화면 제목을 "Borrow — Positions"로 정했다.
+    ['#dash-open-borrow', '#/borrow', 'Borrow — Positions'],
     ['#dash-open-markets', '#/markets', 'Markets'],
   ];
   for (const [btn, want, title] of cases) {
