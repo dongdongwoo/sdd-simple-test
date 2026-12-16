@@ -6,7 +6,7 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 27개, AC 102개, 예시 38행, 미결 질문 28개(답 없음 2개: Q27, Q28)
+- 크기: 요구사항 27개, AC 104개, 예시 39행, 미결 질문 28개(답 없음 0개)
 - 추정 항목:
   - R21: `web/data/sample.js`의 내보낸 값을 바꾸지 않는 것
   - AC36: 다른 스펙이 감사 기록 함수를 같은 형태로 부르는 것
@@ -15,7 +15,7 @@
 - 사람 답변 점검: 없음
 - 답변이 프로토타입과 다르게 정한 곳: 모달 바깥 겹침 영역 누르기(프로토타입은 닫음, Q13·Q11 답은 닫지 않음), 필터 입력 중 다시 그리기(프로토타입 `rerenderKeep()`은 화면 전체, Q15 답은 결과 영역만). 답을 따라 R16, AC31, R23, AC44, AC45를 고쳤다
 - 분할 제안(AC 40개 초과):
-  - FND-001a 화면 틀·역할·주소: R1~R10, R22, R24, R26 (AC1~AC22, AC42, AC46, AC48~AC54, AC56~AC58, AC62~AC64, AC81, AC88, AC90~AC95, AC100~AC102, 48개)
+  - FND-001a 화면 틀·역할·주소: R1~R10, R22, R24, R26 (AC1~AC22, AC42, AC46, AC48~AC54, AC56~AC58, AC62~AC64, AC81, AC88, AC90~AC95, AC100~AC104, 50개)
   - FND-001b 공통 부품: R11~R18, R23, R25, R27 (AC23~AC35, AC43~AC45, AC47, AC60, AC61, AC69~AC73, AC75~AC80, AC82~AC87, 36개)
   - FND-001c 감사 기록·화면 상태: R19~R21 (AC36~AC41, AC55, AC59, AC65~AC68, AC74, AC89, AC96~AC99, 18개). Audit log 버튼과 메뉴 이동(FND-001a), 모달과 필터(FND-001b)가 있어야 E2E로 검증할 수 있으므로 둘 뒤에 개발한다. 따로 검증하기 어려우면 FND-001b와 합친다(54개)
 - 기획 문서 안에서 서로 다른 곳:
@@ -87,7 +87,7 @@ Admin Portal과 LP Console이 함께 쓰는 화면 틀, 메뉴, 역할 전환, �
 | R21 | 화면은 예시 데이터(`web/data/sample.js`)를 처음 상태로 읽어 그리고, 조작으로 바뀐 값(요청, 토글, 감사 기록, 역할)은 메뉴와 화면을 옮겨 다녀도 유지한다. 바뀐 값은 메모리에만 두고 새로 고침하면 예시 데이터 초기값으로 돌아간다. 메뉴를 누르면 그 화면의 필터 값과 표의 선택은 초기화하고 주소에 담긴 탭만 복원한다. `web/data/sample.js`의 내보낸 값 자체는 바꾸지 않는다 | [기획] 이번 범위 "조작으로 바뀐 값을 화면 상태로 유지". 새로 고침은 [답변 Q5], 필터·선택 초기화는 [답변 Q14]. 내보낸 값을 바꾸지 않는 것은 [추정] |
 | R22 | 화면을 옮기면 본문 맨 위로 스크롤한다. 탭을 바꿀 때는 스크롤하지 않는다 | [기획] 프로토타입 `go()`의 `window.scrollTo(0,0)`. 탭 변경은 [답변 Q9] |
 | R23 | 필터 입력 부품: 입력 칸과 선택 상자 여러 개를 한 필터 묶음으로 그린다. 선택 상자 값이 바뀌거나 텍스트 입력 칸에 글자를 넣으면 호출한 쪽의 처리를 실행하고 결과 영역만 다시 그린다. 필터 입력 칸과 선택 상자 자체는 다시 그리지 않아 포커스와 커서 위치가 그대로 남는다. IME 조합 중에는 처리를 실행하지 않고 `compositionend` 뒤에 실행한다. 텍스트 필터의 비교 규칙은 입력값의 앞뒤 공백을 지우고(`trim()`) 대소문자를 무시한 포함 검색이다 | [기획] 이번 범위 "공통 부품: … 필터 입력", earn-vault-list.md `<div class="filters">`와 `rerenderKeep()`. 결과 영역만 다시 그리기와 조합 처리는 [답변 Q15], 비교 규칙은 [답변 Q18], 필터 초기화는 R21 [답변 Q14] |
-| R24 | 상세 화면 주소의 대상 ID가 데이터에 없으면 상세 자리에 "not found"가 든 안내와 상위 목록 화면(R8의 상위 메뉴 화면)으로 돌아가는 버튼을 보인다. 이 처리보다 R4를 먼저 적용한다. 안내 문구는 "<대상 종류> <ID> not found"이고 대상 종류는 R7의 상세 화면 이름(`review`는 Request, `vault`는 Vault, `position`은 Position, `market`은 Market)이며 ID는 `esc()`를 거친다. 버튼 글자는 "← <이름>" 형식이고 <이름>은 Q27이다. 이때 위치 표시는 5.4 표대로 주소의 ID를 넣어 보인다(`market`은 Q28) | [답변 Q1], [답변 Q16], [답변 Q24] |
+| R24 | 상세 화면 주소의 대상 ID가 데이터에 없으면 상세 자리에 "not found"가 든 안내와 상위 목록 화면(R8의 상위 메뉴 화면)으로 돌아가는 버튼을 보인다. 이 처리보다 R4를 먼저 적용한다. 안내 문구는 "<대상 종류> <ID> not found"이고 대상 종류는 R7의 상세 화면 이름(`review`는 Request, `vault`는 Vault, `position`은 Position, `market`은 Market)이며 ID는 `esc()`를 거친다. 버튼 글자는 "← <이름>" 형식이고 <이름>은 상위 목록 화면의 목록 이름(`review`는 Approvals, `vault`는 Vaults, `position`은 Positions, `market`은 Markets)이다. 이때 위치 표시는 5.4 표대로 주소의 ID를 넣어 보이고, `market`은 "Home / Markets / <마켓 ID>"로 보인다. 마켓 ID는 `esc()`를 거친다 | [답변 Q1], [답변 Q16], [답변 Q24]. 버튼 글자는 [답변 Q27], `market` 위치 표시는 [답변 Q28] |
 | R25 | 비활성 컨트롤은 `disabled` 속성으로 표현한다. 비활성 이유가 있으면 컨트롤 옆에 짧은 글자로 함께 보여 색만으로 구분하지 않는다 | [답변 Q19] |
 | R26 | 시뮬레이터 표시 중 "(To-Be)"와 "TO-BE · policy v0.1" 표지는 보이지 않는다. LP Console 위치 표시 앞의 "LP CONSOLE · approved LP only" 표지와 왼쪽 메뉴 영역의 "Sample data" 문구는 보인다 | [답변 Q4], [기획] 프로토타입 `#crumb`, [코드] web/index.html `.sample-note` |
 | R27 | 긴 값과 많은 양: 위치 표시, 기관 이름, 지갑 주소, 페이지 제목이 길면 한 줄 말줄임으로 보이고 `title` 속성에 전체 값을 둔다. 메뉴 숫자(R5, R6)가 99를 넘으면 "99+"로 보인다. 탭이 많으면 탭 줄 안에서 가로로 스크롤한다. 모달과 Audit log 패널은 화면 높이를 넘지 않고 안에서 세로로 스크롤한다 | [답변 Q22] |
@@ -198,6 +198,8 @@ Admin Portal과 LP Console이 함께 쓰는 화면 틀, 메뉴, 역할 전환, �
 | AC100 | R7 | 탭이 있는 화면, 공백이 든 탭 이름 | 탭 값의 공백을 `%20`으로 쓴 주소와 `+`로 쓴 주소를 각각 연다 | 두 경우 모두 그 탭이 열린다 | [답변 Q26] |
 | AC101 | R7 | 탭이 있는 화면 | 탭 이름 앞뒤에 공백(`%20`)을 붙인 탭 값으로 주소를 연다 | AC91과 같이 첫 탭이 열리고 주소의 탭 값이 첫 탭 이름으로 바뀌며 `history.length`가 바뀌지 않는다 | [답변 Q26] |
 | AC102 | R7 | 공백이 든 탭 이름 t | 탭 t로 옮긴다 | 주소의 탭 값이 `encodeURIComponent(t)`다(공백은 `%20`) | [답변 Q26] |
+| AC103 | R24 | Admin Portal 역할 | 데이터에 없는 ID의 상세 화면(`review`, `vault`, `position`, `market`) 주소를 연다 | 안내 아래 버튼의 글자가 "← <목록 이름>"이고 목록 이름은 `review`는 Approvals, `vault`는 Vaults, `position`은 Positions, `market`은 Markets다 | [답변 Q27] |
+| AC104 | R24 | Admin Portal 역할 | 데이터에 없는 ID의 `market` 상세 주소를 연다 | 위치 표시가 "Home / Markets / <주소의 마켓 ID>"이고, 마켓 ID에 HTML 특수 문자가 있으면 글자 그대로 보이고 HTML 요소가 만들어지지 않는다 | [답변 Q28] |
 
 ### 4.1 예시
 
@@ -225,7 +227,7 @@ Admin Portal과 LP Console이 함께 쓰는 화면 틀, 메뉴, 역할 전환, �
 | EX18 | `dashboard`로 옮김 | 주소 해시 `#/dashboard` | AC52 |
 | EX19 | `vault` 상세 VLT-001로 옮김 | 주소 해시 `#/vault/VLT-001` | AC52 |
 | EX20 | `borrow`, 탭 Maturity로 옮김 | 주소 해시 `#/borrow?tab=Maturity` | AC52 |
-| EX21 | 역할 `ops`, 주소 `#/vault/VLT-999` | 안내 "Vault VLT-999 not found"와 버튼, 위치 "Home / Earn / Vaults / VLT-999". 버튼을 누르면 Earn(`#/earn`) | AC53, AC93, AC95 |
+| EX21 | 역할 `ops`, 주소 `#/vault/VLT-999` | 안내 "Vault VLT-999 not found"와 버튼 "← Vaults", 위치 "Home / Earn / Vaults / VLT-999". 버튼을 누르면 Earn(`#/earn`) | AC53, AC93, AC95, AC103 |
 | EX22 | 역할 `lp`, 주소 `#/vault/VLT-999` | 역할 `lp`, LP Console Home, "not found" 안내 없음 | AC54 |
 | EX23 | 사유 Oracle issue, 메모 "  feed stale  " | 사유 문자열 "Oracle issue · feed stale" | AC35 |
 | EX24 | 사유 Other, 메모 "   " | 사유 문자열 "Other" | AC35 |
@@ -240,9 +242,10 @@ Admin Portal과 LP Console이 함께 쓰는 화면 틀, 메뉴, 역할 전환, �
 | EX33 | 탭 목록 [Alpha, Beta Gamma], 주소 탭 값 `Beta+Gamma` | Beta Gamma가 열림 | AC100 |
 | EX34 | 탭 목록 [Alpha, Beta Gamma], 주소 탭 값 `%20Beta%20Gamma` | Alpha가 열리고 주소 탭 값 `Alpha` | AC101 |
 | EX35 | 화면 키 k, 탭 Beta Gamma로 옮김 | 주소 해시 `#/k?tab=Beta%20Gamma` | AC102 |
-| EX36 | 역할 `ops`, 주소 `#/review/REQ-L-9999` | 안내 "Request REQ-L-9999 not found", 위치 "Home / Approvals / Request" | AC93, AC95 |
-| EX37 | 역할 `ops`, 주소 `#/position/POS-9999` | 안내 "Position POS-9999 not found", 위치 "Home / Borrow / Positions / POS-9999" | AC93, AC95 |
+| EX36 | 역할 `ops`, 주소 `#/review/REQ-L-9999` | 안내 "Request REQ-L-9999 not found", 버튼 "← Approvals", 위치 "Home / Approvals / Request" | AC93, AC95, AC103 |
+| EX37 | 역할 `ops`, 주소 `#/position/POS-9999` | 안내 "Position POS-9999 not found", 버튼 "← Positions", 위치 "Home / Borrow / Positions / POS-9999" | AC93, AC95, AC103 |
 | EX38 | 역할 `ops`, `vault` 상세 대상 ID `<b>x</b>`(데이터에 없음) | 안내 글자 "Vault <b>x</b> not found" | AC94 |
+| EX39 | 역할 `ops`, 주소 `#/market/MKT-9999` | 안내 "Market MKT-9999 not found", 버튼 "← Markets", 위치 "Home / Markets / MKT-9999". 버튼을 누르면 Markets(`#/markets`) | AC53, AC93, AC103, AC104 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -298,7 +301,7 @@ Admin Portal과 LP Console이 함께 쓰는 화면 틀, 메뉴, 역할 전환, �
 | `borrow` | Admin | 없음 | Borrow | Home / Borrow / Positions |
 | `position` | Admin | 포지션 ID | Borrow | Home / Borrow / Positions / <포지션 ID> |
 | `markets` | Admin | 없음 | Markets | Home / Markets |
-| `market` | Admin | 마켓 ID | Markets | Home / Markets / <담보> · <만기일> |
+| `market` | Admin | 마켓 ID | Markets | Home / Markets / <담보> · <만기일>. 마켓 ID가 데이터에 없으면 Home / Markets / <마켓 ID> |
 | `lps` | Admin | 없음 | Liquidity Providers | Home / Liquidity Providers |
 | `settings` | Admin | 없음 | Lending Settings | Home / Lending Settings |
 | `lp_home` | LP | 없음 | Home | <기관 이름> / Home |
@@ -315,7 +318,7 @@ Admin Portal과 LP Console이 함께 쓰는 화면 틀, 메뉴, 역할 전환, �
 | 주소에 모르는 화면 키 | 현재 역할의 기본 화면을 연다. 콘솔 오류 없음(AC48) | [기획] 프로토타입 `render()`의 `||vDash`. 5.1 |
 | `lp` 역할로 Admin 화면 주소, Admin 역할로 LP 화면 주소(권한 없음) | R4대로 기본 화면을 연다. 역할은 바뀌지 않는다 | [기획] 공통 문서 4장. 역할 유지는 [답변 Q2] |
 | 권한 없는 화면이면서 데이터에 없는 ID의 상세 주소 | R4를 먼저 적용해 그 역할의 기본 화면을 열고 "not found" 안내를 보이지 않는다(AC54) | [답변 Q16] |
-| 상세 화면 주소의 ID가 데이터에 없음 | 상세 자리에 "<대상 종류> <ID> not found" 안내와 상위 목록으로 돌아가는 버튼을 보인다(R24, AC53, AC93). ID는 이스케이프한다(AC94). 위치 표시는 5.4 표대로 보인다(AC95, `market`은 Q28). 버튼 글자는 Q27. 콘솔 오류 없음 | [답변 Q1], [답변 Q24] |
+| 상세 화면 주소의 ID가 데이터에 없음 | 상세 자리에 "<대상 종류> <ID> not found" 안내와 상위 목록으로 돌아가는 버튼을 보인다(R24, AC53, AC93). ID는 이스케이프한다(AC94). 위치 표시는 5.4 표대로 보이고 `market`은 "Home / Markets / <마켓 ID>"다(AC95, AC104). 버튼 글자는 "← <목록 이름>"이다(AC103). 콘솔 오류 없음 | [답변 Q1], [답변 Q24], [답변 Q27], [답변 Q28] |
 | 주소의 탭 값이 그 화면에 없는 탭(대소문자만 다른 값 포함) | 첫 탭을 열고 주소의 탭 값을 첫 탭으로 바꿔 쓴다. 이력 항목을 더하지 않는다(AC91) | [답변 Q16] |
 | 탭 없는 화면에 탭 값 | 탭 값을 무시하고 주소에서 지운다. 이력 항목을 더하지 않는다(AC92) | [답변 Q16] |
 | 주소의 탭 값에 공백이나 `%20` 같은 인코딩 | `%20`과 `+`는 공백으로 읽는다. 앞뒤 공백은 지우지 않고, 탭 이름과 정확히 같지 않으면 첫 탭을 열고 주소를 바꿔 쓴다(AC100, AC101). 주소에 쓸 때는 `encodeURIComponent`로 인코딩한다(AC102) | [답변 Q26] |
@@ -362,5 +365,5 @@ Admin Portal과 LP Console이 함께 쓰는 화면 틀, 메뉴, 역할 전환, �
 | Q24 | R24의 "not found" 안내 문구 전체와 버튼 글자. 답변(D31)은 `"... not found" 안내와 목록으로 돌아가는 버튼`만 정했다. (1) 안내 문구를 무엇으로 하는가(예: "Vault VLT-999 not found")? (2) 버튼 글자는 무엇인가(예: "← Vaults")? (3) 이때 위치 표시는 5.4 표대로 ID를 넣어 보이는가? | (1) "<대상 종류> <ID> not found" 형식으로 한다(예: "Vault VLT-999 not found"). ID는 esc()를 거친다. (2) 버튼 글자는 "← <상위 메뉴 이름>"(예: "← Vaults")이고 누르면 그 목록 화면을 연다. (3) 5.4 표대로 위치 표시에 ID를 넣어 보인다(AC49·EX17과 같음). (테스트 판단: Claude) (반영: R24, AC93~AC95, 6절, EX21, EX36~EX38. 버튼의 <이름>은 Q27, `market` 위치 표시는 Q28) |
 | Q25 | Q13(D5)의 키보드 규칙을 Audit log 패널에도 적용하는가? Q13은 "모달과 Audit log 패널"을 물었지만 답은 모달 부품 규칙이다. 패널에 대해 (1) Esc로 닫는가 (2) 열 때 포커스를 패널로 옮기는가 (3) Tab 포커스를 패널 안에 가두는가(패널은 화면 이동 중에도 열린 채라 메뉴를 쓸 수 있어야 하는지) (4) 닫으면 "Audit log" 버튼으로 포커스를 돌리는가? 모달과 패널이 함께 열렸을 때 Esc는 모달만 닫는가? | (1) Esc로 닫는다 (2) 열 때 포커스를 패널 제목으로 옮긴다 (3) Tab 포커스를 가두지 않는다(패널은 열린 채 메뉴를 쓸 수 있어야 함) (4) Esc나 "Audit log" 버튼으로 닫으면 "Audit log" 버튼으로 포커스를 돌린다. 모달과 패널이 함께 열렸을 때 Esc는 모달만 닫는다. (테스트 판단: Claude) (반영: R20, AC96~AC99, 6절) |
 | Q26 | 주소 탭 값의 공백과 인코딩. Q16(3)의 답(D17)은 대소문자 구분만 정했다. 탭 이름에 공백이 있을 때 `%20`과 `+`, 앞뒤 공백이 붙은 값을 같은 탭으로 보는가? 주소에 쓸 때는 어떤 형식으로 인코딩하는가? | URLSearchParams로 읽는다(%20과 +는 모두 공백으로 같은 값). 앞뒤 공백은 지우지 않고, 탭 이름과 정확히 같지 않으면 D17대로 첫 탭을 연다. 주소에 쓸 때는 encodeURIComponent로 인코딩한다(공백은 %20). (테스트 판단: Claude) (반영: R7, AC100~AC102, 5.4, 6절, EX32~EX35) |
-| Q27 | R24 "not found" 버튼 글자의 <이름>. Q24 답은 "← <상위 메뉴 이름>"이라 하고 예시는 "← Vaults"인데, `vault`의 상위 메뉴 이름(R8)은 Earn이다. (가) R8의 상위 메뉴 이름(`review` Approvals, `vault` Earn, `position` Borrow, `market` Markets → "← Earn") (나) 상위 목록 화면의 목록 이름(5.4 위치 표시 기준: `review` Approvals, `vault` Vaults, `position` Positions, `market` Markets → "← Vaults") 중 무엇인가? | (나) 목록 이름으로 한다: "← Approvals", "← Vaults", "← Positions", "← Markets"(다른 기획 문서 상세 화면의 뒤로 가기 버튼과 같음). (테스트 판단: Claude) |
-| Q28 | 데이터에 없는 ID의 `market` 상세 주소에서 위치 표시. 5.4 표의 `market` 위치 표시는 "Home / Markets / <담보> · <만기일>"이라 데이터가 없으면 채울 수 없다. Q24(3)은 "ID를 넣어 보인다"고 했다. (가) "Home / Markets / <마켓 ID>" (나) "Home / Markets" 중 무엇인가? | (가) "Home / Markets / <마켓 ID>"로 보인다. 마켓 ID는 esc()를 거친다. (테스트 판단: Claude) |
+| Q27 | R24 "not found" 버튼 글자의 <이름>. Q24 답은 "← <상위 메뉴 이름>"이라 하고 예시는 "← Vaults"인데, `vault`의 상위 메뉴 이름(R8)은 Earn이다. (가) R8의 상위 메뉴 이름(`review` Approvals, `vault` Earn, `position` Borrow, `market` Markets → "← Earn") (나) 상위 목록 화면의 목록 이름(5.4 위치 표시 기준: `review` Approvals, `vault` Vaults, `position` Positions, `market` Markets → "← Vaults") 중 무엇인가? | (나) 목록 이름으로 한다: "← Approvals", "← Vaults", "← Positions", "← Markets"(다른 기획 문서 상세 화면의 뒤로 가기 버튼과 같음). (테스트 판단: Claude) (반영: R24, AC103, 6절, EX21, EX36, EX37, EX39) |
+| Q28 | 데이터에 없는 ID의 `market` 상세 주소에서 위치 표시. 5.4 표의 `market` 위치 표시는 "Home / Markets / <담보> · <만기일>"이라 데이터가 없으면 채울 수 없다. Q24(3)은 "ID를 넣어 보인다"고 했다. (가) "Home / Markets / <마켓 ID>" (나) "Home / Markets" 중 무엇인가? | (가) "Home / Markets / <마켓 ID>"로 보인다. 마켓 ID는 esc()를 거친다. (테스트 판단: Claude) (반영: R24, AC104, 5.4, 6절, EX39) |
