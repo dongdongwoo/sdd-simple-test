@@ -67,6 +67,10 @@ E2E 테스트: `e2e/fnd-001.test.ts`, 스펙 변경분 `e2e/fnd-001-change.test.
 | AC130 | index.html `<title>DAP</title>` | fnd-spec-change | fnd-001-change |
 | AC131 | state.ts `matchText` | fnd-spec-change | - |
 | AC132 | app.ts `init`(`history.scrollRestoration = 'manual'`), `onLocation`(scrollTo) | - | fnd-001-change |
+| AC52(ID 인코딩), AC133, EX52 | route.ts `formatHash`(`encodeURIComponent`), `resolveRoute`(바른 주소); app.ts `onLocation`(replace) | fnd-spec-change-2 | fnd-001-change-2 |
+| AC134 | app.ts `renderView`(화면 정의가 있으면 그 `render`만 그림); shell.ts `placeholderHtml`(빈 자리만 탭 줄) | - | fnd-001-change-2 |
+| AC135 | app.ts `setInert`, `showModal`, `closeModalInternal` | - | fnd-001-change-2 |
+| AC136 | app.ts `init`(`history.scrollRestoration = 'manual'`) | fnd-spec-change-2 | fnd-001-change-2 |
 
 ## 실행한 명령과 결과
 
@@ -151,7 +155,23 @@ E2E 테스트: `e2e/fnd-001.test.ts`, 스펙 변경분 `e2e/fnd-001-change.test.
 | R22, AC132 (Q50) | 구현 변경. Q50의 "현재 구현" 설명과 달리, 화면 A를 스크롤한 뒤 메뉴로 B(Borrow, Lending Settings 등)로 옮기고 뒤로 가면 Chrome의 스크롤 되살리기가 `onLocation`의 `scrollTo(0, 0)` 뒤에 돌아 A가 13px, 125px 같은 위치에서 시작했다(Dashboard→Earn만 0이라 기존 검사는 통과했다). `web/app.ts` `init`에서 `history.scrollRestoration = 'manual'`로 바꿔 뒤로 가기에서도 앱의 `scrollTo(0, 0)`만 적용되게 했다. 고치기 전 자기 테스트 `AC132`가 실패하고 고친 뒤 통과함을 확인했다 |
 | R21, AC36, AC50, 5.3 (Q51) | 변경 없음(기존 테스트 AC36, AC50이 이미 같은 동작을 검사) |
 
-### 스펙 변경 실행한 명령과 결과
+### 2회 (`git diff 4b637dc HEAD -- specs/FND-001/spec.md`, Q52~Q55 답 "현재 구현대로" 반영)
+
+| 스펙 항목 | 조치 |
+|---|---|
+| R7, AC52, AC133, 5.1, 5.4, 6절, EX52 (Q52) | 테스트만 추가(단위: `formatHash`, `resolveRoute`의 바른 주소와 EX52 6행. E2E: 주소를 열 때 바뀐 주소와 `history.length`, `navigate()`가 쓰는 주소) |
+| R12, AC134, 5.2 `registerView` (Q53) | 테스트만 추가(`render`가 탭 줄을 그리지 않으면 탭 줄이 없고, 그리면 하나뿐이며, 주소 탭 값은 등록한 T로 검사) |
+| R16, AC135, 6절 (Q54) | 테스트만 추가(모달이 열린 동안 `#shell`, `#audit-root`의 `inert`, 메뉴·역할 선택 상자·패널 Close 누르기 무시, Tab 포커스가 틀과 패널로 가지 않음, 닫으면 `inert` 해제) |
+| R22, AC136, 6절 (Q55) | 테스트만 추가(스크립트 `navigate()`로 쌓인 이력 항목에서 뒤로 가기 후 `scrollY` 0, `history.scrollRestoration`이 `manual`). `scrollRestoration`을 `auto`로 바꾸면 이 테스트가 실패함을 확인했다 |
+
+### 스펙 변경 2회 실행한 명령과 결과
+
+- `npm test`: 통과 (150개)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 통과 (130개)
+
+### 스펙 변경 1회 실행한 명령과 결과
 
 - `npm test`: 통과 (132개)
 - `npm run lint`: 통과
@@ -171,14 +191,13 @@ E2E 테스트: `e2e/fnd-001.test.ts`, 스펙 변경분 `e2e/fnd-001-change.test.
 - AC28, AC29, AC88은 DOM 동작이 없어 단위 테스트로만 검증했다.
 - 검증 테스트 `R22 AC19: 브라우저 뒤로 가기로 화면을 옮겨도 맨 위에서 시작한다`는 Dashboard→Earn 한 경로만 본다. 이 경로는 스펙 변경 전 코드에서도 0이었지만, Earn→Borrow, Earn→Lending Settings 경로는 뒤로 가기 뒤 13px, 125px에서 시작했다(AC132 결함, 이번에 고침). AC132 검증은 누른 메뉴가 화면 아래쪽에 있는 경로도 넣어야 드러난다.
 - AC118의 "역할 변경으로 닫힘"은 모달이 열린 사이 화면 틀이 `inert`라 사용자 조작으로는 일어날 수 없다. 내 테스트는 역할 선택 상자에 `change` 이벤트를 직접 보내 검증했다.
+- AC136은 스크립트 `navigate()`로 쌓인 이력 항목의 경로(Earn→Borrow, Earn→Lending Settings, Dashboard→Earn)를 넣어야 `scrollRestoration`이 `auto`일 때 드러난다(`e2e/fnd-001-change-2.test.ts`).
 
 ## 구현에서 정한 사항
 
-스펙 변경(Q29~Q51 답)으로 이전 항목 1~8, 10, 11, 13~23과 12의 예외 조건은 스펙이 정했으므로 지웠다. 남은 항목:
+스펙 변경 1회(Q29~Q51 답)로 이전 항목 1~8, 10, 11, 13~23과 12의 예외 조건을, 스펙 변경 2회(Q54, Q55 답)로 모달이 열린 동안의 `inert`와 `history.scrollRestoration = 'manual'` 항목을 스펙이 정했으므로 지웠다. 남은 항목:
 
-1. 모달이 열리면 화면 틀과 Audit log 패널에 `inert`를 걸어 누르기와 포커스를 막는다(R16 "바깥 겹침 영역을 눌러도 닫히지 않는다", Tab 가두기를 지키는 방법). 그래서 모달이 열린 사이 역할 선택 상자는 마우스나 키보드로 바꿀 수 없다.
-2. 토스트는 프로토타입처럼 띄울 때 `#toast` 요소를 만들고 3200ms 뒤 지운다.
-3. `history.scrollRestoration`을 `manual`로 둔다(AC132를 지키기 위해). 이 때문에 R22가 정하지 않은 "스크립트로 `navigate()`해 쌓인 이력 항목으로 뒤로 가기"에서도 화면이 바뀌면 맨 위에서 시작한다. 이 경우는 테스트로 고정하지 않았다.
+1. 토스트는 프로토타입처럼 띄울 때 `#toast` 요소를 만들고 3200ms 뒤 지운다.
 
 ## 스펙과 다르게 구현한 부분
 
