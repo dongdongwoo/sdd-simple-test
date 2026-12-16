@@ -1,16 +1,16 @@
 판정: PASS
 회차: 1
-차수: 1
+차수: 2
 
-# BRW-001 정합 체크 리포트 (보강 차수 1, 1회차)
+# BRW-001 정합 체크 리포트 (보강 차수 2, 1회차)
 
-대조 기준: 보강된 spec.md 전체(AC1~AC48, EX1~EX32, 6장, Q1~Q31, specs/_baseline.md). 이전 차수(0) 리포트는 근거로 쓰지 않고 코드와 테스트를 다시 읽어 판정했다.
+대조 기준: 보강된 spec.md 전체(AC1~AC50, EX1~EX32, 6장, Q1~Q33, specs/_baseline.md). 이전 차수(1) 정합 체크 커밋(c7478e0) 뒤 `git diff --stat c7478e0 HEAD -- . ':(exclude)specs'`로 바뀐 파일은 test/brw-001-change-2.test.ts(신규), e2e/brw-001-verify-3.test.ts(신규) 두 개뿐이고 제품 코드(web/)는 바뀌지 않았다. AC1~AC48 판정은 코드가 같으므로 유지하고, 새 항목 AC49 · AC50 · 6장 행 2개 · Q32 · Q33은 코드(web/lib/borrow.ts `normalizeFilter` · `patchFilter` · `filterPositions`, web/views/borrow.ts `borrowHtml`, web/app.ts `setBrwFilter`)와 새 테스트를 직접 읽어 판정했다.
 
-변경 파일(`git diff main...HEAD -- . ':(exclude)specs'`): web/lib/borrow.ts(신규), web/views/borrow.ts(신규), web/app.ts(추가만), web/styles.css(끝에 추가만), test/brw-001.test.ts, test/brw-001-verify.test.ts, test/brw-001-change.test.ts, test/brw-001-rework.test.ts, e2e/brw-001.test.ts, e2e/brw-001-verify.test.ts, e2e/brw-001-change.test.ts, e2e/brw-001-verify-2.test.ts, e2e/dash-001.test.ts, e2e/fnd-001.test.ts, e2e/fnd-001-change.test.ts, e2e/fnd-001-verify.test.ts, e2e/fnd-001-verify-7.test.ts
+변경 파일(`git diff main...HEAD -- . ':(exclude)specs'`): web/lib/borrow.ts(신규), web/views/borrow.ts(신규), web/app.ts(추가만), web/styles.css(끝에 추가만), test/brw-001.test.ts, test/brw-001-verify.test.ts, test/brw-001-change.test.ts, test/brw-001-change-2.test.ts, test/brw-001-rework.test.ts, e2e/brw-001.test.ts, e2e/brw-001-verify.test.ts, e2e/brw-001-change.test.ts, e2e/brw-001-verify-2.test.ts, e2e/brw-001-verify-3.test.ts, e2e/dash-001.test.ts, e2e/fnd-001.test.ts, e2e/fnd-001-change.test.ts, e2e/fnd-001-verify.test.ts, e2e/fnd-001-verify-7.test.ts
 
-직접 실행 결과: `npm test` 507/507 통과, `npm run e2e`(빌드 포함) 343/343 통과, `npm run lint`(tsc --noEmit) 오류 없음.
+직접 실행 결과(이번 차수): `npm test` 516/516 통과, `npm run lint`(tsc --noEmit) 오류 없음, `npm run build` 뒤 `e2e/brw-001*.test.ts` 40/40 통과. 전체 `npm run e2e`는 이번 차수에 시간 제한으로 끝까지 돌리지 못했다(제품 코드가 이전 차수 PASS 때와 같고, 이전 차수 전체 343/343 통과).
 
-약어: L = web/lib/borrow.ts, V = web/views/borrow.ts, A = web/app.ts(693-717행 추가분), S = web/styles.css(190-211행 추가분), U = test/brw-001.test.ts, UV = test/brw-001-verify.test.ts, UC = test/brw-001-change.test.ts, UR = test/brw-001-rework.test.ts, E = e2e/brw-001.test.ts, EV = e2e/brw-001-verify.test.ts, EC = e2e/brw-001-change.test.ts, EV2 = e2e/brw-001-verify-2.test.ts
+약어: L = web/lib/borrow.ts, V = web/views/borrow.ts, A = web/app.ts(693-717행 추가분), S = web/styles.css(190-211행 추가분), U = test/brw-001.test.ts, UV = test/brw-001-verify.test.ts, UC = test/brw-001-change.test.ts, UR = test/brw-001-rework.test.ts, E = e2e/brw-001.test.ts, EV = e2e/brw-001-verify.test.ts, EC = e2e/brw-001-change.test.ts, EV2 = e2e/brw-001-verify-2.test.ts, UC2 = test/brw-001-change-2.test.ts, EV3 = e2e/brw-001-verify-3.test.ts
 
 ## 대조표
 
@@ -66,6 +66,8 @@
 | AC46 | 충족 | V `BRW_IDS.csv = 'brw-csv'`, 머리는 탭 분기 앞에서 그림 | UC "AC46", EC "AC46"(세 탭) | |
 | AC47 | 충족 | L `normalizeFilter`(mk가 선택지에 없으면 mk·gr·st를 All, 텍스트 유지), `filterPositions`(선택지 label → 마켓 id), `patchFilter`(조작 뒤 보이던 값 기준), V 선택 상자도 정규화 값으로 그림 | UC "AC47" 3건, UR 4건, EC "AC47", EV2 3건 | 사라짐·이름 바뀜 모두 확인 |
 | AC48 | 충족 | S `.c-pos .clip{max-width:90px}`, `.c-inv`·`.c-mkt` 150px, `td.c-grade, c-coll, c-liq{white-space:normal}`, `td.c-grade .badge{nowrap}` | EC "AC48" 2건(1280px에서 표 넘침 없음, 긴 값이면 `.table-wrap`만 스크롤·문서 스크롤 없음) | |
+| AC49 | 충족 | L `normalizeFilter` 300행(Market 유효 또는 All이면 `gr`·`st` 중 `GRADE_OPTIONS`·`STATUS_OPTIONS` 밖인 값만 'All', 나머지·텍스트 그대로), `filterPositions`가 정규화 값으로 거름, V `borrowHtml` 158행이 정규화 값으로 선택 상자를 그림 | UC2 "AC49" 4건(스펙 예: Market 유효 + Grade "Foo" + Status Repaid → Market·Repaid로만 거름을 실제 id로 비교, Status만 밖, 텍스트 필터 유지, 선택 상자 selected "All"·나머지는 저장 값) | 화면 조작으로 만들 수 없는 값이라 단위 테스트가 적합. 스펙 문구와 구현이 같음 |
+| AC50 | 충족 | ① L `normalizeFilter`·`filterPositions`·V `borrowHtml`은 새 객체를 돌려주고 저장 값(`ui['brw']`)은 쓰지 않음. A `render`/`results`는 `filterFromUi(c.ui.brw)`만 읽음 ② A `setBrwFilter` → L `patchFilter`(`{...normalizeFilter(filterFromUi(raw)), ...patch}`), 입력 칸·선택 상자·카드 모두 `setBrwFilter` 경유 | UC2 "AC50 ①" 2건(다시 그려도 저장 값 불변, 마켓 복귀 시 예전 세 값으로 거르고 그림), "AC50 ②" 3건(텍스트·선택 상자·카드 패치 시 All 확정 뒤 덮어쓰기, 마켓 복귀 뒤에도 All, AC49 경우 선택지 밖 값만 All·텍스트 유지), EV3 3건(실제 브라우저: ① 복귀 시 Caution·Active·마켓 재적용과 POS-0066·POS-0061, ② 입력 칸·Safe 카드 뒤 복귀해도 All) | ①·② 모두 실제 흐름으로 확인 |
 
 ### 4.1 예시
 
@@ -128,10 +130,12 @@
 | 포지션 매우 많음 | 충족 | 페이지 나눔 없음(V `borrowResultsHtml`), 제목 건수 = 행 수는 UV 불변식 |
 | 긴 값(말줄임, 최대 폭, 줄바꿈 허용) | 충족 | E "AC42", EV "verify AC42", EC "AC48" 2건 |
 | Market 값이 선택지에 없음 | 충족 | UC "AC47", UR, EC "AC47", EV2 |
+| Market 유효인데 저장된 Grade·Status 값이 선택지 밖 | 충족 | L `normalizeFilter` 300행; UC2 "AC49" 4건 |
+| AC47·AC49 경우에서 사라진 마켓이 돌아옴 / 필터 하나를 바꿈 | 충족 | L `patchFilter`, A `setBrwFilter`; UC2 "AC50" 5건, EV3 3건 |
 | qty에 소수 | 충족 | UC "AC22 AC37 EX32", "AC22 AC37" |
 | 입력 500자 초과 | 충족 | U·E "AC43" |
 
-### 미결 질문 답 (Q1~Q31)
+### 미결 질문 답 (Q1~Q33)
 
 | 질문 | 판정 | 비고 |
 |---|---|---|
@@ -163,12 +167,14 @@
 | Q29 | 충족 | AC22, EX32 |
 | Q30 | 충족 | AC31 굵기 700 |
 | Q31 | 충족 | AC14 구분자, AC35 id, AC37 카드 금액 반올림 |
+| Q32 | 충족 | AC49 |
+| Q33 | 충족 | AC50 |
 
 ### 공통 기준
 
 | 항목 | 판정 | 근거 |
 |---|---|---|
-| B1 | 충족 | `npm test` 507/507, `npm run e2e` 343/343 |
+| B1 | 충족 | `npm test` 516/516, BRW-001 E2E 40/40(이번 차수), 전체 E2E 343/343(이전 차수, 이후 제품 코드 변경 없음) |
 | B2 | 충족 | `npm run lint` 오류 없음 |
 | B3 | 충족 | 기존 동작 변화는 Borrow 화면 제목(AC1이 요구)뿐. 아래 "기존 코드 수정" 참고 |
 | B10, B11 | 충족 | E "B10 B11"(400px 문서 가로 스크롤 없음, 1280px 잘림·표 스크롤 없음), EC "AC48" |
@@ -198,13 +204,15 @@
 | web/styles.css | 파일 끝에 규칙 추가(`button.stat`, `.stat .x.warn/.bad`, `tr.hl-bad td`, `.brw-card …`). 기존 규칙 수정 없음 | 없음. `button.stat`, `.x.warn/.bad`, `tr.hl-bad`를 쓰는 다른 화면이 없음(earn·vault의 `.stat`은 div이고 `.x`에 색조 클래스 없음) |
 | web/app.ts | import와 파일 끝 Borrow 등록 코드만 추가. 기존 함수 수정 없음 | 없음 |
 
+이번 차수(c7478e0 이후)에 수정된 기존 코드·기존 테스트는 없다(새 테스트 파일 2개만 추가).
+
 ## 제외 항목 침범
 
 없음. Maturity·Liquidation 본문은 "Not built yet."만, Position Detail은 주소 이동만, 알림 재발송·Repay·Add collateral·Borrow more 버튼 없음, 대기 주문 열 없음, Maturity Date 필터 없음, CSV 파일 생성·내려받기 없음, 외부 호출 없음. 공통 부품(pageHead, tabs, table, field, select, badge, results)은 FND-001 것을 그대로 씀.
 
 ## 스펙 질문
 
-1. (판정 영향 없음) Market 값이 선택지에 있고 Grade 또는 Status 값만 선택지 밖일 때의 처리를 스펙이 정하지 않는다. 구현(L `normalizeFilter` 300행)은 그 값만 "All"로 본다. 화면의 선택 상자와 카드로는 선택지 밖 Grade·Status 값을 만들 수 없어 사용자가 볼 수 있는 차이는 없다. verify-report "나" 2건(L 300:60, 300:110)과 같은 내용이다.
+없음. 이전 차수 스펙 질문 1은 Q32 답(AC49)으로 정해졌다.
 
 ## 사람 확인 요청
 
@@ -212,7 +220,7 @@
 
 ## 변이 분류 이의
 
-없음. verify-report.md(차수 1, 2회차)의 "다" 목록이 0건이다. "나" 2건은 위 스펙 질문 1과 같고, 스펙이 정한 동작(AC47은 Market 값이 선택지에 없는 경우만 정함)의 결과를 바꾸지 않음을 코드에서 확인했다.
+없음. verify-report.md(차수 2, 1회차)의 "다" 목록과 "나" 목록이 모두 0건이다. 이전 차수 "나" 2건(L 300:60, 300:110의 `'All'` → `""`)은 AC49가 정한 동작을 바꾸는 변이이고, UC2 "AC49" 테스트가 선택지 밖 값을 'All'로 보는 결과(거른 목록, 선택 상자 selected 값)를 검사하므로 잡힌다는 것을 테스트 내용으로 확인했다.
 
 ## 검증 agent에게 요청할 사항
 
