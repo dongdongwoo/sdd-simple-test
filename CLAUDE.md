@@ -45,4 +45,10 @@ E2E 테스트는 `e2e/*.test.js`에 둔다. `e2e/helpers.js`의 `openApp()`이 `
 - 스펙은 `specs/<ID>/spec.md`에 둔다.
 - 상태가 "승인"인 스펙만 구현한다.
 - 작업 브랜치는 `sdd/<ID>`를 쓴다.
-- agent는 push, 머지, 배포를 실행하지 않는다.
+- agent는 머지와 배포를 실행하지 않는다. push는 `/sdd-cloud`를 실행하는 지휘자만, 그 스킬이 정한 범위(`sdd/<ID>` 브랜치와 main의 상태 파일)에서 한다. 서브에이전트는 push하지 않는다.
+- SDD 키트(에이전트, `/sdd-spec`, `/sdd-build`, `/sdd-cloud`)는 `.claude/`에 들어 있다. 클라우드 세션도 이것을 쓴다.
+
+## Slack 질문
+- 전송: 봇
+- 보낼 곳: D0CT1CSNTPT
+- 답변 허용: U0AH524UAAD
