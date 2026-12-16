@@ -9,7 +9,7 @@
 - 화면 등록과 동작: `web/app.ts` (`registerView('vault', { tabs, render, results })`, 동작 `vault-back`, `vault-csv`, `vault-dq`, `vault-dh`, `vault-edit`, `vault-edit-submit`, `focusAfterVaultEdit`)
 - 스타일: `web/styles.css` (EARN-004 절: `.t-ok`, `.t-neu`, `.t-bad`, `.vault-edit`, `.vault-dep`)
 
-단위 테스트: `test/earn-004.test.ts`, E2E 테스트: `e2e/earn-004.test.ts` (테스트 이름에 AC ID가 있다)
+단위 테스트: `test/earn-004.test.ts`, `test/earn-004-change.test.ts`(스펙 변경분), E2E 테스트: `e2e/earn-004.test.ts`, `e2e/earn-004-change.test.ts`(스펙 변경분) (테스트 이름에 AC ID가 있다). 아래 표의 "변경:"은 `*-change.test.ts`의 테스트다.
 
 | AC | 구현 | 단위 테스트 | E2E |
 |---|---|---|---|
@@ -17,7 +17,7 @@
 | AC2 | views `headHtml` H1, `badge(status)` | AC2 AC3 AC4 EX1, AC2 | |
 | AC3 | views `headHtml` Exposed/Hidden 배지 | AC2 AC3 AC4 EX1, AC3 AC6 EX8 | |
 | AC4 | views `headHtml` 아래 줄(`<span class="mono">` 주소, `fmt(min,0)`) | AC2 AC3 AC4 EX1, AC34 EX16 | |
-| AC5 | views `headHtml` 버튼 순서 | AC5 AC6 AC7 AC8 AC11 EX2 | |
+| AC5 | views `headHtml` 버튼 순서, `VAULT_IDS`(id) | AC5 AC6 AC7 AC8 AC11 EX2, 변경: AC5 (Q42) | |
 | AC6 | views `headHtml` | AC3 AC6 EX8, AC5… | |
 | AC7 | views `headHtml` ("Reopen") | AC7 EX19 | |
 | AC8 | views(활성 버튼) | AC5… | AC52 AC8 |
@@ -36,14 +36,14 @@
 | AC21 | lib `filterDepositors`(`matchText(q, inv+name)`) | AC21 AC25 EX11 EX34 | AC24 EX11 |
 | AC22 | lib `HOLD_OPTIONS`, `filterDepositors` | AC22, AC20 AC22 AC25 EX10 | AC50 AC22 EX10 |
 | AC23 | lib `filterDepositors`(AND) | AC23 AC47 EX12 | |
-| AC24 | views 필터 묶음(`data-filters`, id `dq`/`dh`), `vaultResultsHtml`, FND-001 결과 영역만 다시 그리기 | AC24 AC36 AC53, AC24 AC50 | AC24 EX11 |
+| AC24 | views 필터 묶음(`data-filters`, id `dq`/`dh`), `vaultResultsHtml`, FND-001 결과 영역만 다시 그리기 | AC24 AC36 AC53, AC24 AC50, 변경: AC24 (Q47) | AC24 EX11 |
 | AC25 | views `depositorsResultsHtml` 제목 | EX9, EX10, EX11, EX12 | AC24 |
 | AC26 | views `DEPOSITOR_COLUMNS` | AC20 AC25 AC26 AC27 EX9 | |
-| AC27 | lib `accruedYield`, `moneyText` | EX9, EX13, AC27 AC37 EX22, AC27 AC55 EX35 EX38 EX40 | AC37 AC55 |
+| AC27 | lib `accruedYield`, `moneyText` | EX9, EX13, AC27 AC37 EX22, AC27 AC55 EX35 EX38 EX40, 변경: AC27 AC37 EX46 (Q41) | AC37 AC55 |
 | AC28 | views 행에 동작 없음 | AC28 | AC28 |
-| AC29 | views `vaultEditBody`, lib `plainNumber`, app `vault-edit` → `openModal` | AC29 AC48, AC29(plainNumber) | AC29 AC49 |
+| AC29 | views `vaultEditBody`(`required`, `vault-edit-submit`), lib `plainNumber`, app `vault-edit` → `openModal` | AC29 AC48, AC29(plainNumber), 변경: AC29 (Q42) | AC29 AC49 |
 | AC30 | FND-001 모달 Cancel, ✕ | | AC30 AC51 EX36 |
-| AC31 | lib `normalizeName`, `parseMinDeposit`, `submitVaultEdit`, app `vault-edit-submit`(토스트, 모달 유지) | AC31 EX25…, AC31 AC57…, AC31 AC32 AC41 AC48 EX26 | AC31 AC57 EX24 EX31 EX42 |
+| AC31 | lib `normalizeName`, `parseMinDeposit`(ASCII `[0-9]`), `submitVaultEdit`, app `vault-edit-submit`(토스트, 모달 유지) | AC31 EX25…, AC31 AC57…, AC31 AC32 AC41 AC48 EX26, 변경: AC31 EX44 (Q37) | AC31 AC57 EX24 EX31 EX42, 변경: AC31 EX44 (Q37) |
 | AC32 | lib `submitVaultEdit` → `createRequest` | AC32 AC54 EX14, EX26, EX32 EX37 EX39, AC32(현재 name) | AC32 AC33 AC51 AC56 |
 | AC33 | app 제출 뒤 `render()` | AC33 EX15 | AC32 AC33… |
 | AC34 | views는 볼트 값과 요청 상태로만 그림 | AC34 EX16 | |
@@ -63,13 +63,21 @@
 | AC48 | views `maxlength="500"`, lib `normalizeName` | AC48, AC48 EX27 | AC48 |
 | AC49 | FND-001 모달(첫 입력 포커스, Esc, Enter 무시, Tab 가두기, 바깥 클릭 무시) | | AC29 AC49 |
 | AC50 | FND-001 IME 처리와 선택 상자 결과 영역 갱신 | AC24 AC50 | AC50, AC50 AC22 EX10 |
-| AC51 | app `focusAfterVaultEdit`(제출, AC42), FND-001 모달 닫기(Cancel, ✕, Esc) | | AC30 AC51 EX36, AC32 AC33 AC51 AC56, AC42 AC51…, AC42 AC46 AC51 EX41 |
+| AC51 | app `focusAfterVaultEdit`(제출, AC42), FND-001 모달 닫기(Cancel, ✕, Esc) | | AC30 AC51 EX36, AC32 AC33 AC51 AC56, AC42 AC51…, AC42 AC46 AC51 EX41, 변경: AC51 AC62 (Q40) |
 | AC52 | views Exposed, New deposits 버튼에 동작 없음 | AC52 | AC52 AC8 |
 | AC53 | views `maxlength="500"` | AC24 AC36 AC53 | AC53 |
 | AC54 | lib `createRequest` | AC54, AC32 AC54 EX14 | |
 | AC55 | lib `accruedYield` | AC27 AC55 EX35 EX38 EX40 | AC37 AC55 |
-| AC56 | app 제출 뒤 FND-001 `audit()`(기록과 패널 다시 그리기), `toast()`; lib `requestCreatedAction`, `requestCreatedToast` | AC56 | AC32 AC33 AC51 AC56 |
+| AC56 | app 제출 뒤 FND-001 `audit()`(기록, 열려 있을 때만 패널 다시 그리기), `toast()`; lib `requestCreatedAction`, `requestCreatedToast` | AC56 | AC32 AC33 AC51 AC56, 변경: AC56 (Q44) |
 | AC57 | lib `submitVaultEdit`의 `field`, app 포커스 이동 | AC31 AC57 EX24… | AC31 AC57 EX24 EX31 EX42 |
+| AC58 | lib `parseMinDeposit`(`Number(s)`, `fmt`), views `em`에 maxlength 없음 | 변경: AC58 EX43, AC58 | 변경: AC58 EX43 |
+| AC59 | lib `plainNumber`, views `vaultEditBody` | 변경: AC59 EX45 | 변경: AC59 EX45 |
+| AC60 | lib `createRequest`, `requestLabel`, `requestCreatedAction` | 변경: AC60 EX47 | |
+| AC61 | app `vault-edit` 동작(볼트 없음 · 잠김이면 `render()`) | | 변경: AC61 (두 건) |
+| AC62 | FND-001 모달 닫기(다시 그리지 않고 연 버튼으로 포커스) | | 변경: AC51 AC62 |
+| AC63 | app `vault-csv` → `toast()`(막지 않음, 타이머 다시 시작) | | 변경: AC63 |
+| AC64 | styles `.page-head .sub{overflow-wrap:anywhere}` | | 변경: AC64 (두 건) |
+| AC65 | views `headHtml`, `overviewHtml`, `depositorsHtml`, `vaultEditBody` 틀 | 변경: AC65 | |
 
 ## 실행한 명령과 결과
 
@@ -86,6 +94,14 @@
 - `npm run typecheck`: 통과
 - `npm run e2e`: 통과 (296개 통과, 0개 실패)
 
+### 스펙 변경 (git diff e95fe17 HEAD -- specs/EARN-004/spec.md, Q36~Q47 반영)
+
+- `npm test`: 통과 (419개 통과, 0개 실패)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`: 통과 (306개 통과, 0개 실패). 그 뒤 새 E2E 파일의 타입 표기만 고치고 `e2e/earn-004-change.test.ts`를 다시 실행해 10개 모두 통과했다.
+- EX43 기대값 확인: `fmt(Number('12345678901234567890'), 0)` → "12,345,678,901,234,567,000", `Number` 값 12345678901234567000. `fmt(Number('1' + '0'×400), 0)` → "∞", 값 Infinity. 스펙 기대값과 같다(이의 없음).
+
 ## 재작업 조치 내역
 
 ### 1회차 (verify-report.md 회차 1)
@@ -95,6 +111,29 @@
 | 1 | 상 | 리포트 "테스트 이의 답변"대로 Vault Detail 빈 자리를 가정한 기존 E2E 단언 4곳을 EARN-004 기준으로 고쳤다. 구현 코드는 바꾸지 않았다. `e2e/fnd-001.test.ts` "AC16 AC17 AC20 AC21 AC81 EX9~EX12 …": `/vault/VLT-001`의 H1 기대값을 'Hanwha Earn Vault'로(EARN-004 AC2, 주석 추가). `e2e/fnd-001-change.test.ts` "AC105 AC112 EX40 EX41 …": 탭 등록 없는 화면 목록에서 `#/vault/VLT-001`을 뺐다(EARN-004 AC12, 주석 추가). 같은 파일 "AC107 EX42~EX45 …": H1 기대값 'Earn' → 'Hanwha Earn Vault'(EARN-004 AC2). `e2e/earn-001.test.ts` "AC24 …": "Not built yet." 단언을 `#view h1`이 'Hanwha Earn Vault II'라는 단언으로 바꾸고 테스트 이름을 "… 이동하고 Vault Detail이 열린다"로 고쳤다. 동작이 바뀐 구현은 없어 자기 테스트는 더하지 않았다(이 네 단언이 곧 바뀐 기대를 고정한다). |
 
 품질 지적 1~4는 심각도 "하"라 고치지 않았다.
+
+## 스펙 변경 조치 내역
+
+모든 답변이 "현재 구현대로"라 구현 코드는 바꾸지 않았다. 바뀐 항목마다 자기 테스트를 더했다. 예전 결정을 고정한 기존 자기 테스트 중 새 스펙과 다른 것은 없었다.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC5 (Q42, 버튼 id) | 변경 없음, 테스트만 추가 (`test/earn-004-change.test.ts` AC5) |
+| AC24 (Q47, `dq` 근거 확정) | 변경 없음, 테스트만 추가 (AC24) |
+| AC27, 6장 손실 행, EX46 (Q41, 음수 천 단위 구분) | 변경 없음, 테스트만 추가 (AC27 AC37 EX46) |
+| AC29 (Q42, `required`, `vault-edit-submit`) | 변경 없음, 테스트만 추가 (AC29) |
+| AC31, 6장 형식 행, EX44 (Q37, ASCII 숫자만) | 변경 없음, 테스트만 추가 (단위 AC31 EX44, E2E AC31 EX44) |
+| AC51 (Q40, Cancel · ✕ · Esc는 다시 그리지 않음) | 변경 없음, 테스트만 추가 (E2E AC51 AC62) |
+| AC56 (Q44, 패널이 닫혀 있으면 열지 않음) | 변경 없음, 테스트만 추가 (E2E AC56) |
+| AC58, 5장 payload, 6장 큰 Min Deposit 행, EX43 (Q36) | 변경 없음, 테스트만 추가 (단위 AC58 EX43, AC58 maxlength, E2E AC58 EX43) |
+| AC59, EX45 (Q38) | 변경 없음, 테스트만 추가 (단위 · E2E AC59 EX45) |
+| AC60, 6장 없는 type 행, EX47 (Q39) | 변경 없음, 테스트만 추가 (AC60 EX47) |
+| AC61, 6장 낡은 Edit 버튼 행 (Q40) | 변경 없음, 테스트만 추가 (E2E AC61 두 건) |
+| AC62, 6장 열린 모달 닫기 행 (Q40) | 변경 없음, 테스트만 추가 (E2E AC51 AC62) |
+| AC63, 6장 Export CSV 반복 행 (Q43) | 변경 없음, 테스트만 추가 (E2E AC63) |
+| AC64, 2장 범위, 6장 폭 400px 행 (Q45) | 변경 없음, 테스트만 추가 (E2E AC64 두 건) |
+| AC65 (Q46, 틀 구조) | 변경 없음, 테스트만 추가 (AC65) |
+| 0장 검토 요약, 분할 제안 | 구현 대상 아님, 변경 없음 |
 
 ## 테스트 이의
 
@@ -114,23 +153,16 @@
 ## 검증 담당에게 알릴 것
 
 - (최초 개발) 위 네 테스트는 EARN-004 화면 기준으로 바꿔야 한다. → 1회차 재작업에서 바꿨다.
-- AC56의 "감사 기록 패널"은 패널이 열려 있을 때 화면에서 확인했고(E2E), 닫혀 있을 때는 FND-001 `audit()`대로 `audit` 데이터에만 남는다(spec-review-2 5-1).
+- (스펙 변경) AC56의 패널이 닫힌 경우는 Q44로 정해져 `e2e/earn-004-change.test.ts`에서 확인한다.
 - AC14, AC38의 `history.length`는 이미 열린 화면에서 주소를 바꾼 뒤의 값으로 확인했다. 처음 열 때(`page.goto`)는 Playwright가 about:blank 항목을 남기므로 처음 값은 확인하지 않았다.
 
 ## 구현에서 정한 사항
 
-- Accrued yield의 천 단위 구분(spec-review 5-1): AC27은 `+{반올림한 값}`이라고만 적었고, 같은 행의 Principal · Current value와 EX9("+3,912.30", "+1,410.20")가 천 단위 구분을 쓴다. 반올림은 `roundFixed`로 한 번 하고, 그 결과를 `fmt(..., 2)`로 천 단위 구분해 쓴다(EX9와 같음). 음수도 "-1,234.00"처럼 구분한다.
-- Min Deposit의 매우 큰 값(spec-review 4-1, spec-review-2 4-1): 스펙 문장대로 `Number(입력)`과 그 값을 `fmt(값, 입력 소수 자릿수)`로 쓴다. Number로 정확히 나타낼 수 없는 입력은 summary와 payload가 입력과 다를 수 있고, 400자리 같은 값은 `Infinity`("∞")가 된다. 스펙이 정하지 않은 거절 사유를 더하지 않으려고 따로 막지 않았다. `em` 칸에 `maxlength`도 두지 않았다(스펙에 없음). 테스트로 고정하지 않았다.
-- `em`에 미리 채우는 문자열(spec-review 4-2): 현재 `min`을 지수 표기 없는 십진 문자열로 채운다(10000 → "10000", 1e21 → "1000000000000000000000"). 고치지 않고 제출해도 AC31을 통과하게 하려는 것이다. 보통 값(정수, 짧은 소수)은 `String(min)`과 같다.
-- AC31의 "숫자"(spec-review 4-5): ASCII 0~9만 숫자로 본다. 전각 숫자("２００００")는 "Enter a positive amount"로 거절된다. 입력을 바꾸지 않는 쪽이라 보수적으로 골랐다.
-- 감사 기록을 남기는 쪽(spec-review 4-3, spec-review-2 4-4): 화면(`web/app.ts`)이 FND-001 `audit()`를 부른다(기록과 패널 다시 그리기를 함께 한다). `web/lib/requests.ts` `createRequest`는 R15대로 요청 삽입과 `seq.req` 증가만 한다.
-- 요청 생성 함수의 인자(spec-review 4-6, spec-review-2 4-3): `createRequest(state: { data: { requests, seq, today }, role }, { type, target, summary, payload }, nowMs = Date.now())`. `at`은 FND-001 `auditTime(today, nowMs)`(공통 문서 8장 `now()`와 같은 식)다. 요청 유형 표(`RT`)에 없는 `type`도 거절하지 않고 만든다. 감사 기록 글자의 label은 표에 없으면 `type` 값을 그대로 쓴다(`requestLabel`).
-- 모달이 열린 사이 볼트가 없어지거나 잠긴 뒤 Cancel, ✕, Esc로 닫을 때(spec-review 4-4): FND-001 모달 동작 그대로다. 다시 그리지 않고 Edit 버튼(연 버튼)으로 포커스를 돌린다. 그 뒤 Edit을 누르면 모달을 열지 않고 화면을 다시 그린다(볼트가 없으면 not found 안내, 잠겼으면 잠금 표시).
+스펙 변경(Q36~Q47)으로 스펙이 정한 항목(Accrued yield 천 단위 구분, 큰 Min Deposit, `em` 미리 채우기 형식, ASCII 숫자, 표에 없는 요청 유형의 label, 감사 기록을 남기는 쪽과 패널, 낡은 Edit 버튼과 열린 모달 닫기, 컨트롤 id, `required` 속성, Export CSV 반복)은 지웠다.
+
+- 요청 생성 함수의 인자(spec-review 4-6, spec-review-2 4-3): `createRequest(state: { data: { requests, seq, today }, role }, { type, target, summary, payload }, nowMs = Date.now())`. `at`은 FND-001 `auditTime(today, nowMs)`(공통 문서 8장 `now()`와 같은 식)다.
 - 데이터가 바뀌어 볼트가 없어진 뒤 화면을 다시 그릴 때: 주소 해석(FND-001 `route.notFound`)은 그대로이므로 `vaultHtml`이 볼트를 못 찾으면 FND-001 `notFoundHtml('vault', id)`를 그린다(AC42 · AC51 · EX41의 not found 안내).
-- 머리: FND-001 `pageHead`의 `sub`는 글자만 받아 주소를 고정폭 글꼴(AC4)로 감쌀 수 없다. 공통 부품을 고치지 않으려고 `web/views/vault.ts`의 `headHtml`이 같은 구조(`page-head`, `ph-main`, `ph-title`, `sub`, `acts`)를 직접 그린다.
-- 컨트롤 id: 머리 버튼은 `vault-csv`, `vault-edit`, `vault-exposed`, `vault-newdep`, 모달 제출 버튼은 `vault-edit-submit`(스펙에 없는 id).
-- Display Name 칸(`en`)과 Min Deposit 칸(`em`)에 필수 표시(`*`)와 함께 `required` 속성을 달았다. form이 아니라 브라우저 검사는 일어나지 않는다.
-- Export CSV(Vault Detail)는 EARN-001과 달리 토스트가 보이는 동안 버튼을 막지 않는다(EARN-004 스펙에 없음).
+- 머리 그리기: FND-001 `pageHead`의 `sub`는 글자만 받아 주소를 고정폭 글꼴(AC4)로 감쌀 수 없다. 공통 부품을 고치지 않으려고 `web/views/vault.ts`의 `headHtml`이 같은 구조(AC65)를 직접 그린다.
 
 ## 스펙과 다르게 구현한 부분
 
