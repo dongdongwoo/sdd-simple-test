@@ -1,17 +1,18 @@
 판정: PASS
 회차: 1
-차수: 1
+차수: 2
 
 # APR-001 정합 체크 리포트
 
-- 대상: `git diff main...HEAD -- . ':(exclude)specs'` (web/app.ts, web/lib/approvals.ts, web/views/approvals.ts, web/views/components.ts, web/styles.css, test/apr-001.test.ts, test/apr-001-verify.test.ts, e2e/apr-001.test.ts, e2e/apr-001-change.test.ts, e2e/apr-001-verify.test.ts, e2e/fnd-001-change.test.ts)
-- 기준: 보강 1차수 spec.md 전체(R1~R11, AC1~AC41, EX1~EX23, 6장 15행, Q1~Q22), specs/_baseline.md
-- 직접 실행: `npm test` 272/272 통과, `npm run typecheck`(= lint) 통과, `npm run e2e` 206/206 통과
+- 대상: `git diff main...HEAD -- . ':(exclude)specs'` (web/app.ts, web/lib/approvals.ts, web/views/approvals.ts, web/views/components.ts, web/styles.css, test/apr-001.test.ts, test/apr-001-verify.test.ts, test/apr-001-change-2.test.ts, e2e/apr-001.test.ts, e2e/apr-001-change.test.ts, e2e/apr-001-verify.test.ts, e2e/apr-001-change-2.test.ts, e2e/apr-001-verify-2.test.ts, e2e/fnd-001-change.test.ts)
+- 기준: 보강 2차수 spec.md 전체(R1~R11, AC1~AC44, EX1~EX23, 6장 15행, Q1~Q24), specs/_baseline.md
+- 1차수 정합 체크(a6e9295) 뒤 바뀐 파일은 test/apr-001-change-2.test.ts, e2e/apr-001-change-2.test.ts, e2e/apr-001-verify-2.test.ts뿐이고 제품 코드(`web/`)는 그대로다(`git diff a6e9295..HEAD`). spec.md의 바뀐 부분은 R8(Q24 문장), R11(Q23 문장), AC42~AC44, Q23, Q24와 0장 숫자다. AC1~AC41 행과 판정 근거는 같은 코드를 다시 읽어 그대로 유지했고, 새 항목은 코드와 테스트를 직접 읽어 판정했다.
+- 직접 실행: `npm test` 275/275 통과, `npm run typecheck`(= lint) 통과, `npm run e2e` 211/211 통과
 - manual-checks.md 없음. 화면 항목은 모두 E2E에서 계산된 스타일과 배치로 검사되어 사람 확인이 필요한 항목이 없다.
 
 ## 대조표
 
-약어: U = test/apr-001.test.ts, UV = test/apr-001-verify.test.ts, E = e2e/apr-001.test.ts, EC = e2e/apr-001-change.test.ts, EV = e2e/apr-001-verify.test.ts, V = web/views/approvals.ts, L = web/lib/approvals.ts, A = web/app.ts, CSS = web/styles.css
+약어: U = test/apr-001.test.ts, UV = test/apr-001-verify.test.ts, U2 = test/apr-001-change-2.test.ts, E = e2e/apr-001.test.ts, EC = e2e/apr-001-change.test.ts, EV = e2e/apr-001-verify.test.ts, EC2 = e2e/apr-001-change-2.test.ts, EV2 = e2e/apr-001-verify-2.test.ts, V = web/views/approvals.ts, L = web/lib/approvals.ts, A = web/app.ts, CSS = web/styles.css
 
 ### 수용 기준
 
@@ -58,6 +59,9 @@
 | AC39 | 충족 | CSS `.apr-table a.clip{color:inherit;text-decoration:underline}` | EC "AC39"(라이트·다크) | 글자색 = td, underline |
 | AC40 | 충족 | V `<div class="apr-head"><h2>…</h2>${filter}</div>` | U "AC40(Q20)", EC "AC40" | 같은 부모, 카드 안 |
 | AC41 | 충족 | A `onChange`(runOn → render → 같은 id 초점) | EC "AC41", EV "B13 AC2 AC5" | 화살표 키로 변경, 제목·표 갱신, activeElement #apf |
+| AC42 | 충족 | CSS `.apr-table th,.apr-table td{padding:8px 6px}` 뒤의 `.apr-table th{padding-right:0;letter-spacing:0}`, `.apr-table td.c-role{width:100px}`, `.apr-table th,.apr-table td.c-role{white-space:normal}` | U2 "AC42", "AC42 AC35", EC2 "AC42"(ops·appr·co), EV2 "AC42" | th 8개 계산된 padding-left 6px, padding-right 0px. td.c-role에 적용된 규칙의 width 값 목록이 정확히 `['100px']`, white-space nowrap/pre 아님. letter-spacing은 Chrome이 0의 계산값을 "normal"로 돌려주므로 EC2가 th에 적용된 마지막 규칙 값 `0px`을 보고, EV2가 그려진 글자 폭이 0px 덧씌운 폭과 같고 .03em과 다름을 확인 |
+| AC43 | 충족 | CSS 최대 폭(`.c-* .clip{max-width}`), th 여백·글자 간격, `td.c-role{width:100px}`, V 전체 행 렌더 | EC2 "AC43"(ops·appr·co) | 1280px, 1,234건(h2 "Lending · 1,234", 행 1,234개), Request ID·Target·Key facts·Requested at 300자 값이 넘침, Type·Requested by는 RT 13종·ROLES 전부를 돌려 넣고 배지 포함. `.table-wrap` scrollWidth−clientWidth ≤ 0, 문서 가로 스크롤 없음, th 8개 글자 Range의 줄 수 1 |
+| AC44 | 충족 | V `<tr class="click" data-action="apr-open" data-value=id>`(링크는 Request ID 칸에만), A `registerAction(APR_OPEN_ACTION, id => navigate('review', id))`, `navigate`가 다른 화면이면 `writeHash(…, push)` | U2 "AC44", EC2 "AC44"(Request ID 밖 7칸 각각), EV2 "AC44 AC18"(5행 중 2~5번째 행) | 클릭 뒤 주소 `#/review/<그 행 id>`, `history.length` 정확히 +1, goBack 뒤 `#/approvals`, h1 Approvals와 목록 행 |
 
 ### 4.1 예시
 
@@ -125,15 +129,17 @@
 | Q20 | 충족 | AC40, AC41, 공통 `select()` 선택 인자 `ariaLabel` |
 | Q21 | 충족 | AC2(이 화면만 class on, 공통 `tabs()` 불변을 U "AC2(Q21)"이 검사) |
 | Q22 | 충족 | 6장 해당 행 |
+| Q23 | 충족 | AC42, AC43(th 왼쪽 6px·오른쪽 0·글자 간격 0, td.c-role width 100px, 1,234건 1280px). 400px 부분은 AC36(EC "AC36 6장(400px)") |
+| Q24 | 충족 | AC44(행 클릭 이력 +1, 뒤로 가기 `#/approvals`) |
 
 ### 공통 기준
 
 | 항목 | 판정 | 근거 |
 |---|---|---|
-| B1 | 충족 | `npm test` 272/272, `npm run e2e` 206/206 직접 실행 |
+| B1 | 충족 | `npm test` 275/275, `npm run e2e` 211/211 직접 실행 |
 | B2 | 충족 | `npm run typecheck`(= lint) 통과 |
 | B3 | 충족 | 아래 "기존 코드 수정"의 세 곳은 모두 스펙(R1·Q17, R8·Q15, R2·Q20)이 요구한 변경이고 기존 화면 동작은 바뀌지 않음 |
-| B10 | 충족 | EV "B10 AC30", E "R11 B10", EC "AC34" |
+| B10 | 충족 | EV "B10 AC30", E "R11 B10", EC "AC34", EC2 "AC43" |
 | B11 | 충족 | E "B11", EC "AC36", EV "AC23 AC27 B11" |
 | B12 | 충족 | 각 E2E의 `errors` 빈 배열, EV "B12 AC22" |
 | B13 | 충족 | EV "B13 AC2 AC5", E "AC19", EC "AC32", "AC41" |
@@ -162,7 +168,7 @@
 
 ## 스펙 질문
 
-없음.
+1. AC43의 조건 "말줄임 대상 여섯 칸의 값이 각 칸 최대 폭(AC33)보다 길다" 중 Type과 Requested by 칸은 값이 `RT` 표시 이름과 `ROLES` 이름에서만 오고(5.1 입력 계약), AC34가 이 값들은 1280px에서 말줄임되지 않는다고 정해 조건이 생기지 않는다. EC2 "AC43"은 네 칸만 최대 폭보다 길게 하고 두 칸은 `RT`·`ROLES` 전부로 채운다. 조건을 "생길 수 있는 칸(Request ID, Target, Key facts, Requested at)"으로 고칠지 정하면 된다. 판정에는 반영하지 않았다(CSS 최대 폭이 여섯 칸 모두에 걸려 있어 더 긴 값이 와도 폭은 같다).
 
 ## 사람 확인 요청
 
@@ -170,7 +176,7 @@
 
 ## 변이 분류 이의
 
-없음. verify-report.md의 "다" 3건(web/app.ts:448:7 두 건, 448:24)을 코드에서 확인했다. 결과가 달라지는 입력은 `data-action` 조상이 없는 `a[href]`를 클릭하는 경우(앞의 두 건, `null.contains` 예외)와 `data-action`이 붙은 `a[href]`를 클릭하는 경우(셋째 건)뿐이다. web 아래 `a[href]`는 `web/views/shell.ts`의 메뉴 링크(`#nav a[data-key]`, 441행 이전에서 처리 후 return)와 `web/views/approvals.ts`의 Request ID 링크(늘 `tr[data-action]` 안, 자체에는 `data-action` 없음)뿐이라 현재 코드에서 그 입력이 생기지 않는다.
+없음. 2차수 verify-report.md의 "다" 3건(1차수와 같은 변이, 코드 변경 없음)(web/app.ts:448:7 두 건, 448:24)을 코드에서 확인했다. 결과가 달라지는 입력은 `data-action` 조상이 없는 `a[href]`를 클릭하는 경우(앞의 두 건, `null.contains` 예외)와 `data-action`이 붙은 `a[href]`를 클릭하는 경우(셋째 건)뿐이다. web 아래 `a[href]`는 `web/views/shell.ts`의 메뉴 링크(`#nav a[data-key]`, 441행 이전에서 처리 후 return)와 `web/views/approvals.ts`의 Request ID 링크(늘 `tr[data-action]` 안, 자체에는 `data-action` 없음)뿐이라 현재 코드에서 그 입력이 생기지 않는다.
 
 ## 검증 agent에게 요청할 사항
 
