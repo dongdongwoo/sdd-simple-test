@@ -70,7 +70,7 @@ E2E 테스트: `e2e/fnd-001.test.ts`, 스펙 변경분 `e2e/fnd-001-change.test.
 | AC52(ID 인코딩), AC133, EX52 | route.ts `formatHash`(`encodeURIComponent`), `resolveRoute`(바른 주소); app.ts `onLocation`(replace) | fnd-spec-change-2 | fnd-001-change-2 |
 | AC134 | app.ts `renderView`(화면 정의가 있으면 그 `render`만 그림); shell.ts `placeholderHtml`(빈 자리만 탭 줄) | - | fnd-001-change-2 |
 | AC135 | app.ts `setInert`, `showModal`, `closeModalInternal` | - | fnd-001-change-2 |
-| AC136 | app.ts `init`(`history.scrollRestoration = 'manual'`) | fnd-spec-change-2 | fnd-001-change-2 |
+| AC136 | app.ts `init`(`history.scrollRestoration = 'manual'`) | - (4회차에서 소스 글자 검사 단위 테스트 삭제) | fnd-001-change-2 |
 
 ## 실행한 명령과 결과
 
@@ -124,6 +124,20 @@ E2E 테스트: `e2e/fnd-001.test.ts`, 스펙 변경분 `e2e/fnd-001-change.test.
 - `npm run lint`: 통과
 - `npm run typecheck`: 통과
 - `npm run e2e`(빌드 포함): 통과 (123개)
+
+### 4회차 (verify-report.md 회차 1, 차수 2)
+
+| 번호 | 조치 내용 |
+|---|---|
+| 품질 지적 3 (중) | `test/fnd-spec-change-2.test.ts`에서 `web/app.ts` 소스 글자를 정규식으로 검사하던 자기 테스트 `AC136 Q55: 앱 시작 때 history.scrollRestoration을 manual로 둔다`와 쓰이지 않게 된 `readFileSync` import를 지웠다. 같은 동작(`history.scrollRestoration === 'manual'`, 뒤로 가기 후 `scrollY` 0)은 `e2e/fnd-001-change-2.test.ts` `AC136`과 검증 `e2e/fnd-001-verify-7.test.ts` `AC136 R22`가 브라우저에서 검사한다. `web/app.ts`는 최상위에서 `init()`을 실행해 Node에서 import할 수 없어 소스 글자에 의존하지 않는 단위 테스트로 바꿀 수 없으므로 삭제를 택했다. 제품 코드는 바꾸지 않았다. 품질 지적 1, 2(하)는 고치지 않았다 |
+
+### 4회차 실행한 명령과 결과
+
+- `npm test`: 통과 (152개)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 통과 (139개)
+- `npx stryker run --mutate web/app.ts:526-526`: 초기 실행 통과, 정상 종료(변이 1개 `'manual'`→`""` 살아남음. 단위 테스트가 app.ts를 실행하지 않으며 E2E로 확인되는 변이)
 
 ## 스펙 변경 조치 내역
 

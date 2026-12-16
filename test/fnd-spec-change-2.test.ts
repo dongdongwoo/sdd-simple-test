@@ -1,7 +1,6 @@
 // FND-001 스펙 변경 2회(Q52~Q55 답 반영)로 새로 정해진 AC52(ID 인코딩), AC133, EX52 단위 테스트.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createState } from '../web/lib/state.ts';
 import { formatHash, resolveRoute } from '../web/lib/route.ts';
 
@@ -41,7 +40,3 @@ test('AC133: 바른 주소는 #/<화면 키>/<encodeURIComponent(읽은 ID)> 모
   }
 });
 
-test('AC136 Q55: 앱 시작 때 history.scrollRestoration을 manual로 둔다', () => {
-  const src = readFileSync(new URL('../web/app.ts', import.meta.url), 'utf8');
-  assert.match(src, /history\.scrollRestoration = 'manual'/);
-});
