@@ -20,7 +20,7 @@ import {
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
-export { badge, button, field, filters, pageHead, results, select, table, tabs } from './views/components.ts';
+export { badge, button, field, filters, pageHead, results, select, table, tabs, toastMessage } from './views/components.ts';
 export { matchText } from './lib/state.ts';
 
 /** 화면 함수가 받는 값. `ui`는 화면의 필터 값과 표의 선택 같은 조작 상태이고 메뉴를 누르면 비운다(R21). */

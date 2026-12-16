@@ -108,6 +108,19 @@ E2E 테스트: `e2e/fnd-001.test.ts`, 스펙 변경분 `e2e/fnd-001-change.test.
 - `npm run typecheck`: 통과
 - `npm run e2e`(빌드 포함): 통과 (87개)
 
+### 3회차 (conformance-report.md 회차 1, 차수 1)
+
+| 번호 | 조치 내용 |
+|---|---|
+| 1 (5.2, Q46) | `web/app.ts` 23행 공통 부품 다시 내보내기 목록에 `toastMessage`를 더했다. `web/app.ts`는 최상위에서 `init()`을 실행해 Node에서 import할 수 없으므로 E2E로 확인한다. 자기 테스트: `e2e/fnd-001-change.test.ts` "5.2 Q46: web/app.ts가 toastMessage를 내보낸다"(`/dist/app.js`의 `toastMessage`가 함수이고 `'Saved'`, `'   '`를 그대로 돌려주며 빈 문구에 예외를 던짐) |
+
+### 3회차 실행한 명령과 결과
+
+- `npm test`: 통과 (146개)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 통과 (123개)
+
 ## 스펙 변경 조치 내역
 
 ### 1회 (`git diff 55d8a7f HEAD -- specs/FND-001/spec.md`, Q29~Q51 답 "현재 구현대로" 반영)

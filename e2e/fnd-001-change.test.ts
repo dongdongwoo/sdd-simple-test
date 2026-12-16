@@ -664,3 +664,21 @@ test('AC122: 빈 토스트 문구는 예외, 공백만 있는 문구는 토스�
     assert.ok(await page.locator('#toast').isVisible());
   });
 });
+
+// ---- 재작업(정합 체크 회차 1, 수정 사항 1) ----
+
+test('5.2 Q46: web/app.ts가 toastMessage를 내보낸다', async () => {
+  await withApp({}, async ({ page }) => {
+    const r = await page.evaluate(async (u) => {
+      const m = (await import(u)) as Mod;
+      let threw = false;
+      try {
+        m.toastMessage('');
+      } catch {
+        threw = true;
+      }
+      return [typeof m.toastMessage, m.toastMessage('Saved'), m.toastMessage('   '), threw];
+    }, M);
+    assert.deepEqual(r, ['function', 'Saved', '   ', true]);
+  });
+});
