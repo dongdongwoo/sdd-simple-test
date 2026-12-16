@@ -1,50 +1,57 @@
 판정: PASS
 회차: 1
-차수: 0
+차수: 1
 
 # DASH-001 정합 체크 리포트
 
-대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (10개 파일: web/app.ts, web/lib/dashboard.ts, web/views/dashboard.ts, web/styles.css, test/dash-001*.test.ts 3개, e2e/dash-001*.test.ts 3개)
+대조 기준: 보강 차수 1의 spec.md 전체(AC1~AC34, EX1~EX30, E1~E13, Q1~Q22, 공통 기준).
+대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (14개 파일: web/app.ts, web/lib/dashboard.ts, web/views/dashboard.ts, web/styles.css, test/dash-001*.test.ts 5개, e2e/dash-001*.test.ts 5개)
 
-직접 실행한 명령: `npm test` 218 통과/실패 0, `npm run typecheck` 통과, `npm run lint` 통과, `npm run e2e` 156 통과/실패 0.
+직접 실행한 명령: `npm test` 239 통과/실패 0, `npm run typecheck` 통과, `npm run lint` 통과, `npm run e2e` 164 통과/실패 0.
 
 ## 대조표
 
-구현 위치 약칭: L = web/lib/dashboard.ts, V = web/views/dashboard.ts, CSS = web/styles.css(추가 114-124행), APP = web/app.ts:545-546
-테스트 약칭: U = test/dash-001.test.ts, UV = test/dash-001-verify.test.ts, UV2 = test/dash-001-verify-2.test.ts, E = e2e/dash-001.test.ts, EV = e2e/dash-001-verify.test.ts, EV2 = e2e/dash-001-verify-2.test.ts
+구현 위치 약칭: L = web/lib/dashboard.ts, V = web/views/dashboard.ts, CSS = web/styles.css(추가 114-124행), APP = web/app.ts:545-546(`registerView('dashboard', …)`)
+테스트 약칭: U = test/dash-001.test.ts, UC = test/dash-001-change.test.ts, UV = test/dash-001-verify.test.ts, UV2 = test/dash-001-verify-2.test.ts, UV3 = test/dash-001-verify-3.test.ts, E = e2e/dash-001.test.ts, EC = e2e/dash-001-change.test.ts, EV = e2e/dash-001-verify.test.ts, EV2 = e2e/dash-001-verify-2.test.ts, EV3 = e2e/dash-001-verify-3.test.ts
 
 ### 수용 기준
 
 | 항목 | 판정 | 구현 위치 | 검증 테스트 | 근거 |
 |---|---|---|---|---|
-| AC1 | 충족 | V `dashboardHtml`(pageHead 제목·부제, card 3개 순서) | U "AC1", EV "AC1 AC2 EX1~EX5 B12" | H1 "Dashboard", 부제 문자열, H2 순서 Earn·Borrow·Markets를 HTML과 브라우저에서 비교 |
-| AC2 | 충족 | V `card` | U "AC2"(SAMPLE, 빈 데이터), EV 같은 테스트 | 카드마다 버튼 글자 목록이 정확히 ['Open'] |
-| AC3 | 충족 | L `dashSummary` earn.tvl(`sumDec`), V `money(…,1)` | U "AC3 AC4 AC5 EX1", "AC3: … 1.15 + 0.2", "AC3 AC5 E4 EX19", UV "AC3: TVL 반올림 경계", 불변식 | "USDC 15.5M", 부동소수 오차가 나는 합에서 정확한 합 반올림 결과 확인 |
-| AC4 | 충족 | L earn.depositors | U "EX1", "AC4 AC23 EX22" | 184, 1,184 |
-| AC5 | 충족 | L liquidityWarnings `cmp(avail×10, tvl) < 0` | U "AC5 EX17", "AC5: 0.31, 3.1", "AC5: 작으면 센다", "E4 EX19" | 같으면 제외, tvl 0 제외, 부동소수 함정 입력에서 0 |
-| AC6 | 충족 | L `isActivePosition` | U "EX2", "EX16", "AC6: status가 Active가 아니면" | 7, debt 0 제외, status 비Active 제외 |
-| AC7 | 충족 | L borrowed, V `money(…,0)` | U "EX2", "AC7: 3.3+0.05+0.15", UV "AC7: 반올림 경계" | "USDC 42,955", 정확한 합 한 번 반올림 |
-| AC8 | 충족 | L `gradeOf`(정수 비교), V `GRADE_BADGES`, `toneOf`(GT) | U "AC8 EX3"(순서·색조 ok/neu/warn/bad), "EX15", "Max와 같으면 Safe", "정수 비교", UV "AC8 경계 ±0.000001" | 배지 순서·건수·색조·경계 연산자(≥, ≥, >) 모두 확인 |
-| AC9 | 충족 | L lpSupplied(`st === 'Active'`) | U "AC9 EX4", "AC9 E3", UV "AC9" | 3,700,000, Matured·Repaid·null 행 sup을 바꿔도 불변, null→Active로 바꾸면 증가 |
-| AC10 | 충족 | L `mStatus`, actM | U "EX5", "EX11", "EX26 EX27", "mStatus …" | 5, 만기 경과 시 4 |
-| AC11 | 충족 | L `mStatus` Pending 조건 | U "AC11 EX6 EX7", "AC11: type·payload.id 다름", "mStatus …"(Active 마켓은 Pending 아님) | type·status·payload.id·저장 status 조건 각각 확인 |
-| AC12 | 충족 | L markets.blocked(actM 기준) | U "AC12 EX8", "AC12: Unregistered·Pending" | Matured·Unregistered·Pending blocked 제외 |
-| AC13 | 충족 | L `dday`(UTC 날짜 차), maturing7 | U "EX9 EX10 EX11", "EX25", "EX26 EX27", "EX23", UV "AC13 23:59:59.999" | dday 7 포함, 8·-1·0 제외, UTC 날짜 기준 |
-| AC14 | 충족 | L markets.oracle(actM.filter) | U "EX5", "EX12 EX13", "EX14"(정지+지연 겹쳐도 5) | Active 마켓만, 한 번만 |
-| AC15 | 충족 | L `oracleIssue` | U "AC15"(진리표 5경우), "EX12 EX13" | 정지 우선, 24/5 장외 지연 제외 |
-| AC16 | 충족 | L `oracleIssue`(is245 판정) | U "AC16 E2", "EX14" | NAV 담보 장외 지연 셈 |
-| AC17 | 충족 | V `data-nav`, APP(FND-001 `data-nav` 처리·route) | E "AC17 E9"(hash, h1, 선택 탭 All/Markets), "AC17 Enter", EV "E9 AC17", "B13 AC17", U "AC17" | 실제 클릭으로 #/earn, #/borrow(탭 All), #/markets(탭 Markets) 확인 |
-| AC18 | 충족 | V(해당 요소 없음) | U "AC18", EV "AC1…"(AC18) | "Needs attention"·표 없음 |
-| AC19 | 충족 | L `gradeOf`(오라클 값 미참조) | U "AC19 EX18"(모두 false / 모두 true), UV 불변식 "AC19" | 건수 불변 |
-| AC20 | 충족 | V(해당 요소 없음) | U "AC20", EV "AC1…"(AC20) | equityOpen false·true 모두 "Market closed" 없음 |
-| AC21 | 충족 | L `gradeOf`(price undefined → L, 평가액 0 → LLTV 비교에서 L) | U "AC21 EX20", "AC21 EX21 E10", UV "AC21 E10 가격 0" | L 건수와 Active positions·Borrowed 포함 확인 |
-| AC22 | 충족 | V `DASH_OPEN_IDS`(dash-open-earn/borrow/markets) | U "AC22", EV "E7"(id 목록) | 서로 다른 id, 데이터 바꿔도 동일 |
-| AC23 | 충족 | V `int` = fmt(n,0) | U "AC4 AC23 EX22", "AC23"(Active positions, Grade n, Active markets, blocked, oracle), UV "AC23"(Depositors, Liquidity warnings, Pending, Maturing) | 대상 정수 값 전부 천 단위 구분 확인 |
-| AC24 | 충족 | CSS `.dash-cards` 1열 기본 | E "AC24 AC28" 400px, EV "R9" 320px | 위쪽 끝 ≥ 앞 카드 아래쪽 끝, 문서 가로 스크롤 없음 |
-| AC25 | 충족 | V `row`(모든 값 같은 마크업), 배지는 Grade만 | U "AC25", EV "AC1…"(배지 4개) | 0 아닌 경고 값이 Depositors와 같은 마크업, 배지 4개 |
-| AC26 | 충족 | L `matured`, `mStatus`, `gradeOf` | U "AC26 EX23"(blocked·oracle 조건도 함께), "EX24", "EX26 EX27", UV "AC26" | 만기 경과 마켓 4개 값 제외, 포지션 L, 00:00 직전 Active |
-| AC27 | 충족 | CSS `@media (min-width:768px)` 3열 | E "AC27" 768px·1280px, EV "R9" 2560px | 위쪽 끝 같음, 왼쪽 끝 ≥ 앞 카드 오른쪽 끝, 가로 스크롤 없음 |
-| AC28 | 충족 | CSS | E "AC24 AC28" 767px | 1열 |
+| AC1 | 충족 | V `dashboardHtml`(pageHead 제목·부제, card 3개) | U "AC1", EV "AC1 AC2 EX1~EX5 B12" | H1, 부제, H2 순서를 HTML과 브라우저에서 비교 |
+| AC2 | 충족 | V `card` | U "AC2", EV | 카드마다 버튼 글자 목록이 ['Open'] |
+| AC3 | 충족 | L `dashSummary` earn.tvl(`sumDec`), V `money(…,1)` | U "AC3 AC4 AC5 EX1", "AC3: 1.15 + 0.2", UV "AC3: TVL 반올림 경계", UV3 "AC3 AC33" | 정확한 합을 표시할 때 한 번 반올림. 구현은 최소 단위 정수 대신 정확한 십진 값(BigInt × 10^-e)이지만 계약 안 입력(소수 12자리 이내)에서 최소 단위 정수 합과 같은 값이다 |
+| AC4 | 충족 | L earn.depositors | U "EX1", "AC4 AC23 EX22" | 184, "1,184" |
+| AC5 | 충족 | L liquidityWarnings `cmp(avail×10, tvl) < 0` | U "AC5 EX17", "AC5: 0.31, 3.1", "AC5: 작으면 센다", "E4 EX19", UV3 "AC5 AC33" | 같으면 제외, tvl 0 제외, 12자리 경계 |
+| AC6 | 충족 | L `isActivePosition` | U "EX2", "EX16", "AC6: status…", UC "EX28" | status·debt 조건 |
+| AC7 | 충족 | L borrowed, V `money(…,0)` | U "EX2", "AC7: 3.3+0.05+0.15", UV "AC7", UC "AC33", UV3 "AC7 AC33" | "USDC 42,955", 한 번 반올림 |
+| AC8 | 충족 | L `gradeOf`(≥ LLTV, ≥ a1, > max), V `GRADE_BADGES`, `toneOf`(GT) | U "AC8 EX3"(순서·색조), "EX15", "Max와 같으면 Safe", "정수 비교", UV "AC8 경계 ±0.000001" | 배지 순서, 건수, 색조, 경계 연산자 |
+| AC9 | 충족 | L lpSupplied(`st === 'Active'`) | U "AC9 EX4", "AC9 E3", UV "AC9", UC "AC33: sup" | Active 행만 합산 |
+| AC10 | 충족 | L `mStatus`, actM | U "EX5", "EX11", "EX26 EX27", "mStatus" | |
+| AC11 | 충족 | L `mStatus` Pending 조건 | U "AC11 EX6 EX7", "AC11: type·payload.id" | type·status·payload.id·저장 status 각각 |
+| AC12 | 충족 | L markets.blocked(actM 기준) | U "AC12 EX8", "AC12: Unregistered·Pending" | |
+| AC13 | 충족 | L `dday`(UTC 날짜 차), maturing7(actM은 dday ≥ 1이라 ≤ 7만 비교) | U "EX9 EX10 EX11", "EX25", "EX26 EX27", "EX23", UV "AC13" | |
+| AC14 | 충족 | L markets.oracle | U "EX5", "EX12 EX13", "EX14" | Active 마켓만, 한 번만 |
+| AC15 | 충족 | L `oracleIssue` | U "AC15"(진리표), "EX12 EX13" | 정지 우선, 24/5 장외 지연 제외 |
+| AC16 | 충족 | L `oracleIssue`(is245) | U "AC16 E2", "EX14" | |
+| AC17 | 충족 | V `data-nav`, APP·FND-001 route(`resolveTab`) | E "AC17 E9"(hash, h1, 선택 탭 All/Markets), "AC17 Enter", EV "E9 AC17", "B13 AC17", U "AC17" | 실제 클릭으로 이동과 탭 확인 |
+| AC18 | 충족 | V(요소 없음) | U "AC18", EV | |
+| AC19 | 충족 | L `gradeOf`(오라클 값 미참조) | U "AC19 EX18", UV 불변식 "AC19" | |
+| AC20 | 충족 | V(요소 없음) | U "AC20", EV | |
+| AC21 | 충족 | L `gradeOf`(price undefined → L, 평가액 0 → LLTV 비교 L) | U "AC21 EX20", "AC21 EX21 E10", UV "AC21 E10" | Active positions·Borrowed 포함 확인 |
+| AC22 | 충족 | V `DASH_OPEN_IDS`(dash-open-earn/borrow/markets) | U "AC22", EV "E7" | |
+| AC23 | 충족 | V `int` = fmt(n,0) | U "AC4 AC23 EX22", "AC23", UV "AC23" | 대상 정수 값 전부 |
+| AC24 | 충족 | CSS `.dash-cards` 기본 1열 | E "AC24 AC28"(400px), EV "R9", EV3 "B11 AC24" | |
+| AC25 | 충족 | V `row`, 배지는 Grade만 | U "AC25", EV | |
+| AC26 | 충족 | L `matured`, `mStatus`, `gradeOf` | U "AC26 EX23", "EX24", "EX26 EX27", UV "AC26" | |
+| AC27 | 충족 | CSS `@media (min-width:768px)` | E "AC27"(768, 1280px), EV "R9" | |
+| AC28 | 충족 | CSS | E "AC24 AC28"(767px) | |
+| AC29 | 충족 | CSS `repeat(3,minmax(0,1fr))`, `.kv-row` flex-wrap, `.k`·`.v` overflow-wrap:anywhere, `.grades` flex-wrap | EC "AC29"(값 줄: 값이 다음 줄, 말줄임·카드 안 스크롤·카드 밖 글자 없음, 폭 같음), EV3 "AC29 AC8"(배지 줄 여러 줄, 카드 안) | 값 줄과 배지 줄 모두 직접 측정 |
+| AC30 | 충족 | CSS 미디어 쿼리(뷰포트 기준) | EC "AC30" 두 개 | 다시 그리지 않은 표식을 둔 채 1280→400→1280 배치 확인. 767.5px은 Chrome이 만들 수 없어 3열 규칙이 `(min-width: 768px)` 하나뿐임을 CSSOM으로 확인했고, 이 미디어 쿼리는 767.5px에서 거짓이므로 1열이다. 767·768px 실제 배치도 확인 |
+| AC31 | 충족 | CSS `.dash-cards{gap:16px}` | EC "AC31" | 400px 세로, 1280px 가로 간격 16px ±0.5 |
+| AC32 | 충족 | V `card`, `row` | UC "AC32" 두 개 | section·class·data-card 순서, kv-row 12줄 |
+| AC33 | 충족 | L `dec`·`sumDec`·`cmp`, `isActivePosition` | UC "EX28", "AC33" 세 개, UV3 불변식과 고정 입력 | 최소 단위 1 포지션 Active, 6·12자리 값을 자르지 않고 합산·비교 |
+| AC34 | 충족 | L `gradeOf`(`mul`·`cmp`, 문자열 표기 기반 `dec`) | UC "EX29", "EX30", "AC34" 두 개, UV3 불변식(BigInt 유리수 계산과 비교), 고정 입력(지수 표기 포함) | 부동소수 곱 오차 경계에서 정확한 결과 |
 
 ### 4.1 예시
 
@@ -68,104 +75,103 @@
 | EX20 | 충족 | U "AC21 EX20" |
 | EX21 | 충족 | U "AC21 EX21 E10" |
 | EX22 | 충족 | U "AC4 AC23 EX22" |
-| EX23 | 충족 | U "AC26 EX23"(Active 4, Maturing 0, Grade S3 N0 C1 L3) |
+| EX23 | 충족 | U "AC26 EX23" |
 | EX24 | 충족 | U "AC26 EX24" |
 | EX25 | 충족 | U "AC13 EX25" |
 | EX26, EX27 | 충족 | U "AC26 EX26 EX27" |
+| EX28 | 충족 | UC "AC6 AC7 AC33 EX28"(7, "USDC 41,955", S3 N0 C3 L1) |
+| EX29 | 충족 | UC "AC8 AC34 EX29"(Safe, S3 N0 C3 L1) |
+| EX30 | 충족 | UC "AC8 AC34 EX30"(Liquidatable, S2 N0 C3 L2) |
 
 ### 엣지 케이스
 
 | 항목 | 판정 | 구현 위치 | 검증 테스트 | 근거 |
 |---|---|---|---|---|
-| E1 | 충족 | L `dashSummary`(빈 배열·빈 객체 처리) | U "E1" | 기대 문자열 12개 모두 비교 |
-| E2 | 충족 | L `oracleIssue`(`c.feed === '24/5'`) | U "AC16 E2"(SAMPLE의 feed 없는 ACRED·BUIDL) | 장외에도 지연 셈 |
-| E3 | 충족 | L lpSupplied | U "AC9 E3" | null 행 미포함 |
-| E4 | 충족 | L liquidityWarnings, tvl 합 | U "AC3 AC5 E4 EX19" | |
-| E5 | 충족 | 처리 규칙 없음(L는 계약 밖 입력에 별도 규칙을 두지 않음) | UV2 "E5" 2개(SAMPLE·createState().data가 계약 안) | 스펙 기대 동작이 "처리 규칙을 두지 않는다"이며 구현에 형식 이탈 보정 규칙이 없다 |
-| E6 | 충족 | FND-001 route(lp 역할 차단) | EV "E6" | lp 역할에서 Dashboard 열리지 않고 메뉴에 없음 |
-| E7 | 충족 | V(역할 분기 없음) | EV "E7", UV "E7" | ops·appr·co 수치·버튼 동일 |
-| E8 | 충족 | 외부 호출 없음 | EV2 "E8", UV2 "E8" | 요청이 로컬 정적 파일뿐, 네트워크 API 0회 |
-| E9 | 충족 | V `data-nav` | E "AC17 E9", EV "E9 AC17"(연속 두 번 클릭, 복귀 후 수치 동일) | |
-| E10 | 충족 | L `gradeOf` | U "AC21 EX21 E10", UV "AC21 E10" | 오류 없이 L |
+| E1 | 충족 | L `dashSummary` | U "E1" | 모든 값 기대대로 |
+| E2 | 충족 | L `oracleIssue`(feed === '24/5'만 주식) | U "AC16 E2" | |
+| E3 | 충족 | L lpSupplied | U "AC9 E3" | |
+| E4 | 충족 | L liquidityWarnings, sumDec | U "AC3 AC5 E4 EX19" | |
+| E5 | 충족 | 처리 규칙 없음(계약 밖) | UV2 "E5" 두 개(앞단 데이터가 계약 안) | 스펙대로 화면 규칙 없음 |
+| E6 | 충족 | FND-001 역할 차단(변경 없음) | EV "E6" | lp 역할에 Dashboard 안 보임 |
+| E7 | 충족 | V(역할 분기 없음) | EV "E7", UV "E7" | |
+| E8 | 충족 | 외부 호출 없음 | UV2 "E8" 두 개, EV2 "E8" | |
+| E9 | 충족 | V `data-nav` | EC "E9", EV "E9 AC17" | 연달아 눌러도 같은 대상, 돌아오면 수치 같음 |
+| E10 | 충족 | L `gradeOf` | U "AC21 EX21 E10", UV "AC21 E10" | |
+| E11 | 충족 | 처리 규칙 없음(계약 밖) | UC "E11"(앞단 데이터에 음수 없음) | 스펙이 표시를 정하지 않음 |
+| E12 | 충족 | V `money`(`roundFixed` 뒤 `fmt`), 상한 없음 | UC "E12", EV3 "B10" | |
+| E13 | 충족 | 처리 규칙 없음(계약 밖) | UC "E13"(앞단 데이터 자릿수 이내) | |
 
-### 공통 기준(specs/_baseline.md)
+### 공통 기준
 
-| 항목 | 판정 | 근거 |
+| 항목 | 판정 | 검증 |
 |---|---|---|
-| B1 | 충족 | `npm test` 218 통과, `npm run e2e` 156 통과(직접 실행) |
-| B2 | 충족 | `npm run lint`, `npm run typecheck` 통과(직접 실행) |
-| B3 | 충족 | 기존 파일 변경은 web/app.ts 2줄 추가(import, registerView)와 styles.css 새 규칙 추가뿐. 기존 테스트 파일 수정 없음 |
-| B10 | 충족 | EV "B10"(1280px 카드 안 잘림·가로 스크롤 없음) |
-| B11 | 충족 | E "AC24 AC28" 400px, EV "R9" 320px |
-| B12 | 충족 | E·EV 각 테스트의 `errors` 빈 배열 확인 |
+| B1 | 충족 | `npm test` 239, `npm run e2e` 164 모두 통과 |
+| B2 | 충족 | `npm run lint`, `npm run typecheck` 통과 |
+| B3 | 충족 | diff에서 기존 함수·기존 테스트 수정 없음(app.ts는 import 1줄과 registerView 1줄 추가) |
+| B10 | 충족 | EV "B10", EV3 "B10" |
+| B11 | 충족 | E "AC24 AC28", EV3 "B11 AC24" |
+| B12 | 충족 | EV "AC1 AC2 EX1~EX5 B12", 각 E2E의 errors 검사 |
 | B13 | 충족 | EV "B13 AC17"(Tab, Enter, Space) |
 | B14 | 충족 | EV "B14" 라이트·다크 |
-| B20, B21 | 해당 없음 | API 없음 |
-| B22 | 충족 | L 금액·비율 경계를 BigInt 십진 값으로 계산(Q6 답변으로 적용). U "AC3 …1.15+0.2", "AC5 0.31·3.1", "AC7 3.3+…", "AC8 정수 비교", UV 불변식 |
+| B20~B22 | 해당 없음(B22는 Q6 답변으로 화면 계산에 적용, AC3·AC5·AC7·AC8·AC9에서 충족) | |
 
 ### 미결 질문 답변
 
-| 항목 | 판정 | 반영 확인 |
+| 항목 | 판정 | 근거 |
 |---|---|---|
-| Q1 | 충족 | E5 행 참조 |
+| Q1 | 충족 | 형식 이탈 처리 규칙 없음(E5) |
 | Q2 | 충족 | AC19 |
 | Q3 | 충족 | AC20 |
 | Q4 | 충족 | AC5, E4 |
-| Q5 | 충족 | AC15(데이터 값 그대로, 주말·공휴일 규칙 없음) |
-| Q6 | 충족 | AC3, AC5, AC7, AC8, AC9, B22 |
-| Q7 | 충족 | AC21 |
-| Q8 | 충족 | AC17(FND-001 route 존재, E2E 확인) |
-| Q9 | 충족 | AC22 |
+| Q5 | 충족 | AC15, 주말·공휴일 규칙 없음 |
+| Q6 | 충족 | AC3, AC5, AC7, AC8, AC9 |
+| Q7 | 충족 | AC21 (LTV·청산가 칸은 Dashboard에 없음) |
+| Q8 | 충족 | AC17 (FND-001 route 존재, E2E 확인) |
+| Q9 | 충족 | AC22 (id는 dev-notes에 기록) |
 | Q10 | 충족 | AC23 |
 | Q11 | 충족 | AC13, AC26 |
-| Q12 | 충족 | AC24, AC25 |
-| Q13 | 충족 | AC27, AC28 |
+| Q12, Q13 | 충족 | AC24, AC25, AC27, AC28 |
+| Q14 | 충족 | E9 |
+| Q15 | 충족 | AC29 |
+| Q16 | 충족 | AC30 |
+| Q17 | 충족 | AC31, AC32 |
+| Q18 | 충족 | AC33, E13 |
+| Q19 | 충족 | E11 |
+| Q20 | 충족 | E12 |
+| Q21 | 충족 | 계산 함수가 web/lib/dashboard.ts에 같은 이름으로 있음 |
+| Q22 | 충족 | AC34 |
 
 ## 인터페이스 불일치
 
-없음. API·스키마·이벤트 변경 없음. `DashData`가 읽는 필드 이름은 5장 표와 같다. 화면 이름 `dashboard`(APP `registerView('dashboard', …)`), 이동 대상 `earn`, `borrow`, `markets`(V `data-nav`)가 5장과 같다.
+없음. API·스키마·이벤트 변경 없음, 데이터 필드 추가 없음(`DashData`는 5장 표의 필드 이름 그대로 읽는다). 화면 이름 `dashboard`, 이동 대상 `earn`·`borrow`·`markets`, 5.2 HTML 구조가 스펙과 같다.
 
 ## 스펙 밖 변경
 
-없음. web/styles.css의 `.kv`, `.kv-row`, `.grades` 규칙은 Dashboard 카드에서만 쓰이고(다른 web 파일에서 사용처 없음) R9 배치를 위한 것이다.
+없음
 
 ## 기존 코드 수정
 
-- web/app.ts: import 1줄과 `registerView('dashboard', …)` 1줄 추가. 기존 함수 수정 없음. 동작 변화: dashboard 화면 자리에 Dashboard 내용이 그려짐(스펙이 요구한 변경).
-
-기존 함수나 기존 테스트 수정은 없다.
+없음. web/app.ts는 추가만 있다(import 1줄, `registerView('dashboard', …)` 1줄). web/styles.css도 새 규칙 추가만 있고 기존 규칙은 바뀌지 않았다(`.kv`, `.kv-row`는 main에 없던 클래스). 기존 테스트 파일 수정 없음.
 
 ## 제외 항목 침범
 
-없음. Needs attention, 'Market closed', 주말·공휴일 규칙, 메뉴 화면 내용, 화면 틀·메뉴·주소·역할 전환·공통 부품, 백엔드 연동 모두 구현되지 않았다. 공통 계산 함수에 대해서는 아래 스펙 질문 1 참조.
+없음. Needs attention, Market closed, 주말·공휴일 규칙, 각 메뉴 화면 내용, FND-001 영역, 음수·초과 자릿수 입력 처리 규칙, 외부 호출 모두 구현에 없다.
 
 ## 스펙 질문
 
-1. 범위 "제외"의 "공통 계산 함수의 정의(FND-001과 공통 문서 8장)"와 구현의 관계: FND-001과 기존 코드에 `dday`, `mStatus`, `gradeOf`, `oracleIssue`가 없어 구현이 web/lib/dashboard.ts에 같은 이름으로 따로 정의했다(Q11 날짜 기준, Q6 정수 비교, Q7 처리 포함). AC 충족에 필요한 계산이라 침범으로 보지 않았다. 다른 스펙(BRW-001, MKT-001 등)이 같은 함수를 쓸 때 이 모듈을 공통으로 옮길지, 어느 스펙이 정의를 맡을지 정해야 한다.
-2. 음수 금액·수량(`tvl`, `avail`, `qty`, `price`, `sup`, `dapN` 등의 음수)이 5.1 입력 계약 안인지 밖인지: 5.1의 "계약 밖" 목록에는 오라클 키 누락과 참조 누락만 있고 음수는 없다. AC3 등은 "어떤 데이터든"이라 적혀 있다. 아래 변이 분류 이의의 근거다.
-3. verify-report.md 스펙 질문 1~5(3열 좁은 카드의 줄바꿈, 창 폭 변경 시 재배치 기준, 소수 6자리 초과 입력, 오라클 값 true만 참으로 봄, 2^53 초과 금액 표시)는 스펙이 정하지 않은 동작이다. 판정에 반영하지 않았다.
+없음. 기록만 남긴다(판정에 영향 없음).
+- AC3·AC7·AC9의 "USDC 최소 단위 정수로 계산"을 구현은 정확한 십진 값 계산으로 한다. 계약 안 입력에서 결과가 같아 질문으로 올리지 않는다.
+- 0. 검토 요약 "사람이 다시 볼 것"의 Q18 해석(tvl·avail 12자리)은 스펙 작성 쪽 확인 사항이다. 구현은 현재 문구를 따른다.
 
 ## 사람 확인 요청
 
-없음. 화면 배치·대비·키보드 항목은 E2E로 확인됐다.
+없음
 
 ## 변이 분류 이의
 
-verify-report.md "다" B표의 음수 관련 변이는 어떤 입력에서 결과가 달라진다. 달라지는 결과(음수 입력의 표시·비교)는 스펙이 정하지 않은 동작이므로(스펙 질문 2) 맞는 분류는 "나"다. 판정에는 반영하지 않는다.
-
-| 변이 위치 | 결과가 달라지는 입력 | 맞는 분류 |
-|---|---|---|
-| web/lib/dashboard.ts:38:16 `match[1] && ''` | SAMPLE에서 VLT-001 `tvl` -20: 원래 TVL "USDC -16.9M", 변이 시 부호를 잃어 "USDC 23.1M". `avail` -0.5면 Liquidity warnings 판정도 바뀜 | 나 |
-| web/lib/dashboard.ts:48:15 `sign === '-'` → false | 위와 같음 | 나 |
-| web/lib/dashboard.ts:48:30 `-m` → `+m` | 위와 같음 | 나 |
-| web/lib/dashboard.ts:81:15 `neg = false` | VLT-001 `tvl` -20: 반올림 문자열에서 음수 처리가 달라짐 | 나 |
-| web/lib/dashboard.ts:82:19 `-a.m` → `+a.m` | 위와 같음 | 나 |
-| web/lib/dashboard.ts:92:10 `neg && …` → false | tvl 합 -16.9: "-16.9" 대신 "16.9" | 나 |
-| web/lib/dashboard.ts:92:17 `abs !== 0n` → true | tvl 합 -0.04: 원래 "0.0", 변이 시 "-0.0" | 나 |
-| web/lib/dashboard.ts:92:17 `abs !== 0n` → `abs === 0n` | tvl 합 -16.9: "-" 누락 | 나 |
-| web/lib/dashboard.ts:92:30 `` `-${body}` `` → `` `` `` | tvl 합 -16.9: 빈 문자열 | 나 |
-
-나머지 "다" 변이(A표 11건, B표의 35·37·137·139행 8건)는 코드에서 직접 확인했다. 계약 안 입력에서 결과가 같고, 137·139행은 E5(5.1 계약 밖)에서만 실행되며 변이 후에도 예외로 끝나 결과가 같다. 이의 없음.
+없음. verify-report.md의 "다" 28건을 코드에서 직접 확인했다.
+- A 11건(36행 `^`·`$`, 38·39·41행 `??` 기본값, 44행 `e <= 0`, 81행 `<= 0n`, 83행 `<`, views 18·23행): 어떤 입력에서도 결과가 같다.
+- B 17건(35·37·38·48·81·82·92·137·139행): 결과가 달라지는 입력은 유한하지 않은 수, 음수 금액·수량, 가리키는 마켓·담보가 없는 경우뿐이다. 스펙이 5.1, E5, E11(Q1, Q19 답변)에서 이 입력들을 계약 밖으로 두고 화면 동작을 정하지 않기로 이미 답했다. 정해야 할 남은 질문이 없어 "나"로 옮길 이유가 없다.
 
 ## 검증 agent에게 요청할 사항
 
