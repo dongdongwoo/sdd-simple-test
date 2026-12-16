@@ -1,41 +1,40 @@
 판정: PASS
-회차: 1
+회차: 2
 차수: 1
 
-# FND-001 검증 리포트 (보강 차수 1, 1회차)
+# FND-001 검증 리포트 (보강 차수 1, 2회차)
 
-새 스펙(Q29~Q51 답 반영, AC1~AC132, EX1~EX51) 전체를 기준으로 다시 썼다. 이전 차수(차수 0) 리포트는 4회차 PASS였다.
+정합 체크(차수 1, 1회차) FAIL의 재작업 뒤 재검증이다. 재작업 커밋은 ed6cae5 하나이고, 이전 회차 리포트 커밋(ae2d465) 뒤 제품 코드 변경은 `web/app.ts` 23행(공통 부품 다시 내보내기에 `toastMessage` 추가)뿐이다(`git diff --stat ae2d465 HEAD -- . ':(exclude)specs'`: `web/app.ts` 1줄 교체, `e2e/fnd-001-change.test.ts` 18줄 추가).
 
-## 이전 차수 대비 바뀐 것
+## 회차 이력
 
-- 이전 차수 리포트 커밋(eb1abf5) 뒤 제품 코드 변경: `web/app.ts` 2줄(`init`의 `history.scrollRestoration = 'manual'`, AC132). 나머지는 개발 테스트 `test/fnd-spec-change.test.ts`, `e2e/fnd-001-change.test.ts` 추가뿐이다(`git diff --stat eb1abf5 HEAD -- . ':(exclude)specs'`).
-- 제품 코드가 바뀌었으므로 "테스트만 늘었을 때"의 축약 규칙을 쓰지 않고, 이 스펙이 main 대비 바꾼 줄 전체로 변이 테스트를 다시 돌렸다.
-- dev-notes "검증 담당에게 알릴 것"을 읽었다. AC132는 메뉴가 화면 아래쪽에 있는 경로까지 넣으라는 안내대로 LP Console 경로와 탭이 있는 화면 경로를 E2E로 더했다.
+- 1회차(차수 1): PASS, 결함 0건, 품질 지적 하 2건. 이후 정합 체크가 5.2/Q46 인터페이스 불일치(`toastMessage`를 web/app.ts에서 내보내지 않음)로 FAIL
+
+## 이전 지적 해결 확인
+
+- 이전 검증 회차의 결함: 없음. 품질 지적 1, 2(하)는 재작업 범위 밖이라 그대로다.
+- 정합 체크 지적(5.2, Q46 "모두 `web/app.ts`에서 내보낸다", `toastMessage` 행): 해결됨. `web/app.ts` 23행 `export { …, tabs, toastMessage } from './views/components.ts'`. 5.2 표의 이름 22개(함수 21개와 `state`)가 모두 web/app.ts에서 나오는 것을 새 검증 테스트로 타입과 실제 묶음 양쪽에서 확인했다.
+- 새 검증 테스트가 이 결함을 잡는지 확인: 23행에서 `toastMessage`를 잠시 빼면 `npm run typecheck`가 `e2e/fnd-001-verify-6.test.ts(32,3)`에서 실패하고, 다시 묶은 뒤 그 파일의 E2E 2개가 모두 실패했다. 확인 뒤 `git checkout web/app.ts`로 되돌렸다.
+- 재작업으로 새로 생긴 문제: 없음. 다시 내보내기 한 줄이라 동작 변화가 없고, 개발 테스트 `e2e/fnd-001-change.test.ts` "5.2 Q46: web/app.ts가 toastMessage를 내보낸다"도 내용을 읽어 보았다(함수 여부, `'Saved'`·`'   '` 반환, 빈 문구 예외).
 
 ## 실행한 명령과 결과
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | 통과 (146개, 이번에 14개 더함) |
+| `npx stryker run --mutate web/app.ts:23-23` (`changed-ranges.sh ae2d465` 출력) | 변이 0개 생성(다시 내보내기 문장에는 변이 대상이 없다) |
+| `npm test` | 통과 (146개) |
 | `npm run lint` | 통과 |
 | `npm run typecheck` | 통과 |
-| `npm run e2e` (빌드 포함) | 통과 (122개, 이번에 7개 더함) |
-| `npx stryker run --mutate "$(bash .claude/skills/sdd-build/changed-ranges.sh main)"` | 아래 변이 테스트 |
-| `npx stryker run --mutate web/lib/route.ts,web/lib/state.ts,web/views/components.ts,web/views/shell.ts` (테스트 추가 뒤 다시 실행) | 552 잡음, 16 살아남음. 첫 실행과 같은 16건 |
-
-변이 대상(`changed-ranges.sh main` 출력): `web/app.ts:2-19,21-33,36-43,45,47-48,50-51,53-56,58-64,66-70,78-319,321-541,544`, `web/lib/route.ts`, `web/lib/state.ts`, `web/views/components.ts`, `web/views/shell.ts`
+| `npm run e2e` (빌드 포함) | 통과 (125개, 이번에 2개 더함) |
 
 ## 변이 테스트
 
 변이 점수: 50.83% (전체 1086, 잡음 552, 살아남음 534)
 살아남은 변이 분류: 가 0건, 나 0건, 다 19건, E2E로 확인 6건, 범위 밖 0건, 분류 못 함 509건(web/app.ts)
+재작업 줄 변이: 전체 0, 잡음 0, 살아남음 0
 
-- 기준 90 미달은 이전 차수와 같은 이유다. `web/app.ts`(DOM 코드)는 변이 테스트 명령이 돌리는 단위 테스트(`test/*.test.ts`)가 닿지 않아 518건이 모두 살아남는다. app.ts를 뺀 네 파일은 97.18%(568 중 552 잡음)다.
-- app.ts 변이 중 이번 차수에 판단이 바뀐 줄(이전 "나"였다가 Q38, Q39 답으로 스펙이 정한 201, 248, 249행, 이전 "다" 234, 249행)과 새로 바뀐 줄(526행)을 E2E로 확인했다. 방법은 이전 차수와 같다. 변이마다 `web`, `e2e`를 `.stryker-tmp/e2e-mut/m<id>`(작업 폴더 안, git 무시)에 복사해 그 변이 하나만 `web/app.ts`에 넣고 esbuild로 묶은 뒤 `e2e/fnd-001-change.test.ts`, `e2e/fnd-001-verify-5.test.ts`, `e2e/fnd-001-verify-2.test.ts`, `e2e/fnd-001.test.ts`를 실행했다. 변이 위치와 바꿀 글자는 `reports/mutation.json`에서 가져왔다. 임시 폴더와 스크립트는 지웠다.
-- 처음에는 "가"가 2건이었다. 개발 테스트로는 잡히지 않았고 검증 테스트를 더한 뒤 잡혔다.
-  - 201:24 `{ index: kept.openerIndex, count: kept.openerCount }`→`{}` (겹쳐 연 모달, R16 "처음 모달을 연 요소로 돌린다" + AC120): `e2e/fnd-001-verify-5.test.ts` "AC119 AC120 R16: 같은 종류 버튼으로 연 모달 안에서…"가 잡는다
-  - 248:7 `found.length === 1`→`false` (다시 그린 뒤 같은 종류가 하나만 남음, AC120): 같은 파일 "AC120 R16: 같은 종류 버튼 셋 중 하나로…"가 잡는다
-- "분류 못 함" 509건은 위에서 본 9건을 뺀 app.ts 변이다. 이전 차수와 같이 변이 하나마다 E2E를 돌리는 데 1분 남짓 걸려 전부 돌리지 않았다.
+- 점수와 분류는 1회차 전체 실행 결과를 그대로 옮겼다. 2회차 대상은 `changed-ranges.sh ae2d465`의 출력 `web/app.ts:23-23` 하나이고, Stryker가 이 줄에서 만든 변이가 0개라 새로 더하거나 뺀 분류가 없다.
+- 기준 90 미달 이유는 1회차와 같다(web/app.ts의 DOM 코드는 변이 테스트가 돌리는 단위 테스트가 닿지 않는다. app.ts를 뺀 네 파일은 97.18%). "가"가 0건이라 판정에는 넣지 않는다.
 
 ### E2E로 확인 (6건)
 
@@ -78,17 +77,12 @@
 
 ## E2E 테스트
 
-`e2e/fnd-001-verify-5.test.ts`를 더했다(7개).
+`e2e/fnd-001-verify-6.test.ts`를 더했다(2개).
 
-- `AC120 R16`: 같은 종류 버튼 셋 중 하나로 모달 열기 → 다시 그려 하나만 남김 → ✕, Esc로 닫기 → 남은 하나에 포커스
-- `AC119 AC120 R16`: 같은 종류 버튼(둘째)으로 모달 열기 → 모달 안 버튼으로 사유 입력 모달 열기 → 같은 개수로 다시 그리기 → ✕, Esc, Cancel로 닫기 → 같은 순서(둘째) 버튼에 포커스
-- `AC119 AC120 R16`: 위 흐름에서 개수를 바꿔 다시 그리면 포커스가 `document.body`
-- `AC107 AC108 AC103 AC104`: `#/market`, `#/market/` → "Market  not found", 버튼 "← Markets", 위치 "Home / Markets / ", 선택 메뉴 Markets. `#/market/MKT%2D1209` → 상세 자리와 "Home / Markets / ACRED · 2026-12-09". `#/market/MKT-1209/x` → not found 안내와 위치, 버튼을 누르면 `#/markets`
-- `AC109`: `#/market/MKT-9999?tab=`(빈 탭 값) → 안내, 주소 `#/market/MKT-9999`, 이력 그대로
-- `AC111 R7`: `lp` 역할, Home에 탭을 등록한 뒤 `#/dashboard?tab=Two`, `#/borrow?tab=Two`, `#/nope?tab=Two` → 역할 `lp`, Home 첫 탭, 주소 `#/lp_home`
-- `AC132 R22`: LP Console(Home→Wallet, Wallet→Home), 탭이 있는 화면(`#/borrow?tab=Maturity`→Lending Settings), 아래쪽 메뉴 화면(Lending Settings→Dashboard)에서 스크롤 뒤 메뉴로 옮기고 뒤로 가기 → 맨 위, 탭 Maturity 유지
+- `5.2 Q46`: 앱을 열고 `/dist/app.js`를 import해 5.2 표의 함수 21개(`navigate`, `audit`, `toast`, `openModal`, `closeModal`, `reasonModal`, `pageHead`, `tabs`, `table`, `field`, `select`, `badge`, `filters`, `results`, `matchText`, `registerView`, `registerAction`, `refresh`, `currentRoute`, `button`, `toastMessage`)가 함수이고 `state`가 객체인지 본다. 같은 이름 목록을 `satisfies readonly (keyof typeof import('../web/app.ts'))[]`로 적어, 하나라도 빠지면 `npm run typecheck`도 실패한다(다른 스펙이 `import { … } from './app.ts'`로 부를 때와 같은 검사).
+- `5.2 Q46 R17 AC122`: web/app.ts에서 받은 `toastMessage`가 `''`에만 예외를 던지고 `'   '`, `' '`, `'Saved'`에는 던지지 않는지 본다.
 
-`e2e/fnd-001-verify.test.ts`의 `B12 AC53 … 형식이 틀린 상세 주소` 테스트는 새 스펙보다 느슨해(콘솔 오류와 HTML 해석만 봄) Q30 답(AC107, AC108)대로 안내 문구까지 보도록 고쳤다.
+1회차에 더한 `e2e/fnd-001-verify-5.test.ts`(7개)와 그 이전 검증 E2E는 그대로 통과한다.
 
 ## 결함 목록
 
@@ -98,10 +92,10 @@
 
 | 번호 | 심각도 | 위치 | 내용 |
 |---|---|---|---|
-| 1 | 하 | web/app.ts `navigate`, `setRole`, `onLocation`, `onClick`(같은 메뉴) | (이전 차수에서 이어짐) 화면 전환 순서(모달 닫기, 주소 쓰기, `ui` 비우기, 그리기, 스크롤)가 네 곳에 조금씩 다르게 되풀이된다 |
-| 2 | 하 | web/lib/route.ts:121, web/lib/state.ts:34, web/views/shell.ts:96(`tab !== undefined`), web/views/shell.ts:103 | 실행되지 않는 방어 분기. shell.ts:96은 이번에 더했다(위 "다" 목록 이유) |
+| 1 | 하 | web/app.ts `navigate`, `setRole`, `onLocation`, `onClick`(같은 메뉴) | (이전 회차에서 이어짐) 화면 전환 순서(모달 닫기, 주소 쓰기, `ui` 비우기, 그리기, 스크롤)가 네 곳에 조금씩 다르게 되풀이된다 |
+| 2 | 하 | web/lib/route.ts:121, web/lib/state.ts:34, web/views/shell.ts:96(`tab !== undefined`), web/views/shell.ts:103 | (이전 회차에서 이어짐) 실행되지 않는 방어 분기 |
 
-이번 차수의 제품 코드 변경(`web/app.ts` 525~526행)에는 새 지적이 없다.
+이번 재작업(`web/app.ts` 23행)에는 새 지적이 없다.
 
 ## 테스트 이의 답변
 
@@ -109,15 +103,13 @@
 
 ## 추가하거나 고친 테스트 파일
 
-- `test/fnd-001-verify-5.test.ts` (새 파일, 14개): AC107 ID 읽기 불변식(원문 `/`·퍼센트·해독 실패), AC107 AC52 ID 왕복 불변식, AC107 대소문자 불변식, AC108 네 상세 화면의 빈 ID와 위치 표시, AC107 market ID(spec-review A1), AC109 AC92 market 탭 값(빈 값 포함, spec-review A3), AC110 상세가 아닌 화면의 ID와 탭 이외 쿼리 불변식, AC111 기본 화면에 탭이 있을 때의 불변식과 `lp` 경우, AC105 5.4 탭 목록 전체, AC105 AC106 AC112 첫 탭 불변식, AC131 유니코드 대소문자 불변식과 EX51 고정 입력
-- `e2e/fnd-001-verify-5.test.ts` (새 파일, 7개): 위 "E2E 테스트" 목록
-- `e2e/fnd-001-verify.test.ts` (검증 담당 파일 수정): `B12 AC53 AC107 AC108 5.1` 테스트에 안내 문구 검사 추가
+- `e2e/fnd-001-verify-6.test.ts` (새 파일, 2개): 위 "E2E 테스트" 목록
 
 개발 담당의 테스트 파일은 고치지 않았다.
 
 ## 스펙 질문
 
-이전 차수 스펙 질문 중 답이 적혀 옮기지 않은 것: 1(상세 ID 읽기, Q30), 2(없는 ID market의 탭 값, Q31), 3(탭 목록, Q29), 4(route.ts:218 탭 값, Q33), 5(구현 결정 2~22, Q32·Q34~Q48), 7(유니코드 대소문자, Q49), 8(스크립트 navigate 뒤 뒤로 가기, Q50), 9(연 버튼이 바뀐 경우, Q39), 10(겹쳐 연 모달, Q38).
+1회차 스펙 질문은 spec.md에 답이 적히지 않아 그대로 옮긴다.
 
 1. (이전 차수 6에서 이어짐) B14와 비활성 컨트롤: 라이트 테마의 비활성 버튼(`.btn:disabled`, opacity .55)은 글자 대비가 4.18:1이다(다크 5.2:1). WCAG는 비활성 컨트롤을 예외로 두지만 공통 기준 B14 "본문 글자"에 들어가는지 정해야 한다. 검증 테스트는 비활성 컨트롤을 뺐다.
 2. (새로) 바른 상세 주소를 인코딩 형태만 바꿔 다시 쓰는가? 구현은 상세 ID를 주소에 쓸 때 `encodeURIComponent`를 거친 형태를 "바른 주소"로 보고 현재 이력 항목을 바꿔 쓴다. 예: `#/vault/VLT%2D001` → `#/vault/VLT-001`, `#/vault/VLT-001/x` → `#/vault/VLT-001%2Fx`, `#/vault/%E0%A4%A` → `#/vault/%25E0%25A4%25A`, `#/vault/a b` → `#/vault/a%20b`. 열리는 화면과 ID는 R7, AC107대로이고 이력 항목은 늘지 않는다. R7은 바꿔 쓰는 경우로 "모르는 화면 키, 열 수 없는 화면, 빈 주소, 상세가 아닌 화면의 ID, 탭 이외의 쿼리"만 들고, ID를 주소에 쓸 때의 인코딩(탭은 `encodeURIComponent`로 정함)과 AC52의 `#/k/i`에서 i에 `/`나 공백이 있을 때의 모양은 정하지 않았다.
