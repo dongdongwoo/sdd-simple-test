@@ -5,7 +5,7 @@ import { SAMPLE, RT, ROLES } from '../web/data/sample.ts';
 import type { ApprRequest, AprFilter } from '../web/lib/approvals.ts';
 import { APR_FILTERS, approverRole, filterRequests, filterValue, requesterName, statusTone, typeLabel } from '../web/lib/approvals.ts';
 import { APR_COLUMNS, APR_TABS, approvalsHtml } from '../web/views/approvals.ts';
-import { select } from '../web/views/components.ts';
+import { select, tabs } from '../web/views/components.ts';
 import { resolveRoute } from '../web/lib/route.ts';
 import { createState } from '../web/lib/state.ts';
 
@@ -348,4 +348,23 @@ test('6장: ops, appr, co 모두 같은 목록을 보고 다른 점은 배지뿐
   const ops = strip(view(d, 'ops', 'All'));
   assert.equal(strip(view(d, 'appr', 'All')), ops);
   assert.equal(strip(view(d, 'co', 'All')), ops);
+});
+
+// ---- 스펙 변경(Q15~Q22) ----
+
+test('AC2(Q21): 선택 탭에만 class tab on과 aria-selected="true"가 둘 다 있고 공통 tabs() 출력은 바뀌지 않는다', () => {
+  const html = view([sampleReq()]);
+  const btns = [...html.matchAll(/<button[^>]*role="tab"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(btns.length, 1);
+  assert.match(btns[0] ?? '', /class="tab on"/);
+  assert.match(btns[0] ?? '', /aria-selected="true"/);
+  assert.doesNotMatch(tabs(['Lending'], 'Lending'), /class="tab on"/);
+});
+
+test('AC40(Q20): #apf와 카드 제목 h2(Lending · N)는 카드 안 같은 머리 요소(.apr-head)에 있다', () => {
+  for (const f of APR_FILTERS) {
+    const html = view(dataD(), 'ops', f);
+    const head = /<section class="card[^"]*"><div class="apr-head">(.*?)<\/div>/.exec(html)?.[1] ?? '';
+    assert.match(head, /^<h2>Lending · \d+<\/h2><select id="apf"[^>]*aria-label="Status"[^>]*>.*<\/select>$/, f);
+  }
 });

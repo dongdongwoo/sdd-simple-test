@@ -148,6 +148,8 @@ tr.click:hover td{background:var(--head)}
 .apr-table th,.apr-table td{padding:8px 6px}
 .apr-table td{font-size:12px}
 .apr-table th,.apr-table td.c-role{white-space:normal}
+.apr-table th{padding-right:0;letter-spacing:0}
+.apr-table td.c-role{width:100px}
 .apr-table .c-id .clip{max-width:80px}
 .apr-table .c-type .clip{max-width:158px}
 .apr-table .c-target .clip{max-width:100px}
