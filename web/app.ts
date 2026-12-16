@@ -57,6 +57,9 @@ let currentHash = '';
 
 interface ModalState {
   opener: HTMLElement | null;
+  /** 연 버튼이 같은 종류 요소(`sameKind`) 가운데 몇 번째였는지와 그때의 개수. 다시 그린 뒤 찾을 때 쓴다(R16, AC72). */
+  openerIndex: number;
+  openerCount: number;
   onApply?: (reason: string) => void;
   applied: boolean;
 }
@@ -194,7 +197,9 @@ function showModal(title: string, body: string, extra: { onApply?: (reason: stri
   const active = document.activeElement;
   const opener = modal ? modal.opener : active instanceof HTMLElement && active !== document.body ? active : null;
   el('modal-root').innerHTML = modalFrame(title, body);
-  modal = { opener, applied: false };
+  const kept = modal;
+  const place = kept ? { index: kept.openerIndex, count: kept.openerCount } : placeOf(opener);
+  modal = { opener, openerIndex: place.index, openerCount: place.count, applied: false };
   if (extra.onApply) modal.onApply = extra.onApply;
   setInert(true);
   const m = modalEl();
@@ -205,28 +210,44 @@ function showModal(title: string, body: string, extra: { onApply?: (reason: stri
 function closeModalInternal(restoreFocus: boolean): void {
   if (!modal) return;
   const opener = modal.opener;
+  const index = modal.openerIndex;
+  const count = modal.openerCount;
   modal = null;
   el('modal-root').innerHTML = '';
   setInert(false);
   if (!restoreFocus || !opener) return;
-  const target = opener.isConnected ? opener : findAgain(opener);
+  const target = opener.isConnected ? opener : findAgain(opener, index, count);
   target?.focus();
+}
+
+/** 연 버튼과 같은 태그, 같은 `data-action`과 `data-value`를 가진 요소들(문서 순서). */
+function sameKind(old: HTMLElement): HTMLElement[] {
+  const action = old.dataset['action'];
+  const value = old.dataset['value'];
+  return Array.from(document.querySelectorAll<HTMLElement>('[data-action]')).filter(
+    (e) => e.tagName === old.tagName && e.dataset['action'] === action && e.dataset['value'] === value,
+  );
+}
+
+/** 모달을 열 때 연 버튼이 같은 종류 요소 가운데 몇 번째인지 기억한다. */
+function placeOf(opener: HTMLElement | null): { index: number; count: number } {
+  if (!opener || opener.id) return { index: -1, count: 0 };
+  const list = sameKind(opener);
+  return { index: list.indexOf(opener), count: list.length };
 }
 
 /**
  * 모달이 열린 사이 화면을 다시 그려 연 버튼이 새 요소로 바뀌었으면(R16, AC72)
- * 같은 id, 없으면 같은 `data-action`과 `data-value`를 가진 요소 하나를 찾는다.
- * 하나로 정해지지 않으면 포커스를 돌리지 않는다.
+ * 같은 id, 없으면 같은 태그·`data-action`·`data-value`를 가진 요소를 찾는다.
+ * 그런 요소가 하나면 그것을, 여럿이면 열 때와 개수가 같을 때만 열 때와 같은 순서의 요소를 고른다.
+ * 정해지지 않으면 포커스를 돌리지 않는다.
  */
-function findAgain(old: HTMLElement): HTMLElement | null {
+function findAgain(old: HTMLElement, index: number, count: number): HTMLElement | null {
   if (old.id) return document.getElementById(old.id);
-  const action = old.dataset['action'];
-  if (action === undefined) return null;
-  const value = old.dataset['value'];
-  const found = Array.from(document.querySelectorAll<HTMLElement>('[data-action]')).filter(
-    (e) => e.tagName === old.tagName && e.dataset['action'] === action && e.dataset['value'] === value,
-  );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  const found = sameKind(old);
+  if (found.length === 1) return found[0] ?? null;
+  if (found.length === count && index >= 0) return found[index] ?? null;
+  return null;
 }
 
 function applyReason(btn: HTMLButtonElement): void {

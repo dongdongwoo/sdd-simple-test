@@ -745,6 +745,40 @@ test('AC72 R16 재작업 1회차 결함 1: 모달이 열린 사이 화면을 다
   });
 });
 
+test('AC72 R16 재작업 2회차 결함 2: id와 data-value가 없는 같은 동작 버튼이 여럿이어도 다시 그린 뒤 닫으면 실제로 연 버튼으로 포커스가 돌아온다', async () => {
+  await withApp({}, async ({ page }) => {
+    await page.evaluate(async (u) => {
+      const m = (await import(u)) as Mod;
+      m.registerAction('openSame', () => m.reasonModal('Exposed OFF', 'Hidden right away', () => m.refresh()));
+      m.registerView('settings', {
+        render: () =>
+          m.pageHead({ title: 'S' }) +
+          '<button type="button" class="btn" data-pos="1" data-action="openSame">Same</button>' +
+          '<button type="button" class="btn" data-pos="2" data-action="openSame">Same</button>' +
+          '<button type="button" class="btn" data-pos="3" data-action="openSame">Same</button>',
+      });
+      m.navigate('settings');
+    }, M);
+    const pos = (): Promise<string> =>
+      page.evaluate(() => {
+        const a = document.activeElement;
+        return a instanceof HTMLElement ? (a.dataset['pos'] ?? '') : '';
+      });
+    for (const p of ['1', '2', '3']) {
+      for (const how of ['X', 'Escape', 'Cancel', 'Apply now']) {
+        await page.locator(`#view [data-pos="${p}"]`).click();
+        await page.keyboard.press('ArrowDown');
+        if (how === 'X') await page.locator('[data-modal="close"]').click();
+        else if (how === 'Escape') await page.keyboard.press('Escape');
+        else if (how === 'Cancel') await page.locator('[data-modal="cancel"]').click();
+        else await page.locator('[data-modal="apply"]').click();
+        assert.equal(await page.locator('.modal').count(), 0, `${p} ${how}`);
+        assert.equal(await pos(), p, `${p} ${how}`);
+      }
+    }
+  });
+});
+
 test('AC31 AC60: 화면 이동, 뒤로 가기, 주소 수정, 역할 변경으로 모달이 닫힌다', async () => {
   await withApp({}, async ({ page }) => {
     await mountModalView(page);
