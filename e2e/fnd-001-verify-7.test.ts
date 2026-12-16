@@ -245,7 +245,8 @@ test('AC135 R16: 모달 안에서 다른 모달을 열어도 inert가 유지되�
 
 test('AC136 R22: 스크립트 navigate()로 상세 화면으로 옮긴 뒤 뒤로 가면 앞 화면이 맨 위에서 시작한다', async () => {
   const paths: Array<[string, string, [string, string?]]> = [
-    ['/earn', 'Earn', ['vault', 'VLT-001']],
+    // EARN-001 AC1: Earn 화면 제목은 "Earn — Vaults"다(EARN-001 검증 1회차, 테스트 이의 반영).
+    ['/earn', 'Earn — Vaults', ['vault', 'VLT-001']],
     ['/borrow', 'Borrow', ['market', 'MKT-1209']],
     ['/vault/VLT-001', '', ['earn']],
   ];
