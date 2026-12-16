@@ -1,18 +1,18 @@
 판정: PASS
 회차: 1
-차수: 1
+차수: 2
 
 # DASH-001 정합 체크 리포트
 
-대조 기준: 보강 차수 1의 spec.md 전체(AC1~AC34, EX1~EX30, E1~E13, Q1~Q22, 공통 기준).
-대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (14개 파일: web/app.ts, web/lib/dashboard.ts, web/views/dashboard.ts, web/styles.css, test/dash-001*.test.ts 5개, e2e/dash-001*.test.ts 5개)
+대조 기준: 보강 차수 2의 spec.md 전체(AC1~AC35, EX1~EX30, E1~E13, Q1~Q23, 공통 기준). 이전 차수 리포트를 이어 쓰지 않고 새 스펙 전체로 다시 대조했다.
+대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (15개 파일: web/app.ts, web/lib/dashboard.ts, web/views/dashboard.ts, web/styles.css, test/dash-001*.test.ts 5개, e2e/dash-001*.test.ts 6개). 차수 1 정합 체크(352a6bc) 뒤 바뀐 파일은 e2e/dash-001-change.test.ts(AC35 테스트 추가, AC29 검사를 `wrapCheck`로 분리하고 Grade 배지 줄의 한 줄 폭을 배지 폭과 간격으로 재도록 바꿈)와 새 파일 e2e/dash-001-verify-4.test.ts뿐이고 web/ 제품 코드는 바뀌지 않았다. 제품 코드는 이번에 다시 직접 읽었다.
 
-직접 실행한 명령: `npm test` 239 통과/실패 0, `npm run typecheck` 통과, `npm run lint` 통과, `npm run e2e` 164 통과/실패 0.
+직접 실행한 명령: `npm test` 239 통과/실패 0, `npm run typecheck` 통과, `npm run lint` 통과, `npm run e2e` 167 통과/실패 0.
 
 ## 대조표
 
 구현 위치 약칭: L = web/lib/dashboard.ts, V = web/views/dashboard.ts, CSS = web/styles.css(추가 114-124행), APP = web/app.ts:545-546(`registerView('dashboard', …)`)
-테스트 약칭: U = test/dash-001.test.ts, UC = test/dash-001-change.test.ts, UV = test/dash-001-verify.test.ts, UV2 = test/dash-001-verify-2.test.ts, UV3 = test/dash-001-verify-3.test.ts, E = e2e/dash-001.test.ts, EC = e2e/dash-001-change.test.ts, EV = e2e/dash-001-verify.test.ts, EV2 = e2e/dash-001-verify-2.test.ts, EV3 = e2e/dash-001-verify-3.test.ts
+테스트 약칭: U = test/dash-001.test.ts, UC = test/dash-001-change.test.ts, UV = test/dash-001-verify.test.ts, UV2 = test/dash-001-verify-2.test.ts, UV3 = test/dash-001-verify-3.test.ts, E = e2e/dash-001.test.ts, EC = e2e/dash-001-change.test.ts, EV = e2e/dash-001-verify.test.ts, EV2 = e2e/dash-001-verify-2.test.ts, EV3 = e2e/dash-001-verify-3.test.ts, EV4 = e2e/dash-001-verify-4.test.ts
 
 ### 수용 기준
 
@@ -52,6 +52,7 @@
 | AC32 | 충족 | V `card`, `row` | UC "AC32" 두 개 | section·class·data-card 순서, kv-row 12줄 |
 | AC33 | 충족 | L `dec`·`sumDec`·`cmp`, `isActivePosition` | UC "EX28", "AC33" 세 개, UV3 불변식과 고정 입력 | 최소 단위 1 포지션 Active, 6·12자리 값을 자르지 않고 합산·비교 |
 | AC34 | 충족 | L `gradeOf`(`mul`·`cmp`, 문자열 표기 기반 `dec`) | UC "EX29", "EX30", "AC34" 두 개, UV3 불변식(BigInt 유리수 계산과 비교), 고정 입력(지수 표기 포함) | 부동소수 곱 오차 경계에서 정확한 결과 |
+| AC35 | 충족 | CSS `.kv-row`(flex-wrap), `.kv-row .k`·`.kv-row .v`(overflow-wrap:anywhere), `.kv-row .grades`(flex-wrap), `.dash-card{min-width:0}`, 1열 `grid-template-columns:minmax(0,1fr)`. 이 규칙들은 미디어 쿼리 밖에 있어 1열과 3열에 같이 적용된다 | EC "AC35"(400px 1열, 긴 값·배지 줄이 라벨 아래로 내려감, 카드 안 가로 스크롤·말줄임·카드 밖 글자 없음, 배지 4개 카드 안, 배지 글자 그대로, 본문 가로 스크롤 없음), EV4 "AC35 AC8 AC23"(배지 줄 자체가 카드 안쪽 폭보다 길 때 배지끼리 여러 줄, 네 배지 카드 안), EV4 "AC35 E12"(공백 없는 숫자 덩어리 값이 여러 줄로 줄바꿈, 글자 전부 보임) | 기대 결과의 각 조건(줄바꿈, 값이 다음 줄, 말줄임·카드 안 스크롤 없음, 모든 글자 보임, 카드 오른쪽 끝을 넘지 않음, 본문 가로 스크롤 없음)을 400px 실제 브라우저에서 측정한다 |
 
 ### 4.1 예시
 
@@ -109,7 +110,7 @@
 | B2 | 충족 | `npm run lint`, `npm run typecheck` 통과 |
 | B3 | 충족 | diff에서 기존 함수·기존 테스트 수정 없음(app.ts는 import 1줄과 registerView 1줄 추가) |
 | B10 | 충족 | EV "B10", EV3 "B10" |
-| B11 | 충족 | E "AC24 AC28", EV3 "B11 AC24" |
+| B11 | 충족 | E "AC24 AC28", EV3 "B11 AC24", EC "AC35", EV4 두 개(긴 데이터) |
 | B12 | 충족 | EV "AC1 AC2 EX1~EX5 B12", 각 E2E의 errors 검사 |
 | B13 | 충족 | EV "B13 AC17"(Tab, Enter, Space) |
 | B14 | 충족 | EV "B14" 라이트·다크 |
@@ -140,6 +141,7 @@
 | Q20 | 충족 | E12 |
 | Q21 | 충족 | 계산 함수가 web/lib/dashboard.ts에 같은 이름으로 있음 |
 | Q22 | 충족 | AC34 |
+| Q23 | 충족 | AC35, R9(1열과 3열 모두 줄바꿈) |
 
 ## 인터페이스 불일치
 
@@ -169,7 +171,7 @@
 
 ## 변이 분류 이의
 
-없음. verify-report.md의 "다" 28건을 코드에서 직접 확인했다.
+없음. verify-report.md(차수 2)의 "다" 28건을 코드에서 직접 확인했다. 제품 코드가 차수 1과 같아 위치와 내용도 같다.
 - A 11건(36행 `^`·`$`, 38·39·41행 `??` 기본값, 44행 `e <= 0`, 81행 `<= 0n`, 83행 `<`, views 18·23행): 어떤 입력에서도 결과가 같다.
 - B 17건(35·37·38·48·81·82·92·137·139행): 결과가 달라지는 입력은 유한하지 않은 수, 음수 금액·수량, 가리키는 마켓·담보가 없는 경우뿐이다. 스펙이 5.1, E5, E11(Q1, Q19 답변)에서 이 입력들을 계약 밖으로 두고 화면 동작을 정하지 않기로 이미 답했다. 정해야 할 남은 질문이 없어 "나"로 옮길 이유가 없다.
 
