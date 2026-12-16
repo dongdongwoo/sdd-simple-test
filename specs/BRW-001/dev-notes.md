@@ -8,7 +8,7 @@
 - 화면 등록과 동작: `web/app.ts` (`registerView('borrow', { tabs, render, results })`, 동작 `brw-q`, `brw-inv`, `brw-mk`, `brw-gr`, `brw-st`, `brw-card`, `brw-open`, `brw-csv`). 필터 값은 `ui['brw']`
 - 배치: `web/styles.css` (BRW-001 절: 카드 버튼 `button.stat`, 카드 금액 색조 `.stat .x.warn/.bad`, `tr.hl-bad`, `.brw-card` 표 여백·말줄임 `.clip`·줄바꿈 허용 칸)
 
-단위 테스트: `test/brw-001.test.ts`, `test/brw-001-change.test.ts`(스펙 변경), E2E 테스트: `e2e/brw-001.test.ts`, `e2e/brw-001-change.test.ts`(스펙 변경)
+단위 테스트: `test/brw-001.test.ts`, `test/brw-001-change.test.ts`(스펙 변경), `test/brw-001-change-2.test.ts`(스펙 변경 Q32 · Q33), E2E 테스트: `e2e/brw-001.test.ts`, `e2e/brw-001-change.test.ts`(스펙 변경)
 
 스펙 변경으로 더한 테스트: AC14 · AC35 · AC37(카드 금액 반올림) Q31, AC22 · AC37 EX32(수량 반올림)는 `test/brw-001-change.test.ts`, AC31(굵기 700)은 `e2e/brw-001-change.test.ts`
 
@@ -61,11 +61,21 @@
 | AC45 | app.ts `brw-card`(카드 버튼을 다시 만들지 않고 `#bg` 값과 결과 영역만 바꿈) | | `e2e/brw-001-change.test.ts` AC45 |
 | AC46 | views `BRW_IDS.csv`(`brw-csv`) | `test/brw-001-change.test.ts` AC46 | `e2e/brw-001-change.test.ts` AC46 |
 | AC47 | lib `normalizeFilter`(Market 값이 선택지에 없으면 세 선택 값 All), lib `patchFilter`와 app.ts `setBrwFilter`(값을 바꿀 때 이전 값을 정규화한 뒤 덮어씀, 재작업 1회차) | `test/brw-001-change.test.ts` AC47 3개, `test/brw-001-rework.test.ts` 4개 | `e2e/brw-001-change.test.ts` AC47, `e2e/brw-001-verify-2.test.ts`(검증 담당) |
+| AC49 | lib `normalizeFilter`(Market 값이 선택지에 있거나 All이면 선택지 밖인 Grade · Status 값만 All), views `borrowHtml`(정규화한 값으로 선택 상자를 그림) | `test/brw-001-change-2.test.ts` AC49 4개 | |
+| AC50 | lib `normalizeFilter`(그릴 때 · 거를 때만 정규화, 저장 값은 바꾸지 않음), lib `patchFilter`와 app.ts `setBrwFilter`(필터 하나를 바꿀 때 저장 값을 정규화한 뒤 덮어씀) | `test/brw-001-change-2.test.ts` AC50 5개 | |
 | AC48 | styles `.brw-card .c-pos/.c-inv/.c-mkt .clip` 최대 폭, `td.c-grade/.c-coll/.c-liq` 줄바꿈 허용, 배지 nowrap | | `e2e/brw-001-change.test.ts` AC48 2개 |
 | 6장 특수 문자 | views `esc()` | 6장 특수 문자 | |
 | B10, B11 | styles `.brw-card` 여백, 줄바꿈 허용 칸 | | B10 B11 |
 
 ## 실행한 명령과 결과
+
+### 스펙 변경(Q32 · Q33 반영) 회차
+
+- `npm test`: 516개 통과, 실패 0
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 343개 모두 통과
+- `npx stryker run --mutate web/lib/borrow.ts:298-309`(`normalizeFilter`, `patchFilter`): 100%(22개 모두 잡힘). 직전 회차에 살아남은 300행의 Grade · Status "All" 변이 2개도 AC49 테스트로 잡힌다
 
 ### 재작업 1회차(verify-report 차수 1)
 
@@ -111,6 +121,16 @@
 
 ## 스펙 변경 조치 내역
 
+### Q32 · Q33 반영 회차
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC49, 6장 Grade · Status 값만 선택지 밖 행(Q32) | 테스트만 추가(구현은 이미 같음) |
+| AC50, 6장 사라진 마켓이 선택지에 돌아옴 행(Q33) | 테스트만 추가(구현은 이미 같음) |
+| 0장 검토 요약 | 변경 없음(구현 대상 아님) |
+
+### Q25~Q31 반영 회차
+
 | 스펙 항목 | 조치 |
 |---|---|
 | AC14 구분자 " · "(Q31) | 테스트만 추가 |
@@ -125,6 +145,10 @@
 | 0장 검토 요약 | 변경 없음(구현 대상 아님) |
 
 ## 테스트 이의
+
+### 스펙 변경(Q32 · Q33) 회차
+
+없음
 
 ### 재작업 1회차
 
@@ -146,6 +170,10 @@
 
 ## 검증 담당에게 알릴 것
 
+### 스펙 변경(Q32 · Q33) 회차
+
+- AC50 ①(저장 값이 다시 그리기로 바뀌지 않음)은 단위 테스트에서 lib · views 함수가 받은 필터 값을 바꾸지 않는 것과 마켓 복귀 뒤 결과로 본다. 브라우저에서 `ui['brw']`를 직접 보는 E2E는 더하지 않았다.
+
 ### 재작업 1회차
 
 - verify-report 스펙 질문 2(AC47 경우 화면 조작 상태를 어떻게 두는가)는 스펙이 아직 정하지 않았다. 결함 1을 고치려고 "구현에서 정한 사항"의 방식(필터를 바꾸는 순간 이전 값을 정규화)으로 정했다.
@@ -166,8 +194,6 @@
 
 - 토스트가 보이는 동안에도 Export CSV 버튼을 막지 않는다(6장 "누를 때마다 토스트").
 - Maturity · Liquidation 탭 본문은 FND-001 빈 자리와 같은 `<p class="empty">Not built yet.</p>`이다.
-- Market 값이 유효하고 Grade 또는 Status 값 하나만 선택지 밖이면 그 값만 "All"로 본다(이전 구현 유지. AC47은 Market 값이 선택지에 없는 경우만 정함).
-- AC47 경우 선택 상자 세 개는 "All"을 보이게 다시 그리고, 화면 조작 상태의 값은 다시 그리는 것만으로는 바꾸지 않는다. 사용자가 필터 하나(선택 상자, 입력 칸, 요약 카드)를 바꾸는 순간 이전 값을 화면이 보이던 값으로 바꾼 뒤 덮어쓴다(재작업 1회차 결함 1. 화면에 보이는 값과 거르는 값을 맞추는 쪽). 그 순간 Grade · Status 값 하나만 선택지 밖이던 경우도 같이 "All"이 된다(위 항목과 같은 동작, 테스트로 고정하지 않음).
 
 ## 스펙과 다르게 구현한 부분
 
