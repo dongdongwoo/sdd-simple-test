@@ -10,6 +10,7 @@
 - 배치: `web/styles.css` (EARN-001 절: `.stats`, `.stat`, `fieldset.checks`, `.chk-row`, `.chk`, `tr.hl-warn`, `.t-warn`, `.sw`, `.pend`, `.earn-card` 표 여백)
 
 단위 테스트: `test/earn-001.test.ts`, E2E 테스트: `e2e/earn-001.test.ts`
+스펙 변경(Q30–Q42) 자기 테스트: 단위 `test/earn-001-change.test.ts`, E2E `e2e/earn-001-change.test.ts`(아래 표의 "변경" 표시)
 
 | AC | 구현 | 단위 테스트 | E2E |
 |---|---|---|---|
@@ -30,8 +31,8 @@
 | AC15 | views `rowHtml` Vault 칸(`<a href="#/vault/<id>">`) | EX3 행, AC15 AC24 | AC25, AC40 |
 | AC16 | views `rowHtml`(`curatorChanged === true`) | AC16, EX11 | B10(1280) |
 | AC17 | views `rowHtml`(`money`, `fmt`) | EX3 행, EX4 행, AC17 | |
-| AC18 | lib `pctText`, views `money(avail, 2)` | AC18, EX3, EX4, EX11~EX14 | |
-| AC19 | lib `isLiqWarn`, views `hl-warn`, `t-warn b`, `badge('Low','warn')`, styles | EX4 행, AC19 EX12, EX14 | AC19 |
+| AC18 | lib `pctText`, views `money(avail, 2)` | AC18, EX3, EX4, EX11~EX14, 변경: AC18 EX19, AC18(절반 올림), EX20 | 변경: EX19, EX20 |
+| AC19 | lib `isLiqWarn`, views `hl-warn`, `t-warn b`, `badge('Low','warn')`, styles `tr.hl-warn td`(`--warn-bg`), `tr.hl-warn td.t-warn`(`--warn`) | EX4 행, AC19 EX12, EX14, 변경: AC19(Q40), EX19, EX20 | AC19, 변경: AC19(Q40 라이트·다크 토큰 색), EX19, EX20 |
 | AC20 | 같음 | AC20, EX11, EX13, EX3 행 | AC19 |
 | AC21 | views `badge(status, Active ? ok : warn)` | AC21 EX15, EX3 행 | |
 | AC22 | views `switchCell`(On/Off 글자, class `on`) | AC22 AC30 | AC22 AC30 |
@@ -51,9 +52,20 @@
 | AC36 | FND-001 IME 처리(app.ts `composing`) | | AC36 |
 | AC37 | views `maxlength="500"` | AC37 | AC37 |
 | AC38 | app.ts `earn-csv`(첫 누름에 `disabled`, `earnCsvBusy`), views `csvBusy` | AC38 AC39 | AC26 AC38 AC39 EX18 |
-| AC39 | app.ts `earn-csv` 3200ms 뒤 해제 | AC38 AC39 | AC26 AC38 AC39 EX18 |
+| AC39 | app.ts `earn-csv` 누른 때부터 3200ms 뒤 해제 | AC38 AC39 | AC26 AC38 AC39 EX18, 변경: AC39(3200ms 전 disabled) |
 | AC40 | app.ts `onClick`(동작 요소 안 링크는 브라우저 링크 처리, APR-001과 같음) | | AC40 |
 | AC41 | 같음(수정 키·가운데 버튼은 브라우저 기본 동작) | | AC41 |
+| AC42 | app.ts `earnCsvBusy`를 `earnInput`이 `csvBusy`로 넘겨 다시 그려도 막힌 상태, views `disabled` | AC38 AC39(csvBusy) | 변경: AC42 |
+| AC43 | app.ts `earn-csv`가 토스트 타이머와 따로 3200ms 타이머로 해제 | | 변경: AC43 |
+| AC44 | app.ts `earn-csv`(포커스를 옮기지 않음, 이유 글자 없음) | | 변경: AC44(Enter, Space) |
+| AC45 | app.ts `onClick`(동작 요소 안 링크는 수정 키와 관계없이 return) | | 변경: AC45 |
+| AC46 | app.ts `onClick`(행 동작은 수정 키를 보지 않음) | | 변경: AC46 |
+| AC47 | views `switchCell` `aria-label` | 변경: AC47 | |
+| AC48 | views `normalized` | 변경: AC48(Curator), AC48(Exposed) | |
+| AC49 | views `filtersHtml`(`fieldset`/`legend`, `label.chk`, `field()`의 `label for`) | AC6, 변경: AC49 | |
+| AC50 | views `.pend`(스위치 뒤), styles `.earn-card .c-sw .pend{display:block}` | AC31 EX16, 변경: AC50 | B10, 변경: AC50 |
+| AC51 | app.ts `onClick`이 `click`만 받음(가운데 버튼은 `click`이 오지 않음) | | 변경: AC51 |
+| 5.2 머리 버튼 id, 검색 칸 id | views `EARN_IDS` | AC1, 변경: 5.2 | |
 | 6장 HTML 특수 문자 | views `esc()` | 6장 특수 문자 | |
 | B10, B11 | styles `.earn-card` 표 여백, 머리 줄바꿈, Pending 줄바꿈, FND-001 `.table-wrap` | | B10, B11 |
 
@@ -66,11 +78,48 @@
 - `npm run e2e`(빌드 포함): 233개 중 232개 통과, 1개 실패. 실패는 검증 담당 테스트 `e2e/fnd-001-verify-7.test.ts` "AC136 R22"(아래 "테스트 이의")
 - `npx stryker run --mutate web/lib/earn.ts,web/views/earn.ts`: 변이 점수 97.61%(살아남은 변이 6개). 그 뒤 살아남은 변이 중 3개(`pctText`의 자릿수 맞춤 `*`→`/`, Register vault `primary`, 체크박스 `join('')`·필터 묶음 닫는 `</div>`)를 잡는 단위 테스트 단언을 더했다(단위 테스트 다시 실행해 통과). 남은 `isLiqWarn`의 `tvl > 0` 변이 2개(`true`, `>=`)는 같은 동작이다(입력 계약상 `avail` ≥ 0이라 `tvl` 0이면 `avail × 100 < 0`이 늘 거짓)
 
+스펙 변경(Q30–Q42, `git diff 1ab2e78 HEAD -- specs/EARN-001/spec.md`)
+- 구현 코드는 바꾸지 않았다(아래 "스펙 변경 조치 내역"). 자기 테스트만 더했다.
+- `npx tsx --test test/earn-001-change.test.ts`: 12개 통과
+- `npm run build` 후 `node --import tsx --test --test-concurrency=1 e2e/earn-001-change.test.ts`: 12개 통과
+- `npm test`: 342개 통과, 실패 0
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 260개 통과, 실패 0
+- 변이 테스트: 이번 회차에 바뀐 소스 파일이 없어(테스트 파일만 더함) 실행하지 않았다
+
+## 스펙 변경 조치 내역
+
+| 스펙 항목 | 조치 |
+|---|---|
+| 4장 머리말(정확한 십진 값, 12자리 넘어도 자르지 않음, 비율 절반 올림), AC18, EX19, 6장 비율 표시 행 (Q30) | 테스트만 추가(`pctText`가 이미 정확한 몫을 절반 올림) |
+| 4장 머리말, 5.1, 6장 소수 자릿수 행, EX20 (Q31) | 테스트만 추가(`dec`가 이미 자르지 않음) |
+| AC19 강조 모양 (Q40) | 테스트만 추가(styles 규칙과 라이트·다크 계산된 색) |
+| AC39 (3200ms 전 disabled), AC42, AC43, 6장 중복 요청 행 (Q32) | 테스트만 추가 |
+| AC44 (Q33) | 테스트만 추가 |
+| AC45, AC46, 6장 수정 키 행, 행 영역 수정 키 행 (Q34) | 테스트만 추가 |
+| AC47 (Q35) | 테스트만 추가 |
+| AC48, 6장 선택지에서 빠진 값 행 (Q36) | 테스트만 추가 |
+| 5.2 머리 버튼 id `earn-csv`, `earn-register` (Q37) | 테스트만 추가 |
+| AC49 (Q38) | 테스트만 추가 |
+| AC50 (Q39) | 테스트만 추가 |
+| AC6 Curator 선택지 순서, 5.2 검색 칸 id `eq` (Q41) | 테스트만 추가 |
+| AC51, 6장 행 영역 수정 키 행 (Q42) | 테스트만 추가 |
+| 0장 검토 요약, Q26·Q28 답의 일부 철회 표기 | 변경 없음(동작 변화 없음) |
+
+예전 결정을 고정해 둔 자기 테스트 가운데 새 스펙과 다른 것은 없었다(`test/earn-001.test.ts`, `e2e/earn-001.test.ts`는 고치지 않았다).
+
 ## 테스트 이의
 
-- `e2e/fnd-001-verify-7.test.ts` "AC136 R22: 스크립트 navigate()로 상세 화면으로 옮긴 뒤 뒤로 가면 앞 화면이 맨 위에서 시작한다": 첫 경우 `['/earn', 'Earn', ['vault', 'VLT-001']]`가 Earn 화면의 h1을 "Earn"(FND-001 빈 자리의 메뉴 이름)으로 기대한다. EARN-001 AC1이 Earn 화면 제목을 "Earn — Vaults"로 정했으므로 이 단언만 실패한다(실제 값 "Earn — Vaults"). 주소와 스크롤 단언은 이 단언 뒤라 실행되지 않지만, 같은 동작을 보는 개발 담당 테스트(`e2e/fnd-001-change-2.test.ts` AC136의 `/earn` 경우)는 통과한다. 검증 담당 파일이라 고치지 않고 실패한 채로 둔다.
+없음
+
+(최초 개발 때 적은 `e2e/fnd-001-verify-7.test.ts` "AC136 R22" 이의는 이번 회차 `npm run e2e`에서 그 테스트가 통과해 더 이상 해당하지 않는다.)
 
 ## 검증 담당에게 알릴 것
+
+- (스펙 변경 회차) `e2e/earn-001-change.test.ts` AC44는 버튼이 `disabled`가 된 뒤 `document.activeElement`가 그 버튼이거나 `body`이면 통과로 본다. Chrome은 포커스된 버튼이 `disabled`가 되면 포커스를 `body`로 놓을 수 있고, 스펙은 "화면 코드가 다른 요소로 옮기지 않는다"만 정했기 때문이다.
+- (스펙 변경 회차) AC45의 "macOS에서 Ctrl 클릭"은 Linux에서 재현할 수 없다. 화면 코드는 링크 클릭에서 수정 키를 보지 않으므로 Linux의 Ctrl 클릭(창 단계에서 `defaultPrevented`가 false인지)으로 같은 코드 경로를 본다. AC45, AC51 테스트는 창(window) 단계에서 기본 동작을 막아 새 탭·내려받기가 생기지 않게 한 뒤 `defaultPrevented`와 주소를 확인한다.
+- (스펙 변경 회차) AC39, AC42, AC43 E2E는 실제 시간(2800ms에 `disabled`, 3500ms에 풀림)으로 본다.
 
 - 다른 스펙 개발 담당의 기존 E2E(검증 담당 파일 `*-verify*` 아님) 중 Earn 화면을 FND-001 빈 자리(h1 "Earn")로 가정한 단언을 EARN-001 AC1의 "Earn — Vaults"로 바꿨다. 다른 확인은 바꾸지 않았다.
   - `e2e/dash-001.test.ts` "AC17 E9": `#dash-open-earn`의 기대 제목
@@ -83,16 +132,7 @@
 
 ## 구현에서 정한 사항
 
-- Status 묶음의 모양: `<fieldset class="f checks"><legend>Status</legend>` 안에 `<label class="chk"><input type="checkbox" id="est-…" value="<상태 값>">상태 값</label>` 세 개. 다른 세 필터는 FND-001 `field()`의 `<label for>`다. 라벨 순서(AC6)는 문서 순서로 Vault ID / Name, Curator, Status(legend), Exposed다. FND-001 `filters()`는 체크박스와 `maxlength`를 지원하지 않아 같은 class(`filters`, `data-filters`)로 필터 묶음을 화면에서 직접 그렸다.
-- 머리 버튼 id: `earn-csv`, `earn-register`(스펙이 정하지 않음. CLAUDE.md "고정 id").
-- 스위치의 접근 이름: `aria-label="New deposits · <id>"`, `"Exposed · <id>"`. 보이는 글자 On/Off만으로는 어느 열·볼트의 스위치인지 알 수 없어서다. 상태는 `aria-checked`가 알린다.
-- "Pending"은 스위치 뒤에 두되 CSS로 스위치 아래 줄에 보인다(1280px 표 폭 때문).
-- 유동성 경고 강조: 행 전체 배경 `--warn-bg`, Available liquidity 칸 글자 `--warn` + 굵게(`.t-warn.b`). 라이트 `--mute` 글자/`--warn-bg` 4.52:1, 다크 5.39:1.
-- 비율 표시(AC18)는 `avail / tvl × 100`을 부동소수가 아니라 정확한 십진 나눗셈으로 구해 소수 1자리에서 한 번 반올림(절반 올림)한다. 부동소수로 나누면 1.25 같은 절반 경계 값이 1.2499…가 되어 반올림이 달라질 수 있어서다(4장 "반올림은 표시할 때 한 번만"). TVL과 Available liquidity 금액 표시도 `roundFixed`로 한 번 반올림한다.
-- Export CSV 버튼은 알림을 띄운 때부터 3200ms(FND-001 토스트 표시 시간) 동안 막는다. 그 사이 화면이 다시 그려져도(역할 전환 등) 막힌 상태로 그린다. 그 사이 다른 토스트가 알림을 바꿔 써도 버튼은 3200ms에 풀린다.
-- 화면 조작 상태의 Curator, Exposed 값이 선택지에 없으면(데이터가 바뀐 경우) 선택 상자와 거르기 모두 "All"로 본다.
-
-위 사항 가운데 스펙이 정하지 않은 동작(스위치 aria-label, 선택지 밖 값의 "All" 처리, 다시 그릴 때 Export CSV 막힘 유지 등)은 테스트로 고정하지 않았다.
+없음(최초 개발 때 적은 Status 묶음 구조, 머리 버튼 id, 스위치 접근 이름, "Pending" 위치, 경고 강조 모양, 비율 반올림, Export CSV 막힘 유지, 선택지 밖 값 처리는 스펙이 Q30–Q41 답으로 AC18, AC19, AC39, AC42, AC43, AC47–AC50, 5.2에 정해 지웠다)
 
 ## 스펙과 다르게 구현한 부분
 
