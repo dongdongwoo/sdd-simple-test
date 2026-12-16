@@ -111,6 +111,18 @@ th{background:var(--head);color:var(--mute);font-size:11px;font-weight:700;text-
 .badge.neu{background:var(--neu-bg);color:var(--neu)}
 .badge.info{background:var(--info-bg);color:var(--info)}
 
+/* Dashboard(DASH-001): 화면 폭 768px 미만 1열, 이상 3열. 좁은 카드에서는 라벨과 값을 줄바꿈한다. */
+.dash-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:768px){.dash-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dash-card{min-width:0}
+.dash-card .ch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dash-card .ch h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.kv{display:flex;flex-direction:column;gap:6px}
+.kv-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;min-width:0}
+.kv-row .k{color:var(--mute);min-width:0;overflow-wrap:anywhere}
+.kv-row .v{font-weight:600;font-variant-numeric:tabular-nums;min-width:0;overflow-wrap:anywhere;text-align:right}
+.kv-row .grades{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+
 @media (max-width:640px){
   .shell{flex-direction:column}
   .side{width:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 12px}

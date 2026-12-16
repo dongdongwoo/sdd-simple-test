@@ -17,6 +17,7 @@ import {
   roleOptions,
   signedInHtml,
 } from './views/shell.ts';
+import { dashboardHtml } from './views/dashboard.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -540,5 +541,8 @@ function init(): void {
   window.addEventListener('scroll', placePanel, { passive: true });
   window.addEventListener('resize', placePanel);
 }
+
+// DASH-001: Dashboard 화면.
+registerView('dashboard', { render: (c) => dashboardHtml(c.data) });
 
 init();
