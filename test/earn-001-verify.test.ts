@@ -59,7 +59,7 @@ function refPct(v: Pick<EarnVault, 'tvl' | 'avail'>): string {
 const CURATORS = ['Steakhouse', 'Gauntlet', 'Re7', 'MEV'];
 const NAMES = ['Hanwha Earn Vault', 'Alpha', 'Beta II', 'Gamma Vault', 'Delta'];
 const STATUSES = EARN_STATUSES.map((s) => s.value);
-/** 소수 0~6자리 값(0 포함). */
+/** 소수 0~6자리 값(0 포함). 소수 12자리를 넘는 값(Q31)은 test/earn-001-verify-2.test.ts에서 본다. */
 function amount(r: () => number, maxInt: number): number {
   const d = Math.floor(r() * 7);
   const scaled = Math.floor(r() * maxInt * 10 ** d);
@@ -95,7 +95,7 @@ function randomVaults(r: () => number, n: number): EarnVault[] {
   }
   return out;
 }
-// Curator 값은 화면 선택지(AC6: 데이터의 curator 값)에서만 고른다. 선택지 밖 값의 처리는 스펙이 정하지 않았다.
+// Curator 값은 화면 선택지(AC6: 데이터의 curator 값)에서만 고른다. 선택지 밖 값(AC48)은 test/earn-001-verify-2.test.ts에서 본다.
 function randomFilter(r: () => number, vaults: readonly EarnVault[]): EarnFilter {
   const st = STATUSES.filter(() => r() < 0.35);
   const qs = ['', '  ', 'vlt', 'VLT-00', 'ii', 'vault', '001', ' Alpha ', 'zzz', ...vaults.map((v) => v.id.slice(-3))];
