@@ -228,9 +228,17 @@ test('B10 AC30: 1280px에서 RT 13종 표시 이름, 모든 요청자 이름과 
           .map((e) => `${e.className} "${(e.textContent ?? '').slice(0, 40)}"`),
       );
       assert.deepEqual(clipped, [], role);
-      // 열 머리는 한 줄씩(높이가 같다).
-      const thH = await page.locator('#view th').evaluateAll((ths) => ths.map((t) => Math.round(t.getBoundingClientRect().height)));
-      assert.equal(new Set(thH).size, 1, `${role} ${thH.join(',')}`);
+      // AC34: 열 머리 8개는 각각 한 줄이다. 같은 행의 th는 높이가 늘 같으므로 높이가 아니라 머리 글자의 줄 수(Range 사각형의 서로 다른 top 수)를 센다.
+      const heads = await page.locator('#view thead th').evaluateAll((ths) =>
+        ths.map((th) => {
+          const range = document.createRange();
+          range.selectNodeContents(th);
+          const tops = new Set(Array.from(range.getClientRects()).filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+          return `${th.textContent ?? ''}:${tops.size}:${th.scrollWidth > th.clientWidth ? 'over' : 'ok'}`;
+        }),
+      );
+      assert.equal(heads.length, 8, role);
+      for (const h of heads) assert.ok(h.endsWith(':1:ok'), `${role} ${h}`);
       assert.equal(await page.locator('#view td.c-by .badge').count(), types.length, role);
       assert.ok((await page.locator('#view .table-wrap').evaluate((e) => e.scrollWidth - e.clientWidth)) <= 0, role);
       assert.ok((await docScrollX(page)) <= 0, role);
