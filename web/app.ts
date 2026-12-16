@@ -29,7 +29,7 @@ import { requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
 import type { VaultViewInput } from './views/vault.ts';
 import { VAULT_ACTIONS, VAULT_IDS, VAULT_TABS, VAULT_TEXT, vaultEditBody, vaultHtml, vaultResultsHtml } from './views/vault.ts';
 import type { BrwFilter } from './lib/borrow.ts';
-import { filterFromUi as brwFilterFromUi } from './lib/borrow.ts';
+import { filterFromUi as brwFilterFromUi, patchFilter as brwPatchFilter } from './lib/borrow.ts';
 import { BRW_ACTIONS, BRW_CSV_TOAST, BRW_IDS, BRW_TABS, borrowHtml, borrowResultsHtml } from './views/borrow.ts';
 
 export type { Data, RoleKey, AuditEntry };
@@ -693,7 +693,7 @@ registerView('vault', {
 // BRW-001: Borrow › Position List — All 뷰. 필터 값은 화면 조작 상태(ui)의 `brw`에 두어 메뉴를 누르면 처음 상태로 돌아간다(AC38).
 const BRW_UI = 'brw';
 function setBrwFilter(patch: Partial<BrwFilter>): void {
-  ui[BRW_UI] = { ...brwFilterFromUi(ui[BRW_UI]), ...patch };
+  ui[BRW_UI] = brwPatchFilter(ui[BRW_UI], patch, state.data.markets);
 }
 registerAction(BRW_ACTIONS.q, (value) => setBrwFilter({ q: value }));
 registerAction(BRW_ACTIONS.inv, (value) => setBrwFilter({ inv: value }));

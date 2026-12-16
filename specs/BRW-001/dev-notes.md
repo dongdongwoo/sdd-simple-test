@@ -60,12 +60,20 @@
 | AC44 | views `borrowHtml`(머리 한 벌, 본문 "Not built yet."), app.ts `brw-csv` | AC2 AC44 | AC2 AC44 |
 | AC45 | app.ts `brw-card`(카드 버튼을 다시 만들지 않고 `#bg` 값과 결과 영역만 바꿈) | | `e2e/brw-001-change.test.ts` AC45 |
 | AC46 | views `BRW_IDS.csv`(`brw-csv`) | `test/brw-001-change.test.ts` AC46 | `e2e/brw-001-change.test.ts` AC46 |
-| AC47 | lib `normalizeFilter`(Market 값이 선택지에 없으면 세 선택 값 All) | `test/brw-001-change.test.ts` AC47 3개 | `e2e/brw-001-change.test.ts` AC47 |
+| AC47 | lib `normalizeFilter`(Market 값이 선택지에 없으면 세 선택 값 All), lib `patchFilter`와 app.ts `setBrwFilter`(값을 바꿀 때 이전 값을 정규화한 뒤 덮어씀, 재작업 1회차) | `test/brw-001-change.test.ts` AC47 3개, `test/brw-001-rework.test.ts` 4개 | `e2e/brw-001-change.test.ts` AC47, `e2e/brw-001-verify-2.test.ts`(검증 담당) |
 | AC48 | styles `.brw-card .c-pos/.c-inv/.c-mkt .clip` 최대 폭, `td.c-grade/.c-coll/.c-liq` 줄바꿈 허용, 배지 nowrap | | `e2e/brw-001-change.test.ts` AC48 2개 |
 | 6장 특수 문자 | views `esc()` | 6장 특수 문자 | |
 | B10, B11 | styles `.brw-card` 여백, 줄바꿈 허용 칸 | | B10 B11 |
 
 ## 실행한 명령과 결과
+
+### 재작업 1회차(verify-report 차수 1)
+
+- `npm test`: 507개 통과, 실패 0
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 343개 모두 통과(검증 담당 `e2e/brw-001-verify-2.test.ts` 3개 포함)
+- `npx stryker run --mutate web/lib/borrow.ts:307-309`(새 `patchFilter`): 100%(2개 모두 잡힘)
 
 ### 스펙 변경(Q25~Q31 반영) 회차
 
@@ -91,6 +99,16 @@
 - `e2e/fnd-001.test.ts` "AC16 AC17 AC20 AC21 AC81 EX9~EX12": `/borrow`의 h1(`/position/POS-0091`은 그대로 "Borrow")
 - `e2e/fnd-001.test.ts` "AC22: 아직 구현되지 않은 화면은 메뉴 이름을 h1로 연다": 대상에서 Borrow를 뺐다(이 AC의 조건 "아직 구현되지 않은 화면"에서 빠졌다)
 
+## 재작업 조치 내역
+
+### 1회차(verify-report 차수 1)
+
+| 번호 | 조치 |
+|---|---|
+| 결함 1(상, AC15 · AC16 · AC47) | 원인: 값을 바꿀 때 `setBrwFilter`가 화면 조작 상태의 이전 값(사라진 마켓 글자)을 그대로 이어 써서, 그릴 때마다 AC47로 Grade · Status가 "All"로 되돌아갔다. 조치: lib에 `patchFilter(raw, patch, markets)`를 더해 이전 값을 화면이 보이던 값(`normalizeFilter`)으로 바꾼 뒤 바꾼 값을 덮어쓰고, app.ts `setBrwFilter`(선택 상자 · 입력 칸 · 요약 카드)가 이것을 쓴다. 고른 마켓이 사라진 뒤 Grade · Status를 고르면 그 값으로 거른다. 마켓이 사라진 뒤 아무것도 바꾸지 않은 동안의 상태 값은 그대로다(그릴 때 AC47로 All). 자기 테스트 `test/brw-001-rework.test.ts` 4개 |
+
+품질 지적 1~3은 "하"라 고치지 않았다.
+
 ## 스펙 변경 조치 내역
 
 | 스펙 항목 | 조치 |
@@ -108,6 +126,10 @@
 
 ## 테스트 이의
 
+### 재작업 1회차
+
+없음
+
 ### 스펙 변경 회차
 
 없음. 아래 최초 개발 회차의 이의 3건은 지금 모두 통과한다(검증 담당 쪽에서 정리된 것으로 보임).
@@ -123,6 +145,10 @@
 | `e2e/fnd-001-verify.test.ts` "AC19 R7: 뒤로 가기를 하면 앞 화면이 그 탭으로 열린다" | `#/borrow?tab=Maturity`의 h1이 "Borrow — Positions" | BRW-001 AC44 "제목 'Borrow — Positions' … 탭 3개가 All 뷰와 같게 보인다" |
 
 ## 검증 담당에게 알릴 것
+
+### 재작업 1회차
+
+- verify-report 스펙 질문 2(AC47 경우 화면 조작 상태를 어떻게 두는가)는 스펙이 아직 정하지 않았다. 결함 1을 고치려고 "구현에서 정한 사항"의 방식(필터를 바꾸는 순간 이전 값을 정규화)으로 정했다.
 
 ### 스펙 변경 회차
 
@@ -141,7 +167,7 @@
 - 토스트가 보이는 동안에도 Export CSV 버튼을 막지 않는다(6장 "누를 때마다 토스트").
 - Maturity · Liquidation 탭 본문은 FND-001 빈 자리와 같은 `<p class="empty">Not built yet.</p>`이다.
 - Market 값이 유효하고 Grade 또는 Status 값 하나만 선택지 밖이면 그 값만 "All"로 본다(이전 구현 유지. AC47은 Market 값이 선택지에 없는 경우만 정함).
-- AC47 경우 선택 상자 세 개는 "All"을 보이게 다시 그리고, 화면 조작 상태의 값은 그대로 둔다.
+- AC47 경우 선택 상자 세 개는 "All"을 보이게 다시 그리고, 화면 조작 상태의 값은 다시 그리는 것만으로는 바꾸지 않는다. 사용자가 필터 하나(선택 상자, 입력 칸, 요약 카드)를 바꾸는 순간 이전 값을 화면이 보이던 값으로 바꾼 뒤 덮어쓴다(재작업 1회차 결함 1. 화면에 보이는 값과 거르는 값을 맞추는 쪽). 그 순간 Grade · Status 값 하나만 선택지 밖이던 경우도 같이 "All"이 된다(위 항목과 같은 동작, 테스트로 고정하지 않음).
 
 ## 스펙과 다르게 구현한 부분
 

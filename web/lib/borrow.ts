@@ -300,6 +300,14 @@ export function normalizeFilter(f: BrwFilter, markets: readonly BrwMarket[]): Br
   return { ...f, gr: GRADE_OPTIONS.includes(f.gr) ? f.gr : 'All', st: STATUS_OPTIONS.includes(f.st) ? f.st : 'All' };
 }
 
+/**
+ * 선택 상자 · 입력 칸 하나를 바꾼 뒤의 필터 값. 이전 값은 화면이 보이던 값(`normalizeFilter`)으로 바꾼 뒤 덮어쓴다.
+ * AC47로 선택 상자가 "All"을 보이게 된 뒤 사용자가 Grade · Status를 고르면 그 값으로 거른다(AC15, AC16).
+ */
+export function patchFilter(raw: unknown, patch: Partial<BrwFilter>, markets: readonly BrwMarket[]): BrwFilter {
+  return { ...normalizeFilter(filterFromUi(raw), markets), ...patch };
+}
+
 /** 필터 조건을 모두 만족하는 포지션(AC12~AC17). 데이터 순서를 그대로 둔다. */
 export function filterPositions<T extends BrwPosition>(list: readonly T[], f: BrwFilter, data: BrwData): T[] {
   const n = normalizeFilter(f, data.markets);
