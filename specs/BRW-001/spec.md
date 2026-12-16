@@ -6,7 +6,7 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 13개, AC 48개, 예시 32행, 미결 질문 33개(Q1~Q31 답변 반영, Q32 · Q33 답변 대기)
+- 크기: 요구사항 13개, AC 50개, 예시 32행, 미결 질문 33개(Q1~Q33 답변 반영)
 - 추정 항목: 없음(AC14 구분자, AC35, AC37 카드 금액 반올림은 Q31 답으로 확정)
 - 검토 반영(spec-review.md, spec-review-2.md): AC1 · AC31 근거 정정, AC3 문구 수정(카드 · 행을 누르는 수단과의 충돌 제거), AC11에 선택 상자 id 추가, AC34(요약 카드 금액 색조) · AC35 추가, 제외에 대기 주문 추가, 6장에 행 추가, Q1 · Q2 · Q6 보강, Q9~Q18 추가
 - 답변 반영(Q1~Q18): R13, AC2 · AC3 · AC5 · AC14 · AC18 · AC20 · AC24 · AC26 · AC29 · AC32 · AC33 수정, AC36~AC43 추가, EX23~EX29 추가, 5장 · 5.1 · 6장 갱신
@@ -14,7 +14,8 @@
 - 답변 반영(Q20 답 변경, Q21 답 변경, Q23): AC37에서 나눗셈 몫의 소수 12자리 반올림과 평가액의 소수 6자리 계산을 없애고 정확한 값(중간 반올림 · 자르기 없음)으로 바꿈(Q9 답의 "USDC 최소 단위(소수 6자리)"는 평가액에 대해 Q20 답으로 일부 철회). AC29 마지막 문장의 근거를 [답변 Q20]으로 바꿈. AC2 · AC44 · 6장에 구현 전 Maturity · Liquidation 본문("Not built yet." 글자 하나, 페이지 머리 한 벌)을 적음. 5.1에 소수 자릿수와 `rate` · `liqN` 범위를 더하고 6장에 행 2개 추가. EX31을 부동소수 계산과 결과가 갈리는 값(`debt` 4099.44)으로 바꿈. Q23 답의 "`lltv`는 1 이하"는 데이터(`lltv` 55)와 맞지 않아 Q24로 올림
 - 답변 반영(Q24): 5.1에 마켓 `lltv`를 % 값, 0보다 크고 100 이하로 적음(Q23 답의 "1 이하"는 Q24 답으로 일부 철회). 6장에 `lltv` 100 초과 행 추가
 - 답변 반영(Q25~Q31, 모두 "현재 구현대로"): AC22 · AC31 · AC37 수정, AC14 · AC35 · AC37의 추정 근거를 Q31 답으로 확정, AC45~AC48 추가, EX32 추가, 6장 행 수정 1개 · 추가 2개
-- 분할 제안(AC 48개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 ① 계산 · 정렬(R3, R9: AC4~AC7, AC23, AC24, AC27~AC29, AC36, AC37) ② 요약 카드와 필터(R4~R6: AC8~AC18, AC34, AC35, AC38, AC40, AC41, AC43, AC45, AC47) ③ 화면 틀 · 표 표시 · 이동 · CSV(R1, R2, R7, R8, R10~R13: AC1~AC3, AC19~AC22, AC25, AC26, AC30~AC33, AC39, AC42, AC44, AC46, AC48)로 나눈다. ①을 먼저 하고 ②와 ③은 ①에 기대어 따로 진행할 수 있다
+- 답변 반영(Q32 · Q33, 모두 "현재 구현대로"): AC49(Grade · Status 값만 선택지 밖일 때), AC50(저장된 필터 값을 "All"로 바꾸는 시점) 추가, 6장 행 2개 추가
+- 분할 제안(AC 50개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 ① 계산 · 정렬(R3, R9: AC4~AC7, AC23, AC24, AC27~AC29, AC36, AC37) ② 요약 카드와 필터(R4~R6: AC8~AC18, AC34, AC35, AC38, AC40, AC41, AC43, AC45, AC47, AC49, AC50) ③ 화면 틀 · 표 표시 · 이동 · CSV(R1, R2, R7, R8, R10~R13: AC1~AC3, AC19~AC22, AC25, AC26, AC30~AC33, AC39, AC42, AC44, AC46, AC48)로 나눈다. ①을 먼저 하고 ②와 ③은 ①에 기대어 따로 진행할 수 있다
 - 기획 문서 안에서 서로 다른 곳
   - 검색 필터: 화면 설명(§5.3)에는 Maturity Date가 있지만 1단계 화면, 프로토타입 코드, "이번 범위" 목록에는 없다. Q4로 올렸고, 답(2단계로 보고 뺀다)에 따라 필터 5개만 둔다.
   - 오라클 지연 시 Grade: 화면 설명("오라클 지연 시 마지막 Grade 유지")은 지연 전 Grade를 유지하라고 하지만, 프로토타입 `gradeOf`는 현재 저장된 가격으로 다시 계산하고 예시 데이터에도 마지막 Grade 필드가 없다. Q3로 올렸고, 답(현재 저장 가격으로 계산하고 배지를 함께 보인다)을 AC36에 옮겼다.
@@ -123,6 +124,8 @@
 | AC46 | R13 | All, Maturity, Liquidation 중 어느 탭 | 페이지 머리의 [Export CSV] 버튼을 본다 | 버튼의 id는 `brw-csv`다 | [답변 Q26] |
 | AC47 | R6 | Market 선택 상자의 값이 현재 선택지에 없음(데이터가 바뀌어 고른 마켓이 사라지거나 표시 이름이 바뀜) | 목록을 본다 | Market, Grade, Status 세 선택 상자 값을 모두 "All"로 보고 거른다. Position ID, Investor ID / Name 두 텍스트 필터 값은 그대로 적용한다. Market 값이 선택지에 있으면 그 선택지의 마켓 `id`로 거른다(AC14) | [답변 Q27] |
 | AC48 | R7 | 1280px 폭 화면, 또는 긴 값이 있는 행 | 표의 칸 배치를 본다 | 말줄임 칸의 최대 폭은 Position 90px, Investor 150px, Market 150px이다. Collateral, Liq. price, Grade 칸은 줄바꿈을 허용하되 Grade 칸의 배지 하나하나는 배지 안에서 줄바꿈하지 않는다. 1280px 폭에서 SAMPLE의 표는 가로 스크롤 없이 표 영역에 들어온다. 그보다 긴 값이 오면 표는 `.table-wrap` 안에서만 가로로 스크롤된다 | [답변 Q28] |
+| AC49 | R6 | Market 값은 선택지에 있거나 "All"이고, 화면 조작 상태에 저장된 Grade 값이 선택지(All · Safe · Normal · Caution · Liquidatable) 밖이거나 Status 값이 선택지(All · Active · Repaid · Liquidated) 밖임(화면의 선택 상자와 카드로는 만들 수 없는 값) | 목록을 본다 | 선택지 밖인 그 값만 "All"로 보고 거르며, 그 선택 상자도 "All"로 보인다. 나머지 선택 상자 값과 Position ID, Investor ID / Name 두 텍스트 필터 값은 그대로 적용한다. 예: Market 유효, Grade 선택지 밖, Status "Repaid"이면 Grade 조건 없이 Market과 Status "Repaid"로 거른다 | [답변 Q32] |
+| AC50 | R6 | AC47 경우(저장된 Market 값이 선택지에 없음) 또는 AC49 경우 | ① 필터를 바꾸지 않은 채 데이터가 다시 바뀌어 그 마켓이 선택지에 돌아온다 ② 필터 하나(선택 상자, 텍스트 입력 칸, 요약 카드)를 바꾼다 | 다시 그릴 때는 AC47, AC49대로 해당 선택 상자를 "All"로 보이고 "All"로 거르지만, 화면 조작 상태에 저장된 값(사라진 마켓 값, 이전 Grade · Status 값)은 바꾸지 않는다. ① 그래서 그 마켓이 선택지에 돌아오면 저장된 예전 Market · Grade · Status 값이 다시 적용된다. ② 필터 하나를 바꾸는 순간 저장된 값을 먼저 AC47, AC49 규칙으로 "All"로 바꾼 값(텍스트 필터 두 개는 그대로)으로 바꾼 뒤 바꾼 값 하나를 덮어써 저장한다. 그 뒤에는 그 마켓이 선택지에 돌아와도 예전 값이 다시 적용되지 않는다 | [답변 Q33] |
 
 ### 4.1 예시
 
@@ -225,6 +228,8 @@
 | 포지션이 매우 많음 | 페이지 나눔 없이 모두 한 표에 그린다. 표 제목 N은 필터 뒤 보이는 건수다(AC30) [답변 Q17] |
 | 긴 `id`, `inv`, `name`, 마켓 이름 | 말줄임으로 보이고 `title` 속성에 전체 값을 담는다(AC42). 표 전체의 가로 넘침은 `.table-wrap` 안에서만 스크롤된다 [답변 Q18]. 말줄임 칸 최대 폭은 Position 90px, Investor 150px, Market 150px이고, Collateral · Liq. price · Grade 칸은 줄바꿈을 허용한다(AC48) [답변 Q28] |
 | Market 선택 상자 값이 선택지에 없음(데이터 변경으로 마켓이 사라지거나 이름이 바뀜) | Market, Grade, Status 값을 모두 "All"로 보고, 텍스트 필터 두 개는 그대로 적용한다(AC47) [답변 Q27] |
+| Market 값은 선택지에 있는데 저장된 Grade 또는 Status 값이 선택지 밖 | 선택지 밖인 그 값만 "All"로 보고 거르며 그 선택 상자도 "All"로 보인다. 나머지 선택 값과 텍스트 필터 두 개는 그대로 적용한다(AC49) [답변 Q32] |
+| AC47 · AC49 경우에서 필터를 바꾸지 않은 채 사라진 마켓이 선택지에 돌아옴 | 저장된 값은 바꾸지 않았으므로 예전 Market · Grade · Status 값이 다시 적용된다. 사용자가 필터 하나를 바꾸면 그때 저장된 값을 "All"로 확정한 뒤 바꾼 값을 저장한다(AC50) [답변 Q33] |
 | `qty`에 소수가 있음 | Collateral 칸 수량을 소수 0자리에서 절반을 0에서 먼 쪽으로 올려 보인다(AC22, EX32) [답변 Q29] |
 | 필터 입력이 500자를 넘음 | `maxlength` 500으로 더 입력되지 않는다(AC43) [답변 Q18] |
 
@@ -265,5 +270,5 @@
 | Q29 | (verify-report 스펙 질문 3, dev-notes) `qty`에 소수가 있을 때 Collateral 칸의 수량(소수 0자리, AC22)을 어떻게 반올림하는가? AC37의 표시 반올림 규칙(절반은 0에서 먼 쪽)을 수량에도 쓰는가? (현재 구현: 수량도 AC37과 같이 소수 0자리에서 절반을 0에서 먼 쪽으로 올린다. 예: `qty` 2.5 → "3") | 현재 구현대로 (테스트 판단: Claude) (반영: AC22, AC37, 6장, EX32) |
 | Q30 | (verify-report 스펙 질문 5, dev-notes) AC31의 LTV 칸 강조 "굵게"의 굵기를 얼마로 하는가? (현재 구현: font-weight 700. 공통 `.t-bad`(600)보다 우선하도록 `.brw-card td.c-ltv.b`로 지정) | 현재 구현대로 (테스트 판단: Claude) (반영: AC31) |
 | Q31 | (spec.md에 남은 `[추정]`) 다음 `[추정]` 항목을 현재 구현대로 확정하는가? ① AC14의 같은 표시 이름 마켓 구분 형식 "`col` · `mat` · `id`"(구분자 " · ") (현재 구현: " · " 구분자로 "ACRED · 2026-12-09 · MKT-1209"처럼 보인다) ② AC35의 텍스트 입력 칸 id (현재 구현: Position ID `bq`, Investor ID / Name `binv`) ③ AC37 마지막 문장, 요약 카드 금액의 표시 반올림도 절반을 0에서 먼 쪽으로 올림 (현재 구현: `debt` 합을 정확한 십진 값으로 더한 뒤 소수 0자리에서 절반을 0에서 먼 쪽으로 올려 "USDC 4,099"처럼 보인다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC14, AC35, AC37, 0장) |
-| Q32 | (verify-report 스펙 질문 1, 변이 "나" web/lib/borrow.ts:300:60 · 300:110, conformance-report 스펙 질문 1, dev-notes 구현에서 정한 사항) Market 값은 선택지에 있고(또는 "All"이고) Grade 또는 Status 값만 선택지(Grade: All · Safe · Normal · Caution · Liquidatable, Status: All · Active · Repaid · Liquidated) 밖일 때 어떻게 거르는가? AC47은 Market 값이 선택지에 없는 경우만 정한다. 화면의 선택 상자와 카드로는 이런 값을 만들 수 없고, 화면 조작 상태(`ui['brw']`)에 저장된 값이 선택지 밖일 때만 생긴다. (현재 구현: `normalizeFilter`가 선택지 밖인 그 값만 "All"로 보고 거르며, 나머지 선택 값과 텍스트 필터 두 개는 그대로 적용한다. 선택 상자도 그 값을 "All"로 그린다. 예: Market 유효, Grade "Foo", Status "Repaid" → Grade 조건 없이 Market과 Status "Repaid"로 거른다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q33 | (verify-report 스펙 질문 2, dev-notes 구현에서 정한 사항 · 검증 담당에게 알릴 것) AC47 경우(Market 값이 선택지에 없음) 화면 조작 상태에 저장된 필터 값을 언제 "All"로 바꾸는가? 사용자가 아무 필터도 바꾸지 않은 사이 데이터가 다시 바뀌어 그 마켓이 선택지에 돌아오면 예전 Market · Grade · Status 필터가 다시 적용되는데, 이 동작이 맞는가, 아니면 AC47이 적용되는 순간 세 값을 "All"로 확정해야 하는가? (현재 구현: 다시 그릴 때는 `normalizeFilter`로 세 선택 상자를 "All"로 보이고 "All"로 거르지만 저장된 값(사라진 마켓 글자, 이전 Grade · Status)은 바꾸지 않는다. 그래서 그 마켓이 선택지에 돌아오면 예전 세 값이 다시 적용된다. 사용자가 필터 하나(선택 상자, 입력 칸, 요약 카드)를 바꾸는 순간 `web/app.ts` `setBrwFilter`가 `patchFilter`를 불러 저장된 값을 먼저 `normalizeFilter`한 값(Market · Grade · Status "All", 텍스트 두 개 그대로)으로 바꾼 뒤 바꾼 값 하나를 덮어써 저장한다. 이때 Q32 경우의 선택지 밖 Grade · Status 값도 "All"로 저장된다) | 현재 구현대로 (테스트 판단: Claude) |
+| Q32 | (verify-report 스펙 질문 1, 변이 "나" web/lib/borrow.ts:300:60 · 300:110, conformance-report 스펙 질문 1, dev-notes 구현에서 정한 사항) Market 값은 선택지에 있고(또는 "All"이고) Grade 또는 Status 값만 선택지(Grade: All · Safe · Normal · Caution · Liquidatable, Status: All · Active · Repaid · Liquidated) 밖일 때 어떻게 거르는가? AC47은 Market 값이 선택지에 없는 경우만 정한다. 화면의 선택 상자와 카드로는 이런 값을 만들 수 없고, 화면 조작 상태(`ui['brw']`)에 저장된 값이 선택지 밖일 때만 생긴다. (현재 구현: `normalizeFilter`가 선택지 밖인 그 값만 "All"로 보고 거르며, 나머지 선택 값과 텍스트 필터 두 개는 그대로 적용한다. 선택 상자도 그 값을 "All"로 그린다. 예: Market 유효, Grade "Foo", Status "Repaid" → Grade 조건 없이 Market과 Status "Repaid"로 거른다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC49, 6장, 0장) |
+| Q33 | (verify-report 스펙 질문 2, dev-notes 구현에서 정한 사항 · 검증 담당에게 알릴 것) AC47 경우(Market 값이 선택지에 없음) 화면 조작 상태에 저장된 필터 값을 언제 "All"로 바꾸는가? 사용자가 아무 필터도 바꾸지 않은 사이 데이터가 다시 바뀌어 그 마켓이 선택지에 돌아오면 예전 Market · Grade · Status 필터가 다시 적용되는데, 이 동작이 맞는가, 아니면 AC47이 적용되는 순간 세 값을 "All"로 확정해야 하는가? (현재 구현: 다시 그릴 때는 `normalizeFilter`로 세 선택 상자를 "All"로 보이고 "All"로 거르지만 저장된 값(사라진 마켓 글자, 이전 Grade · Status)은 바꾸지 않는다. 그래서 그 마켓이 선택지에 돌아오면 예전 세 값이 다시 적용된다. 사용자가 필터 하나(선택 상자, 입력 칸, 요약 카드)를 바꾸는 순간 `web/app.ts` `setBrwFilter`가 `patchFilter`를 불러 저장된 값을 먼저 `normalizeFilter`한 값(Market · Grade · Status "All", 텍스트 두 개 그대로)으로 바꾼 뒤 바꾼 값 하나를 덮어써 저장한다. 이때 Q32 경우의 선택지 밖 Grade · Status 값도 "All"로 저장된다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC50, 6장, 0장) |
