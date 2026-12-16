@@ -1,14 +1,15 @@
-판정: FAIL
-회차: 1
+판정: PASS
+회차: 2
 차수: 1
 
 # FND-001 정합 체크 리포트 (보강 차수 1)
 
-- 기준: 보강된 spec.md 전체(AC1~AC132, EX1~EX51, 6절, Q1~Q51 답), `git diff main...HEAD -- . ':(exclude)specs'` (22개 파일)
-- 이전 차수 정합 체크(0e14741) 뒤 제품 코드 변경: `web/app.ts` `init`의 `history.scrollRestoration = 'manual'` 2줄(AC132). 나머지는 테스트 추가(`test/fnd-spec-change.test.ts`, `test/fnd-001-verify-5.test.ts`, `e2e/fnd-001-change.test.ts`, `e2e/fnd-001-verify-5.test.ts`)와 검증 테스트 1건 강화(`e2e/fnd-001-verify.test.ts`)다.
-- 직접 실행: `npm test` 146/146 통과, `npm run typecheck`·`npm run lint` 통과, `npm run e2e`(빌드 포함) 122/122 통과
+- 기준: 보강된 spec.md 전체(AC1~AC132, EX1~EX51, 6절, Q1~Q51 답), `git diff main...HEAD -- . ':(exclude)specs'` (23개 파일)
+- 2회차: 1회차 리포트(0b7a6e5) 뒤 변경은 `web/app.ts` 23행 다시 내보내기 목록에 `toastMessage` 추가(ed6cae5), 개발 테스트 1건 추가(`e2e/fnd-001-change.test.ts` "5.2 Q46: web/app.ts가 toastMessage를 내보낸다"), 검증 테스트 파일 추가(`e2e/fnd-001-verify-6.test.ts` 2건)뿐이다. spec.md는 1회차 뒤 바뀌지 않았다. 나머지 행은 1회차 판정을 이 diff 기준으로 다시 확인해 유지했다.
+- (1회차 기록) 이전 차수 정합 체크(0e14741) 뒤 제품 코드 변경: `web/app.ts` `init`의 `history.scrollRestoration = 'manual'` 2줄(AC132). 나머지는 테스트 추가(`test/fnd-spec-change.test.ts`, `test/fnd-001-verify-5.test.ts`, `e2e/fnd-001-change.test.ts`, `e2e/fnd-001-verify-5.test.ts`)와 검증 테스트 1건 강화(`e2e/fnd-001-verify.test.ts`)다.
+- 직접 실행(2회차): `npm test` 146/146 통과, `npm run typecheck`·`npm run lint` 통과, `npm run e2e`(빌드 포함) 125/125 통과
 - 근거는 코드(web/app.ts, web/lib/route.ts, web/lib/state.ts, web/views/components.ts, web/views/shell.ts, web/index.html)와 테스트를 직접 읽어 판단했다. dev-notes.md와 verify-report.md의 주장은 근거로 쓰지 않았다.
-- 테스트 파일 약칭: `U-comp` test/fnd-components.test.ts, `U-exact` test/fnd-exact.test.ts, `U-route` test/fnd-route.test.ts, `U-state` test/fnd-state.test.ts, `U-ver` test/fnd-001-verify.test.ts, `U-ver4` test/fnd-001-verify-4.test.ts, `U-ver5` test/fnd-001-verify-5.test.ts, `U-chg` test/fnd-spec-change.test.ts, `E` e2e/fnd-001.test.ts, `E-ver` e2e/fnd-001-verify.test.ts, `E-ver2` e2e/fnd-001-verify-2.test.ts, `E-ver4` e2e/fnd-001-verify-4.test.ts, `E-ver5` e2e/fnd-001-verify-5.test.ts, `E-chg` e2e/fnd-001-change.test.ts
+- 테스트 파일 약칭: `U-comp` test/fnd-components.test.ts, `U-exact` test/fnd-exact.test.ts, `U-route` test/fnd-route.test.ts, `U-state` test/fnd-state.test.ts, `U-ver` test/fnd-001-verify.test.ts, `U-ver4` test/fnd-001-verify-4.test.ts, `U-ver5` test/fnd-001-verify-5.test.ts, `U-chg` test/fnd-spec-change.test.ts, `E` e2e/fnd-001.test.ts, `E-ver` e2e/fnd-001-verify.test.ts, `E-ver2` e2e/fnd-001-verify-2.test.ts, `E-ver4` e2e/fnd-001-verify-4.test.ts, `E-ver5` e2e/fnd-001-verify-5.test.ts, `E-ver6` e2e/fnd-001-verify-6.test.ts, `E-chg` e2e/fnd-001-change.test.ts
 
 ## 대조표
 
@@ -137,7 +138,7 @@
 | AC119 | 충족 | `showModal` 198행(열린 모달이 있으면 처음 opener 유지), 201행(처음 위치 유지) | E-chg "AC119"(✕, Esc, Cancel), E-ver5 "AC119 AC120 R16" 2건 | 포커스가 처음 버튼 |
 | AC120 | 충족 | `placeOf`, `sameKind`, `findAgain` | E-chg "AC120"(같은 id, 하나, 여럿·같은 개수, 여럿·다른 개수, id 사라짐), E-ver5 "AC120 R16", "AC119 AC120 R16" 2건 | 각 경우 대상 요소 또는 `document.body` |
 | AC121 | 충족 | `applyReason`의 try/finally(닫은 뒤 예외 전파) | E-chg "AC121" | 모달 0개, 페이지 오류에 'boom-from-apply' |
-| AC122 | 충족 | components.ts `toastMessage`(`''`만 throw), app.ts `toast`의 textContent | U-chg "AC122", E-chg "AC122" | 빈 문자열 예외, '   ' 토스트 보임 |
+| AC122 | 충족 | components.ts `toastMessage`(`''`만 throw), app.ts `toast`의 textContent | U-chg "AC122", E-chg "AC122", E-chg "5.2 Q46", E-ver6 "5.2 Q46 R17 AC122" | 빈 문자열 예외, '   ' 토스트 보임. web/app.ts에서 받은 `toastMessage`도 `''`에만 예외 |
 | AC123 | 충족 | `onClick`의 `[data-audit="close"]` → `setAuditOpen(false)` → `#audit-btn` focus | E-chg "AC123" | 패널 0개, 포커스 audit-btn |
 | AC124 | 충족 | app.ts `placePanel`(머리 `.top` 아래), scroll·resize 리스너, styles.css `.audit` 오른쪽 고정 | E-chg "AC124"(400px·1280px, 열기·스크롤·창 크기 변경) | 오른쪽 끝, 위쪽 ≥ 머리 아래, 버튼 가운데 elementFromPoint가 버튼 |
 | AC125 | 충족 | index.html `#audit-root`가 `#shell` 앞, 패널에 Tab 가두기 없음 | E-chg "AC125" | Close에서 Tab → `#nav a` |
@@ -221,7 +222,7 @@
 
 | 항목 | 판정 | 근거 |
 |---|---|---|
-| B1 | 충족 | `npm test` 146/146, `npm run e2e` 122/122 통과(직접 실행) |
+| B1 | 충족 | `npm test` 146/146, `npm run e2e` 125/125 통과(직접 실행, 2회차) |
 | B2 | 충족 | `npm run lint`, `npm run typecheck` 통과 |
 | B3 | 충족 | 바뀐 기존 동작은 모두 스펙이 바꾸라고 한 것(아래 "기존 코드 수정") |
 | B10, B11, B12 | 충족 | E-ver "B10 B11 B12 AC16"(5.4 전 화면과 없는 ID, 1280px·400px), E-ver "B12 AC53 AC107 AC108 5.1", E-ver2 "B12" 2건 |
@@ -251,7 +252,7 @@
 | Q43 | 충족 | `placePanel`, DOM 순서(AC124, AC125) |
 | Q44 | 충족 | `onChange`(AC126, AC127) |
 | Q45 | 충족 | `delivered`(AC128) |
-| Q46 | 미충족 | 이름과 형태는 일치하나 `toastMessage`를 web/app.ts에서 내보내지 않는다(아래 "인터페이스 불일치") |
+| Q46 | 충족 | web/app.ts 23행 `export { …, tabs, toastMessage } from './views/components.ts'`. 5.2 표의 함수 21개와 `state`를 web/app.ts가 모두 내보낸다. E-ver6 "5.2 Q46: web/app.ts가 5.2 표의 이름을 모두 내보낸다"가 실제 묶음(`/dist/app.js`)에서 함수 여부를 보고, 같은 이름 목록을 `satisfies readonly (keyof typeof import('../web/app.ts'))[]`로 적어 typecheck로도 확인한다(직접 실행해 통과). E-chg "5.2 Q46"은 반환값과 빈 문구 예외를 본다 |
 | Q47 | 충족 | `<a href>`와 가로채기(AC129) |
 | Q48 | 충족 | `<title>DAP</title>`(AC130) |
 | Q49 | 충족 | `toLowerCase()` 양쪽(AC131) |
@@ -260,11 +261,9 @@
 
 ## 인터페이스 불일치
 
-| 위치 | 스펙 | 구현 |
-|---|---|---|
-| web/app.ts 23행(공통 부품 다시 내보내기) | 5.2 머리글 "모두 `web/app.ts`에서 내보낸다"와 표의 `refresh`, `currentRoute`, `state`, `button`, `toastMessage` 행("내보낸다(Q46)") | `toastMessage`는 web/views/components.ts에서만 내보낸다. web/app.ts는 7행에서 import만 하고 23행 다시 내보내기 목록(`badge, button, field, filters, pageHead, results, select, table, tabs`)에 없다. 다른 스펙이 `import { toastMessage } from './app.ts'`로 부르면 타입체크가 실패한다 |
+없음. 1회차의 불일치(web/app.ts가 `toastMessage`를 내보내지 않음)는 web/app.ts 23행에서 해소됐다.
 
-그 밖에는 일치한다. web/app.ts는 `navigate`, `audit`, `toast`, `openModal`, `closeModal`, `reasonModal`, `pageHead`, `tabs`, `table`, `field`, `select`, `badge`, `filters`, `results`, `matchText`, `registerView`, `registerAction`, `refresh`, `currentRoute`, `state`, `button`을 5.2와 같은 이름과 형태로 내보낸다. 처리는 동작 이름으로 받는다(`select`의 `on`, `pageHead`의 `back.action`, 필터의 `on`). 5.3 `state.data`(SAMPLE `structuredClone`, `audit`만 `AuditEntry[]`), `state.role`. 5.4 화면 키 15개, 선택 메뉴, 위치 표시, 탭 목록이 lib/route.ts와 일치한다. `web/data/sample.ts`는 바뀌지 않았다.
+web/app.ts는 `navigate`, `audit`, `toast`, `openModal`, `closeModal`, `reasonModal`, `pageHead`, `tabs`, `table`, `field`, `select`, `badge`, `filters`, `results`, `matchText`, `registerView`, `registerAction`, `refresh`, `currentRoute`, `state`, `button`, `toastMessage`를 5.2와 같은 이름과 형태로 내보낸다. 처리는 동작 이름으로 받는다(`select`의 `on`, `pageHead`의 `back.action`, 필터의 `on`). 5.3 `state.data`(SAMPLE `structuredClone`, `audit`만 `AuditEntry[]`), `state.role`. 5.4 화면 키 15개, 선택 메뉴, 위치 표시, 탭 목록이 lib/route.ts와 일치한다. `web/data/sample.ts`는 바뀌지 않았다.
 
 ## 스펙 밖 변경
 
@@ -317,6 +316,4 @@
 
 ## 개발 agent에게 요청할 수정 사항
 
-| 번호 | 관련 AC | 내용 |
-|---|---|---|
-| 1 | 5.2, Q46 | web/app.ts에서 `toastMessage`도 내보낸다(예: 23행 다시 내보내기 목록에 더하기). 5.2 머리글이 공통 함수를 "모두 `web/app.ts`에서 내보낸다"고 정했고 표에 `toastMessage`가 있다. `import { toastMessage } from '../web/app.ts'`(또는 E2E에서 `/dist/app.js`의 `toastMessage`)가 동작하는지 테스트로 확인한다 |
+없음. 1회차 수정 사항 1(5.2, Q46 `toastMessage` 내보내기)은 반영됐다.
