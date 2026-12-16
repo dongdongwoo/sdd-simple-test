@@ -17,6 +17,8 @@
   slack.py watch <채널> <이 ts보다 뒤> <초> <허용 사용자,쉼표> [<멈출 분>]
         -> wait와 같지만 채널 전체를 본다. 글마다 thread가 붙는다.
   slack.py react <채널> <글 ts> <이모지 이름> [remove]   -> 글에 반응을 달거나 뗀다. 실패해도 멈추지 않는다
+  slack.py start <채널> <글 ts>                          -> 작업 시작 표시(모래시계)를 단다
+  slack.py finish <채널> <글 ts>                         -> 모래시계를 떼고 체크 표시를 단다. 답글을 단 뒤에만 쓴다
 """
 import os
 import json, subprocess, sys, tempfile, time
@@ -213,6 +215,15 @@ def main():
         ch, after_s = a[1], a[2]
         allowed = set(x for x in a[4].split(",") if x)
         poll(ch, lambda: scan(ch, after_s, allowed), int(a[3]), int(a[5]) if len(a) > 5 else -1)
+    elif a[0] in ("start", "finish"):
+        ch, ts = a[1], a[2]
+        if a[0] == "start":
+            r = call("reactions.add", body={"channel": ch, "timestamp": ts, "name": "hourglass_flowing_sand"}, soft=True)
+        else:
+            call("reactions.remove", body={"channel": ch, "timestamp": ts, "name": "hourglass_flowing_sand"}, soft=True)
+            r = call("reactions.add", body={"channel": ch, "timestamp": ts, "name": "white_check_mark"}, soft=True)
+        err = r.get("error")
+        print("ok" if r.get("ok") or err == "already_reacted" else f"경고: 반응 실패: {err}")
     elif a[0] == "react":
         ch, ts, name = a[1], a[2], a[3]
         method = "reactions.remove" if len(a) > 4 and a[4] == "remove" else "reactions.add"
