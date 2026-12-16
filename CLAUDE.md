@@ -57,5 +57,5 @@ E2E 테스트는 `e2e/*.test.ts`에 둔다. `e2e/helpers.ts`의 `openApp()`이 `
 - 보낼 곳: D0CT1CSNTPT
 - 답변 허용: U0AH524UAAD
 - 테스트 위임: 예
-- 배포 주소: 없음
+- 배포 주소: https://sdd-simple-test.vercel.app/
 - 병합 커밋 작성자: Rupee Park <dongdongwoo@users.noreply.github.com>
