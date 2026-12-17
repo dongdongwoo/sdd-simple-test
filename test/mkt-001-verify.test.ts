@@ -118,7 +118,7 @@ function randomFilter(r: () => number, d: MktData): MktFilter {
   const q = r() < 0.4 ? '' : Array.from(sub).map((ch) => (r() < 0.5 ? ch.toUpperCase() : ch.toLowerCase())).join('');
   return {
     q,
-    // 사용자는 선택지에 있는 값만 고를 수 있다(AC13). 선택지에 없는 값의 처리는 스펙이 정하지 않았다.
+    // 사용자는 선택지에 있는 값만 고를 수 있다(AC13). 선택지에 없는 값(AC53)은 test/mkt-001-verify-change.test.ts가 본다.
     col: pick(r, collateralOptions(d.markets)),
     st: pick(r, ['All', 'Pending', 'Active', 'Matured']),
     ex: pick(r, ['All', 'On', 'Off']),
