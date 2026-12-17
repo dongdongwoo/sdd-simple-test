@@ -6,8 +6,8 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 17개, AC 46개, 예시 27행, 미결 질문 15개(Q1–Q12 답변 반영, Q13–Q15 답 없음)
-- 분할 제안(AC 40개 초과): (1) 머리 · 탭 · 상태 유지 — R1–R3, R11(AC1–AC4, AC21, AC42–AC44) (2) 필터 — R6–R10(AC11–AC20, AC45, AC46) (3) 표 표시 — R4, R5, R12–R16(AC5–AC10, AC22–AC36, AC39, AC40) (4) 행 이동 — R17(AC37, AC38, AC41). 스펙은 나누지 않는다
+- 크기: 요구사항 17개, AC 49개, 예시 27행, 미결 질문 15개(Q1–Q15 모두 답변 반영, 답 없는 질문 없음)
+- 분할 제안(AC 40개 초과): (1) 머리 · 탭 · 상태 유지 — R1–R3, R11(AC1–AC4, AC21, AC42–AC44) (2) 필터 — R6–R10(AC11–AC20, AC45, AC46) (3) 표 표시 — R4, R5, R12–R16(AC5–AC10, AC22–AC36, AC39, AC40) (4) 행 이동 — R17(AC37, AC38, AC41, AC47–AC49). 스펙은 나누지 않는다
 - 추정 항목: 5.2의 Market ID 입력 칸 id `mq`, AC39(강조 여부를 DOM에서 구별)
 - 답변 반영(Q1–Q12)
   - Q1: 입력 계약을 "앞단이 보장"으로 확정했다(5.1)
@@ -21,6 +21,10 @@
   - Q9: 입력 칸은 다시 그리지 않고 결과 영역만 바꾸며, IME 조합 중에는 거르지 않는다. 선택 상자 변경 뒤 포커스 유지(AC12, 새 AC45, AC46, 6장)
   - Q10: 이용률은 USDC 최소 단위 정수의 정확한 값으로 구해 표시할 때 한 번 반올림한다(4장 머리말, AC27, 새 EX27, 6장). 소수 자릿수와 금액 표시 반올림은 Q15로 올렸다
   - Q11: 경고 강조는 기존 토큰 `--warn-bg`의 행 배경(AC33)
+- 답변 반영(Q13–Q15)
+  - Q13: [+ Register market]은 누를 수 있지만 주소 · 모달 · 토스트 변화가 없고, MKT-004 구현 전 Gates 탭 내용 자리에는 "Not built yet."을 보인다(R2, AC2, AC3, 6장)
+  - Q14: Pending 행 이름은 링크가 아닌 글자, 링크 클릭은 이동 한 번(이력 항목 하나), 수정 키 · 가운데 버튼 클릭은 브라우저 기본 동작만(R17, AC41, 새 AC47–AC49, EX20, 6장)
+  - Q15: 소수 자릿수가 USDC 최소 단위를 넘는 금액은 입력 계약 밖, 금액 표시는 기존 `fmt`(`toLocaleString`) 그대로(4장 머리말, AC27, 5.1, 6장)
 - 검토 반영(spec-review.md, spec-review-2.md)
   - AC27: 프로토타입 `m.supplied?…:"—"`에 맞춰 "`supplied`가 0보다 크면"을 "0이 아니면"으로 고쳤다.
   - AC3: Gates 탭에서도 H1 · [+ Register market] · 탭 줄을 이 스펙이 그린다고 적었다(프로토타입 `head+vGates()`). MKT-004는 탭 내용만 맡는다.
@@ -69,7 +73,7 @@
 | ID | 요구사항 | 근거 |
 |---|---|---|
 | R1 | Markets 화면 상단에 제목, [+ Register market] 버튼, 탭 Markets · Gates를 둔다. 처음 들어오면 Markets 탭이 선택되어 있다 | [기획] 1단계 화면 MKT-01, 프로토타입 `vMarkets`(`UI.route.tab\|\|"Markets"`) |
-| R2 | 머리에 [+ Register market] 버튼을 둔다. 이 스펙에서는 Register market 모달(MKT-003)을 열지 않는다 | [기획] 화면 설명 A, 공통 문서 3장 "스펙 사이의 경계", [답변 Q5] |
+| R2 | 머리에 [+ Register market] 버튼을 둔다. 이 스펙에서는 Register market 모달(MKT-003)을 열지 않는다. 버튼은 누를 수 있지만 누르면 아무 일도 일어나지 않는다 | [기획] 화면 설명 A, 공통 문서 3장 "스펙 사이의 경계", [답변 Q5], [답변 Q13] |
 | R3 | 탭을 눌러 Markets 탭과 Gates 탭(MKT-004)을 오간다 | [기획] 화면 설명 B, 프로토타입 `mTab` |
 | R4 | 목록에는 표시 상태가 Unregistered가 아닌 마켓만 `markets` 데이터 순서대로 보인다 | [기획] 화면 설명 D "목록에는 등록 신청(Pending)과 등록 마켓만", 프로토타입 `vMarkets` 필터 |
 | R5 | 마켓의 표시 상태를 공통 판정(`mStatus`)으로 정하고 Status 열에 배지로 보인다 | [기획] 화면 설명 D Status, 공통 문서 8장 `mStatus`, 프로토타입 `B(st,…)` |
@@ -84,19 +88,19 @@
 | R14 | Oracle 열은 피드 종류와 Paused · Delayed 배지를 보인다 | [기획] 화면 설명 D Oracle, 공통 문서 8장 오라클 판정 |
 | R15 | Active 마켓 중 오라클 이상(Paused 또는 세는 Delayed)이 있는 행을 경고 강조한다 | [기획] 범위 "행 강조", 프로토타입 `hl-warn` 조건 |
 | R16 | New Borrow Blocked · Exposed 열은 Active 마켓에서 현재 값을 비활성 스위치로 보이고, 그 밖의 상태에서는 "—"를 보인다. 이 스펙에서는 값을 바꾸지 않는다. 같은 마켓을 대상으로 한 검토 중 요청이 있으면 New Borrow Blocked 칸에 잠금 표시("Pending")를 보인다 | [기획] 범위 "현재 값만 표시", 1단계 화면 `[]`, 프로토타입 `st==="Active"?…:"—"`, `pendingFor`, [답변 Q2], [답변 Q12] |
-| R17 | Pending이 아닌 행을 누르거나 Market 칸 이름 링크를 열면 그 마켓의 Market Detail(MKT-007) 주소로 이동한다 | [기획] 범위 "행을 누르면 Market Detail(MKT-007)로 이동", 프로토타입 `onclick`, [답변 Q5], [답변 Q7] |
+| R17 | Pending이 아닌 행을 누르거나 Market 칸 이름 링크를 열면 그 마켓의 Market Detail(MKT-007) 주소로 이동한다. 링크 클릭은 이동을 한 번만 일으키고, 수정 키 · 가운데 버튼 클릭은 브라우저 기본 동작에 맡긴다. Pending 행의 이름은 링크가 아니다 | [기획] 범위 "행을 누르면 Market Detail(MKT-007)로 이동", 프로토타입 `onclick`, [답변 Q5], [답변 Q7], [답변 Q14] |
 
 ## 4. 수용 기준 (AC)
 
 기준 시각 `today`는 `SAMPLE.today`다. D-day, 만기 경과 판정이 이 값을 쓴다(공통 문서 7장, 8장 `dday`).
 
-이용률 계산은 부동소수로 하지 않는다. 백만 USDC 단위 값 `borrowed`, `supplied`를 USDC 최소 단위(소수 6자리) 정수로 바꿔(백만 USDC × 10^12) 정확한 값으로 계산하고, 반올림은 표시할 때 한 번만 한다([답변 Q10]). 소수 자릿수가 이 단위를 넘는 값과 금액 표시(`fmt`)의 반올림 기준은 Q15 답변으로 확정한다.
+이용률 계산은 부동소수로 하지 않는다. 백만 USDC 단위 값 `borrowed`, `supplied`를 USDC 최소 단위(소수 6자리) 정수로 바꿔(백만 USDC × 10^12) 정확한 값으로 계산하고, 반올림은 표시할 때 한 번만 한다([답변 Q10]). 소수 자릿수가 이 단위를 넘는 값은 입력 계약(5.1) 밖의 형식 이탈이다. 금액 표시는 `web/lib/format.ts`의 `fmt`(`toLocaleString`)를 그대로 쓰고, 정확한 십진 값 기준 반올림은 이용률에만 적용한다([답변 Q15]).
 
 | ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
 |---|---|---|---|---|---|
 | AC1 | R1 | Admin Portal 역할로 Markets 메뉴에 들어온다 | 화면을 연다 | H1 "Markets", 주 버튼 "+ Register market", 탭 "Markets"와 "Gates"가 이 순서로 보이고 Markets 탭이 선택 상태다 | [기획] 1단계 화면 MKT-01 |
-| AC2 | R2 | Markets 화면 | [+ Register market]을 누른다 | Register market 모달(MKT-003)이 열리지 않는다. 누른 뒤의 동작(주소, 토스트, 버튼 상태)은 Q13 답변으로 확정한다 | [기획] 화면 설명 A, 공통 문서 3장 경계, [답변 Q5] |
-| AC3 | R3 | Markets 탭 선택 상태 | Gates 탭을 누른다 | Gates 탭이 선택 상태가 되고 Markets 탭의 필터와 목록 표가 보이지 않는다. H1 "Markets", [+ Register market], 탭 줄은 탭과 무관하게 그대로 보인다(이 머리는 이 스펙이 그린다). Gates 탭 내용은 MKT-004가 정하고, MKT-004 구현 전에 그 자리에 보일 것은 Q13 답변으로 확정한다 | [기획] 프로토타입 `if(tab==="Gates")return head+vGates()`, [답변 Q5] |
+| AC2 | R2 | Markets 화면 | [+ Register market]을 누른다 | 버튼은 `disabled`가 아니어서 누를 수 있다. 누른 뒤 `location.hash`가 그대로이고, Register market 모달(MKT-003)과 토스트가 생기지 않는다. 모달 연결은 MKT-003이 한다 | [기획] 화면 설명 A, 공통 문서 3장 경계, [답변 Q5], [답변 Q13] |
+| AC3 | R3 | Markets 탭 선택 상태 | Gates 탭을 누른다 | Gates 탭이 선택 상태가 되고 Markets 탭의 필터와 목록 표가 보이지 않는다. H1 "Markets", [+ Register market], 탭 줄은 탭과 무관하게 그대로 보인다(이 머리는 이 스펙이 그린다). Gates 탭 내용은 MKT-004가 정하고, MKT-004 구현 전에는 탭 내용 영역에 FND-001의 빈 자리 문구 "Not built yet."이 보인다 | [기획] 프로토타입 `if(tab==="Gates")return head+vGates()`, [답변 Q5], [답변 Q13] |
 | AC4 | R3 | Gates 탭 선택 상태 | Markets 탭을 누른다 | Markets 탭이 선택 상태가 되고 필터와 목록 표가 보인다 | [기획] 프로토타입 `mTab` |
 | AC5 | R4 | 표시 상태가 Unregistered인 마켓이 있다 | 목록을 본다 | 그 마켓의 행이 없다 | [기획] 프로토타입 `filter(m=>mStatus(m)!=="Unregistered")` |
 | AC6 | R4 | 필터가 모두 초기값 | 목록을 본다 | 표시 상태가 Unregistered가 아닌 마켓마다 한 행이 `markets` 배열 순서대로 보인다. 정렬하지 않고, 페이지를 나누지 않고 한 표에 모두 보인다 | [기획] 프로토타입 `S.markets.filter(...)`, 1단계 화면(페이지 나눔 요소 없음) |
@@ -120,7 +124,7 @@
 | AC24 | R13 | 행 | Collateral 칸을 본다 | `collat`에서 `a`가 `col`인 항목이 있으면 "`col` · `type`"이고 `issuer`가 비어 있지 않으면 뒤에 " (`issuer`)"를 붙인다. 항목이 없으면 "`col` · —"다 | [기획] 화면 설명 D Collateral, 프로토타입 Collateral 셀 |
 | AC25 | R13 | 행 | LLTV 칸을 본다 | "`lltv`%"다(저장 값을 그대로, 소수 자릿수를 바꾸지 않는다) | [기획] 프로토타입 `${m.lltv}%` |
 | AC26 | R13 | 행 | Maturity 칸을 본다 | "`mat` · `ddl(mat)`"이다. `ddl`은 `dday`가 0 이상이면 "D-n", 음수면 "D+n"(n은 절댓값)이다 | [기획] 공통 문서 8장 `dday`, `ddl` |
-| AC27 | R13 | 행 | Borrowed / Supplied 칸을 본다 | `supplied`가 0이 아니면 "`fmt(borrowed)`M / `fmt(supplied)`M · `u`%"다. `fmt`는 천 단위 쉼표와 소수 2자리, `u`는 `borrowed ÷ supplied × 100`의 정확한 몫(4장 머리말의 USDC 최소 단위 정수로 구한 값, 부동소수 계산값이 아님)을 소수 0자리에서 한 번 반올림(버리는 부분이 정확히 0.5면 올림)한 값이다. 그래서 정확한 값이 x.5이면 부동소수 계산값이 x.4999…여도 올린다. `supplied`가 0이면 "—"다 | [기획] 프로토타입 Borrowed / Supplied 셀, 공통 문서 8장 `fmt`, [답변 Q10] |
+| AC27 | R13 | 행 | Borrowed / Supplied 칸을 본다 | `supplied`가 0이 아니면 "`fmt(borrowed)`M / `fmt(supplied)`M · `u`%"다. `fmt`는 천 단위 쉼표와 소수 2자리이고 `web/lib/format.ts`의 `fmt`(`toLocaleString`) 결과를 그대로 쓴다(정확한 십진 값 기준으로 반올림을 고치지 않는다). `u`는 `borrowed ÷ supplied × 100`의 정확한 몫(4장 머리말의 USDC 최소 단위 정수로 구한 값, 부동소수 계산값이 아님)을 소수 0자리에서 한 번 반올림(버리는 부분이 정확히 0.5면 올림)한 값이다. 그래서 정확한 값이 x.5이면 부동소수 계산값이 x.4999…여도 올린다. `supplied`가 0이면 "—"다 | [기획] 프로토타입 Borrowed / Supplied 셀, 공통 문서 8장 `fmt`, [답변 Q10], [답변 Q15] |
 | AC28 | R13 | 행 | Positions 칸을 본다 | `positions` 중 `mkt`가 그 마켓 `id`이고 `status`가 Active인 건수다 | [기획] 프로토타입 `S.positions.filter(p=>p.mkt===m.id&&p.status==="Active")` |
 | AC29 | R14 | 행 | Oracle 칸을 본다 | 담보의 `collat.oracle`(피드 종류)을 보인다. `collat`에 담보 항목이 없으면 "—"다 | [기획] 화면 설명 D "피드 종류만 표시", 프로토타입 `c?c.oracle:"—"` |
 | AC30 | R14 | `oraclePaused[col]`이 true | Oracle 칸을 본다 | 피드 종류 뒤에 "Paused" 배지(색조 bad)가 붙는다. Delayed 배지는 붙지 않는다 | [기획] 화면 설명 D Paused, 공통 문서 8장 "Paused가 Delayed보다 우선" |
@@ -134,12 +138,15 @@
 | AC38 | R17 | 표시 상태가 Pending인 행 | 행을 누른다 | 화면이 바뀌지 않는다 | [기획] 프로토타입 `onclick="${st==="Pending"?"":…}"` |
 | AC39 | R15 | 경고 강조 행과 강조 없는 행이 함께 있다 | DOM을 본다 | 강조 여부를 class나 속성으로 구별할 수 있다 | [추정] |
 | AC40 | R16 | `requests`에 `status`가 In Review이고 `target`이 그 마켓 `id`와 같은 요청이 1건 이상 있는 행(요청 `type`과 표시 상태 무관) | New Borrow Blocked 칸과 Exposed 칸을 본다 | 두 칸의 스위치(있으면)가 `disabled`이고, New Borrow Blocked 칸에만 글자 "Pending"이 한 번 보인다. 요청이 여러 건이어도 한 번이다. 표시 상태가 Active가 아니어서 칸이 "—"이면 "—" 뒤에 "Pending"이 붙는다. Exposed 칸에는 "Pending"이 없고, 요청 번호는 어느 칸에도 보이지 않는다. 그런 요청이 없는 행의 칸에는 "Pending"이 없다 | [기획] 프로토타입 `pd=pendingFor(m.id)`, `${pd?'<span class="pend">Pending</span>':""}`, 공통 문서 `pendingFor`, [답변 Q2] |
-| AC41 | R17 | 표시 상태가 Pending이 아닌 행 | Tab으로 Market 칸 이름(첫 줄 "`col` · `mat`")의 링크에 포커스를 옮기고 Enter를 누른다 | AC37과 같은 주소로 이동한다. 링크(`<a>`)의 대상은 AC37의 주소다. 행(`tr`) 자체는 Tab 포커스를 받지 않는다(행 클릭은 마우스용 보조). Pending 행의 이름을 링크로 둘지와 포커스 여부, 링크를 마우스로 누를 때 행 클릭과의 관계(이동 횟수, 수정 키 클릭)는 Q14 답변으로 확정한다 | [코드] specs/_baseline.md B13, [답변 Q7] |
+| AC41 | R17 | 표시 상태가 Pending이 아닌 행 | Tab으로 Market 칸 이름(첫 줄 "`col` · `mat`")의 링크에 포커스를 옮기고 Enter를 누른다 | AC37과 같은 주소로 이동한다. 링크(`<a>`)의 대상은 AC37의 주소다. 행(`tr`) 자체는 Tab 포커스를 받지 않는다(행 클릭은 마우스용 보조). Pending 행은 AC47, 링크를 마우스로 누를 때는 AC48, AC49를 따른다 | [코드] specs/_baseline.md B13, [답변 Q7], [답변 Q14] |
 | AC42 | R11 | Markets 탭에서 필터를 초기값이 아닌 값으로 바꿨다 | (1) 다른 메뉴를 누른 뒤 Markets 메뉴를 누른다 (2) 같은 Markets 메뉴를 다시 누른다 (3) 행을 눌러 Market Detail 주소로 간 뒤 브라우저 뒤로 가기를 한다 (4) 새로 고침한다 | 네 경우 모두 필터가 AC20의 초기값(Market ID 빈 값, 선택 상자 4개 All)이고 목록은 AC6과 같다 | [답변 Q8], [코드] specs/FND-001/spec.md R21, AC74, AC114, AC115 |
 | AC43 | R1, R3, R11 | Gates 탭을 열었다 | (1) 다른 메뉴를 누른 뒤 Markets 메뉴를 누른다 (2) 이어서 브라우저 뒤로 가기로 Gates 탭을 연 이력 항목까지 돌아간다 | (1)에서는 주소가 `#/markets`이고 Markets 탭이 열린다. (2)에서는 주소 `#/markets?tab=Gates`의 Gates 탭이 열린다 | [답변 Q8], [코드] specs/FND-001/spec.md AC113 |
 | AC44 | R3 | Markets 화면 | (1) 탭을 눌러 바꾼다 (2) 없는 탭 값(대소문자만 다른 `gates` 포함)이 든 주소 `#/markets?tab=…`를 연다 | (1) 주소의 탭 값이 누른 탭이 되고 `history.length`가 바뀌지 않는다(이력을 바꿔 쓴다). (2) Markets 탭이 열리고 주소의 탭 값이 Markets로 바뀌며 `history.length`가 바뀌지 않는다 | [답변 Q8], [코드] specs/FND-001/spec.md AC63, AC91 |
 | AC45 | R7, R8, R9 | Collateral, Status, Exposed, New Borrow Blocked 선택 상자 중 하나에 포커스가 있다 | 키보드로 값을 바꾼다 | 결과 영역(카드 제목과 표)만 다시 그려지고, 바꾼 선택 상자 요소는 바뀌지 않으며(바꾸기 전과 같은 요소) 포커스가 그 선택 상자에 남는다 | [답변 Q9] |
 | AC46 | R6 | Market ID 입력 칸 | 글자 조합 입력(IME)으로 글자를 조합하는 중이다 | 조합 중에는 다시 거르지 않고, `compositionend` 뒤에 입력 칸의 값으로 AC11대로 거른다 | [답변 Q9] |
+| AC47 | R17 | 표시 상태가 Pending인 행 | Market 칸을 보고 Tab으로 포커스를 옮긴다 | Market 칸 이름(첫 줄 "`col` · `mat`")은 링크(`<a>`)가 아닌 글자이고 Tab 포커스를 받지 않는다 | [답변 Q14] |
+| AC48 | R17 | 표시 상태가 Pending이 아닌 행 | Market 칸 이름 링크를 수정 키 없이 마우스 주 버튼으로 누른다 | 주소의 해시가 AC37의 주소로 바뀌고, 이동은 한 번만 일어난다(행 클릭으로 다시 이동하지 않는다). `history.length`는 누르기 전보다 1만큼 늘어난다 | [답변 Q14] |
+| AC49 | R17 | 표시 상태가 Pending이 아닌 행 | Market 칸 이름 링크를 Ctrl, Cmd, Shift 중 하나와 함께 누르거나 가운데 버튼으로 누른다 | 현재 탭의 `location.hash`와 `history.length`가 바뀌지 않는다(행 클릭 이동도 일어나지 않는다). 새 탭 열기 등은 브라우저 기본 동작에 맡긴다 | [답변 Q14] |
 
 ### 4.1 예시
 
@@ -166,7 +173,7 @@
 | EX17 | 기본 입력, Market ID = "0x9a0b" | 0행(MKT-0909는 Unregistered라 목록에 없음) | AC5, AC11 |
 | EX18 | 기본 입력, Market ID = " 0x7e8f"(앞에 공백) | 0행 | AC11 |
 | EX19 | 기본 입력, Collateral = ACRED, Status = Active | MKT-1120, MKT-1209, MKT-0309A 3행, "Markets · 3" | AC18 |
-| EX20 | 변경: `requests`에 `{type:"mkt_register", target:"MKT-0909", payload:{id:"MKT-0909"}, status:"In Review"}` 추가(MKT-003 프로토타입 `newReq('mkt_register', m.id, …)`처럼 `target`이 마켓 `id`) | 7행. MKT-0909가 MKT-0309B 다음에 보임. Market "ACRED · 2027-09-09" 아래 "0x9a0b…cc12". Maturity "2027-09-09 · D-296". Borrowed / Supplied "—". Positions "0". New Borrow Blocked "—" 뒤에 "Pending". Exposed "—"("Pending" 없음). Status "Pending"(warn). 행을 눌러도 화면이 바뀌지 않음 | AC7, AC10, AC27, AC35, AC38, AC40 |
+| EX20 | 변경: `requests`에 `{type:"mkt_register", target:"MKT-0909", payload:{id:"MKT-0909"}, status:"In Review"}` 추가(MKT-003 프로토타입 `newReq('mkt_register', m.id, …)`처럼 `target`이 마켓 `id`) | 7행. MKT-0909가 MKT-0309B 다음에 보임. Market "ACRED · 2027-09-09" 아래 "0x9a0b…cc12". Maturity "2027-09-09 · D-296". Borrowed / Supplied "—". Positions "0". New Borrow Blocked "—" 뒤에 "Pending". Exposed "—"("Pending" 없음). Status "Pending"(warn). 행을 눌러도 화면이 바뀌지 않음. Market 칸 "ACRED · 2027-09-09"는 링크가 아닌 글자 | AC7, AC10, AC27, AC35, AC38, AC40, AC47 |
 | EX21 | 변경: EX20의 요청 `status`를 Rejected로 | MKT-0909 행 없음, 6행 | AC5, AC7 |
 | EX22 | 변경: `oraclePaused.tAAPL` false (`oracleDelay.tAAPL` true, `equityOpen` false 그대로) | MKT-T1231 Oracle 배지 없음, 강조 없음. 여기에 `equityOpen` true로 바꾸면 "Delayed"(warn) 배지와 강조가 생김 | AC31, AC32, AC33 |
 | EX23 | 변경: `oracleDelay.ACRED` true | MKT-1031(Matured) Oracle에 "Delayed" 배지, 강조 없음. MKT-1120, MKT-1209, MKT-0309A는 "Delayed" 배지와 강조 있음 | AC31, AC32, AC33 |
@@ -188,7 +195,7 @@
 
 ### 5.1 입력 계약
 
-- 보장하는 곳: 앞단이 보장한다([답변 Q1]). 형식 검증은 `web/data/` 모듈 경계(나중에 백엔드 응답 스키마 검증)에서 하고, 이 화면은 5장 형식이 맞는 입력만 받는다. 필드 누락이나 다른 타입 같은 형식 이탈 입력에 대한 동작은 이 스펙의 범위 밖이다.
+- 보장하는 곳: 앞단이 보장한다([답변 Q1]). 형식 검증은 `web/data/` 모듈 경계(나중에 백엔드 응답 스키마 검증)에서 하고, 이 화면은 5장 형식이 맞는 입력만 받는다. 필드 누락이나 다른 타입 같은 형식 이탈 입력에 대한 동작은 이 스펙의 범위 밖이다. `borrowed`, `supplied`의 소수 자릿수가 USDC 최소 단위(백만 USDC 기준 소수 12자리)를 넘는 값도 형식 이탈로 보고 이 화면은 따로 다루지 않는다([답변 Q15]).
 - 형식 안에서 들어올 수 있는 값과 처리(이 화면이 다룬다, 프로토타입 근거)
   - 마켓의 `col`이 `collat`에 없다: Collateral "`col` · —", Oracle "—"(AC24, AC29)
   - `supplied`가 0이다(등록 신청 중 마켓): Borrowed / Supplied "—"(AC27)
@@ -224,12 +231,17 @@
 | 토글 칸을 누름 | 이동하지 않고 값이 바뀌지 않는다. 스위치는 `disabled`라 Tab 포커스를 받지 않는다(AC34, AC36) [기획] 프로토타입 `event.stopPropagation()`, [답변 Q2] |
 | 같은 마켓을 대상으로 한 In Review 요청이 여러 건 | New Borrow Blocked 칸에 "Pending"을 한 번만 보인다(AC40) [답변 Q2] |
 | 오라클 Paused 마켓 | New Borrow Blocked 칸은 저장된 `blocked` 값만 보이고 Paused 여부로 바꾸지 않는다(AC34) [답변 Q12] |
-| 대상 스펙(MKT-003, MKT-004, MKT-007)이 아직 구현되지 않음 | 행 이동(AC37, AC41)은 주소 이동까지만 판정하고, 대상이 없으면 FND-001의 "Not built yet." 자리가 보인다. Register market 모달은 열지 않는다(AC2). 버튼을 누른 뒤 동작과 Gates 탭 내용 자리는 Q13 [답변 Q5] |
+| 대상 스펙(MKT-003, MKT-004, MKT-007)이 아직 구현되지 않음 | 행 이동(AC37, AC41)은 주소 이동까지만 판정하고, 대상이 없으면 FND-001의 "Not built yet." 자리가 보인다. [+ Register market]을 누르면 주소 · 모달 · 토스트 변화가 없다(AC2). Gates 탭 내용 자리에는 "Not built yet."이 보인다(AC3) [답변 Q5], [답변 Q13] |
 | 필터를 바꾼 뒤 메뉴 이동, 다른 화면에 갔다 뒤로 가기, 새로 고침 | 필터가 초기값으로 돌아간다. Markets · Gates 탭 사이 이동에서만 유지된다(AC21, AC42) [답변 Q8] |
 | 주소의 탭 값이 없는 탭(대소문자만 다른 값 포함) | Markets 탭을 열고 주소를 고친다. 이력 항목을 더하지 않는다(AC44) [답변 Q8] |
 | Market ID 입력 칸에 IME 조합 입력 | 조합 중에는 거르지 않고 `compositionend` 뒤에 거른다(AC46) [답변 Q9] |
 | 선택 상자 값을 바꾼 뒤 | 결과 영역만 다시 그려 포커스가 그 선택 상자에 남는다(AC45) [답변 Q9] |
 | 이용률의 정확한 값이 x.5(부동소수 계산값은 x.4999…) | 정확한 값 기준으로 올린다(AC27, EX27) [답변 Q10] |
+| Pending 행의 Market 칸 | 이름은 링크가 아닌 글자이고 포커스를 받지 않는다(AC47) [답변 Q14] |
+| Market 칸 이름 링크를 누름(행 클릭과 겹침) | 이동은 한 번, 이력 항목도 하나만 더해진다(AC48) [답변 Q14] |
+| Market 칸 이름 링크를 수정 키(Ctrl, Cmd, Shift)와 함께 또는 가운데 버튼으로 누름 | 현재 탭은 이동하지 않고 브라우저 기본 동작만 따른다(AC49) [답변 Q14] |
+| 금액 표시의 반올림 경계(예: 1.005) | `web/lib/format.ts`의 `fmt`(`toLocaleString`) 결과를 그대로 보인다. 정확한 십진 값 기준으로 고치지 않는다(AC27) [답변 Q15] |
+| `borrowed`, `supplied`의 소수 자릿수가 USDC 최소 단위(백만 USDC 기준 소수 12자리)를 넘음 | 입력 계약 밖의 형식 이탈이다. 이 화면은 따로 다루지 않는다(5.1) [답변 Q15] |
 
 ## 7. 미결 질문
 
@@ -247,6 +259,6 @@
 | Q4 | Exposed · New Borrow Blocked 필터는 프로토타입대로 저장 값으로 거른다. 그래서 토글 칸이 "—"인 Matured · Pending 행도 Exposed On/Off, New Borrow Blocked On/Off 결과에 들어간다(EX14, EX15). 이대로 두는가, 아니면 Active 행만 On/Off 결과에 넣는가? | 프로토타입대로 둔다. Exposed와 New Borrow Blocked 필터는 표시 상태와 관계없이 저장 값으로 거르므로 "—"인 Matured·Pending 행도 결과에 들어간다(EX14, EX15). (테스트 판단: Claude) (반영: AC16, AC17) |
 | Q5 | 다른 스펙이 맡는 연결 대상(Register market 모달 MKT-003, Gates 탭 MKT-004, Market Detail MKT-007)이 아직 구현되지 않은 동안 버튼 · 탭 · 행을 누르면 무엇을 보이는가? 현재 `web/app.js`는 만들지 않은 메뉴 화면에 "Not built yet."을 보인다. 같은 방식으로 하는가? | (나)+(다) 대상 화면으로 가는 버튼·행은 주소 이동까지만 하고(대상이 없으면 FND-001의 "Not built yet."), 대상 스펙의 모달은 열지 않는다. 이 스펙의 AC는 이동 요청까지만 판정하고 나머지는 대상 스펙에서 판정한다. (공통 결정 D16, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: 0장 범위에서 뺀 것, 2장, R2, R17, AC2, AC3, AC37, 6장 대상 스펙 미구현 행. 버튼을 누른 뒤 동작과 Gates 탭 내용 자리는 Q13) |
 | Q6 | [결정 대기] 주말 · 공휴일 오라클 처리(Chainlink 질의 중): 결정 전까지 Delayed 배지와 행 강조를 프로토타입 규칙(24/5 주식 피드의 장외만 제외)대로 판정해도 되는가? — D3에서 정한 부분(주말 및 공휴일 오라클 처리): (가) 결정 전까지 현재 예시 데이터·프로토타입 값과 문구로 1단계를 개발한다. | 그렇다. 결정 전까지 프로토타입 규칙(24/5 주식 피드의 장외만 세지 않음)으로 Delayed 배지와 행 강조를 판정한다. (테스트 판단: Claude) (반영: AC31, 0장 범위에서 뺀 것) |
-| Q13 | (Q5 답 반영 중 생김) 대상 스펙 구현 전 동작: (1) [+ Register market]을 누르면 무엇이 일어나는가? (가) 아무 일도 없다(버튼은 보이고 누를 수 있으며 주소 · 모달 · 토스트 변화 없음) (나) 버튼을 `disabled`로 둔다 (다) 안내 토스트를 보인다(문구 포함) (2) MKT-004 구현 전 Gates 탭을 열면 탭 내용 자리에 무엇을 보이는가(예: FND-001 빈 자리 "Not built yet.", 빈 영역)? 각각 이 스펙에서 판정할 기준도 정해 주세요 || (1) (가) 아무 일도 없다. 버튼은 보이고 누를 수 있지만 모달, 주소 변경, 토스트가 모두 없다. 판정: 누른 뒤 `location.hash`가 그대로이고 모달과 토스트가 생기지 않는다. 모달 연결은 MKT-003이 한다(EARN-001 Q25와 같게). (2) MKT-004 구현 전 Gates 탭 내용 자리에는 FND-001의 빈 자리 문구 "Not built yet."을 보인다. 판정: Gates 탭을 열면 탭 내용 영역에 "Not built yet."이 보이고 마켓 표와 필터는 보이지 않는다. (테스트 판단: Claude) |
-| Q14 | (Q7 답 반영 중 생김) Market 칸 이름 링크: (1) 이동하지 않는 Pending 행(AC38)의 이름도 링크로 두는가, 글자로만 두어 포커스를 받지 않게 하는가? (2) 링크를 수정 키 없이 누르면 행 클릭과 겹쳐 두 번 이동하지 않고 이력 항목이 하나만 더해지는가? (3) 링크를 Ctrl · Cmd · Shift와 함께 또는 가운데 버튼으로 누르면 현재 탭을 이동시키지 않고 브라우저 기본 동작(새 탭 등)에 맡기는가? || (1) 이동하지 않는 Pending 행의 이름은 링크가 아닌 글자로 두어 포커스를 받지 않는다. (2) 링크 클릭은 이동을 한 번만 일으킨다(행 클릭으로 다시 이동하지 않아 이력 항목은 하나). (3) 수정 키(Ctrl, Cmd, Shift)와 함께 누르거나 가운데 버튼으로 누르면 브라우저 기본 동작(새 탭 등)만 따르고 현재 탭은 이동하지 않는다(EARN-001 Q29와 같게). (테스트 판단: Claude) |
-| Q15 | (Q10 답 반영 중 생김) 금액 정수 변환의 경계: (1) `borrowed`, `supplied`의 소수 자릿수가 USDC 최소 단위(백만 USDC 기준 소수 12자리)를 넘으면 입력 계약(5.1) 밖의 형식 이탈로 보는가, 이 화면이 다루는가(다룬다면 자르는지, 반올림하는지, 자르지 않고 계산하는지)? (2) 금액 표시 `fmt(borrowed, 2)`, `fmt(supplied, 2)`의 반올림도 정확한 십진 값 기준(절반 올림)으로 하는가, 지금 `web/lib/format.ts`의 `fmt`(`toLocaleString`, 부동소수 값 기준)를 그대로 쓰는가? 결과가 갈리는 예: 1.005 → 정확한 값 기준 "1.01", `toLocaleString`은 "1.00"이 될 수 있다 || (1) 입력 계약(5.1, Q1 답) 밖의 형식 이탈로 본다. 이 화면은 따로 다루지 않는다. (2) 금액 표시는 지금 `web/lib/format.ts`의 `fmt`(`toLocaleString`)를 그대로 쓴다(공통 결정 D14). 정확한 십진 값 기준 반올림은 이용률(Q10)에만 적용한다. (테스트 판단: Claude) |
+| Q13 | (Q5 답 반영 중 생김) 대상 스펙 구현 전 동작: (1) [+ Register market]을 누르면 무엇이 일어나는가? (가) 아무 일도 없다(버튼은 보이고 누를 수 있으며 주소 · 모달 · 토스트 변화 없음) (나) 버튼을 `disabled`로 둔다 (다) 안내 토스트를 보인다(문구 포함) (2) MKT-004 구현 전 Gates 탭을 열면 탭 내용 자리에 무엇을 보이는가(예: FND-001 빈 자리 "Not built yet.", 빈 영역)? 각각 이 스펙에서 판정할 기준도 정해 주세요 | (1) (가) 아무 일도 없다. 버튼은 보이고 누를 수 있지만 모달, 주소 변경, 토스트가 모두 없다. 판정: 누른 뒤 `location.hash`가 그대로이고 모달과 토스트가 생기지 않는다. 모달 연결은 MKT-003이 한다(EARN-001 Q25와 같게). (2) MKT-004 구현 전 Gates 탭 내용 자리에는 FND-001의 빈 자리 문구 "Not built yet."을 보인다. 판정: Gates 탭을 열면 탭 내용 영역에 "Not built yet."이 보이고 마켓 표와 필터는 보이지 않는다. (테스트 판단: Claude) (반영: R2, AC2, AC3, 6장 대상 스펙 미구현 행, 0장) |
+| Q14 | (Q7 답 반영 중 생김) Market 칸 이름 링크: (1) 이동하지 않는 Pending 행(AC38)의 이름도 링크로 두는가, 글자로만 두어 포커스를 받지 않게 하는가? (2) 링크를 수정 키 없이 누르면 행 클릭과 겹쳐 두 번 이동하지 않고 이력 항목이 하나만 더해지는가? (3) 링크를 Ctrl · Cmd · Shift와 함께 또는 가운데 버튼으로 누르면 현재 탭을 이동시키지 않고 브라우저 기본 동작(새 탭 등)에 맡기는가? | (1) 이동하지 않는 Pending 행의 이름은 링크가 아닌 글자로 두어 포커스를 받지 않는다. (2) 링크 클릭은 이동을 한 번만 일으킨다(행 클릭으로 다시 이동하지 않아 이력 항목은 하나). (3) 수정 키(Ctrl, Cmd, Shift)와 함께 누르거나 가운데 버튼으로 누르면 브라우저 기본 동작(새 탭 등)만 따르고 현재 탭은 이동하지 않는다(EARN-001 Q29와 같게). (테스트 판단: Claude) (반영: R17, AC41, AC47, AC48, AC49, EX20, 6장 링크 행 3개, 0장) |
+| Q15 | (Q10 답 반영 중 생김) 금액 정수 변환의 경계: (1) `borrowed`, `supplied`의 소수 자릿수가 USDC 최소 단위(백만 USDC 기준 소수 12자리)를 넘으면 입력 계약(5.1) 밖의 형식 이탈로 보는가, 이 화면이 다루는가(다룬다면 자르는지, 반올림하는지, 자르지 않고 계산하는지)? (2) 금액 표시 `fmt(borrowed, 2)`, `fmt(supplied, 2)`의 반올림도 정확한 십진 값 기준(절반 올림)으로 하는가, 지금 `web/lib/format.ts`의 `fmt`(`toLocaleString`, 부동소수 값 기준)를 그대로 쓰는가? 결과가 갈리는 예: 1.005 → 정확한 값 기준 "1.01", `toLocaleString`은 "1.00"이 될 수 있다 | (1) 입력 계약(5.1, Q1 답) 밖의 형식 이탈로 본다. 이 화면은 따로 다루지 않는다. (2) 금액 표시는 지금 `web/lib/format.ts`의 `fmt`(`toLocaleString`)를 그대로 쓴다(공통 결정 D14). 정확한 십진 값 기준 반올림은 이용률(Q10)에만 적용한다. (테스트 판단: Claude) (반영: 4장 머리말, AC27, 5.1, 6장 금액 반올림 · 소수 자릿수 행, 0장) |
