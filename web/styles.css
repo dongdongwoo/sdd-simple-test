@@ -274,3 +274,12 @@ tr.hl-bad td{background:var(--bad-bg)}
 .lst-card .lst-note{margin:12px 0;overflow-wrap:anywhere}
 .lst-card .lst-note:last-child{margin-bottom:0}
 .lst-fees td:nth-child(3),.lst-fees td:nth-child(4),.lst-hist td:nth-child(4),.lst-hist td:nth-child(7){white-space:normal;min-width:140px}
+
+/* Approvals › Request(APR-002): 위험 버튼, 사유 입력 칸, Request 카드 상세 표, 확인 항목 목록. */
+.btn.d{background:var(--bad);border-color:var(--bad);color:var(--panel)}
+textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);min-width:0;max-width:100%;width:100%;resize:vertical}
+.card h2 .s{font-size:12px;font-weight:400}
+.rv-detail{margin-top:12px}
+.rv-checks .checks{display:flex;flex-direction:column;gap:2px}
+.rv-checks .chk span{overflow-wrap:anywhere}
+.rv-request .kv-row .v{text-align:left;overflow-wrap:anywhere}
