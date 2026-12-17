@@ -6,14 +6,14 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 44개, 예시 16행, 미결 질문 21개(답이 없는 것 1개: Q21)
+- 크기: 요구사항 14개, AC 46개, 예시 18행, 미결 질문 23개(답이 없는 것 없음)
 - 추정 항목
-  - AC30: 토글·버튼의 고정 id 이름. 자리를 그리는 EARN-001·EARN-004와 같은 id를 써야 한다.
+  - AC30: 목록 토글의 고정 id 이름(`vdep-{볼트 id}`·`vexp-{볼트 id}`). 자리를 그리는 EARN-001과 같은 id를 써야 한다. 상세 버튼 id는 Q22 답으로 확정했다.
   - AC29: Q6 답의 "상태"를 그 토글 값으로 읽은 부분
   - AC34: 상세 버튼 옆 글자를 "Pending"으로 정한 부분(Q12 답은 "예: Pending", 목록 칸은 Q5 답으로 확정)
   - 6장 "외부 호출 실패" 행: 갱신 중 예외 때 일부만 바뀐 상태를 남기지 않는다는 부분
 - Q20 답은 화면 이동 버튼에 관한 공통 결정 D16 문구다. "이 스펙의 AC는 … 나머지는 대상 스펙에서 판정한다"를 보기 (b)로 읽어 AC25, AC26, EX12를 APR-002에서 판정하도록 적었다. 사람이 다시 확인해 달라.
-- 분할 제안(AC 40개 초과): (1) 끄기 즉시 반영: R1~R4, R11~R13 관련 AC1~AC18, AC30~AC33, AC36~AC38, AC41~AC43(끄기 쪽) (2) 켜기 승인 요청: R5, R6 관련 AC19~AC24, AC35, AC39, AC42~AC43(켜기 쪽) (3) 잠금·동시 변경·보존: R8, R9, R14 관련 AC27~AC29, AC34, AC40, AC44. AC25·AC26은 APR-002에서 판정한다.
+- 분할 제안(AC 40개 초과): (1) 끄기 즉시 반영: R1~R4, R11~R13 관련 AC1~AC18, AC30~AC33, AC36~AC38, AC41~AC42(끄기 쪽), AC46 (2) 켜기 승인 요청: R5, R6 관련 AC19~AC24, AC35, AC39, AC42(켜기 쪽), AC43, AC45 (3) 잠금·동시 변경·보존: R8, R9, R14 관련 AC27~AC29, AC34, AC40, AC44. AC25·AC26은 APR-002에서 판정한다.
 - 기획 문서 안에서 서로 다른 곳: 없음
 - 범위에서 뺀 것
   - Vault List와 Vault Detail의 표시(토글의 자리, 열, 배지, 요약 카드): EARN-001, EARN-004가 맡는다. 이 스펙은 조작과 조작 뒤 값이 바뀌는 것만 정한다.
@@ -64,7 +64,7 @@
 | R9 | 동시에 들어온 변경은 거절한다. [Apply now]·[Submit for approval]을 누르는 순간 토글 값·잠금·대상 볼트 존재를 다시 확인하고, 어긋나면 바꾸지 않고 모달을 닫은 뒤 토스트 "Changed by another action. Try again."을 보인다. 거절 사유는 권한 → 대상 상태 → 잠금 → 동시 변경 → 입력 검사 순서로 판정하고 첫 사유만 보인다. 거절된 조작은 볼트 값, 요청, 감사 기록, 볼트 이력을 바꾸지 않는다. 반영할 때 기록하는 값은 실행 시점의 값이다. | [기획] 이번 범위 "동시 변경 거절", 공통 문서 5장; [답변 Q6], [답변 Q15] |
 | R10 | 모든 입력 컨트롤과 토글·버튼에 고정 id를 두고, 사용자 입력과 데이터 값을 HTML에 넣을 때는 `esc()`를 거친다. | [코드] CLAUDE.md 화면 규칙 |
 | R11 | 모든 Admin 역할(`ops`, `appr`, `co`)이 토글·버튼을 조작할 수 있다. `status`="Deactivated"인 볼트도 조작할 수 있고, New deposits 끄기는 `status`를 "Closed to New Deposits"로 덮어쓴다. | [답변 Q7], [답변 Q4] |
-| R12 | Memo와 켜기 사유는 앞뒤 공백(JS `trim()` 기준)을 빼고, 줄바꿈을 공백 하나로 바꿔 저장한다. 가운데 공백은 그대로 둔다. 공백뿐인 Memo는 빈 값으로 본다. 두 입력 칸은 500자(JS `length`)를 넘게 입력할 수 없다(`maxlength`). | [답변 Q9], [답변 Q17] |
+| R12 | Memo와 켜기 사유는 앞뒤 공백(JS `trim()` 기준)을 빼고 저장한다. 가운데 공백은 그대로 둔다. 공백뿐인 Memo는 빈 값으로 본다. 켜기 사유(`rs`, textarea)는 줄바꿈 하나(`\r\n`, `\n`, `\r` 중 하나)마다 공백 하나로 바꿔 저장한다. 연속 줄바꿈을 묶어 줄이지 않는다. Memo(`rmemo`)는 FND-001 공통 부품의 한 줄 입력을 그대로 써서 줄바꿈 규칙을 두지 않는다. 두 입력 칸은 500자(JS `length`)를 넘게 입력할 수 없다(`maxlength`). `rmemo`의 상한은 이 기능이 연 모달에만 두고, 같은 공통 부품을 쓰는 다른 화면의 Memo 입력은 바꾸지 않는다. | [답변 Q9], [답변 Q17], [답변 Q21], [답변 Q23] |
 | R13 | 목록 토글은 스위치(`role="switch"`, `aria-checked`, 보이는 글자 "On"/"Off")이고 데이터 값으로만 그린다. 모달이 닫히면 모달을 연 토글·버튼으로 포커스를 돌린다. | [답변 Q13] |
 | R14 | 조작 결과는 메모리에만 둔다. 새로 고침하면 예시 데이터 초기값으로 돌아간다. 열린 모달은 새로 고침·화면 주소 변경 때 닫는다. | [답변 Q18] |
 
@@ -103,7 +103,7 @@
 | AC27 | R8 | 볼트를 대상으로 하는 "In Review" 요청이 있음(유형 무관) | 그 볼트의 목록 토글 둘과 상세 버튼 둘을 각각 누른다 | 넷 모두 `disabled` 속성이 있고, 어느 모달도 열리지 않고 볼트 값, 요청, 감사 기록이 바뀌지 않는다 | [기획] 공통 문서 5장, 프로토타입 `pendingFor`; [답변 Q11], [답변 Q12] |
 | AC28 | R8 | 한 볼트만 잠김 | 다른 볼트의 토글을 누른다 | 다른 볼트는 AC1·AC2대로 동작한다 | [기획] 공통 문서 5장 "그 대상의 토글" |
 | AC29 | R9 | 모달이 열린 뒤 (a) 그 볼트를 대상으로 하는 "In Review" 요청이 생겼거나 (b) 그 토글 값이 모달을 열 때와 달라졌거나 (c) 그 볼트가 데이터에서 없어짐 | [Apply now] 또는 [Submit for approval]을 누른다 | 볼트 값, 요청, `seq.req`, 감사 기록, 볼트 이력이 바뀌지 않는다. 모달이 닫히고 토스트 "Changed by another action. Try again."이 보인다 | [기획] 공통 문서 5장; [답변 Q6]; [추정] 답의 "상태"를 (b) 토글 값으로 읽음 |
-| AC30 | R10 | 목록·상세·모달 | 화면을 그린다 | 컨트롤 id는 다음과 같다. 사유 선택 `rcode`, 메모 `rmemo`, 켜기 사유 `rs`, 목록 토글 `vdep-{볼트 id}`·`vexp-{볼트 id}`, 상세 버튼 `vault-dep-btn`·`vault-exp-btn` | [기획] 프로토타입 `reasonModal`, `vToggle`(앞의 셋); [추정] 토글·버튼 id |
+| AC30 | R10 | 목록·상세·모달 | 화면을 그린다 | 컨트롤 id는 다음과 같다. 사유 선택 `rcode`, 메모 `rmemo`, 켜기 사유 `rs`, 목록 토글 `vdep-{볼트 id}`·`vexp-{볼트 id}`, 상세 버튼 `vault-newdep`·`vault-exposed` | [기획] 프로토타입 `reasonModal`, `vToggle`(앞의 셋); [답변 Q22] 상세 버튼 id; [추정] 목록 토글 id |
 | AC31 | R10 | 볼트 `name` 또는 입력에 `<`, `&`, `"` 가 들어 있음 | 모달과 토스트를 그린다 | 글자가 그대로 보이고 HTML로 해석되지 않는다 | [코드] CLAUDE.md 화면 규칙 |
 | AC32 | R4 | 상세 화면에서 끄기를 [Apply now]로 반영 | 반영 직후 | 상세 머리의 상태 표시와 Exposed 표시(EARN-004가 그리는 자리)가 반영된 `status`, `exposed` 값을 따른다 | [기획] 1단계 화면 EARN-02 "Hanwha Earn Vault Active Exposed", 프로토타입 `vToggle` |
 | AC33 | R11 | `status`="Deactivated"인 볼트(잠기지 않음) | 토글을 누르고 New deposits 끄기를 [Apply now]로 반영한다 | 토글은 AC1·AC2대로 모달을 연다. 반영 뒤 `newDep`=false, `status`="Closed to New Deposits"다 | [답변 Q4] |
@@ -115,9 +115,11 @@
 | AC39 | R4, R6 | 끄기 모달 또는 켜기 모달(유효한 입력) | [Apply now] 또는 [Submit for approval]을 두 번 연달아 누른다 | 첫 누름에서 버튼이 비활성이 되고 모달이 닫힌다. 반영은 한 번, 감사 기록·볼트 이력은 한 건씩, 요청은 한 건만 더해지고 `seq.req`는 1만 늘어난다 | [답변 Q14] |
 | AC40 | R9 | 켜기 모달의 입력이 비어 있고, 모달이 열린 뒤 AC29의 동시 변경 조건이 생김 | [Submit for approval]을 누른다 | 토스트 "Changed by another action. Try again."만 보이고 "Enter a reason"은 보이지 않는다. 모달이 닫힌다 | [답변 Q15] |
 | AC41 | R4 | 목록에 Status 또는 Exposed 필터와 검색어가 걸려 있음 | 목록에서 끄기를 [Apply now]로 반영한다 | 다시 그린 목록에 필터가 적용되어 바뀐 값이 필터와 맞지 않는 행은 보이지 않는다. 검색어와 필터 선택값은 반영 전과 같다 | [답변 Q16] |
-| AC42 | R12 | 끄기 모달, 켜기 모달 | 모달을 연다 | `rmemo`와 `rs`에 `maxlength="500"`이 있다 | [답변 Q17] |
-| AC43 | R12 | Memo 또는 켜기 사유의 가운데에 줄바꿈 하나가 있음 | [Apply now] 또는 [Submit for approval]을 누른다 | 사유 문자열(감사 `reason`, 볼트 이력 상세)과 요청 `summary`에서 그 줄바꿈이 공백 하나로 바뀌어 있다 | [답변 Q17] |
+| AC42 | R12 | 끄기 모달, 켜기 모달 | 모달을 연다 | `rmemo`와 `rs`에 `maxlength="500"`이 있다 | [답변 Q17], [답변 Q23] |
+| AC43 | R12 | 켜기 사유의 가운데에 줄바꿈 하나가 있음 | [Submit for approval]을 누른다 | 요청 `summary`와 감사 `reason`에서 그 줄바꿈이 공백 하나로 바뀌어 있다 | [답변 Q17], [답변 Q23] |
 | AC44 | R14 | 끄기 또는 켜기 모달이 열려 있음 | 화면 주소를 바꾼다 | 모달이 닫히고 볼트 값, 요청, 감사 기록, 볼트 이력이 바뀌지 않는다. 반영 뒤 새로 고침하면 볼트 값, 요청, 감사 기록, 볼트 이력이 예시 데이터 초기값이다 | [답변 Q18] |
+| AC45 | R12 | 켜기 사유에 연속 줄바꿈 또는 CRLF(`\r\n`)·`\r`가 있음 | [Submit for approval]을 누른다 | 요청 `summary`와 감사 `reason`에서 `\r\n`, `\n`, `\r` 하나마다 공백 하나로 바뀌어 있다. 연속 줄바꿈 n개는 공백 n개가 되고 하나로 줄지 않는다 | [답변 Q21] |
+| AC46 | R12 | 이 기능이 아닌 다른 화면이 FND-001의 사유 모달을 연다 | 모달을 연다 | 그 모달의 `rmemo`는 이 스펙 적용 전과 같고 `maxlength` 속성이 없다 | [답변 Q23]; [코드] web/views/components.ts `reasonModalBody`(현재 `rmemo`에 `maxlength` 없음) |
 
 ### 4.1 예시
 
@@ -138,9 +140,11 @@
 | EX11 | EX5 뒤(EX8 없이) VLT-002 Exposed 토글, 입력 "Curator fixed", [Submit for approval] | 요청 REQ-L-0013: type "toggle_on", target "VLT-002", summary "Hanwha Earn Vault II · Exposed ON · Curator fixed", payload {kind: "vexp", id: "VLT-002"}. VLT-002 `exposed`=false 그대로 | AC22, AC24 |
 | EX12 | EX8의 REQ-L-0013이 APR-002에서 승인 반영됨(APR-002에서 판정) | VLT-001 `newDep`=true, `status`="Active" | AC25 |
 | EX13 | EX4를 VLT-001 상세 화면에서 반영한 직후 | 상세 머리의 상태 표시가 "Closed to New Deposits" 값을 따르고, Exposed 표시는 `exposed`=true 그대로라 바뀌지 않는다 | AC32 |
-| EX14 | EX3 모달에서 Reason code "Curator issue", Memo "  Cap\nbreach  ", [Apply now] | 감사 reason "Curator issue · Cap breach", `vaultEvents.VLT-002` 맨 앞 상세 "Curator issue · Cap breach" | AC14, AC43 |
+| EX14 | EX3 모달에서 Reason code "Curator issue", Memo "  Cap breach  ", [Apply now] | 감사 reason "Curator issue · Cap breach", `vaultEvents.VLT-002` 맨 앞 상세 "Curator issue · Cap breach" | AC14 |
 | EX15 | EX2 모달에서 Memo "   ", [Apply now] | 감사 reason "Protocol incident" | AC13 |
 | EX16 | EX2 모달이 열린 뒤 데이터에서 VLT-001 `newDep`를 false로 직접 바꾸고 [Apply now] | 모달 닫힘, 토스트 "Changed by another action. Try again.", 감사 기록 0건, `vaultEvents.VLT-001` 4건 그대로 | AC29 |
+| EX17 | EX4 뒤 VLT-001 [Reopen], 입력 "Incident\nresolved", [Submit for approval] | 요청 summary "Hanwha Earn Vault · New deposits ON · Incident resolved", 감사 reason도 같음 | AC43 |
+| EX18 | EX4 뒤 VLT-001 [Reopen], 입력 "a\n\nb\r\nc\rd", [Submit for approval] | 요청 summary "Hanwha Earn Vault · New deposits ON · a  b c d"("a"와 "b" 사이 공백 2개, 나머지 사이 공백 1개), 감사 reason도 같음 | AC45 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -188,7 +192,9 @@ APR-002는 `payload.kind`와 `payload.id`로 바꿀 볼트와 필드를 정한�
 
 사유 문자열 = Reason code + (R12대로 다듬은 Memo가 비어 있지 않으면 " · " + 다듬은 Memo).
 
-입력 칸 제한: `rmemo`, `rs`는 `maxlength="500"`(Q17).
+입력 칸 제한: `rmemo`, `rs`는 `maxlength="500"`(Q17). `rmemo`는 FND-001 공통 부품의 한 줄 입력(`<input type="text">`)이고, 상한은 이 기능이 연 모달에만 둔다. 다른 화면이 여는 사유 모달의 `rmemo`는 바뀌지 않는다(Q23). `rs`는 여러 줄 입력(textarea)이다.
+
+상세 버튼 id: `vault-newdep`(New deposits), `vault-exposed`(Exposed). EARN-004와 같은 id다(Q22).
 
 ### 5.1 입력 계약
 
@@ -215,7 +221,7 @@ APR-002는 `payload.kind`와 `payload.id`로 바꿀 볼트와 필드를 정한�
 | 권한 없음, 잠김, Deactivated, 동시 변경, 입력 오류가 겹침 | 권한 → 대상 상태 → 잠금 → 동시 변경 → 입력 검사 순서로 판정하고 첫 사유만 보인다(AC40). 근거: [답변 Q15] |
 | 목록 토글을 누른 뒤 [Cancel]·✕, 잠김, 거절, 켜기 요청 제출로 값이 바뀌지 않음 | 스위치는 데이터 값으로만 그려 표시가 그대로다. 모달이 닫히면 연 토글·버튼으로, 그것이 `disabled`면 목록은 같은 행의 볼트 id 링크, 상세는 Export CSV 버튼으로 포커스를 돌린다(AC37, AC38). 근거: [답변 Q13] |
 | 목록에 Status·Exposed 필터가 걸린 채 끄기를 반영 | 반영 직후 다시 그려 필터를 적용하고, 검색어와 선택값은 유지한다(AC41). 근거: [답변 Q16] |
-| Memo·켜기 사유가 매우 길거나 줄바꿈을 포함 | 500자(JS `length`)를 넘게 입력할 수 없다(`maxlength`). 줄바꿈은 공백 하나로 바꿔 저장한다(AC42, AC43). 연속 줄바꿈과 CRLF 처리는 Q21. 근거: [답변 Q17] |
+| Memo·켜기 사유가 매우 길거나 줄바꿈을 포함 | 500자(JS `length`)를 넘게 입력할 수 없다(`maxlength`)(AC42). 켜기 사유는 줄바꿈 하나(`\r\n`, `\n`, `\r` 중 하나)마다 공백 하나로 바꿔 저장하고, 연속 줄바꿈은 줄바꿈 수만큼 공백이 된다(AC43, AC45). Memo는 한 줄 입력이라 줄바꿈 규칙을 두지 않는다. 근거: [답변 Q17], [답변 Q21], [답변 Q23] |
 | 새로 고침·재시작 | 메모리에만 두어 새로 고침하면 예시 데이터 초기값으로 돌아간다. 열린 모달은 새로 고침·화면 주소 변경 때 닫는다(AC44). 근거: [답변 Q18] |
 | `newDep`와 `status`가 서로 맞지 않는 볼트(예: `newDep`=true, `status`="Closed to New Deposits") | 입력 계약 밖이다(5.1, 앞단이 보장). 이 기능은 한쪽에 맞추지 않고 버튼 글자는 `newDep`, Status 열은 `status`를 그대로 따른다. 근거: [답변 Q19] |
 | `seq.req`가 10000 이상 | 요청 id를 자르지 않는다(예: "REQ-L-10000"). 근거: [기획] 공통 문서 8장 `newReq`의 `padStart(4,"0")` |
@@ -242,10 +248,10 @@ APR-002는 `payload.kind`와 `payload.id`로 바꿀 볼트와 필드를 정한�
 | Q14 | [Apply now]·[Submit for approval]을 빠르게 두 번 누르면 두 번째 누름은 어떻게 되는가? (a) 첫 누름에서 모달이 닫히므로 아무 일도 없다(토스트 없음). (b) Q6의 동시 변경으로 보고 거절 토스트를 띄운다. 어느 쪽이든 반영·요청은 한 번만 일어난다. | (a)+(b) 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 한 번만 반영한다. 요청은 한 건, seq.req는 1만 증가한다. (공통 결정 D13, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC39, 6장) |
 | Q15 | 권한 없음(Q7), Deactivated(Q4), 승인 대기 잠김(R8), 동시 변경(Q6)이 겹치면 어느 것을 먼저 판정하고 무엇을 보이는가? 예: 권한 → Deactivated → 잠김 → 동시 변경 순서로 판정하고 첫 사유만 보인다. | 한 순서로 판정하고 첫 사유만 보인다: 권한 → 대상 상태 → 잠금 → 동시 변경 → 입력 검사. (공통 결정 D10, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R9, AC40, 6장) |
 | Q16 | 목록에 Status나 Exposed 필터가 걸린 채 끄기를 반영하면? (a) 다시 그릴 때 필터를 적용해 맞지 않는 행을 바로 숨긴다(AC18은 필터가 All일 때로 좁힘). (b) 방금 바꾼 행은 남기고 다음 필터 조작 때 다시 거른다. 다시 그린 뒤 검색어와 선택값은 남는가? | (가) 반영 직후 다시 그려 필터를 적용한다. 다시 그린 뒤 검색어와 선택값은 유지한다. (공통 결정 D53, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC18, AC41, 6장) |
-| Q17 | Memo와 켜기 사유의 길이 상한과 줄바꿈 처리는? 상한을 두면 글자 수와 초과 때 동작(입력 막기 또는 토스트)을, 줄바꿈은 그대로 저장할지 공백 하나로 바꿀지 정해 달라. 값은 감사 기록, 볼트 이력, 요청 `summary`에 그대로 들어간다. | 상한 500자(JS length), 입력 칸 maxlength로 더 입력하지 못하게 막는다. 줄바꿈은 공백 하나로 바꿔 저장한다. (공통 결정 D9, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R12, AC42, AC43, 5장 입력 칸 제한, 6장, EX14) |
+| Q17 | Memo와 켜기 사유의 길이 상한과 줄바꿈 처리는? 상한을 두면 글자 수와 초과 때 동작(입력 막기 또는 토스트)을, 줄바꿈은 그대로 저장할지 공백 하나로 바꿀지 정해 달라. 값은 감사 기록, 볼트 이력, 요청 `summary`에 그대로 들어간다. | 상한 500자(JS length), 입력 칸 maxlength로 더 입력하지 못하게 막는다. 줄바꿈은 공백 하나로 바꿔 저장한다. (공통 결정 D9, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R12, AC42, AC43, 5장 입력 칸 제한, 6장, EX14) (Q23 답변으로 일부 철회) |
 | Q18 | 조작 결과(볼트 값, 요청, 감사 기록, 볼트 이력)는 새로 고침 뒤에도 남는가? (a) 메모리에만 두어 화면 이동에는 남고 새로 고침하면 `web/data/sample.js` 초기값으로 돌아간다. (b) 브라우저 저장소에 남긴다(테스트 초기화 방법 필요). FND-001이 정할 일이면 그렇게 적어 달라. | (가) 메모리에만 둔다(새로 고침하면 예시 데이터 초기값). 열린 모달은 새로 고침·화면 주소 변경 때 닫는다. (공통 결정 D7, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R14, AC44, 6장) |
 | Q19 | `newDep`와 `status`가 서로 맞지 않는 데이터(예: `newDep`=true, `status`="Closed to New Deposits")에서는 버튼 글자(`newDep` 기준)와 Status 열(`status` 기준)이 다르게 보인다. (a) 정합을 입력 계약(5.1)에 넣어 데이터를 주는 곳이 보장한다. (b) 이 기능이 한쪽을 기준으로 맞춘다. Q1, Q3, Q4와 함께 답해 달라. — D2에서 정한 부분((a) 정합을 입력 계약에 넣는 부분): (가) 앞단이 보장한다. 형식 검증 위치는 web/data/ 모듈 경계(나중에 백엔드 응답 스키마 검증)로 하고, 화면은 형식이 맞는 입력만 받는다. 화면 스펙에서 형식 이탈 처리는 범위 밖이다. | 남은 부분 없음: 정합은 앞단이 보장하고(D2) 이 기능은 한쪽에 맞추지 않는다. 버튼 글자는 newDep, Status 열은 status를 그대로 따른다. (테스트 판단: Claude) (반영: 5.1, 6장) |
 | Q20 | AC25, AC26, EX12는 APR-002의 승인 반영이 있어야 판정할 수 있는데 APR-002는 아직 구현되지 않았다. (a) 이 스펙이 `payload`로 볼트 값을 바꾸는 반영 함수를 제공하고 그 함수로 판정한다. (b) 이 AC들을 APR-002로 옮기고 이 스펙에는 `payload` 계약(5장)만 남긴다. 어느 쪽인가? | (나)+(다) 대상 화면으로 가는 버튼·행은 주소 이동까지만 하고(대상이 없으면 FND-001의 "Not built yet."), 대상 스펙의 모달은 열지 않는다. 이 스펙의 AC는 이동 요청까지만 판정하고 나머지는 대상 스펙에서 판정한다. (공통 결정 D16, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R7, AC25, AC26, EX12) |
-| Q21 | Q17의 "줄바꿈은 공백 하나로 바꿔 저장한다"에서 (a) 연속 줄바꿈("a\n\nb")은 줄바꿈마다 공백 하나("a  b")인가, 줄바꿈 묶음 전체를 공백 하나("a b")로 바꾸는가? (b) CRLF("\r\n")는 줄바꿈 하나로 보아 공백 하나가 되는가, 두 문자가 각각 공백이 되는가? 저장된 값은 감사 기록, 볼트 이력, 요청 `summary`에 그대로 들어간다. | 줄바꿈 하나(`\r\n`, `\n`, `\r` 중 하나)마다 공백 하나로 바꾼다. 연속 줄바꿈 "a\n\nb"는 "a  b"가 되고, CRLF는 줄바꿈 하나라 공백 하나가 된다(JS `replace(/\r\n|\r|\n/g, " ")`). 1단계 범위를 넓히지 않도록 묶음 압축 같은 추가 규칙은 두지 않는다. (테스트 판단: Claude) |
-| Q22 | AC30이 상세 버튼 id를 `vault-dep-btn`·`vault-exp-btn`으로 적었는데, 0장은 EARN-004와 같은 id를 써야 한다고 하고 EARN-004 AC5와 현재 구현(`web/views/vault.ts`의 `VAULT_IDS`)은 `vault-newdep`·`vault-exposed`다. 어느 쪽을 쓰는가? (스펙 검토 5-1, 5-3) | 이미 병합된 EARN-004의 id `vault-newdep`·`vault-exposed`를 그대로 쓴다. AC30의 상세 버튼 id를 이 값으로 고친다. (테스트 판단: Claude) |
-| Q23 | Memo `rmemo`는 FND-001 공통 부품의 한 줄 `<input type="text">`라 줄바꿈이 들어오지 않고, `maxlength="500"`을 넣으려면 공통 부품을 고쳐야 한다(AC42, AC43, EX14). Memo에 대한 줄바꿈 규칙과 500자 상한은 어떻게 하는가? (스펙 검토 5-1, 5-2) | Memo는 FND-001의 한 줄 입력을 그대로 쓰고 줄바꿈 규칙은 켜기 사유 `rs`(textarea)에만 적용한다. EX14의 Memo 줄바꿈 예는 화면에서 나올 수 없으므로 줄바꿈 없는 값으로 고친다. 500자 상한은 `rmemo`에도 `maxlength="500"`으로 두되, 공통 부품에 선택 인자로 넣어 다른 화면의 동작은 바꾸지 않는다. (테스트 판단: Claude) |
+| Q21 | Q17의 "줄바꿈은 공백 하나로 바꿔 저장한다"에서 (a) 연속 줄바꿈("a\n\nb")은 줄바꿈마다 공백 하나("a  b")인가, 줄바꿈 묶음 전체를 공백 하나("a b")로 바꾸는가? (b) CRLF("\r\n")는 줄바꿈 하나로 보아 공백 하나가 되는가, 두 문자가 각각 공백이 되는가? 저장된 값은 감사 기록, 볼트 이력, 요청 `summary`에 그대로 들어간다. | 줄바꿈 하나(`\r\n`, `\n`, `\r` 중 하나)마다 공백 하나로 바꾼다. 연속 줄바꿈 "a\n\nb"는 "a  b"가 되고, CRLF는 줄바꿈 하나라 공백 하나가 된다(JS `replace(/\r\n|\r|\n/g, " ")`). 1단계 범위를 넓히지 않도록 묶음 압축 같은 추가 규칙은 두지 않는다. (테스트 판단: Claude) (반영: R12, AC45, 6장, EX18) |
+| Q22 | AC30이 상세 버튼 id를 `vault-dep-btn`·`vault-exp-btn`으로 적었는데, 0장은 EARN-004와 같은 id를 써야 한다고 하고 EARN-004 AC5와 현재 구현(`web/views/vault.ts`의 `VAULT_IDS`)은 `vault-newdep`·`vault-exposed`다. 어느 쪽을 쓰는가? (스펙 검토 5-1, 5-3) | 이미 병합된 EARN-004의 id `vault-newdep`·`vault-exposed`를 그대로 쓴다. AC30의 상세 버튼 id를 이 값으로 고친다. (테스트 판단: Claude) (반영: AC30, 5장 상세 버튼 id, 0장) |
+| Q23 | Memo `rmemo`는 FND-001 공통 부품의 한 줄 `<input type="text">`라 줄바꿈이 들어오지 않고, `maxlength="500"`을 넣으려면 공통 부품을 고쳐야 한다(AC42, AC43, EX14). Memo에 대한 줄바꿈 규칙과 500자 상한은 어떻게 하는가? (스펙 검토 5-1, 5-2) | Memo는 FND-001의 한 줄 입력을 그대로 쓰고 줄바꿈 규칙은 켜기 사유 `rs`(textarea)에만 적용한다. EX14의 Memo 줄바꿈 예는 화면에서 나올 수 없으므로 줄바꿈 없는 값으로 고친다. 500자 상한은 `rmemo`에도 `maxlength="500"`으로 두되, 공통 부품에 선택 인자로 넣어 다른 화면의 동작은 바꾸지 않는다. (테스트 판단: Claude) (반영: R12, AC42, AC43, AC46, 5장 입력 칸 제한, 6장, EX14, EX17) |
