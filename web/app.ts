@@ -32,6 +32,9 @@ import type { BrwFilter } from './lib/borrow.ts';
 import { applyResend, canResend, filterFromUi as brwFilterFromUi, patchFilter as brwPatchFilter } from './lib/borrow.ts';
 import { BRW_ACTIONS, BRW_CSV_TOAST, BRW_IDS, BRW_TABS, MAT_TEXT, borrowHtml, borrowResultsHtml, resendButtonId, resendDesc } from './views/borrow.ts';
 import { POS_ACTIONS, POS_IDS, POS_TABS, POS_TEXT, positionHtml } from './views/position.ts';
+import type { MktFilter } from './lib/markets.ts';
+import { mktFilterFromUi } from './lib/markets.ts';
+import { MKT_ACTIONS, MKT_TABS, marketsHtml, marketsResultsHtml } from './views/markets.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -771,6 +774,25 @@ registerAction(POS_ACTIONS.resend, () => {
 registerView('position', {
   tabs: POS_TABS,
   render: (c) => positionHtml({ data: c.data, id: c.id ?? '', tab: c.tab ?? (POS_TABS[0] as string) }),
+});
+
+// MKT-001: Markets › Market List. 필터 값은 화면 조작 상태(ui)의 `mkt`에 두어 탭을 오가는 동안만 유지하고,
+// 메뉴 · 다른 화면 · 뒤로 가기 · 새로 고침이면 처음 상태로 돌아간다(R11, AC21, AC42).
+// [+ Register market]에는 동작을 달지 않는다(AC2). 모달 연결은 MKT-003이 한다.
+const MKT_UI = 'mkt';
+function setMktFilter(patch: Partial<MktFilter>): void {
+  ui[MKT_UI] = { ...mktFilterFromUi(ui[MKT_UI]), ...patch };
+}
+registerAction(MKT_ACTIONS.q, (value) => setMktFilter({ q: value }));
+registerAction(MKT_ACTIONS.col, (value) => setMktFilter({ col: value }));
+registerAction(MKT_ACTIONS.st, (value) => setMktFilter({ st: value }));
+registerAction(MKT_ACTIONS.ex, (value) => setMktFilter({ ex: value }));
+registerAction(MKT_ACTIONS.bl, (value) => setMktFilter({ bl: value }));
+registerAction(MKT_ACTIONS.open, (id) => navigate('market', id));
+registerView('markets', {
+  tabs: MKT_TABS,
+  render: (c) => marketsHtml({ data: c.data, tab: c.tab ?? (MKT_TABS[0] as string), filter: mktFilterFromUi(c.ui[MKT_UI]) }),
+  results: (c) => marketsResultsHtml({ data: c.data, filter: mktFilterFromUi(c.ui[MKT_UI]) }),
 });
 
 init();
