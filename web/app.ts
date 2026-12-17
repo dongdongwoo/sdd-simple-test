@@ -29,8 +29,8 @@ import { requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
 import type { VaultViewInput } from './views/vault.ts';
 import { VAULT_ACTIONS, VAULT_IDS, VAULT_TABS, VAULT_TEXT, vaultEditBody, vaultHtml, vaultResultsHtml } from './views/vault.ts';
 import type { BrwFilter } from './lib/borrow.ts';
-import { filterFromUi as brwFilterFromUi, patchFilter as brwPatchFilter } from './lib/borrow.ts';
-import { BRW_ACTIONS, BRW_CSV_TOAST, BRW_IDS, BRW_TABS, borrowHtml, borrowResultsHtml } from './views/borrow.ts';
+import { applyResend, canResend, filterFromUi as brwFilterFromUi, patchFilter as brwPatchFilter } from './lib/borrow.ts';
+import { BRW_ACTIONS, BRW_CSV_TOAST, BRW_IDS, BRW_TABS, MAT_TEXT, borrowHtml, borrowResultsHtml, resendDesc } from './views/borrow.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -710,6 +710,20 @@ registerAction(BRW_ACTIONS.card, (grade) => {
 registerAction(BRW_ACTIONS.open, (id) => navigate('position', id));
 // Export CSV: 누를 때마다 토스트만 보이고 파일은 만들지 않는다(AC33, AC44).
 registerAction(BRW_ACTIONS.csv, () => toast(BRW_CSV_TOAST));
+// BRW-002: Maturity 뷰의 [Resend notice]. 사유 입력 모달(FND-001)을 열고, 확인하면 실행 순간 다시 판정해 기록한다(R8~R10, AC40).
+registerAction(BRW_ACTIONS.resend, (id) => {
+  const p = state.data.positions.find((x) => x.id === id);
+  // 그린 뒤 데이터가 바뀌어 표시 조건이 맞지 않으면 모달을 열지 않고 다시 그린다.
+  if (!p || !canResend(p, state.data)) {
+    render();
+    return;
+  }
+  reasonModal(MAT_TEXT.modalTitle, resendDesc(p), (reason) => {
+    const r = applyResend(state, id, reason, Date.now());
+    toast(r.ok ? MAT_TEXT.done : MAT_TEXT.stale);
+    render();
+  });
+});
 registerView('borrow', {
   tabs: BRW_TABS,
   render: (c) => borrowHtml({ data: c.data, tab: c.tab ?? (BRW_TABS[0] as string), filter: brwFilterFromUi(c.ui[BRW_UI]) }),

@@ -106,8 +106,11 @@ test('AC2 AC44: Maturity, Liquidation 탭은 그 탭이 선택되고 페이지 �
     assert.equal((h.match(/Export CSV/g) ?? []).length, 1, tab);
     assert.match(h, new RegExp(`data-tab="${tab}" aria-selected="true"`));
     assert.match(h, /<h1 title="Borrow — Positions">/);
-    assert.ok(h.endsWith('<p class="empty">Not built yet.</p>'), tab);
-    assert.equal((h.match(/Not built yet\./g) ?? []).length, 1);
+    // BRW-002가 Maturity 본문을 채웠다. "Not built yet."은 Liquidation만 본다.
+    if (tab === 'Liquidation') {
+      assert.ok(h.endsWith('<p class="empty">Not built yet.</p>'), tab);
+      assert.equal((h.match(/Not built yet\./g) ?? []).length, 1);
+    }
     assert.ok(!h.includes('data-filters'), tab);
     assert.ok(!h.includes('class="stat'), tab);
   }

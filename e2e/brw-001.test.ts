@@ -60,7 +60,8 @@ test('AC2 AC44: Maturity · Liquidation 탭은 replace로 주소를 바꾸고 �
       assert.equal(await page.locator('#view h1').innerText(), 'Borrow — Positions');
       assert.equal(await page.locator('#view [role="tablist"]').count(), 1);
       assert.deepEqual(await page.locator('#view .page-head .acts button').allInnerTexts(), ['Export CSV']);
-      assert.deepEqual(await page.locator('#view > p.empty').allInnerTexts(), ['Not built yet.']);
+      // BRW-002가 Maturity 본문을 채웠다. "Not built yet."은 Liquidation만 본다.
+      if (tab === 'Liquidation') assert.deepEqual(await page.locator('#view > p.empty').allInnerTexts(), ['Not built yet.']);
       assert.equal(await page.locator('#view [data-filters]').count(), 0);
       await page.locator('#brw-csv').click();
       assert.equal(await page.locator('#toast').innerText(), 'CSV exported');

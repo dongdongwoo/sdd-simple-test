@@ -2,11 +2,14 @@
 import { GT } from '../data/sample.ts';
 import { esc } from '../lib/format.ts';
 import { formatHash } from '../lib/route.ts';
-import { dec } from '../lib/dashboard.ts';
+import { dday, dec } from '../lib/dashboard.ts';
 import type { BrwData, BrwFilter, BrwPosition } from '../lib/borrow.ts';
 import {
   GRADE_OPTIONS,
   STATUS_OPTIONS,
+  canResend,
+  ddayLabel,
+  maturityPositions,
   collateralValue,
   fmtDec,
   fmtRatio,
@@ -47,6 +50,7 @@ export const BRW_ACTIONS = {
   card: 'brw-card',
   open: 'brw-open',
   csv: 'brw-csv',
+  resend: 'brw-resend',
 } as const;
 
 /** 텍스트 필터 최대 길이(AC43). */
@@ -60,6 +64,28 @@ export const BRW_CSV_TOAST = 'CSV exported';
 
 /** 구현 전 탭의 본문(AC44). */
 export const BRW_NOT_BUILT = 'Not built yet.';
+
+/** Maturity 뷰 표 머리(BRW-002 AC9). 마지막은 이름 없는 동작 열이다. */
+export const MAT_COLUMNS: readonly string[] = ['Position', 'Investor', 'Market', 'D-day', 'Repayment Due', 'Last Notice', 'Grade', ''];
+
+/** Maturity 뷰와 재발송 문구(BRW-002 R3, AC26, AC27, AC32, AC40). */
+export const MAT_TEXT = {
+  title: 'Due within 7 days or past due',
+  resend: 'Resend notice',
+  modalTitle: 'Resend notice',
+  done: 'Notice resent',
+  stale: 'Changed by another action. Try again.',
+} as const;
+
+/** 재발송 모달 설명 배너(BRW-002 AC27). */
+export function resendDesc(p: Pick<BrwPosition, 'inv' | 'notice'>): string {
+  return `Resend the last notice${p.notice ? ` (${p.notice.t})` : ''} to ${p.inv}.`;
+}
+
+/** 행의 [Resend notice] 버튼 id(고정 id). */
+export function resendButtonId(id: string): string {
+  return `brw-resend-${id}`;
+}
 
 export interface BrwInput {
   data: BrwData;
@@ -149,11 +175,50 @@ export function borrowResultsHtml(o: Omit<BrwInput, 'tab'>): string {
   return `<h2>${esc(`Positions · ${list.length}`)}</h2>${table(BRW_COLUMNS, list.map((p) => rowHtml(p, o.data)))}`;
 }
 
+/** Maturity 뷰 한 행(BRW-002 AC10~AC22, AC38, AC39). */
+function maturityRowHtml(p: BrwPosition, data: BrwData): string {
+  const m = data.markets.find((x) => x.id === p.mkt);
+  if (!m) throw new Error(`마켓 ${p.mkt}이 없다`);
+  const gr = gradeOfPosition(p, data);
+  const ob = gr ? oracleBadge(m.col, data) : null;
+  const gradeHtml = gr ? badge(gr, GRADE_TONE[gr] ?? 'neu') + (ob ? ` ${badge(ob.text, ob.tone)}` : '') : '—';
+  const n = p.notice;
+  const failed = n ? !n.ok : false;
+  const noticeHtml = n ? badge(`${n.t} · ${n.ok ? 'Sent' : 'Failed'}`, n.ok ? 'ok' : 'bad') : '—';
+  const past = dday(m.mat, data.today) <= 0;
+  const act = canResend(p, data)
+    ? `<button type="button" class="btn sm" id="${esc(resendButtonId(p.id))}" data-action="${BRW_ACTIONS.resend}" data-value="${esc(p.id)}">${esc(MAT_TEXT.resend)}</button>`
+    : '';
+  return (
+    `<tr class="click${failed ? ' hl-bad' : ''}" data-action="${BRW_ACTIONS.open}" data-value="${esc(p.id)}">` +
+    `<td class="c-pos b"><a href="${esc(formatHash('position', p.id))}">${esc(p.id)}</a></td>` +
+    `<td class="c-inv">${esc(`${p.inv} · ${p.name}`)}</td>` +
+    `<td class="c-mkt">${esc(`${m.col} · ${m.mat}`)}</td>` +
+    `<td class="c-dday${past ? ' t-bad b' : ''}">${esc(ddayLabel(m.mat, data.today))}</td>` +
+    `<td class="c-due">${esc(fmtDec(dec(p.debt), 2))}</td>` +
+    `<td class="c-notice">${noticeHtml}</td>` +
+    `<td class="c-grade">${gradeHtml}</td>` +
+    // 동작 열을 누르면 행 이동을 하지 않는다(R6, 프로토타입 stopPropagation).
+    `<td class="c-act" data-action="noop">${act}</td>` +
+    '</tr>'
+  );
+}
+
+/** Maturity 뷰 카드(BRW-002 R1~R5, R11, R12). */
+export function maturityHtml(data: BrwData): string {
+  const list = maturityPositions(data.positions, data);
+  return (
+    `<section class="card brw-card brw-mat"><h2>${esc(`${MAT_TEXT.title} · ${list.length}`)}</h2>` +
+    `${table(MAT_COLUMNS, list.map((p) => maturityRowHtml(p, data)))}</section>`
+  );
+}
+
 /** Borrow — Positions 화면(R1~R13). 페이지 머리는 어느 탭에서도 한 벌만 그린다(AC44). */
 export function borrowHtml(o: BrwInput): string {
   const tab = BRW_TABS.includes(o.tab) ? o.tab : (BRW_TABS[0] as string);
   const head =
     pageHead({ title: 'Borrow — Positions', actions: button('Export CSV', { id: BRW_IDS.csv, action: BRW_ACTIONS.csv }) }) + tabs(BRW_TABS, tab);
+  if (tab === 'Maturity') return head + maturityHtml(o.data);
   if (tab !== 'All') return `${head}<p class="empty">${esc(BRW_NOT_BUILT)}</p>`;
   const f = normalizeFilter(o.filter, o.data.markets);
   return (
