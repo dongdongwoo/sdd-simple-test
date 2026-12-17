@@ -58,6 +58,6 @@ E2E 테스트는 `e2e/*.test.ts`에 둔다. `e2e/helpers.ts`의 `openApp()`이 `
 - 답변 허용: U0AH524UAAD
 - 테스트 위임: 예
 - 배포 주소: https://sdd-simple-test.vercel.app/
-- 상태 위치: 옮기기 예약
+- 상태 위치: sdd-state
 - 지켜보기 예약 작업: 없음
 - 병합 커밋 작성자: Rupee Park <dongdongwoo@users.noreply.github.com>
