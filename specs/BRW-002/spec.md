@@ -6,12 +6,13 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 45개, 예시 21행, 미결 질문 27개(Q1~Q24 답변 반영, Q25~Q27 미답)
+- 크기: 요구사항 12개, AC 47개, 예시 23행, 미결 질문 27개(Q1~Q27 모두 답변 반영)
 - 추정 항목: 없음
 - 답변 반영(Q1~Q15): R1 · R4 · R7 · R9, AC4 · AC9 · AC10 · AC17 · AC20 · AC21 · AC28 · AC31 · AC33 · AC37 · AC38 수정, AC39~AC44 추가, EX2 · EX3 수정, EX13~EX18 추가, 2장 · 5장 · 5.1 · 6장 갱신
 - 답변 반영(Q16~Q22): 4장 서두(D-day를 UTC 날짜 차로, 만기일 당일을 만기 경과로), R1 · R5, AC4 · AC5 · AC13 · AC17 · AC18 · AC23 · AC39 · AC43 · AC44 수정, AC45 추가, EX1 · EX4~EX7 · EX17 수정, EX19~EX21 추가, 5.1 · 6장 갱신. EX6은 Q19에 따라 D-0 행이 강조 없음에서 위험 강조 · Liquidatable로 바뀌었다.
 - 답변 반영(Q22 답 변경, Q23, Q24): AC44를 FND-001 공통 모달의 `trim()` 처리 그대로로 바꿨다(정리 함수 · 줄바꿈 변환 · 500자 자르기 · `maxlength` 없음). EX17에서 줄바꿈 경우를 뺐고, 6장 Memo 행을 둘로 나눴다. Q23은 정리 함수가 없어 해당 없음. 5.1에 `qty` · `price` · `debt`의 범위(0 이상, 소수 6자리 이하 유한수)를 더했다(Q24).
-- 분할 제안(AC 45개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 ① 목록과 표시(R1~R5, R11, R12: AC1~AC19, AC35, AC36, AC38, AC39, AC42, AC43, AC45) ② 행 이동과 재발송(R6~R10: AC20~AC34, AC37, AC40, AC41, AC44)으로 나눈다. ①을 먼저 하고 ②는 ①의 표시 조건 계산에 기대어 진행한다.
+- 답변 반영(Q25~Q27, 모두 "현재 구현대로"): AC23 · AC25 수정(`notice.t` 판정 규칙 `/^Alert \d/`와 `Number()`), AC46(누르는 순간 판정, 어긋나면 모달 없이 다시 그림) · AC47(버튼 id `brw-resend-<포지션 id>`) 추가, EX22 · EX23 추가, 6장 행 2개 추가. Q25~Q27 답변이 표의 넷째 칸에 적혀 있어 답변 칸으로 옮겼다.
+- 분할 제안(AC 47개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 ① 목록과 표시(R1~R5, R11, R12: AC1~AC19, AC35, AC36, AC38, AC39, AC42, AC43, AC45) ② 행 이동과 재발송(R6~R10: AC20~AC34, AC37, AC40, AC41, AC44, AC46, AC47)으로 나눈다. ①을 먼저 하고 ②는 ①의 표시 조건 계산에 기대어 진행한다.
 - 기획 문서 안에서 서로 다른 곳:
   - 목록 대상: 본문 §5.2는 "Active 중 만기 D-7 이내 · 만기 경과", 프로토타입은 여기에 `debt>0` 조건을 더한다. Q2 답(본문대로 `debt`와 관계없이 넣는다)을 R1, AC4, AC39에 옮겼다.
   - 오라클 상태 표시: 본문 "정책 · 확인 필요"는 오라클 지연 시 '가격 지연' 표시를 정하지만, 프로토타입 Maturity 뷰의 Grade 칸은 배지만 그리고 오라클 상태 배지를 그리지 않는다(All 뷰는 그린다). Q3 답(All 뷰와 같은 배지)을 R4, AC38에 옮겼다.
@@ -102,9 +103,9 @@ D-day 값은 `SAMPLE.today`를 UTC 날짜로 내린 날짜에서 마켓 만기�
 | AC20 | R6 | 대상 행 | Position 칸의 링크를 누르거나 Tab으로 링크에 가서 Enter를 누른다. 또는 동작 열 밖의 행 영역을 마우스로 누른다 | 그 포지션 `id`의 Position Detail 화면(BRW-004)으로 이동한다. 행 클릭은 마우스용 보조다 | [기획] 프로토타입 `go('position',{id})`. 링크와 마우스 보조는 [답변 Q13] |
 | AC21 | R6 | [Resend notice]가 보이는 행 | 버튼을 마우스로 누르거나 버튼에 포커스를 두고 Enter를 누른다 | 화면 이동 없이 재발송 모달만 열린다 | [기획] 프로토타입 `event.stopPropagation()`. Enter는 [답변 Q13] |
 | AC22 | R7 | `notice`가 null | 표를 본다 | 동작 열이 비어 있다(버튼 없음) | [기획] 프로토타입 `canResend` `!p.notice` |
-| AC23 | R7 | `notice.t`가 "Alert n"(n은 숫자) | 표를 본다 | 현재 알림 단계가 n 이상일 때만 버튼이 있다. 현재 알림 단계는 LTV가 담보의 `a2` 이상이면 2, `a1` 이상이면 1, 그 밖이면 0이다. 담보 평가액이 0이고 `debt` > 0이면 2다(AC45) | [기획] 프로토타입 `canResend`, 00-common §8 `alv`. 평가액 0은 [답변 Q20] |
+| AC23 | R7 | `notice.t`가 "Alert " 바로 뒤에 숫자 한 글자로 시작(정규식 `/^Alert \d/`에 맞음) | 표를 본다 | n은 `notice.t`의 일곱째 글자부터 끝까지를 JS `Number()`로 바꾼 값이다(예: "Alert 1 "은 1, "Alert 1.5"는 1.5, "Alert 2x"는 NaN). 현재 알림 단계가 n 이상일 때만 버튼이 있고, n이 NaN이면 버튼이 없다. 현재 알림 단계는 LTV가 담보의 `a2` 이상이면 2, `a1` 이상이면 1, 그 밖이면 0이다. 담보 평가액이 0이고 `debt` > 0이면 2다(AC45) | [기획] 프로토타입 `canResend`, 00-common §8 `alv`. 평가액 0은 [답변 Q20]. 판정 규칙은 [답변 Q26] |
 | AC24 | R7 | `notice.t`가 "Liquidatable" | 표를 본다 | 현재 Grade가 Liquidatable일 때만 버튼이 있다 | [기획] 프로토타입 `canResend`, brw-position-detail.md §5.5 "Liquidatable = 아직 청산 가능" |
-| AC25 | R7 | `notice.t`가 "Alert n"도 "Liquidatable"도 아님(예: 만기 알림 "D-7") | 표를 본다 | 버튼이 있다 | [기획] 프로토타입 `canResend` `return true`, brw-position-detail.md §5.5 "만기 알림 = 상환할 부채가 남아 있음" |
+| AC25 | R7 | `notice.t`가 AC23의 조건(`/^Alert \d/`)에 맞지 않고 "Liquidatable"도 아님(예: 만기 알림 "D-7", "xAlert 1") | 표를 본다 | 버튼이 있다 | [기획] 프로토타입 `canResend` `return true`, brw-position-detail.md §5.5 "만기 알림 = 상환할 부채가 남아 있음". "xAlert 1" 등은 [답변 Q26] |
 | AC26 | R8 | 버튼이 있는 행 | [Resend notice]를 누른다 | 제목 "Resend notice", 설명 배너, 필수 선택 상자 "Reason code"(`REASONS` 6개, 첫 값 선택), 선택 입력 "Memo"(안내 글 "Shown in the audit log"), 버튼 [Cancel]과 [Apply now]가 있는 모달이 열린다. 모달 부품은 FND-001 사유 입력 모달을 쓴다 | [기획] 00-common §8 `reasonModal`, 프로토타입 `resendPos`, fnd-common-shell.md "이번 범위" 공통 부품 |
 | AC27 | R8 | 모달이 열림 | 설명 배너를 본다 | "Resend the last notice (`notice.t`) to `inv`." 이다 | [기획] 프로토타입 `resendPos` |
 | AC28 | R9 | 모달에서 [Apply now] | 확인한다 | 해당 포지션 `notice.ok`가 true, `notice.at`이 기록 시각(AC33)으로 바뀌고 `notice.t`는 바뀌지 않는다. 다시 그린 표에서 그 행의 Last Notice 칸은 "`notice.t` · Sent" 배지(ok 색조)이고 AC19의 행 강조가 없다. 별도 요청 목록을 만들거나 발송 시스템을 호출하지 않는다 | [답변 Q4], `notice.t` 유지와 요청 목록 · 호출 없음은 [답변 Q8]. 표시는 AC14, AC19 |
@@ -125,6 +126,8 @@ D-day 값은 `SAMPLE.today`를 UTC 날짜로 내린 날짜에서 마켓 만기�
 | AC43 | R4, R7 | LTV가 단계값(`max`, `a1`, `a2`, `lltv`)과 수학적으로 같음 | Grade(AC17)와 알림 단계(AC23)를 구한다 | 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 경계 비교는 곱셈으로 바꿔 부동소수 없이 비교한다(예: `debt` × 100 ≥ 담보 평가액 × 단계값). 담보 평가액(`qty` × `price`)은 소수 6자리를 넘어도 자르거나 반올림하지 않은 정확한 값으로 비교한다. `a1`, `a2`, `lltv` 경계는 수학적으로 같으면 "이상" 쪽에 놓인다. `max` 경계는 `debt` × 100 > 담보 평가액 × `max`일 때만 Normal이고, 같으면 Safe다. 반올림은 표시할 때 한 번만 한다 | [답변 Q12]. 정확한 평가액은 [답변 Q17], `max` 경계는 [답변 Q18] |
 | AC44 | R8 | 사유 입력 모달의 Memo 입력 칸 | Memo를 입력하고 [Apply now]를 누른다 | FND-001 공통 사유 입력 모달(한 줄 입력 `rmemo`)이 Memo의 앞뒤 공백을 JS `trim()` 기준으로 지운 값(가운데 공백은 유지)으로 만든 사유 문자열을 그대로 기록한다. 지운 결과가 비면 Memo 없음으로 본다(AC31). 이 스펙은 별도 정리 함수, 줄바꿈 변환, 길이 자르기, `maxlength`를 두지 않는다 | [답변 Q15](앞뒤 공백), [답변 Q22](공통 부품 처리 그대로), [답변 Q23] |
 | AC45 | R4, R7 | Active이고 `debt` > 0인 대상 행의 담보 평가액(`qty` × `price`)이 0 | Grade와 알림 단계(AC23)를 구한다 | LTV를 무한대로 보아 Grade는 Liquidatable이고 알림 단계는 2다. 따라서 `notice.t`가 "Alert 1", "Alert 2", "Liquidatable"인 행에 [Resend notice]가 있다 | [답변 Q20] |
+| AC46 | R8 | 표를 그린 뒤 대상 포지션이 없어지거나 표시 조건(`status` Active, `debt` > 0, AC22–AC25)이 맞지 않게 바뀜 | 그 행의 [Resend notice]를 누른다 | 누르는 순간 대상 존재와 표시 조건을 판정한다. 어긋나면 모달을 열지 않고 토스트도 보이지 않으며 화면을 현재 데이터로 다시 그린다(그 행의 버튼은 AC22–AC25, AC39대로 다시 판정된다). 맞으면 AC26대로 모달을 연다 | [답변 Q25] |
+| AC47 | R7 | [Resend notice]가 보이는 행 | 표를 본다 | 버튼의 id는 `brw-resend-<포지션 id>`(예: `brw-resend-POS-0061`)다. 모달을 닫은 뒤 포커스를 이 버튼으로 돌리는 데 쓴다 | [답변 Q27] |
 
 ### 4.1 예시
 
@@ -153,6 +156,8 @@ D-day 값은 `SAMPLE.today`를 UTC 날짜로 내린 날짜에서 마켓 만기�
 | EX19 | ACRED 담보(`max` 40), MKT-1120(D-3), Active, qty 1000, debt 3648 / 같은 조건에 debt 3648.000001 | 담보 평가액 9120. `debt` × 100 = 364800 = 9120 × 40이므로 Grade "Safe" / 364800.0001 > 364800이므로 Grade "Normal" | AC17, AC43 |
 | EX20 | ACRED 담보, MKT-1120(D-3), Active, qty 0, debt 100, notice "Alert 2" · ok false | 담보 평가액 0. Grade "Liquidatable", 알림 단계 2, [Resend notice] 있음 | AC23, AC45 |
 | EX21 | `today` 2026-11-17T13:00:00Z, Active, debt>0 포지션의 마켓 만기 2026-11-24 / 2026-11-25 / 2026-11-17 | D-day 값 7, "D-7", 표에 있음 / 8, 표에 없음 / 0, "D-0", D-day 칸 위험 강조, Grade "Liquidatable" | AC1, AC2, AC12, AC17, AC18 |
+| EX22 | ACRED 담보 포지션 LTV 50%(알림 단계 1), notice "Alert 2x" / "Alert 1.5x" / "Alert 1 " / "Alert 1.5" / "xAlert 1" | 순서대로 버튼 없음(NaN) / 버튼 없음(NaN) / 버튼 있음(1 ≥ 1) / 버튼 없음(1 < 1.5) / 버튼 있음(AC25) | AC23, AC25 |
+| EX23 | POS-0061 행이 그려진 뒤 데이터에서 POS-0061 `debt`를 0으로 바꾸고 그 행의 [Resend notice]를 누름 | 모달이 열리지 않고 토스트가 없다. 다시 그린 표의 POS-0061 행에 [Resend notice]가 없다 | AC46 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -195,6 +200,8 @@ D-day 값은 `SAMPLE.today`를 UTC 날짜로 내린 날짜에서 마켓 만기�
 | 대상 포지션이 많음 | 모든 대상 행을 한 표에 보인다(페이지 나눔 없음). 제목 숫자는 전체 행 수다. [기획] 1단계 화면, 프로토타입 `table(...)` |
 | `notice`가 null | Last Notice "—", 버튼 없음(AC16, AC22). [기획] 프로토타입 |
 | 같은 포지션을 여러 번 재발송 | 표시 조건(AC22–AC25)이 맞는 동안 버튼이 계속 보이고, 확인할 때마다 사건 이력 1건과 감사 기록 1건이 더해진다. [기획] 프로토타입 `canResend`, `resendPos` |
+| 표를 그린 뒤 [Resend notice]를 누르기 전에 포지션이 없어지거나 표시 조건이 사라짐 | 누르는 순간 판정해 모달을 열지 않고 토스트 없이 화면만 다시 그린다(AC46, EX23). [답변 Q25] |
+| `notice.t`가 "Alert 2x", "Alert 1.5", "Alert 1 ", "xAlert 1"처럼 "Alert n" 형식에서 벗어남 | `/^Alert \d/`에 맞으면 뒷부분을 `Number()`로 바꿔 알림 단계와 비교하고(NaN이면 버튼 없음), 맞지 않으면 AC25대로 버튼이 있다(AC23, AC25, EX22). [답변 Q26] |
 | 한 모달에서 [Apply now]를 연달아 누름 | 첫 확인에서 모달이 닫히므로 기록은 1건이다. [기획] 프로토타입 `closeM()` |
 | 모달이 열린 사이 포지션이 상환되거나 알림 조건이 사라짐 | 실행 순간 다시 판정해 아무것도 바꾸지 않고 모달을 닫은 뒤 토스트 "Changed by another action. Try again."을 보인다(AC40, EX16). [답변 Q7] |
 | 두 운영자가 같은 포지션을 차례로 재발송 | 각 실행 시점에 조건이 맞으면 각각 기록해 2건이 된다(AC41). [답변 Q7] |
@@ -245,6 +252,6 @@ D-day 값은 `SAMPLE.today`를 UTC 날짜로 내린 날짜에서 마켓 만기�
 | Q22 | (검토 spec-review 5-1, spec-review-2 5-1) AC44의 Memo maxlength 500·줄바꿈 처리는 FND-001 공통 모달 부품(한 줄 `<input type="text" id="rmemo">`, maxlength 없음)과 맞지 않는다. 어떻게 하는가? | 공통 부품과 그 처리를 그대로 쓴다: Memo는 FND-001 모달(한 줄 입력 `rmemo`, `applyReason`·`reasonText`의 trim() 뒤 "코드 · 메모" 결합)이 정리한 사유 문자열을 그대로 기록하고, BRW-002는 따로 정리 함수·자르기·maxlength를 두지 않는다. 500자 상한과 줄바꿈 처리(D9)는 공통 부품의 일이므로 이 스펙의 AC에서 빼고 공통 부품 변경 후보로 남긴다. EX17의 줄바꿈·500자 경우는 이 스펙에서 확인하지 않는다. (테스트 판단: Claude) [답 변경] (반영: AC44, EX17, 6장, 0장) |
 | Q23 | (Q22 답 반영 중) Memo 정리 함수에서 500자 자르기와 `trim()`의 순서는? 예) 앞 공백 10자 + 글자 495자: (가) `trim()` 뒤 자르면 495자가 모두 남고, (나) 500자로 자른 뒤 `trim()`하면 490자만 남는다. 또 자른 결과의 끝이 공백이면 다시 지우는가? 줄바꿈 "\r\n"은 공백 하나인가 둘인가? | Q22 답 변경으로 이 스펙에는 정리 함수가 없어 해당하지 않는다. 정리는 FND-001 공통 부품의 trim()만 적용된다. (테스트 판단: Claude) (반영: AC44, 6장, 0장) |
 | Q24 | (검토 spec-review 4-4, spec-review-2 4-3·4-4) 입력 계약의 소수 자릿수와 범위: `qty`·`price`·`debt`의 소수 자릿수와 음수 허용 여부 | BRW-001 Q23 답과 같이 5.1 앞단 보장에 더한다: `qty`, `price`, `debt`는 0 이상, 소수 6자리 이하의 유한한 수다. 이 화면은 계약 안의 값을 자르지 않고 정확히 계산한다(Q17). (테스트 판단: Claude) (반영: 5.1, 0장) |
-| Q25 | (개발 · 검증 중, dev-notes "구현에서 정한 사항", 검증 변이 "나" web/app.ts:717 3건, 두 리포트 스펙 질문 1) [Resend notice]를 누른 순간(모달을 열기 전)에 대상 포지션이 없거나 표시 조건(`status` Active, `debt` > 0, AC22–AC25)이 맞지 않으면 어떻게 하는가? 스펙은 모달을 연 뒤의 재판정(AC40)만 정한다. 누르는 순간에도 판정하는가, 판정한다면 모달을 열지 않는지와 안내(예: AC40과 같은 토스트 "Changed by another action. Try again.")를 보이는지 정해 달라. (현재 구현: 누르는 순간 대상 존재와 `canResend`를 판정해, 어긋나면 모달을 열지 않고 토스트 없이 화면만 다시 그린다. 맞으면 모달을 연다. 테스트로 고정하지 않았다) || 현재 구현대로 (테스트 판단: Claude) |
-| Q26 | (개발 · 검증 중, dev-notes "구현에서 정한 사항", 검증 변이 "나" web/lib/borrow.ts:379, 두 리포트 스펙 질문 2) `notice.t`의 값 범위: "Alert 2x", "Alert 1.5", "Alert 1 "(끝 공백), "xAlert 1"처럼 "Alert n(n은 숫자)"에 딱 맞지 않는 값을 (가) 5.1 앞단 보장에 넣어(`notice.t`는 "D-n", "Alert n", "Liquidatable" 중 하나) 입력 계약 밖으로 볼 것인가, (나) AC23 · AC25의 판정 규칙을 더 정할 것인가? (나)라면 각 값의 버튼 유무를 정해 달라. AC25의 글자("Alert n"도 "Liquidatable"도 아님 → 버튼 있음)대로면 "Alert 2x"에도 버튼이 있어야 한다. (현재 구현: 프로토타입 `canResend`대로 `notice.t`가 `/^Alert \d/`에 맞으면 `Number(t.slice(6))`를 알림 단계와 비교한다. "Alert 2x" · "Alert 1.5x"처럼 숫자가 아니면 NaN이라 버튼 없음, "Alert 1 "은 "Alert 1"과 같이 봄, "xAlert 1"은 AC25대로 버튼 있음. 테스트로 고정하지 않았다) || 현재 구현대로 (테스트 판단: Claude) |
-| Q27 | (개발 중, dev-notes "구현에서 정한 사항") [Resend notice] 버튼의 고정 id 값은? CLAUDE.md 화면 규칙은 고정 id만 요구하고 스펙은 값을 정하지 않는다. (현재 구현: `brw-resend-<포지션 id>`. 모달을 닫은 뒤 포커스를 이 버튼으로 돌리는 데 쓴다) || 현재 구현대로 (테스트 판단: Claude) |
+| Q25 | (개발 · 검증 중, dev-notes "구현에서 정한 사항", 검증 변이 "나" web/app.ts:717 3건, 두 리포트 스펙 질문 1) [Resend notice]를 누른 순간(모달을 열기 전)에 대상 포지션이 없거나 표시 조건(`status` Active, `debt` > 0, AC22–AC25)이 맞지 않으면 어떻게 하는가? 스펙은 모달을 연 뒤의 재판정(AC40)만 정한다. 누르는 순간에도 판정하는가, 판정한다면 모달을 열지 않는지와 안내(예: AC40과 같은 토스트 "Changed by another action. Try again.")를 보이는지 정해 달라. (현재 구현: 누르는 순간 대상 존재와 `canResend`를 판정해, 어긋나면 모달을 열지 않고 토스트 없이 화면만 다시 그린다. 맞으면 모달을 연다. 테스트로 고정하지 않았다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC46, EX23, 6장, 0장) |
+| Q26 | (개발 · 검증 중, dev-notes "구현에서 정한 사항", 검증 변이 "나" web/lib/borrow.ts:379, 두 리포트 스펙 질문 2) `notice.t`의 값 범위: "Alert 2x", "Alert 1.5", "Alert 1 "(끝 공백), "xAlert 1"처럼 "Alert n(n은 숫자)"에 딱 맞지 않는 값을 (가) 5.1 앞단 보장에 넣어(`notice.t`는 "D-n", "Alert n", "Liquidatable" 중 하나) 입력 계약 밖으로 볼 것인가, (나) AC23 · AC25의 판정 규칙을 더 정할 것인가? (나)라면 각 값의 버튼 유무를 정해 달라. AC25의 글자("Alert n"도 "Liquidatable"도 아님 → 버튼 있음)대로면 "Alert 2x"에도 버튼이 있어야 한다. (현재 구현: 프로토타입 `canResend`대로 `notice.t`가 `/^Alert \d/`에 맞으면 `Number(t.slice(6))`를 알림 단계와 비교한다. "Alert 2x" · "Alert 1.5x"처럼 숫자가 아니면 NaN이라 버튼 없음, "Alert 1 "은 "Alert 1"과 같이 봄, "xAlert 1"은 AC25대로 버튼 있음. 테스트로 고정하지 않았다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC23, AC25, EX22, 6장, 0장) |
+| Q27 | (개발 중, dev-notes "구현에서 정한 사항") [Resend notice] 버튼의 고정 id 값은? CLAUDE.md 화면 규칙은 고정 id만 요구하고 스펙은 값을 정하지 않는다. (현재 구현: `brw-resend-<포지션 id>`. 모달을 닫은 뒤 포커스를 이 버튼으로 돌리는 데 쓴다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC47, 0장) |
