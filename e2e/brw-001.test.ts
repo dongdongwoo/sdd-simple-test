@@ -281,7 +281,8 @@ test('AC32: Position 링크 클릭, Tab+Enter, 행의 다른 곳 클릭은 #/pos
   await withApp({ hash: '/borrow' }, async ({ page, errors }) => {
     await page.locator('#view tr[data-value="POS-0066"] a').click();
     await page.waitForFunction(() => location.hash === '#/position/POS-0066');
-    assert.equal(await page.locator('#view').innerText().then((t) => t.includes('Not built yet.')), true);
+    // BRW-004가 Position Detail 화면을 채웠다. 빈 자리 대신 그 포지션의 상세 제목이 보인다.
+    assert.equal(await page.locator('#view h1').innerText(), 'POS-0066');
     await page.goBack();
     await page.waitForFunction(() => location.hash.startsWith('#/borrow'));
     await page.locator('#view tr[data-value="POS-0102"] a').focus();

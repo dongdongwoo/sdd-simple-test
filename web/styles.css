@@ -209,3 +209,30 @@ tr.hl-bad td{background:var(--bad-bg)}
 .brw-card .c-pos a{color:inherit;text-decoration:underline}
 .brw-card td.c-grade,.brw-card td.c-coll,.brw-card td.c-liq{white-space:normal}
 .brw-card td.c-grade .badge{white-space:nowrap}
+
+/* 상태 배너 · 단계 게이지 공통 부품(BRW-004 Q10 ⑤). 색은 기존 토큰을 쓴다(라이트 · 다크). */
+.banner.bad{background:var(--bad-bg);color:var(--bad)}
+.banner.neu{background:var(--neu-bg);color:var(--neu)}
+.banner.ok{background:var(--ok-bg);color:var(--ok)}
+#view > .banner{overflow-wrap:anywhere}
+.gauge{margin-top:16px;min-width:0}
+.g-bar{position:relative;height:10px;border-radius:999px;overflow:hidden;background:var(--head)}
+.g-seg{position:absolute;top:0;bottom:0}
+.g-seg.ok{background:var(--ok)}
+.g-seg.neu{background:var(--neu)}
+.g-seg.warn{background:var(--warn)}
+.g-seg.bad{background:var(--bad)}
+.g-mark{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--panel)}
+.g-now{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink);border-left:1px solid var(--panel);border-right:1px solid var(--panel)}
+.g-labels{display:grid;gap:4px;margin-top:6px;color:var(--mute);font-size:11px;text-align:center}
+.g-labels span{min-width:0;overflow-wrap:anywhere}
+.g-labels span:first-child{text-align:left}
+.g-labels span:last-child{text-align:right}
+
+/* Borrow › Position Detail(BRW-004) */
+.pos-card .t-warn{color:var(--warn);font-weight:600}
+.pos-card .pos-ltv{font-weight:700}
+.pos-history td{font-size:12px}
+.pos-history td.c-event{white-space:normal}
+.pos-history td.c-event .badge{white-space:nowrap}
+.pos-history td.c-detail{white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:160px}

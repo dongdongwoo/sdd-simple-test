@@ -69,7 +69,8 @@ test('AC105 AC112 EX40 EX41: 화면 스펙이 탭을 등록하지 않은 빈 자
   await withApp({}, async ({ page }) => {
     // '#/approvals'는 APR-001이 registerView로 Lending 탭을 등록해 이 AC의 조건(탭 등록 없음)에서 빠졌다.
     // '#/vault/VLT-001'은 EARN-004 AC12가 Overview, Depositors 탭을 등록해 같은 이유로 빠졌다.
-    for (const h of ['#/dashboard', '#/review/REQ-L-0012', '#/earn', '#/position/POS-0091', '#/market/MKT-1209', '#/lps', '#/settings']) {
+    // '#/position/POS-0091'은 BRW-004 AC18이 Overview, History 탭을 등록해 같은 이유로 빠졌다.
+    for (const h of ['#/dashboard', '#/review/REQ-L-0012', '#/earn', '#/market/MKT-1209', '#/lps', '#/settings']) {
       await setHash(page, h);
       assert.equal(await page.locator('#view [role="tablist"]').count(), 0, h);
     }

@@ -31,6 +31,7 @@ import { VAULT_ACTIONS, VAULT_IDS, VAULT_TABS, VAULT_TEXT, vaultEditBody, vaultH
 import type { BrwFilter } from './lib/borrow.ts';
 import { applyResend, canResend, filterFromUi as brwFilterFromUi, patchFilter as brwPatchFilter } from './lib/borrow.ts';
 import { BRW_ACTIONS, BRW_CSV_TOAST, BRW_IDS, BRW_TABS, MAT_TEXT, borrowHtml, borrowResultsHtml, resendButtonId, resendDesc } from './views/borrow.ts';
+import { POS_ACTIONS, POS_IDS, POS_TABS, POS_TEXT, positionHtml } from './views/position.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -739,6 +740,37 @@ registerView('borrow', {
   tabs: BRW_TABS,
   render: (c) => borrowHtml({ data: c.data, tab: c.tab ?? (BRW_TABS[0] as string), filter: brwFilterFromUi(c.ui[BRW_UI]) }),
   results: (c) => borrowResultsHtml({ data: c.data, filter: brwFilterFromUi(c.ui[BRW_UI]) }),
+});
+
+// BRW-004: Borrow › Position Detail. 탭 값은 주소에 두고 바꿀 때는 replace로 쓴다(AC50, FND-001 setTab).
+/** 다시 그린 뒤 포커스(AC54, AC59): [Resend notice] → ← Positions → not found면 옮기지 않음. */
+function focusAfterPosResend(): void {
+  const view = el('view');
+  const target = [POS_IDS.resend, POS_IDS.back].map((id) => document.getElementById(id)).find((x) => x && view.contains(x));
+  target?.focus();
+}
+registerAction(POS_ACTIONS.back, () => navigate('borrow'));
+registerAction(POS_ACTIONS.resend, () => {
+  const id = route.id ?? '';
+  const p = state.data.positions.find((x) => x.id === id);
+  // 누르는 순간 대상과 표시 조건을 다시 판정한다. 어긋나면 모달 없이 다시 그린다(AC58).
+  if (!p || !canResend(p, state.data)) {
+    render();
+    focusAfterPosResend();
+    return;
+  }
+  reasonModal(POS_TEXT.modalTitle, resendDesc(p), (reason) => {
+    // 실행 순간 다시 판정하고 맞으면 notice · posEvents · 감사 기록을 모두 바꾼다(AC33~AC36, AC43, AC57).
+    const r = applyResend(state, id, reason, Date.now());
+    toast(r.ok ? POS_TEXT.done : POS_TEXT.stale);
+    render();
+    // 공통 모달은 onApply 뒤에 닫히며 연 버튼으로 포커스를 돌린다. 그 뒤에 대체 위치를 정한다.
+    queueMicrotask(focusAfterPosResend);
+  });
+});
+registerView('position', {
+  tabs: POS_TABS,
+  render: (c) => positionHtml({ data: c.data, id: c.id ?? '', tab: c.tab ?? (POS_TABS[0] as string) }),
 });
 
 init();
