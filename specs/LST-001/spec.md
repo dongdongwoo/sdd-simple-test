@@ -6,8 +6,8 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 20개, AC 35개, 예시 36행, 미결 질문 17개(Q1~Q11 답변 반영, Q12~Q17 미답)
-- 추정 항목: 없음 (요구사항·AC·엣지 케이스 기준). 5.2의 모듈 경로(`web/lib/settings.js`)와 `state` 인자 형식만 `[추정]`이다. 이름과 위치는 어느 쪽으로 정해도 사용자가 보는 결과가 같다.
+- 크기: 요구사항 20개, AC 39개, 예시 39행, 미결 질문 17개(Q1~Q17 모두 답변 반영, 미답 없음)
+- 추정 항목: 없음. 5.2의 모듈 경로와 `state` 인자 형식은 Q17 답변(현재 구현대로)으로 확정했다.
 - 기획 문서 안에서 서로 다른 곳
   - "이번 범위"의 "해당 항목 잠금 표시"와 1단계 화면·프로토타입(배너 문구 "only … is locked"만 있고 행별 잠금 표시 없음). 고르지 않고 Q3에 올렸다. Q3 답변(배너 문구만)으로 AC5에 반영했다.
   - "이번 범위"의 "Approved collateral 표(열 8개)"(8번째 칸 = Remove)와 "빼는 것"의 "[+ Add collateral], [Remove](LST-003)". 공통 문서 3장 경계 규칙(버튼 위치와 연결은 화면 스펙이 정한다)과도 겹친다. Q2에 올렸다. Q2 답변((가) 버튼을 그리고 모달 연결만 둔다)으로 AC2, AC7, AC13에 반영했다.
@@ -15,6 +15,7 @@
   - 본문 A의 Request change 탭 "수수료(Borrower Fee · 수령 주소)"와 본문 C의 Lender Fee 변경 요청, 프로토타입 settingsCheck의 Lender Fee 요율 검사. Q7에 올렸다. Q7 답변(넣는다)으로 AC24를 그대로 둔다.
   - 본문 C의 "등록된 DAP 수수료 지갑(BitGo)만 허용"과 프로토타입 `AMATCH`(앞 6자 비교). 기획 문서의 우선 규칙대로 본문을 따라 전체 주소 비교로 고쳤고(AC17, AC25, 6절, EX28, EX29) Q8에 올렸다. Q8 답변(전체 비교, 대소문자 무시, 줄인 표기는 문자열 그대로)으로 확정했다.
 - 답변 반영(Q1~Q11): 입력 계약은 앞단 보장(Q1, Q9), Fees 설명 문구는 고정(Q5), 표시 반올림은 `fmt` 그대로이고 -0은 0으로 보임(Q6, AC34, AC35), `collat` LTV 단계 범위 검사 추가(Q10, R20, AC32, AC33). 범위 검사 결과 형식은 Q11 답변대로 범위를 벗어날 때만 순서 원소 바로 뒤에 실패 원소 `LTV steps are between 0% and 100%` 하나를 둔다(AC23, AC32, AC33, EX21~EX24, EX32, EX33).
+- 답변 반영(Q12~Q17, 모두 "현재 구현대로"): 반올림하면 0이 되는 음수는 `-`가 붙은 0으로 보임(Q12, AC36, EX37), 네 카드는 형제 `section`(Q13, AC37), 버튼 id·동작 이름(Q14, AC38, EX38, EX39, 5.3), 배너 info 색조는 화면 마크업과 `.banner.info`(Q15, AC30, 5.3), kv-row·muted 문구·표 칸 줄바꿈(Q16, AC39), settingsCheck 위치와 `state` 형식(Q17, 5.2).
 - 검토 리포트 반영(spec-review.md, spec-review-2.md): 3-1은 위와 같이 고쳤다. 4-8(리포트 1, `g`에 다른 키)은 Q9, 4-8(리포트 2, LTV 값 범위)은 Q10으로 올렸다. 리포트 2의 `g.fee=null` 통과 문제는 형식 이탈이므로 Q1에 더했다. 4-9(배너 색조, 칸 강조)는 프로토타입에 있으므로 R19, AC30, AC31로 넣었다. 5-1(AC6 문장), 5-2·5-3(AC28 대상)은 고쳤다. 리포트 2의 5-1(AC1·AC6과 Q2의 모순)은 AC1 근거를 보강하고 Q2를 [+ Add collateral]·[Remove]의 유무와 세 버튼의 동작으로 좁혀, EX5~EX7의 Remove 버튼을 Q2 조건부로 고쳤다.
 - 공통 기준 B22("API가 있는 변경" 절)를 이 화면에 적용하는지는 이 스펙에서 정하지 않았다. 사람이 정한다.
 - 범위에서 뺀 것
@@ -110,12 +111,16 @@
 | AC27 | R16 | `kind`가 `mins` | settingsCheck 호출 | 결과는 AC26의 원소 1개뿐이다. 1인 한도와 비교하는 원소("Min Borrow … ≤ lowest per-investor limit …")를 두지 않고, `state.limits`를 읽지 않는다 | [답변 Q4] |
 | AC28 | R17 | 화면에 넣는 데이터 값(`a`, `type`, `issuer`, `max`, `a1`, `a2`, `status`, 마켓 `lltv`, 요청 `id`·`summary`·`target`, `globals`의 `fee`·`lenderFee`·`feeTo`·`minBorrow`·`minLend`, 지갑 `label`, 이력의 모든 칸)에 `<`, `>`, `&`, `"`, `'`가 있다 | 화면 함수 호출 | 그 값은 화면에 원래 글자 그대로 보이고, 값으로 인해 새 HTML 요소가 생기지 않는다 | [코드] CLAUDE.md "반드시 `esc()`를 거친다" |
 | AC29 | R18 | `limits`가 데이터에 있다 | 화면 함수 호출 | "Borrow limits", "Platform outstanding", "Platform daily new" 글자가 화면에 없다 | [기획] 이번 범위 "빼는 것" |
-| AC30 | R19 | 대기 중인 `settings` 요청이 있다 | 화면 함수 호출 | 승인 대기 배너는 FND-001 배너 부품의 info 색조다 | [기획] 프로토타입 `banner info` |
+| AC30 | R19 | 대기 중인 `settings` 요청이 있다 | 화면 함수 호출 | 승인 대기 배너는 info 색조다. 화면이 class가 `banner info`인 요소를 직접 만들고, 그 색은 `styles.css`의 `.banner.info`(토큰 `--info-bg` 배경, `--info` 글자)다. FND-001 `banner()` 부품은 고치지 않는다(Q15) | [기획] 프로토타입 `banner info`, [답변 Q15] |
 | AC31 | R19 | 아무 데이터 | 화면 함수 호출 | 승인 담보 표의 Collateral 칸, Fees 표의 Fee 칸, 이력 표의 Item 칸 글자는 굵게(font-weight 600 이상) 보인다. 이력 표의 Request 칸과 Fee recipient 값은 고정폭 글꼴로 보인다 | [기획] 프로토타입 class `b`, `mono` |
 | AC32 | R20 | `kind`가 `collat`이고 `max`, `a1`, `a2` 중 하나 이상이 0 이하이거나 100 이상이다 | settingsCheck 호출 | 결과는 원소 2개다. 첫 원소는 AC23의 순서 원소이고, 바로 뒤 둘째 원소는 `["LTV steps are between 0% and 100%", false]`이다. 범위를 벗어난 단계가 여러 개여도 이 원소는 1개다. 순서가 맞아 순서 원소가 통과여도 마찬가지다 | [답변 Q10], [답변 Q11] |
 | AC33 | R20 | `kind`가 `collat`이고 `max`, `a1`, `a2`가 모두 0 초과 100 미만이다 | settingsCheck 호출 | 결과는 AC23의 순서 원소 1개뿐이다. 범위 검사 원소("LTV steps are between 0% and 100%")를 두지 않는다 | [답변 Q10], [답변 Q11] |
 | AC34 | R8, R11 | `globals`의 `fee`, `lenderFee`, `minBorrow`, `minLend` 중 값이 -0인 것이 있다 | 화면 함수 호출 | 그 값은 0일 때와 같은 글자로 보인다. 앞에 `-`가 붙지 않는다 | [답변 Q6] |
 | AC35 | R8, R11 | `globals`의 `fee`, `lenderFee`, `minBorrow`, `minLend`가 표시 자릿수보다 소수 자리가 많다 | 화면 함수 호출 | `fmt`(toLocaleString 기본 규칙)의 반올림 그대로 보인다. 정확히 절반인 값은 0에서 먼 쪽으로 올린다 | [답변 Q6] |
+| AC36 | R8, R11 | `globals`의 `fee`, `lenderFee`, `minBorrow`, `minLend` 중 -0이 아닌 음수이면서 표시 자릿수(수수료 소수 2자리, 최소 금액 소수 없음)로 반올림하면 0이 되는 값이 있다 | 화면 함수 호출 | 그 값은 `fmt` 결과 그대로 앞에 `-`가 붙은 0 글자로 보인다(AC34는 -0에만 적용한다). Lender Fee의 ` · not charged for now`는 값이 0 또는 -0일 때만 붙고, 표시가 0이어도 값이 0이 아니면 붙지 않는다 | [답변 Q12] |
+| AC37 | R3, R8, R11, R12 | 아무 데이터 | 화면 함수 호출 | 승인 담보, Fees, Minimums, Change history 카드는 각각 별도 `section` 요소이고 서로 형제로 나란히 놓인다. 어느 카드도 다른 카드 안에 들어가지 않는다 | [답변 Q13] |
+| AC38 | R1, R3, R7 | 아무 데이터 | 화면 함수 호출 | 세 버튼의 id와 동작 이름(`data-action`)은 5.3 "버튼 연결" 표와 같다. [Remove]의 id는 `lst-remove-{n}`이고 n은 승인 담보 표 안 그 행의 순번(1부터, `collat` 배열 순서)이며, 제거 대기 등으로 버튼이 없는 행도 순번을 차지한다. [Remove]의 `data-value`는 그 담보의 `a`다 | [답변 Q14] |
+| AC39 | R8, R9, R10, R11, R12 | 아무 데이터 | 화면 함수 호출 | Fee recipient, Wallet, Min Borrow Amount, Min Lend Amount는 각각 기존 Dashboard·Position Detail과 같은 `kv-row` 줄(라벨과 값)이다. Fees 설명 문구와 이력 안내 문구는 class `muted`인 `p` 요소다. 표 칸 중 Fees 표의 Charged on·Paid by 칸과 이력 표의 Change·Applies from 칸만 줄바꿈을 허용하고, 이 칸들의 최소 폭은 140px다 | [답변 Q16] |
 
 ### 4.1 예시
 
@@ -159,6 +164,9 @@
 | EX34 | SAMPLE에서 `globals.lenderFee`를 -0, `globals.minBorrow`를 -0으로 | Lender Fee Rate 칸 "0.00% · not charged for now", Min Borrow Amount "0 USDC" | AC15, AC34 |
 | EX35 | SAMPLE에서 `globals.fee`를 0.125, `globals.minLend`를 1000.5로 | Borrower Fee Rate 칸 "0.13%", Min Lend Amount "1,001 USDC" | AC15, AC18, AC35 |
 | EX36 | SAMPLE에서 `globals.fee`를 0.6으로 | Fees 표 아래 설명 문구는 SAMPLE일 때와 같다("… DAP 50 at 0.50%. …") | AC16 |
+| EX37 | SAMPLE에서 `globals.lenderFee`를 -0.001, `globals.minBorrow`를 -0.4로 | Lender Fee Rate 칸 "-0.00%"(` · not charged for now` 없음), Min Borrow Amount "-0 USDC" | AC36 |
+| EX38 | SAMPLE | [Request change] id `lst-request-change`, `data-action` `lst-request-change`. [+ Add collateral] id `lst-add-collateral`, `data-action` `lst-add-collateral`. [Remove] 3개: id `lst-remove-1`·`lst-remove-2`·`lst-remove-3`, `data-value` ACRED·BUIDL·tAAPL, `data-action`은 모두 `lst-remove-collateral` | AC38 |
+| EX39 | EX11과 같은 데이터(BUIDL 제거 대기) | [Remove]는 2개: id `lst-remove-1`(`data-value` ACRED), `lst-remove-3`(`data-value` tAAPL). `lst-remove-2`는 없다 | AC38 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -176,8 +184,8 @@
 
 LST-002(입력 검증)와 APR-002(승인 시 재검사)가 이 형식으로 부른다.
 
-- 위치와 이름: `web/lib/settings.js`의 `export function settingsCheck(payload, state)` — `[추정]`
-- `state`: `{ globals, limits, treasury, markets }`. 필드 이름과 뜻은 `SAMPLE`의 같은 이름 항목이다 — `[추정]`(프로토타입은 전역 `S`를 읽는다. 레포는 `web/lib/`가 DOM과 전역에 의존하지 않는다). 1단계 settingsCheck는 `limits`를 읽지 않는다(Q4)
+- 위치와 이름: `web/lib/settings.ts`의 `export function settingsCheck(payload, state)` — `[답변 Q17]`
+- `state`: `{ globals, limits?, treasury, markets }`. 필드 이름과 뜻은 `SAMPLE`의 같은 이름 항목이다. `limits`는 읽지 않으므로 선택 항목이다 — `[답변 Q17]`(프로토타입은 전역 `S`를 읽는다. 레포는 `web/lib/`가 DOM과 전역에 의존하지 않는다). 1단계 settingsCheck는 `limits`를 읽지 않는다(Q4)
 - 반환: `[[label: string, ok: boolean], ...]` — 프로토타입과 같다
 
 payload 형식
@@ -198,6 +206,15 @@ payload 형식
 - 형식: `(data) => string`. `data`는 `SAMPLE`과 같은 모양이다(`web/app.js`의 `VIEWS[key](SAMPLE)`).
 - 화면 키: `settings`(공통 문서 3장 route). 메뉴 등록과 화면 틀은 FND-001이 제공한다.
 - 읽는 항목: `collat`, `markets`, `requests`, `globals`, `treasury`, `setHist`
+- 승인 대기 배너 색: `styles.css`에 `.banner.info`(기존 토큰 `--info-bg`, `--info`)를 둔다. FND-001 `banner()` 부품은 고치지 않는다(Q15).
+
+버튼 연결(Q14). LST-002·LST-003은 아래 동작 이름으로 모달을 연결한다. 이 스펙은 `web/app.ts`에 세 동작을 빈 동작으로 등록해 둔다.
+
+| 버튼 | id | 동작 이름(`data-action`) | `data-value` |
+|---|---|---|---|
+| [Request change] | `lst-request-change` | `lst-request-change` | 없음 |
+| [+ Add collateral] | `lst-add-collateral` | `lst-add-collateral` | 없음 |
+| [Remove] | `lst-remove-{n}`(n = 승인 담보 표 행 순번, 1부터) | `lst-remove-collateral` | 그 행 담보의 `a` |
 
 ### 5.4 데이터 변경
 
@@ -217,6 +234,7 @@ payload 형식
 | settingsCheck `collat`의 단계 값이 0 이하이거나 100 이상(순서는 맞음) | 순서 원소 바로 뒤에 실패 원소 `["LTV steps are between 0% and 100%", false]` 하나를 돌려준다(AC32, EX32). 모두 범위 안이면 이 원소가 없다(AC33) | [답변 Q10], [답변 Q11] |
 | settingsCheck `mins`에서 `state.limits`가 없거나 값이 작다 | 결과에 영향이 없다. `limits`를 읽지 않는다(AC27, EX31) | [답변 Q4] |
 | 표시 값이 -0 | 0과 같은 글자로 보인다(AC34, EX34) | [답변 Q6] |
+| 표시 값이 -0이 아닌 음수이고 반올림하면 0 | `-`가 붙은 0 글자로 보이고, Lender Fee에 ` · not charged for now`가 붙지 않는다(AC36, EX37) | [답변 Q12] |
 | 대기 중인 `settings` 요청이 여러 건 | 배너를 건마다 한 줄씩(EX2) | [기획] 프로토타입 `pds.map` |
 | 대기 중인 `collat_add` 등 다른 유형 요청 | 배너를 만들지 않는다(EX4) | [기획] 프로토타입 `r.type==="settings"` |
 | `setHist`가 빈 배열 | EX19 | [기획] 프로토타입 빈 표 문구 |
@@ -244,9 +262,9 @@ payload 형식
 | Q9 | settingsCheck의 `payload.g`에 그 `kind`가 검사하지 않는 키가 섞여 오면 어떻게 하는가(예: `kind:"fees"`에 `g.minBorrow:0`). 지금 규칙(AC22)으로는 `fees` 검사가 `minBorrow`를 보지 않아 통과하고, APR-002 프로토타입 `applyReq`는 승인 때 `g` 전체를 `globals`에 덮어쓰므로 검사 없이 값이 바뀐다. LST-002 프로토타입은 그 `kind`의 키(`fees`: `fee`, `lenderFee`, `feeTo` · `mins`: `minBorrow`, `minLend`)만 담는다. 선택지: (가) 무시하고 통과 (나) 그 `kind`의 키 밖의 키가 있으면 실패 원소를 더한다(문구도 정한다) (다) Q1 (가)로 보고 LST-002가 보장한다 | (다) D2(Q1 (가))에 따라 LST-002가 그 `kind`의 키(`fees`: fee·lenderFee·feeTo, `mins`: minBorrow·minLend)만 담는 것을 보장하고, settingsCheck는 다른 키를 검사하지 않는다. (테스트 판단: Claude) (반영: AC22, 5.1, 6절) |
 | Q10 | `collat` 검사에 LTV 단계 값 자체의 범위 검사를 더하는가. 지금은 순서와 가장 낮은 LLTV만 보므로 `{max:-5, a1:0, a2:1}`도 통과한다. 본문은 순서와 가장 낮은 LLTV만 적었다. 더한다면 하한(0 초과), 상한, 자릿수 제한과 문구를 정한다 | 순서 검사에 더해, LTV 단계는 0 초과 100 미만, 최소 금액은 0 초과를 검사하고 어긋나면 settingsCheck가 실패 문구를 돌려준다. (공통 결정 D42, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R20, AC23, AC32, AC33, EX21~EX24, EX32, EX33, 6절. 최소 금액 0 초과는 기존 AC26과 같다. 문구와 원소 구성은 Q11) |
 | Q11 | Q10에 따른 `collat` LTV 단계 범위 검사(0 초과 100 미만)의 결과 형식. (가) 순서 원소와 별도 원소로 둔다 — 문구(예: `LTV steps are between 0% and 100%`), 원소 위치(순서 원소 앞인지 뒤인지), 통과일 때도 원소를 두는지 정한다 (나) 순서 원소 하나에 합친다 — 문구를 어떻게 바꾸는지 정한다. 이 경우 AC23의 순서 원소 문구와 EX21~EX24, EX32, EX33도 바뀐다. LST-002가 이 문구를 그대로 보여 주므로 사용자가 보는 글자가 달라진다. 자릿수 제한은 Q10 답에 없어 두지 않았다 | (가) 별도 원소로 둔다. 범위를 벗어난 단계가 하나라도 있을 때만 순서 원소 바로 뒤에 통과 여부 false인 원소 하나를 두고, 문구는 `LTV steps are between 0% and 100%`로 한다. 모두 범위 안이면 이 원소를 두지 않아 AC23의 순서 원소 문구와 EX21~EX24는 바뀌지 않는다. (테스트 판단: Claude) (반영: AC23, AC32, AC33, EX21~EX24, EX32, EX33, 6절, 0절) |
-| Q12 | 반올림하면 0이 되는 음수 값의 표시를 정한다. AC34는 -0만 정한다. `globals.lenderFee`가 -0.001처럼 0보다 작지만 소수 2자리로 0이 되는 값, `globals.minBorrow`·`minLend`가 -0.4처럼 정수로 0이 되는 값, `globals.fee`도 같다. Q6 답 "음수 0은 0으로 보인다"가 이 경우까지 뜻하는지, Lender Fee에 ` · not charged for now`를 붙이는지(판정 기준이 표시 0인지 값 0인지)도 함께 정한다 (현재 구현: `lenderFee = -0.001`이면 Rate 칸 "-0.00%"이고 ` · not charged for now`가 붙지 않는다. `minBorrow = -0.4`이면 "-0 USDC"다) || 현재 구현대로 (테스트 판단: Claude) |
-| Q13 | 승인 담보, Fees, Minimums, Change history 카드가 서로 형제로 나란히 놓여야 하는지(한 카드 안에 다른 카드가 들어가면 안 되는지) 정한다. 정하면 테스트로 고정할 수 있다(검증 변이 "나", web/views/settings.ts:156 승인 담보 카드의 `</section>` 제거) (현재 구현: 네 카드가 각각 `<section>`으로 형제로 놓인다) || 현재 구현대로 (테스트 판단: Claude) |
-| Q14 | 세 버튼의 고정 id와 동작 이름을 정한다. LST-002·LST-003이 이 이름으로 모달을 연결해야 한다 (현재 구현: id `lst-request-change`, `lst-add-collateral`, `lst-remove-{행 순번, 1부터}`. 동작 이름 `lst-request-change`, `lst-add-collateral`, `lst-remove-collateral`이고 [Remove]의 `data-value`는 담보 `a`. 세 동작은 app.ts에 빈 동작으로 등록되어 있다) || 현재 구현대로 (테스트 판단: Claude) |
-| Q15 | AC30의 "FND-001 배너 부품의 info 색조"를 어떻게 만족하는가. FND-001 `banner()` 부품은 `info` 색조를 받지 않는다(tone 타입이 `Exclude<Tone, 'info'>`). 화면에서 같은 마크업을 직접 쓰는 것으로 둘지, FND-001 부품에 `info`를 더할지 정한다 (현재 구현: 기존 부품을 고치지 않고 화면이 `<div class="banner info">`를 직접 만들며, `styles.css`에 기존 토큰 `--info-bg`, `--info`로 `.banner.info`를 더했다) || 현재 구현대로 (테스트 판단: Claude) |
-| Q16 | Fees·Minimums 카드의 라벨-값 줄과 안내 문구의 표시 형식, 표 칸 줄바꿈을 정한다. 스펙은 글자만 정하고 배치를 정하지 않았다 (현재 구현: Fee recipient·Wallet, Min Borrow Amount·Min Lend Amount는 기존 Dashboard·Position Detail의 `kv-row` 마크업이다. Fees 설명 문구와 이력 안내 문구는 `<p class="muted">`다. Fees 표의 Charged on·Paid by 칸과 이력 표의 Change·Applies from 칸만 줄바꿈을 허용하고 최소 폭은 140px다) || 현재 구현대로 (테스트 판단: Claude) |
-| Q17 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? (1) 5.2 settingsCheck의 위치와 이름 `web/lib/settings.js`(= `.ts`)의 `settingsCheck(payload, state)` (2) 5.2 `state` 형식 `{ globals, limits, treasury, markets }` (현재 구현: `web/lib/settings.ts`의 `settingsCheck(payload, state)`, `state = { globals, limits?, treasury, markets }`. `limits`는 읽지 않으므로 선택 항목이다) || 현재 구현대로 (테스트 판단: Claude) |
+| Q12 | 반올림하면 0이 되는 음수 값의 표시를 정한다. AC34는 -0만 정한다. `globals.lenderFee`가 -0.001처럼 0보다 작지만 소수 2자리로 0이 되는 값, `globals.minBorrow`·`minLend`가 -0.4처럼 정수로 0이 되는 값, `globals.fee`도 같다. Q6 답 "음수 0은 0으로 보인다"가 이 경우까지 뜻하는지, Lender Fee에 ` · not charged for now`를 붙이는지(판정 기준이 표시 0인지 값 0인지)도 함께 정한다 (현재 구현: `lenderFee = -0.001`이면 Rate 칸 "-0.00%"이고 ` · not charged for now`가 붙지 않는다. `minBorrow = -0.4`이면 "-0 USDC"다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC36, EX37, 6절) |
+| Q13 | 승인 담보, Fees, Minimums, Change history 카드가 서로 형제로 나란히 놓여야 하는지(한 카드 안에 다른 카드가 들어가면 안 되는지) 정한다. 정하면 테스트로 고정할 수 있다(검증 변이 "나", web/views/settings.ts:156 승인 담보 카드의 `</section>` 제거) (현재 구현: 네 카드가 각각 `<section>`으로 형제로 놓인다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC37) |
+| Q14 | 세 버튼의 고정 id와 동작 이름을 정한다. LST-002·LST-003이 이 이름으로 모달을 연결해야 한다 (현재 구현: id `lst-request-change`, `lst-add-collateral`, `lst-remove-{행 순번, 1부터}`. 동작 이름 `lst-request-change`, `lst-add-collateral`, `lst-remove-collateral`이고 [Remove]의 `data-value`는 담보 `a`. 세 동작은 app.ts에 빈 동작으로 등록되어 있다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC38, EX38, EX39, 5.3) |
+| Q15 | AC30의 "FND-001 배너 부품의 info 색조"를 어떻게 만족하는가. FND-001 `banner()` 부품은 `info` 색조를 받지 않는다(tone 타입이 `Exclude<Tone, 'info'>`). 화면에서 같은 마크업을 직접 쓰는 것으로 둘지, FND-001 부품에 `info`를 더할지 정한다 (현재 구현: 기존 부품을 고치지 않고 화면이 `<div class="banner info">`를 직접 만들며, `styles.css`에 기존 토큰 `--info-bg`, `--info`로 `.banner.info`를 더했다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC30, 5.3) |
+| Q16 | Fees·Minimums 카드의 라벨-값 줄과 안내 문구의 표시 형식, 표 칸 줄바꿈을 정한다. 스펙은 글자만 정하고 배치를 정하지 않았다 (현재 구현: Fee recipient·Wallet, Min Borrow Amount·Min Lend Amount는 기존 Dashboard·Position Detail의 `kv-row` 마크업이다. Fees 설명 문구와 이력 안내 문구는 `<p class="muted">`다. Fees 표의 Charged on·Paid by 칸과 이력 표의 Change·Applies from 칸만 줄바꿈을 허용하고 최소 폭은 140px다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC39) |
+| Q17 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? (1) 5.2 settingsCheck의 위치와 이름 `web/lib/settings.js`(= `.ts`)의 `settingsCheck(payload, state)` (2) 5.2 `state` 형식 `{ globals, limits, treasury, markets }` (현재 구현: `web/lib/settings.ts`의 `settingsCheck(payload, state)`, `state = { globals, limits?, treasury, markets }`. `limits`는 읽지 않으므로 선택 항목이다) | 현재 구현대로 (테스트 판단: Claude) (반영: 5.2, 0절) |
