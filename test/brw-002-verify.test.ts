@@ -94,7 +94,11 @@ function refAlert(p: Pos, d: MData): number {
   return 0;
 }
 
-const NOTICES = ['Alert 1', 'Alert 2', 'Alert 3', 'Liquidatable', 'D-7', 'D-1', null] as const;
+// AC23 · AC25 · EX22(보강 차수 1): "Alert n" 형식에서 벗어난 값도 섞는다.
+const NOTICES = [
+  'Alert 1', 'Alert 2', 'Alert 3', 'Liquidatable', 'D-7', 'D-1', null,
+  'Alert 2x', 'Alert 1.5', 'Alert 1 ', 'xAlert 1', 'Alert 0', 'Alert 1e0', 'Alert 0x2', 'Alert x', 'Liquidatable ', 'alert 1',
+] as const;
 
 /** 임의 데이터: 마켓 몇 개(만기일 today 기준 −20 ~ +20일), 포지션 여러 개. */
 function randomData(r: () => number): MData {
@@ -185,7 +189,7 @@ test('verify AC17 AC23 AC43 AC45 AC39: 임의 입력(소수 6자리 이하)에�
   }
 });
 
-test('verify AC22 AC23 AC24 AC25 AC39 R7: 임의 입력에서 [Resend notice] 표시가 스펙 규칙과 같고, 화면 버튼 유무와 일치한다', () => {
+test('verify AC22 AC23 AC24 AC25 AC39 AC47 R7 EX22: 임의 입력에서 [Resend notice] 표시가 스펙 규칙과 같고, 화면 버튼 유무와 일치한다', () => {
   const r = rng(777);
   for (let n = 0; n < 300; n++) {
     const d = randomData(r);
@@ -194,12 +198,21 @@ test('verify AC22 AC23 AC24 AC25 AC39 R7: 임의 입력에서 [Resend notice] �
       const ctx = `입력 #${n} ${JSON.stringify({ today: d.today, p, mkt: d.markets.find((m) => m.id === p.mkt), price: d.price })}`;
       let expect: boolean;
       if (!p.notice || p.status !== 'Active' || !(p.debt > 0)) expect = false;
-      else if (/^Alert \d+$/.test(p.notice.t)) expect = refAlert(p, d) >= Number(p.notice.t.slice(6));
+      // AC23(보강): /^Alert \d/에 맞으면 n = Number(일곱째 글자부터 끝), NaN이면 버튼 없음
+      else if (/^Alert \d/.test(p.notice.t)) {
+        const k = Number(p.notice.t.slice(6));
+        expect = Number.isNaN(k) ? false : refAlert(p, d) >= k;
+      }
       else if (p.notice.t === 'Liquidatable') expect = refGrade(p, d) === 'Liquidatable';
       else expect = true;
       assert.equal(canResend(p, d), expect, ctx);
       if (shown.has(p.id)) assert.equal(tr(d, p.id).includes('data-action="brw-resend"'), expect, ctx);
+      // AC47: 보이는 버튼의 id는 brw-resend-<포지션 id>
+      if (shown.has(p.id) && expect) assert.ok(tr(d, p.id).includes(` id="brw-resend-${p.id}"`), ctx);
     }
+    // AC47: 화면의 버튼 id는 모두 서로 다르다(고정 id)
+    const ids = page(d).match(/id="brw-resend-[^"]*"/g) ?? [];
+    assert.equal(new Set(ids).size, ids.length, `입력 #${n}`);
   }
 });
 
