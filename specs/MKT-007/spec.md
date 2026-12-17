@@ -6,10 +6,10 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 42개, 예시 26행, 미결 질문 24개(답이 빈 것 1개: Q24)
+- 크기: 요구사항 14개, AC 42개, 예시 27행, 미결 질문 24개(답이 빈 것 없음)
 - 추정 항목: 5장 연결 표 `grade` 값 철자(Grade 이름 그대로), 5장 추가 필드 · 상수 이름(`lossFactor`, `LOAN_TOKEN`, `AT_MATURITY`)
 - 사람 답변 점검: 없음
-- 답을 기다리는 항목: 토글 버튼 비활성 이유가 겹칠 때의 글자(Q24, AC40, 6장 비활성 행)
+- 답을 기다리는 항목: 없음
 - 분할 제안(AC 40개 초과, 스펙은 나누지 않음)
   - 머리: 제목 · 배지 · 아래 줄, 토글 버튼 표시와 비활성 이유, 배너, not found(AC3, AC5~AC17, AC30의 머리 · 배너 부분, AC32, AC34, AC35, AC37, AC40)
   - Overview: On-chain terms, Borrowing 카드(포지션 수 · 차입액 · Grade 분포 · 오라클 배지 · Loss factor), Borrow 연결과 비활성 이유(AC20~AC23, AC25~AC28, AC33, AC36, AC38, AC41, AC42)
@@ -115,7 +115,7 @@
 | AC37 | R5, R12, R14 | 역할이 `ops`, `appr`, `co` 중 하나다 | 화면을 그린다 | 토글 버튼 2개, [Open in Borrow], Grade 배지 연결의 표시와 활성 · 비활성이 역할과 관계없이 같다(AC15, AC35, AC36의 규칙만 따른다) | [답변 Q16] |
 | AC38 | R10 | 마켓 담보(`col`)의 오라클이 정지 또는 지연이다 | Overview를 그린다 | Grade 분포는 현재 저장 가격(`price`)으로 계산한 값이다(마지막 Grade를 보관하지 않는다). Borrowing 카드 `Grade` 행에 오라클 배지를 함께 보인다(On-chain terms의 `Oracle` 행에는 두지 않는다): `oraclePaused[col]`이 true면 `Paused`(색조 `bad`), Paused가 아니고 `oracleDelay[col]`이 true이며 장외 지연이 아니면 `Delayed`(색조 `warn`). 장외 지연은 담보의 `collat` 항목 `feed`가 `24/5`이고 `equityOpen`이 false인 경우이며, 이때 `Delayed` 배지를 붙이지 않는다(MKT-001 · BRW-001과 같은 판정). 그 밖에는 오라클 배지가 없다. 활성 포지션이 0건이어도 오라클 상태만 보고 같은 규칙으로 배지를 보인다 | [답변 Q7], [답변 Q21], 배지 글자와 색조, 장외 판정은 [코드] web/lib/markets.ts `mktOracleBadge` `delayCounted` |
 | AC39 | R12 | History 탭, 이 마켓 대상 감사 기록이 수백 건 이상이다 | History를 그린다 | 모든 기록을 한 표에 그린다. 페이지 나눔이나 더 보기가 없다 | [답변 Q18] |
-| AC40 | R5 | 두 토글 버튼이 비활성이다(AC15, AC35) | 머리를 그린다 | 토글 버튼 옆에 비활성 이유 글자 하나가 보인다. 글자는 이 마켓 대상 승인 대기 요청(AC15)이 있으면 `Pending`, 표시 상태가 Matured면 `Matured`, Pending이면 `Pending`, Unregistered면 `Unregistered`다. 승인 대기 요청이 있으면서 표시 상태가 Matured 또는 Unregistered일 때 어느 글자를 보이는지는 Q24 답변으로 확정한다. 두 토글 버튼이 활성이면 이유 글자가 없다 | [답변 Q22], FND-001 R25 |
+| AC40 | R5 | 두 토글 버튼이 비활성이다(AC15, AC35) | 머리를 그린다 | 두 토글 버튼 뒤에 비활성 이유 글자 하나만 보인다. 글자는 표시 상태가 Matured면 `Matured`, Unregistered면 `Unregistered`, Pending이면 `Pending`이고, 표시 상태가 Active이면서 이 마켓 대상 승인 대기 요청(AC15)이 있으면 `Pending`이다. 승인 대기 요청이 있으면서 표시 상태가 Matured 또는 Unregistered이면 상태 이름(`Matured` 또는 `Unregistered`)을 보인다. 두 토글 버튼이 활성이면 이유 글자가 없다 | [답변 Q22], [답변 Q24], FND-001 R25 |
 | AC41 | R12, R14 | [Open in Borrow]와 Grade 배지 연결이 비활성이다(AC36) | Overview를 그린다 | [Open in Borrow] 옆에 비활성 이유 글자 하나가 보인다. 글자는 표시 상태가 Pending이면 `Pending`, Unregistered면 `Unregistered`다. Grade 배지마다 따로 이유 글자를 두지 않는다. [Open in Borrow]가 활성이면 이유 글자가 없다 | [답변 Q22], FND-001 R25 |
 | AC42 | R10 | 활성 포지션의 평가액(`qty` × 담보 `price`)이 0이다(가격 0 또는 `qty` 0) | Overview를 그린다 | 그 포지션을 만기 경과 여부와 관계없이 Liquidatable로 센다(BRW-001 AC5와 같은 Grade) | [답변 Q23] |
 
@@ -151,6 +151,7 @@
 | EX24 | MKT-T1231 Overview, `oraclePaused.tAAPL` = false(`oracleDelay.tAAPL` true, `equityOpen` false 초기값). 이어서 `equityOpen` = true | 처음에는 `Grade` 행에 오라클 배지 없음(24/5 장외 지연). `equityOpen` true로 바꾼 뒤 `Delayed`(warn) | AC38 |
 | EX25 | MKT-1031 Overview, `oracleDelay.ACRED` = true | Grade `S 0` `N 0` `C 0` `L 0`와 함께 `Delayed`(warn) | AC38 |
 | EX26 | MKT-1120 Overview, `price.ACRED` = 0. 따로 MKT-0309A Overview, POS-0102 `qty` = 0 | MKT-1120 Grade `S 0` `N 0` `C 0` `L 2`. MKT-0309A Grade `S 0` `N 0` `C 0` `L 1` | AC42 |
+| EX27 | MKT-1031, `requests`에 `{id:"REQ-L-0014", target:"MKT-1031", summary:"Exposed OFF", status:"In Review", …}` 추가. 따로 MKT-0612, `requests`에 `{id:"REQ-L-0015", target:"MKT-0612", summary:"Exposed ON", status:"In Review", …}` 추가 | MKT-1031: 배너 `Pending REQ-L-0014 · Exposed OFF`, 두 토글 버튼 비활성, 두 버튼 뒤 이유 글자 `Matured` 하나(`Pending` 없음), [Open in Borrow] 활성(이유 글자 없음). MKT-0612: 배너 `Pending REQ-L-0015 · Exposed ON`, 두 토글 버튼 비활성, 두 버튼 뒤 이유 글자 `Unregistered` 하나, [Open in Borrow] 옆 이유 글자 `Unregistered` | AC15, AC17, AC35, AC36, AC40, AC41 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -209,7 +210,7 @@
 | Unregistered · Pending · Matured 마켓을 화면 주소로 연다 | 토글 버튼은 보이되 비활성이다(AC35) [답변 Q14]. Unregistered · Pending이면 [Open in Borrow]와 Grade 배지 연결도 비활성이다(AC36) [답변 Q15]. Matured면 둘 다 활성이다 |
 | `appr`, `co` 역할로 연다 | `ops`와 같다(AC37) [답변 Q16] |
 | 기준 시각이 만기일 00:00 UTC 이후, 12:00 UTC 이전이다 | 만기 경과로 본다. 상태 배지 `Matured`, D-day `D-0`, 활성 포지션 Grade는 Liquidatable(AC10, AC12, AC25) [답변 Q20] |
-| 토글 버튼, [Open in Borrow], Grade 배지 연결이 비활성이다 | 토글 버튼 옆과 [Open in Borrow] 옆에 비활성 이유 글자를 하나씩 보인다(AC40, AC41). Grade 배지마다 따로 두지 않는다 [답변 Q22]. 승인 대기 요청과 Matured · Unregistered 상태가 겹칠 때의 글자는 Q24 답변으로 확정한다 |
+| 토글 버튼, [Open in Borrow], Grade 배지 연결이 비활성이다 | 두 토글 버튼 뒤와 [Open in Borrow] 옆에 비활성 이유 글자를 하나씩 보인다(AC40, AC41). Grade 배지마다 따로 두지 않는다 [답변 Q22]. 승인 대기 요청과 Matured · Unregistered 상태가 겹치면 토글 버튼 뒤 글자는 상태 이름(`Matured` 또는 `Unregistered`) 하나다 [답변 Q24] |
 
 ## 7. 미결 질문
 
@@ -238,4 +239,4 @@
 | Q21 | Q7 답변(D25)의 오라클 배지를 이 화면에 붙일 때 정해 달라: (1) 배지 자리 — 지금은 Borrowing 카드 `Grade` 행에 두었다(AC38, [추정]). On-chain terms의 `Oracle` 행에 두는가, 둘 다인가? (2) 24/5 담보(tAAPL)가 장외(`equityOpen` false)라 지연인 경우 `Delayed` 배지를 붙이는가? D25는 "장외도 같은 규칙"이라고 하고, MKT-001(Market List)은 장외 지연을 세지 않는다(MKT-001 Q6). (3) 활성 포지션이 0건이어도 배지를 보이는가(지금 AC38은 오라클 상태만 본다) | (1) 지금처럼 Borrowing 카드 `Grade` 행에 둔다. (2) 24/5 담보의 장외 지연은 Delayed로 보지 않는다. MKT-001·BRW-001과 같은 판정(장외 제외)을 써서 화면끼리 같은 배지를 보인다. (3) 활성 포지션이 0건이어도 오라클 상태만 보고 배지를 보인다. (테스트 판단: Claude) (반영: AC38, 6장 오라클 행 · 24/5 장외 행, EX24, EX25, 0장) |
 | Q22 | 비활성 토글 버튼(AC15, AC35)과 비활성 [Open in Borrow] · Grade 배지 연결(AC36) 옆에 비활성 이유 글자를 보이는가? 공통 결정 D6은 "비활성 이유가 있으면 옆에 짧은 글자(예: Pending)를 함께" 보인다고 하고, Q15 답변이 D6을 가리킨다. 보인다면 이유별 글자(승인 대기 요청, Matured, Pending, Unregistered)와 자리를 정해 달라. 머리의 상태 배지와 배너로 충분하면 따로 두지 않아도 되는가? | 공통 결정 D6대로 비활성 이유 글자를 보인다. 토글 버튼과 [Open in Borrow] 옆에 짧은 글자 하나를 둔다: 승인 대기 요청이 있으면 `Pending`, 표시 상태가 Matured면 `Matured`, Pending이면 `Pending`, Unregistered면 `Unregistered`. Grade 배지마다 따로 글자를 두지 않고 [Open in Borrow] 옆 글자로 갈음한다. (테스트 판단: Claude) (반영: AC40, AC41, 6장 비활성 행, EX1, EX7, EX9, EX10, EX11. 이유가 겹칠 때는 Q24) |
 | Q23 | 담보 가격이 0이거나 `qty`가 0이라 평가액이 0인 활성 포지션을 Grade 분포에서 무엇으로 세는가? 공통 `gradeOf`를 그대로 쓰면 만기 전에는 Safe로 세고, BRW-001(AC5)은 LTV를 무한대로 보아 Liquidatable로 센다. 같은 포지션이 두 화면에서 다른 Grade로 보이지 않게 BRW-001과 맞추는가? | BRW-001(AC5)과 맞춰 Liquidatable로 센다. 같은 포지션이 두 화면에서 같은 Grade로 보이게 한다. (테스트 판단: Claude) (반영: AC42, 6장 담보 · 가격 행, EX26) |
-| Q24 | (Q22 답변 반영 중 생김) 토글 버튼의 비활성 이유가 둘 겹칠 때 옆 글자 하나로 무엇을 보이는가? 이 마켓 대상 승인 대기 요청(AC15)이 있으면서 표시 상태가 Matured 또는 Unregistered인 경우다(예: 만기 전에 낸 Exposed OFF 요청이 In Review인 채로 만기가 지난 마켓). (가) 승인 대기 요청이 앞선다: `Pending` (나) 표시 상태가 앞선다: `Matured` / `Unregistered` (다) 두 글자를 모두 보인다 | (나) 상태 이름(`Matured` 또는 `Unregistered`)을 보인다. 상태가 승인 대기보다 오래 남는 이유이기 때문이다. 글자는 두 토글 버튼 뒤에 하나만 둔다. (테스트 판단: Claude) |
+| Q24 | (Q22 답변 반영 중 생김) 토글 버튼의 비활성 이유가 둘 겹칠 때 옆 글자 하나로 무엇을 보이는가? 이 마켓 대상 승인 대기 요청(AC15)이 있으면서 표시 상태가 Matured 또는 Unregistered인 경우다(예: 만기 전에 낸 Exposed OFF 요청이 In Review인 채로 만기가 지난 마켓). (가) 승인 대기 요청이 앞선다: `Pending` (나) 표시 상태가 앞선다: `Matured` / `Unregistered` (다) 두 글자를 모두 보인다 | (나) 상태 이름(`Matured` 또는 `Unregistered`)을 보인다. 상태가 승인 대기보다 오래 남는 이유이기 때문이다. 글자는 두 토글 버튼 뒤에 하나만 둔다. (테스트 판단: Claude) (반영: AC40, 6장 비활성 행, EX27, 0장) |
