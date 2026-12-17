@@ -8,7 +8,7 @@
 - 화면 등록과 동작: `web/app.ts` (`registerView('markets', { tabs, render, results })`, 동작 `mkt-q`, `mkt-col`, `mkt-st`, `mkt-ex`, `mkt-bl`, `mkt-open`). 필터 값은 `ui['mkt']`
 - 배치: `web/styles.css` (MKT-001 절: `.mkt-card` 표 여백 · 글자 크기 · 줄바꿈 칸, Market 칸 링크). 행 강조와 스위치는 기존 `tr.hl-warn td`(`--warn-bg`), `.sw`, `.pend`를 쓴다
 
-단위 테스트: `test/mkt-001.test.ts`, E2E 테스트: `e2e/mkt-001.test.ts`
+단위 테스트: `test/mkt-001.test.ts`, `test/mkt-001-change.test.ts`(스펙 변경), E2E 테스트: `e2e/mkt-001.test.ts`, `e2e/mkt-001-change.test.ts`(스펙 변경)
 
 | AC | 구현 | 단위 테스트 | E2E |
 |---|---|---|---|
@@ -50,7 +50,7 @@
 | AC36 | views 칸 `data-action="noop"`, 스위치 `disabled` | AC34 AC36 | AC37 AC36 |
 | AC37 | views 행 `data-action="mkt-open"`, app.ts `navigate('market', id)` | AC37 AC41 | AC37 AC36, AC42 |
 | AC38 | views Pending 행은 `data-action` 없음 | AC38 AC47 EX20 | AC38 AC47 EX20 |
-| AC39 | views class `hl-warn` | AC33 AC39 | AC33 AC39 |
+| AC39 | views class `hl-warn` | AC33 AC39, change: AC39 AC54 | AC33 AC39 |
 | AC40 | lib `mktPending`, views `.pend`(New Borrow Blocked 칸만) | AC40 EX25, AC40 | AC38 AC47 EX20 |
 | AC41 | views 이름 링크 `<a href="#/market/…">`, 행에 tabindex 없음 | AC37 AC41 | AC41 AC47 |
 | AC42 | FND-001 메뉴 · 화면 이동이 `ui`를 비움 | | AC42 |
@@ -61,8 +61,25 @@
 | AC47 | views Pending 행 이름은 글자 | AC38 AC47 EX20 | AC38 AC47 EX20 |
 | AC48 | app.ts `onClick`(동작 요소 안 링크는 브라우저 링크 처리) | | AC48 |
 | AC49 | 같음(수정 키 · 가운데 버튼은 브라우저 기본 동작) | | AC49 |
+| AC50 | views `switchCell`(id `mblk-`/`mexp-` + id, `aria-label`), `MKT_IDS.register` | change: 5.2 Q16 Q27, AC50 EX25 | change: AC50 5.2 |
+| AC51 | styles `tr.click`, `tr.click:hover td`, views Pending 행은 class 없음 | | change: AC51 AC54 EX20 |
+| AC52 | views `switchCell`(`' <span class="pend">Pending</span>'`), styles `.pend` | change: AC52 EX20 EX25 | change: AC52 EX20 EX25 |
+| AC53 | lib `normalizeMktFilter`, `mktFilterFromUi` | change: AC53(1) 6장, 6장 Q19, AC53(2) AC53(3) | change: AC53(1) |
+| AC54 | views `rowHtml` class 조합 | change: AC39 AC54 | change: AC51 AC54 EX20 |
+| AC55 | styles MKT-001 절(`.mkt-card`) | | change: AC55 |
+| AC56 | app.ts `onClick`(동작 요소 안 링크는 무처리, 행은 수정 키 무관, 가운데 버튼은 click 없음) | | change: AC56(1)~(4), AC56(5), AC56(6) |
+| AC57 | lib `utilizationText`, `web/lib/dashboard.ts` `dec` | change: AC57 EX28, AC57, 6장 Q23 | |
 
 ## 실행한 명령과 결과
+
+스펙 변경(Q16–Q27 반영) 회차
+- `npm test`: 통과(835개)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run build`: 통과
+- `npm run e2e`: 통과(462개)
+
+최초 개발 회차
 
 - `npm test`: 통과(808개)
 - `npm run lint`: 통과
@@ -70,6 +87,27 @@
 - `npm run build`: 통과
 - `npm run e2e`: 통과(444개, MKT-001 16개 포함). 첫 실행에서 FND-001의 B10 검사(`e2e/fnd-001-verify.test.ts`)가 1280px에서 Markets 표가 표 영역보다 넓다고 실패해, `.mkt-card`의 글자 크기를 12px로 하고 Collateral · Oracle · Borrowed / Supplied 칸을 줄바꿈 가능하게 해 고쳤다
 - 변이 테스트: 실행하지 않음(개발 절차의 명령 목록 밖)
+
+## 스펙 변경 조치 내역
+
+`git diff c191935 HEAD -- specs/MKT-001/spec.md`로 확인했다. 답이 모두 "현재 구현대로"라 코드는 바꾸지 않았고 자기 테스트만 더했다.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| 5.2 `mq`(Q27), `mkt-register` · `mblk-` · `mexp-`(Q16) | 테스트만 추가 |
+| AC39(class `hl-warn`, Q27) | 테스트만 추가 |
+| AC48(앞으로 가기 이력이 없는 상태, Q25) · 6장 앞으로 가기 이력 행 | 변경 없음(기존 E2E AC48이 새 페이지에서 앞으로 가기 이력 없이 판정한다) |
+| AC50(Q16) | 테스트만 추가 |
+| AC51(Q17) | 테스트만 추가 |
+| AC52(Q18), EX20 · EX25 변경 | 테스트만 추가 |
+| AC53(Q19) · 6장 선택지 밖 필터 값 행 | 테스트만 추가 |
+| AC54(Q20) | 테스트만 추가 |
+| AC55(Q21) | 테스트만 추가 |
+| AC56(Q22) · 6장 수정 키 · 가운데 버튼 행 3개 | 테스트만 추가 |
+| AC57, EX28(Q23) · 4장 머리말 · 6장 지수 표기 · 무한대 행 | 테스트만 추가 |
+| 5.1 · 6장 음수 · -0 행(Q24) | 변경 없음(입력 계약 밖, 테스트하지 않음) |
+| 6장 링크 Enter 반복 행(Q26) | 변경 없음(브라우저 링크 이동에 맡김, 앱 코드 없음) |
+| 0장 검토 요약 | 변경 없음 |
 
 ## 테스트 이의
 
@@ -82,13 +120,7 @@
 
 ## 구현에서 정한 사항
 
-- [+ Register market] 버튼에 고정 id `mkt-register`를 주었다(CLAUDE.md "모든 입력 컨트롤에 고정 id"). 스위치에는 `mblk-<id>`, `mexp-<id>` id와 `aria-label`("New Borrow Blocked · <id>", "Exposed · <id>")을 주었다(EARN-001과 같은 방식).
-- Pending 행에는 `click` class(마우스 포인터 모양)를 붙이지 않았다. 이동하지 않는 행이라 누를 수 있는 것처럼 보이지 않게 했다.
-- "Pending" 잠금 글자는 칸 내용 뒤에 공백 하나를 두고 붙인다(보이는 글자 "— Pending", "Off Pending").
-- 필터 선택 상자 값이 선택지에 없으면(데이터가 바뀐 경우) All로 본다(EARN-001과 같음).
-- 1280px에서 표가 영역 안에 들어가도록(공통 기준 B10) 표 칸 글자를 12px로 하고 Collateral · Oracle · Borrowed / Supplied 칸은 줄바꿈을 허용했다(Oracle 배지 자체는 줄바꿈하지 않음).
-- 이용률은 두 값을 같은 소수 자릿수의 정수로 맞춰 계산한다. 입력 계약(소수 12자리 이하) 안에서는 USDC 최소 단위 정수로 계산한 값과 같다. 계약 밖 자릿수도 그대로 정확히 계산한다(5.1에 따라 따로 다루지 않음).
-- Pending 행이 아닌 행을 Ctrl 등 수정 키와 함께 행 영역(링크 밖)을 누르면 행 클릭과 같이 이동한다(스펙은 링크의 수정 키 클릭만 정했다).
+없음(이전 항목은 모두 스펙 변경 Q16–Q23으로 스펙이 정해 지웠다)
 
 ## 스펙과 다르게 구현한 부분
 
