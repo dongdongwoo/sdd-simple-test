@@ -7,7 +7,7 @@
 - 화면: `web/views/borrow.ts` (`MAT_COLUMNS`, `MAT_TEXT`, `resendDesc`, `resendButtonId`, `maturityRowHtml`, `maturityHtml`, `BRW_ACTIONS.resend`). `borrowHtml`이 Maturity 탭이면 머리 + 이 카드를 그린다
 - 동작: `web/app.ts` `registerAction(BRW_ACTIONS.resend, …)` → FND-001 `reasonModal` → `applyResend` → 토스트 → 다시 그림
 
-단위 테스트: `test/brw-002.test.ts`, E2E: `e2e/brw-002.test.ts`. 스펙 변경(Q25~Q27) 회차에 더한 테스트: `test/brw-002-change.test.ts`, `e2e/brw-002-change.test.ts`
+단위 테스트: `test/brw-002.test.ts`, E2E: `e2e/brw-002.test.ts`. 스펙 변경(Q25~Q27) 회차에 더한 테스트: `test/brw-002-change.test.ts`, `e2e/brw-002-change.test.ts`. 스펙 변경(Q28, Q29) 회차에 더한 테스트: `test/brw-002-change-2.test.ts`, `e2e/brw-002-change-2.test.ts`
 
 | AC | 구현 | 단위 테스트(이름의 AC ID) | E2E |
 |---|---|---|---|
@@ -42,6 +42,8 @@
 | AC43 | 정확한 십진 비교(`cmp`, `mul`) | EX13, EX19, AC43 | |
 | AC45 | `alertLevel`(평가액 0 → `debt × 100 ≥ 0`) | AC45 EX20, AC23 AC39 | |
 | AC46 | app.ts `registerAction(BRW_ACTIONS.resend, …)`의 누르는 순간 판정(대상 없음 또는 `!canResend` → `render()`만) | (DOM 동작이라 E2E) | change "AC46 EX23", "AC46: … Enter로 …", "AC46: … 모달을 연다" |
+| AC48 | app.ts `focusAfterResendStale`(AC46의 `render()` 뒤 같은 id 버튼 → 그 행 `td.c-pos a` → 옮기지 않음) | (DOM 동작이라 E2E) | change-2 "AC46 AC48 EX24", "AC48 EX24", "AC48: 행이 표에서 사라지면 …" |
+| AC49 | app.ts `positions.find` + `canResend`, lib `applyResend`(목록 대상 여부를 보지 않음) | change-2 "AC49 EX25" | change-2 "AC46 AC49 EX25" |
 | AC47 | views `resendButtonId`, `maturityRowHtml` 버튼 id. 포커스 돌리기는 FND-001 모달 | change "AC47" | change "AC47" |
 | 6장 특수 문자 | `esc()` | 6장 2개 | |
 | B11 | `.table-wrap` | | B11 |
@@ -71,7 +73,32 @@ BRW-001 개발 담당 테스트(검증 담당 파일 아님) 중 Maturity 탭 �
 - `npm run e2e`(빌드 포함): 369개 모두 통과(새 `e2e/brw-002-change.test.ts` 4개 포함)
 - 변이 테스트: 소스 파일을 바꾸지 않아 실행하지 않았다
 
+### 스펙 변경 회차 2(Q28, Q29 반영)
+
+- `npm run typecheck`: 통과
+- `npm run lint`: 통과
+- `npm test`: 591개 통과, 실패 0
+- `npm run e2e`(빌드 포함): 379개 모두 통과(새 `e2e/brw-002-change-2.test.ts` 4개 포함)
+- `npx stryker run --mutate web/app.ts:714-731`: 0.00%(18개 모두 살아남음). 단위 테스트가 `web/app.ts`(DOM 코드)를 실행하지 않기 때문이다. FND-001 dev-notes와 같이 app.ts는 E2E로 검증한다(위 AC48 · AC49 E2E). 바꾼 소스는 app.ts뿐이다
+
 ## 스펙 변경 조치 내역
+
+### 회차 2(Q28, Q29)
+
+변경 확인: `git diff 64b1786 HEAD -- specs/BRW-002/spec.md`.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC46 수정(포커스는 AC48, 대상 포지션은 AC49 참조) | 구현 변경(AC48 포커스 처리 추가). 테스트 추가(E2E change-2 "AC46 AC48 EX24", "AC46 AC49 EX25") |
+| AC48 추가(다시 그린 뒤 포커스: 같은 id 버튼 → Position 링크 → 옮기지 않음) | 구현 변경(`web/app.ts` `focusAfterResendStale`). 테스트 추가(E2E change-2 3개). ①(같은 id 버튼이 남는 경우)은 누른 순간 조건이 어긋나면 다시 그린 표도 같은 데이터로 판정해 버튼이 없으므로 화면 조작으로 재현할 수 없어 테스트하지 않았다 |
+| AC49 추가(대상 포지션은 `positions` 배열 기준, 목록 대상 여부는 판정하지 않음) | 테스트만 추가(단위 change-2 "AC49 EX25", E2E change-2 "AC46 AC49 EX25"). 현재 구현이 이미 그렇다 |
+| AC40 수정(AC49 참조) | 테스트만 추가(위 AC49 테스트가 [Apply now] 반영을 본다) |
+| EX24 추가 | 테스트 추가(E2E "AC46 AC48 EX24", "AC48 EX24") |
+| EX25 추가 | 테스트 추가(단위 · E2E "AC49 EX25") |
+| 6장 행 갱신 · 추가 | 위 AC48 · AC49 테스트 |
+| 0장 검토 요약 갱신 | 변경 없음 |
+
+### 회차 1(Q25~Q27)
 
 변경 확인: `git diff 2cb007b HEAD -- specs/BRW-002/spec.md`. Q25~Q27 답이 모두 "현재 구현대로"라 소스 코드는 바꾸지 않고 자기 테스트만 더했다.
 
