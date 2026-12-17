@@ -10,7 +10,8 @@
   slack.py cleanup <채널> [<남길 스레드 ts>]             -> 봇이 보낸 글(스레드 댓글 포함)을 지운다
   slack.py wait <채널> <스레드 ts> <이 ts보다 뒤> <초> <허용 사용자,쉼표> [<멈출 분>]
         -> 허용 사용자의 새 글이 올 때까지 기다린다(최대 540초). 오면 바로 eyes 반응을 달고 JSON으로 출력한다.
-           <멈출 분>(UTC 분, 예약 실행 2분 전)이 되면 {"stop": true}로 돌아온다.
+           <멈출 분>은 UTC 분(0~59) 또는 마감 시각(epoch 초)이다. 그때가 되면 {"stop": true}로 돌아온다.
+           눈 표시가 이미 달린 글은 다른 실행이 맡은 글이므로 돌려주지 않는다.
   slack.py inbox <채널> <이 ts보다 뒤> <허용 사용자,쉼표>
         -> 채널 전체(최상위 글과 모든 스레드)에서 허용 사용자가 쓴 새 글을 JSON으로 출력한다.
            thread는 답을 달 스레드, mine은 봇이 그 글에 단 반응이다.
@@ -84,7 +85,13 @@ def poll(ch, fresh, limit, stop_min):
     """fresh()가 글을 돌려줄 때까지 기다린다. 글이 오면 eyes를 달고 출력한다."""
     limit = max(1, min(limit, 540))
     stop = False
-    if stop_min >= 0:
+    if stop_min >= 100000:  # epoch 초로 준 마감 시각
+        left = stop_min - time.time()
+        if left <= 0:
+            print(json.dumps({"messages": [], "stop": True})); return
+        if left <= limit:
+            limit, stop = left, True
+    elif stop_min >= 0:
         g = time.gmtime()
         if g.tm_min in (stop_min, (stop_min + 1) % 60):
             print(json.dumps({"messages": [], "stop": True})); return
@@ -92,18 +99,28 @@ def poll(ch, fresh, limit, stop_min):
         if left <= limit:
             limit, stop = left, True
     end = time.time() + limit
+    passed = set()
     while True:
         got = fresh()
         if got:
-            time.sleep(4)  # 이어서 쓰는 글을 함께 받는다
+            time.sleep(2)  # 이어서 쓰는 글을 함께 받는다
             got = fresh() or got
+            mine = []
             for m in got:
-                call("reactions.add", body={"channel": ch, "timestamp": m["ts"], "name": "eyes"}, soft=True)
-            print(json.dumps({"messages": got, "stop": False}, ensure_ascii=False, indent=1)); return
-        if time.time() + 8 >= end:
+                if m["ts"] in passed:
+                    continue
+                r = call("reactions.add", body={"channel": ch, "timestamp": m["ts"], "name": "eyes"}, soft=True)
+                # 눈 표시는 글을 맡았다는 표시다. 이미 달려 있으면 다른 실행이 맡은 글이므로 넘긴다.
+                if r.get("error") == "already_reacted":
+                    passed.add(m["ts"])
+                else:
+                    mine.append(m)
+            if mine:
+                print(json.dumps({"messages": mine, "stop": False}, ensure_ascii=False, indent=1)); return
+        if time.time() + 3 >= end:
             time.sleep(max(0, end - time.time()))
             print(json.dumps({"messages": [], "stop": stop})); return
-        time.sleep(8 if got is not None else 20)
+        time.sleep(3 if got is not None else 20)
 
 
 def chunks(text, limit=3500):
