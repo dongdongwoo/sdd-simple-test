@@ -6,8 +6,13 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 40개, 예시 21행, 미결 질문 23개(답이 빈 것 6개: Q18~Q23)
-- 추정 항목: AC35(컨트롤 고정 id 이름)
+- 크기: 요구사항 12개, AC 44개, 예시 22행, 미결 질문 23개(답이 빈 것 없음)
+- 추정 항목: 없음(AC35는 Q23 답변으로 확정)
+- 분할 제안(AC 40개 초과): 스펙은 그대로 두고, 따로 개발 · 검증할 수 있는 단위는 다음과 같다.
+  - 게이트 목록 카드(R1~R8): AC1~AC18, AC39, EX2~EX8, EX12, EX18, EX19, EX22
+  - 게이트 선택과 키보드 · 포커스(R9): AC19~AC23, AC37, AC40~AC43, EX1
+  - 명단 카드와 버튼(R10~R12): AC24~AC34, AC38, EX9~EX11, EX13~EX17, EX20, EX21
+  - 공통(id, 역할, 버튼 모양): AC35, AC36, AC44는 각 단위에서 해당 컨트롤만 판정한다
 - 기획 문서 안에서 서로 다른 곳
   - Sync 상태: 화면 설명 B는 "Synced · Pending · Out of sync" 3가지, 범위 목록은 "Synced, Out of sync", 프로토타입 `vGates`는 Synced · Out of sync · `—`만 만든다. Q2 답변(Pending을 두지 않음, 프로토타입)으로 R6, AC14, AC25, EX2, EX9를 Synced · Out of sync · `—`로 확정했다.
   - 명단 카드의 동기화 상태: 화면 설명 C는 게이트를 누르면 "명단 · 동기화 상태"를 보인다고 하나 프로토타입 명단 카드에는 동기화 상태 요소가 없다. Q12 답변으로 명단 카드 제목 줄에 Sync를 보인다(AC38).
@@ -62,7 +67,7 @@
 | R6 | Sync: 게이트 `st`가 Registered가 아니면 `—`. Registered인 Enter · Vault 게이트는 Synced · Out of sync 중 하나다(1단계에 Pending 상태를 두지 않는다). 명단 행 중 상태가 `Member`도 `Removed`도 아닌 행이 없으면 Synced(정상 배지), 하나 이상이면 Out of sync(경고 배지)다. Liquidator 게이트는 Registered이면 Synced. Out of sync 행은 행 전체를 경고 강조한다 | [기획] 화면 설명 B, 프로토타입 `gOut`, [답변 Q2] |
 | R7 | Basis: Enter · Vault 게이트는 `Auto · KYC · PC classification · POA · AML`, Liquidator 게이트는 `Approval · KYB + address designation letter` | [기획] 1단계 화면, 프로토타입 `vGates` |
 | R8 | Status: 게이트 `st`를 배지로 보인다. Registered는 정상 색조, 그 밖은 중립 색조 | [기획] 프로토타입 `vGates`(Removal pending 분기는 2단계라 제외) |
-| R9 | 게이트 선택: 처음에는 Registered인 첫 게이트를 선택한다. 행을 누르거나 Gate 칸의 이름 링크를 키보드로 실행하면 그 게이트를 선택하고 목록 카드 아래의 명단 카드를 그 게이트로 바꾼다. 선택된 행은 다른 행과 구분해 표시한다. 선택은 화면 주소에 담지 않으며, 메뉴를 누르거나 새로 고치면 처음 선택으로 돌아간다 | [기획] 화면 설명 C "게이트 행을 누르면", 프로토타입 `vGates`의 `sel`, [답변 Q5], [답변 Q8] |
+| R9 | 게이트 선택: 처음에는 Registered인 첫 게이트를 선택한다. 행을 누르거나 Gate 칸의 이름 링크를 키보드로 실행하면 그 게이트를 선택하고 목록 카드 아래의 명단 카드를 그 게이트로 바꾼다. 선택된 행은 다른 행과 구분해 표시한다. 선택은 화면 주소에 담지 않으며, 메뉴를 누르거나 새로 고치면 처음 선택으로 돌아간다. 같은 Markets 화면 안에서 Gates 탭과 Markets 탭을 오가는 동안에는 선택을 유지하고, 메뉴를 누르거나 다른 화면으로 가면 선택을 비운다 | [기획] 화면 설명 C "게이트 행을 누르면", 프로토타입 `vGates`의 `sel`, [답변 Q5], [답변 Q8], [답변 Q20] |
 | R10 | 선택한 게이트가 Enter 또는 Vault이면 명단 카드를 보인다: 제목 `Members · <게이트 이름>`, 제목 줄의 Sync 표시, [Retry sync] 버튼(R6의 Out of sync 조건일 때만 활성), 유형별 자동 동기화 설명, Vault이면 결정 대기 배너, 게이트에 `initial`이 참이면 초기 적재 배너, 명단 표(Investor, Wallet, Status, Reason, Requested, On-chain), 표 아래 전체 인원 문구 | [기획] 화면 설명 C · D, 1단계 화면, 프로토타입 `vGates`, [답변 Q12] |
 | R11 | 선택한 게이트가 Liquidator이면 명단 카드를 보인다: 제목 `Members · <게이트 이름>`, 제목 줄의 Sync 표시, [+ Add liquidator] 버튼, 설명, 청산자 표(Liquidator, Address, Status, Added, Liquidations (30d), Last liquidation, 이름 없는 열). 상태가 Member이고 해제 요청이 검토 중이 아닌 청산자 행에만 [Remove] 버튼을 둔다 | [기획] 화면 설명 E, 프로토타입 `vGates`, [답변 Q12] |
 | R12 | [+ Register gate]는 MKT-006의 Register gate 모달, [+ Add liquidator]는 MKT-005의 청산자 추가 모달을 여는 자리다. [Retry sync]와 [Remove]를 눌렀을 때의 동작은 MKT-005가 정한다. 연결의 형태(호출 이름과 인자)는 MKT-005 · MKT-006이 정하고, 이 스펙은 선택 게이트 `id`(Remove는 청산자 주소와 게이트 `id`)를 넘기는 버튼의 위치만 정한다. 이 스펙은 대상 스펙의 모달을 열지 않는다. 대상 스펙이 구현되기 전에도 네 버튼은 보이고 누를 수 있으며(표시 · 활성 조건은 R10, R11대로), 눌러도 화면이 바뀌지 않는다 | [기획] 범위 "이번 범위에서 빼는 것", 00-common 3장 스펙 사이의 경계, [답변 Q11], [답변 Q14] |
@@ -86,8 +91,8 @@
 | AC5 | R2 | 모든 게이트 행 | 화면을 그린다 | 마지막 열 칸에 버튼이나 글자가 없다 | [기획] 프로토타입 Remove `p2` · `T2` |
 | AC6 | R3 | 자동 게이트 | Members를 계산한다 | 값 = 게이트 `base`(없으면 0) + 게이트의 명단 행 중 `st`가 `Member`인 행 수. `fmt(n, 0)`(천 단위 구분)으로 보인다 | [기획] 프로토타입 `gMembers`, [답변 Q10] |
 | AC7 | R3 | Liquidator 게이트 | Members를 계산한다 | 값 = 게이트의 청산자(`liqs` 전체) 중 `st`가 `Member`인 수. `Member`가 아닌 청산자는 세지 않는다. `fmt(n, 0)`으로 보인다 | [기획] 프로토타입 `gMembers`, [답변 Q3], [답변 Q10] |
-| AC8 | R4 | 자동 게이트 | Pending / Failed를 계산한다 | `<p> / <f>` 형식. p = 명단 행 중 `st`에 "pending"이 든 수, f = "failed"가 든 수, 둘 다 대소문자를 가리지 않는다 | [기획] 프로토타입 `pf` |
-| AC9 | R4 | Liquidator 게이트 | Pending / Failed를 계산한다 | `<p> / 0` 형식. p = `requests` 중 `type`이 `liq_`로 시작하고 `status`가 In Review인 요청 수. `payload.gate`는 대조하지 않으므로 모든 Liquidator 게이트가 같은 p를 보인다 | [기획] 프로토타입 `pf`, [답변 Q15] |
+| AC8 | R4 | 자동 게이트 | Pending / Failed를 계산한다 | `<p> / <f>` 형식. p = 명단 행 중 `st`에 "pending"이 든 수, f = "failed"가 든 수, 둘 다 대소문자를 가리지 않는다. p와 f는 천 단위 구분 없이 그대로 보인다 | [기획] 프로토타입 `pf`, [답변 Q21] |
+| AC9 | R4 | Liquidator 게이트 | Pending / Failed를 계산한다 | `<p> / 0` 형식. p = `requests` 중 `type`이 `liq_`로 시작하고 `status`가 In Review인 요청 수. `payload.gate`는 대조하지 않으므로 모든 Liquidator 게이트가 같은 p를 보인다. p는 천 단위 구분 없이 그대로 보인다 | [기획] 프로토타입 `pf`, [답변 Q15], [답변 Q21] |
 | AC10 | R5 | Vault 게이트 | Used by를 계산한다 | 수 = `vaults` 중 볼트 게이트 주소(`vg`, 값이 없으면 `DEF_VG`)가 게이트 `addr`와 같고 `status`가 Deactivated가 아닌 볼트 수 | [기획] 프로토타입 `gateUse`, 00-common 8장 `vVG` |
 | AC11 | R5 | Enter 또는 Liquidator 게이트 | Used by를 계산한다 | 수 = `markets` 중 Enter 게이트 주소(`eg`, 없으면 `DEF_EG`) 또는 Liquidator 게이트 주소(`lg`, 없으면 `DEF_LG`)가 게이트 `addr`와 같고, 마켓 상태 표시가 Active 또는 Pending이거나 그 마켓에 `status`가 Active인 포지션이 있는 마켓 수 | [기획] 프로토타입 `gateUse`, 00-common 8장 `mEG` · `mLG` · `mStatus` |
 | AC12 | R5 | Used by 수 n | 표시한다 | Vault 게이트는 `n vault`, Enter · Liquidator 게이트는 `n market`이고, n이 1이 아니면 끝에 `s`를 붙인다. n은 `fmt(n, 0)`으로 보인다 | [기획] 00-common 8장 `useLbl`, [답변 Q10] |
@@ -113,12 +118,16 @@
 | AC32 | R11 | Liquidator 게이트 선택 | 명단 카드를 그린다 | 제목 `Members · <게이트 name>`, 오른쪽에 [+ Add liquidator] 버튼(주 버튼 아님), 4.1 EX13의 Liquidator 설명, 청산자 표가 있다. 표는 게이트의 청산자를 데이터 순서대로 그리고 열 값은 Liquidator=`n`, Address=`addr`, Added=`added`, Liquidations (30d)=`n30`, Last liquidation=`last`. 청산자가 없으면 `No liquidators in this gate`. 명단이 하나여도 설명 문구는 EX13의 프로토타입 문구 그대로다 | [기획] 프로토타입 `vGates` else 분기, [답변 Q3], [답변 Q15] |
 | AC33 | R11 | 청산자 행 | Status와 [Remove]를 정한다 | `requests` 중 `type`이 `liq_remove`, `payload.addr`가 청산자 `addr`, `status`가 In Review인 요청이 있으면 경고 배지 `Removal pending`이고 [Remove]가 없다. `payload.gate`는 대조하지 않는다. 없으면 `st` 배지(`Member` 정상, 그 밖 중립)이고, `st`가 `Member`일 때만 [Remove]가 있다 | [기획] 프로토타입 `pd`, [답변 Q15] |
 | AC34 | R12 | 목록 카드와 Liquidator 명단 카드 | [+ Register gate], [+ Add liquidator], [Retry sync](활성일 때), [Remove] 중 하나를 누른다 | MKT-006 · MKT-005의 모달이 열리지 않는다. 행 선택, 명단 카드, `location.hash`가 바뀌지 않고 토스트나 안내 문구가 나오지 않는다. 네 버튼은 숨기거나 비활성으로 두지 않으며, 표시와 활성 조건은 AC25 · AC33을 지금부터 그대로 따른다. 연결의 형태(호출 이름과 인자)는 이 스펙에서 판정하지 않는다 | [기획] 00-common 3장 스펙 사이의 경계, 프로토타입 `registerGate()` · `addLiq(sel.id)`(선택 상태를 바꾸지 않음), [답변 Q11], [답변 Q14] |
-| AC35 | R1, R9, R10, R11 | Gates 탭을 그린다 | 컨트롤의 id를 확인한다 | [+ Register gate] `gate-register`, 게이트를 선택하는 Gate 칸의 이름 링크(AC40) `gate-select-<게이트 id>`, [Retry sync] `gate-retry-sync`, [+ Add liquidator] `gate-add-liquidator`, 청산자 행의 [Remove] `liq-remove-<청산자 표 안 행 순번, 1부터>`. 같은 화면 안에서 id가 겹치지 않는다 | [추정] |
+| AC35 | R1, R9, R10, R11 | Gates 탭을 그린다 | 컨트롤의 id를 확인한다 | [+ Register gate] `gate-register`, 게이트를 선택하는 Gate 칸의 이름 링크(AC40) `gate-select-<게이트 id>`, [Retry sync] `gate-retry-sync`, [+ Add liquidator] `gate-add-liquidator`, 청산자 행의 [Remove] `liq-remove-<청산자 표 안 행 순번, 1부터>`. 같은 화면 안에서 id가 겹치지 않는다 | [답변 Q23] |
 | AC36 | R1, R10, R11 | 현재 역할이 `ops`, `appr`, `co` 중 하나 | 화면을 그린다 | 게이트 목록, 명단 카드, 네 버튼([+ Register gate], [Retry sync], [+ Add liquidator], [Remove])의 표시와 활성 조건이 역할에 따라 달라지지 않는다 | [기획] 프로토타입 `vGates`(역할 조건 없음), 00-common 4장 역할 |
 | AC37 | R9 | 기본이 아닌 게이트(예: VG-01)를 선택한 상태 | 게이트를 선택한다 / 왼쪽 메뉴의 Markets를 누르거나 다른 메뉴에서 돌아온다 / 새로 고친다 | 게이트를 선택해도 `location.hash`가 바뀌지 않는다. 메뉴를 눌러 들어오거나 새로 고친 뒤에는 선택이 AC19의 처음 선택(Registered인 첫 게이트)으로 돌아간다. 주소에 Gates 탭이 담겨 있으면 Gates 탭은 복원된다(MKT-001) | [답변 Q5] |
 | AC38 | R10, R11 | 게이트가 선택됨 | 명단 카드 제목 줄을 그린다 | 제목 줄에 글자 `Sync`와 그 게이트의 목록 표 Sync 칸과 같은 값을 보인다. Synced는 정상 색조 배지 `Synced`, Out of sync는 경고 색조 배지 `Out of sync`, `st`가 Registered가 아니면 `—`. Enter · Vault · Liquidator 명단 카드 모두에 있다 | [답변 Q12], [답변 Q2] |
 | AC39 | R1 | `gates`가 빈 목록 | 화면을 그린다 | 제목 `Gates · 0`, 게이트 표에 헤더와 FND-001 표 부품의 빈 표 문구 `No results`가 보이고, 명단 카드가 없다 | [답변 Q13] |
 | AC40 | R9 | 게이트 목록 표 | Tab으로 Gate 칸의 이름 링크에 포커스를 옮기고 Enter를 누른다 / 행의 다른 칸을 마우스로 누른다 | 각 행의 Gate 칸 이름이 링크이고 Tab으로 포커스가 간다. Enter로 그 게이트가 선택된다(AC20과 같은 결과). 마우스로 행의 다른 칸을 눌러도 같은 게이트가 선택된다. 행 안에 버튼이 있으면 그 버튼의 클릭 · Enter는 행 선택을 일으키지 않는다. Enter로 선택한 뒤 화면을 다시 그려도 포커스는 누른 링크(`gate-select-<그 게이트 id>`)에 있다 | [답변 Q8], [답변 Q17] |
+| AC41 | R9 | 게이트 목록 표 | 마우스로 Gate 칸의 이름 링크를 누른다 / 마우스로 행의 링크가 아닌 다른 칸을 누른다 | 링크를 누르면 그 게이트가 선택되고, 다시 그린 뒤 포커스가 누른 링크(`gate-select-<그 게이트 id>`)에 있다. 행의 다른 칸을 누르면 그 게이트가 선택되고, 이 화면은 포커스를 링크나 다른 컨트롤로 옮기지 않는다(다시 그린 뒤 `document.activeElement`가 `body`다) | [답변 Q18] |
+| AC42 | R9 | Gate 칸 이름 링크가 아닌 요소(다른 버튼 · 링크 · 체크박스, 다른 화면의 컨트롤 포함)에 포커스가 있음 | Enter를 누른다 | 이 스펙의 Enter 처리가 적용되지 않는다. 기본 동작이 막히지 않고(`defaultPrevented`가 거짓) 게이트 선택이 바뀌지 않는다 | [답변 Q19] |
+| AC43 | R9 | 기본이 아닌 게이트(예: VG-01)를 선택한 상태 | 같은 Markets 화면 안에서 Markets 탭으로 갔다가 Gates 탭으로 돌아온다 | 선택이 그대로 VG-01이고 명단 카드도 VG-01의 것이다. 메뉴를 누르거나 다른 화면으로 갔다 오면 AC37대로 처음 선택으로 돌아간다 | [답변 Q20] |
+| AC44 | R1, R10, R11 | Gates 탭을 그린다 | 버튼 모양을 확인한다 | [+ Register gate]와 [Retry sync]는 주 버튼(class `btn p`), 청산자 행의 [Remove]는 작은 버튼(class `btn sm`), [+ Add liquidator]는 주 버튼이 아니다(class `p` 없음) | [답변 Q22] |
 
 ### 4.1 예시
 
@@ -147,6 +156,7 @@
 | EX19 | 기본 데이터의 `gates` 끝에 `{id:"EG-02", kind:"Enter", name:"DAP Enter Gate 02", addr:"0x9b9b…0e02", st:"Pending"}` 추가 | 제목 `Gates · 4`, 표 4행(마지막 행 DAP Enter Gate 02, Sync `—`, Status 중립 배지 `Pending`). 처음 선택은 EG-01 그대로 | AC1, AC2, AC13, AC18, AC19 |
 | EX20 | 기본 데이터에 `requests` 추가: `{type:"liq_remove", payload:{addr:"0x77ab…e012", gate:"LG-02"}, status:"In Review"}` | `payload.gate`가 LG-01이 아니어도 LG-01 Pending / Failed `1 / 0`. LG-01 선택 시 Liquidator B Status `Removal pending`(경고), [Remove] 없음. 설명 문구는 EX13의 Liquidator 설명 그대로 | AC9, AC32, AC33 |
 | EX21 | EX19의 데이터, DAP Enter Gate 02 행을 누름 | 명단 카드 제목 `Members · DAP Enter Gate 02`, 제목 줄 `Sync` `—`, [Retry sync] 비활성(`disabled`)이고 옆에 `Not registered`. 명단 행이 없어 `No changes` | AC25, AC29, AC38 |
+| EX22 | 기본 데이터에 `requests` 1,000개 추가: 각각 `{type:"liq_add", payload:{addr:"0x9999…0001"}, status:"In Review"}` | LG-01 Pending / Failed `1000 / 0`(천 단위 구분 없음) | AC9 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -201,6 +211,10 @@ API, DB, 이벤트, 컨트랙트 변경은 없다. 데이터는 `web/data/sample
 | 외부 호출 실패 | 이 스펙은 외부 호출을 하지 않는다. 데이터는 `SAMPLE`에서 읽는다 |
 | [Retry sync], [Remove], [+ Register gate], [+ Add liquidator] 클릭 | 이 스펙은 동작을 정하지 않는다(MKT-005, MKT-006). 버튼의 표시와 활성 조건만 AC25, AC33을 따른다. 대상 스펙의 모달을 열지 않고 선택 · 주소가 바뀌지 않는다(AC34) [답변 Q11]. 대상 스펙이 구현되기 전에도 버튼은 보이고 누를 수 있으며, 눌러도 토스트나 안내 문구가 나오지 않는다(AC34) [답변 Q14] |
 | 게이트 링크를 Enter로 눌러 선택한 뒤 화면을 다시 그림 | 포커스가 누른 링크에 남는다. 포커스를 잃으면 안 된다(AC40) [답변 Q17] |
+| 마우스로 행의 링크가 아닌 칸을 눌러 선택한 뒤 화면을 다시 그림 | 선택은 바뀌고 포커스는 옮기지 않는다. 다시 그린 뒤 포커스는 `body`에 있다. 마우스로 링크를 누르면 포커스가 그 링크에 남는다(AC41) [답변 Q18] |
+| Gate 칸 링크가 아닌 요소에서 Enter | 브라우저 기본 동작 그대로이고 게이트 선택이 바뀌지 않는다(AC42) [답변 Q19] |
+| 같은 Markets 화면 안에서 Gates · Markets 탭을 오감 | 게이트 선택이 유지된다. 메뉴를 누르거나 다른 화면으로 가면 처음 선택으로 돌아간다(AC43, AC37) [답변 Q20] |
+| Pending / Failed 수가 1,000 이상 | 천 단위 구분 없이 `1000 / 0`처럼 보인다(AC8, AC9, EX22) [답변 Q21] |
 
 ## 7. 미결 질문
 
@@ -223,9 +237,9 @@ API, DB, 이벤트, 컨트랙트 변경은 없다. 데이터는 `web/data/sample
 | Q15 | (Q3 답변 반영 중 생김) 모든 Liquidator 게이트가 같은 명단을 쓸 때 (1) Liquidator 게이트의 Pending / Failed(AC9)와 청산자의 `Removal pending` 판정(AC33)에서 요청의 `payload.gate`를 선택 게이트 `id`와 대조하는가, 게이트와 관계없이 모든 `liq_` 검토 중 요청을 보는가? (2) Liquidator 명단 카드의 설명 `Liquidators are added and removed per gate, so a liquidator can serve some gates and not others …`(EX13)을 그대로 보이는가, 바꾸거나 빼는가(바꾼다면 문구는)? 예시 데이터에는 Liquidator 게이트가 LG-01 하나라 결과가 같고, 게이트가 둘 이상이거나 요청에 다른 `gate`가 있으면 달라진다 | (1) 명단이 하나이므로 `payload.gate`를 대조하지 않고 게이트와 관계없이 모든 `liq_` 검토 중 요청을 본다. (2) 설명 문구는 프로토타입 문구 그대로 보인다(문구 변경은 기획 확인 뒤 후속 스펙에서 한다). (테스트 판단: Claude) (반영: 0장, R4, AC9, AC32, AC33, EX20, 5장 `requests`, 5.1, 6장 "Liquidator 게이트가 둘 이상" · "`payload.gate`가 없는 게이트 id" 행) |
 | Q16 | (Q7 · Q9 답변 반영 중 생김) 색 외 구분 글자: (1) 선택된 게이트 행에 더할 글자나 배지의 내용과 위치(예: Gate 칸 앞 `▸`, 배지 `Selected`)는? 선택 행 배경과 Out of sync 행의 경고 강조 배경이 겹치면(기본 화면의 EG-01) 어느 배경이 보이는가? (2) 비활성 [Retry sync] 옆 이유 글자는 경우별로 무엇인가(Synced일 때, 게이트 `st`가 Registered가 아닐 때)? 명단 카드 제목 줄의 Sync 표시(AC38)가 이미 있으면 그것으로 이유 글자를 갈음하는가? | (1) 선택 행은 Gate 칸 이름 앞에 `▸` 글자를 더한다. 선택 배경과 경고 강조가 겹치면 선택 배경을 보이고, Out of sync는 배지 글자로 구분된다. (2) 공통 결정 D6대로 비활성 [Retry sync] 옆에 짧은 이유 글자를 둔다: Synced이면 `Synced`, 게이트 `st`가 Registered가 아니면 `Not registered`. (테스트 판단: Claude) (반영: 0장, AC23, AC25, EX1, EX10, EX11, EX14, EX21, 6장 "선택된 행이 Out of sync" 행) |
 | Q17 | (Q8 답변 반영 중 생김) Gate 칸 링크를 키보드(Enter)로 눌러 게이트를 선택한 뒤 포커스는 (가) 누른 링크에 남는가 (나) 명단 카드(제목 등)로 옮기는가? 다시 그리면서 포커스를 잃는 것은 허용하지 않는가? | (가) 누른 링크에 포커스가 남는다. 다시 그리면서 포커스를 잃는 것은 허용하지 않는다. (테스트 판단: Claude) (반영: AC40, 6장 "게이트 링크를 Enter로 눌러 선택한 뒤" 행) |
-| Q18 | (개발 · 검증 중 생김) 마우스로 게이트 행의 링크가 아닌 다른 칸을 눌러 선택한 뒤 포커스는 어디에 두는가? (가) 그 행의 Gate 칸 링크(`gate-select-<id>`)로 옮긴다 (나) 옮기지 않는다(다시 그리며 포커스가 사라져도 된다) (다) 그 밖. AC40은 Enter로 링크를 누른 경우만 정한다. 마우스로 링크 자체를 눌렀을 때 링크에 포커스를 두는 것도 함께 확정하는가? (현재 구현: 링크를 눌렀을 때(마우스 · Enter)만 다시 그린 뒤 그 링크에 포커스를 두고, 행의 다른 칸을 누르면 포커스를 옮기지 않아 다시 그린 뒤 포커스가 `body`로 간다. 관련 변이 web/app.ts:799 `target.tagName === 'A'` → `true`, web/app.ts:802 `if (fromLink)` → `if (true)`가 살아남음) | 현재 구현대로 (테스트 판단: Claude) |
-| Q19 | (개발 · 검증 중 생김) Gate 칸 링크의 Enter 처리가 다른 요소에 번지지 않아야 하는가? 즉 Gate 칸 링크가 아닌 요소(예: Earn 화면 상태 필터 체크박스 `web/views/earn.ts:74`, 다른 버튼 · 링크)에 포커스를 두고 Enter를 눌렀을 때 브라우저 기본 동작 그대로여야 한다는 것을 이 스펙의 판정 기준으로 두는가? (현재 구현: 문서 전역 `keydown`에서 href 없는 `a` 요소이고 동작이 `gate-select`일 때만 Enter를 `preventDefault` 뒤 `click()`으로 바꾸고, 다른 요소는 그대로 둔다. 관련 변이 web/app.ts:808 조건 전체 → `false`가 살아남음) | 현재 구현대로 (테스트 판단: Claude) |
-| Q20 | (개발 · 검증 중 생김) 같은 Markets 화면 안에서 Gates 탭 → Markets 탭 → Gates 탭으로 오갈 때 게이트 선택을 유지하는가, Registered인 첫 게이트로 되돌리는가? R9 · AC37은 메뉴 · 새로 고침에서의 초기화만 정한다 (현재 구현: 선택을 화면 조작 상태 `ui['gate']`에 두어 같은 화면 안 탭 전환 동안 유지하고, 메뉴를 누르거나 다른 화면으로 가면 비운다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q21 | (개발 · 검증 중 생김) Pending / Failed 칸의 두 수에 천 단위 구분(`fmt(n, 0)`)을 쓰는가? Q10의 대상(Members, 전체 인원, 제목 수, Used by)에 이 칸이 없다. 1,000 이상에서 `1000 / 0`과 `1,000 / 0`으로 달라진다 (현재 구현: 천 단위 구분 없이 그대로 보인다, 예 `1000 / 0`) | 현재 구현대로 (테스트 판단: Claude) |
-| Q22 | (개발 · 검증 중 생김) 버튼 모양: [+ Register gate]와 [Retry sync]를 주 버튼으로, 청산자 [Remove]를 작은 버튼으로 두는가? AC32는 [+ Add liquidator]가 주 버튼이 아니라는 것만 정한다 (현재 구현: 프로토타입대로 [+ Register gate] · [Retry sync]는 주 버튼(`btn p`), [Remove]는 작은 버튼(`btn sm`), [+ Add liquidator]는 주 버튼 아님) | 현재 구현대로 (테스트 판단: Claude) |
-| Q23 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? 근거가 `[추정]`이면 릴리스 관문에서 미결로 센다. — AC35: 컨트롤 고정 id 이름 [+ Register gate] `gate-register`, Gate 칸 이름 링크 `gate-select-<게이트 id>`, [Retry sync] `gate-retry-sync`, [+ Add liquidator] `gate-add-liquidator`, 청산자 [Remove] `liq-remove-<청산자 표 안 행 순번, 1부터>` (현재 구현: AC35에 적힌 id 그대로, `web/views/gates.ts`의 `GATE_IDS`, `gateSelectId`, `liqRemoveId`) | 현재 구현대로 (테스트 판단: Claude) |
+| Q18 | (개발 · 검증 중 생김) 마우스로 게이트 행의 링크가 아닌 다른 칸을 눌러 선택한 뒤 포커스는 어디에 두는가? (가) 그 행의 Gate 칸 링크(`gate-select-<id>`)로 옮긴다 (나) 옮기지 않는다(다시 그리며 포커스가 사라져도 된다) (다) 그 밖. AC40은 Enter로 링크를 누른 경우만 정한다. 마우스로 링크 자체를 눌렀을 때 링크에 포커스를 두는 것도 함께 확정하는가? (현재 구현: 링크를 눌렀을 때(마우스 · Enter)만 다시 그린 뒤 그 링크에 포커스를 두고, 행의 다른 칸을 누르면 포커스를 옮기지 않아 다시 그린 뒤 포커스가 `body`로 간다. 관련 변이 web/app.ts:799 `target.tagName === 'A'` → `true`, web/app.ts:802 `if (fromLink)` → `if (true)`가 살아남음) | 현재 구현대로 (테스트 판단: Claude) (반영: AC41, 6장 "마우스로 행의 링크가 아닌 칸" 행) |
+| Q19 | (개발 · 검증 중 생김) Gate 칸 링크의 Enter 처리가 다른 요소에 번지지 않아야 하는가? 즉 Gate 칸 링크가 아닌 요소(예: Earn 화면 상태 필터 체크박스 `web/views/earn.ts:74`, 다른 버튼 · 링크)에 포커스를 두고 Enter를 눌렀을 때 브라우저 기본 동작 그대로여야 한다는 것을 이 스펙의 판정 기준으로 두는가? (현재 구현: 문서 전역 `keydown`에서 href 없는 `a` 요소이고 동작이 `gate-select`일 때만 Enter를 `preventDefault` 뒤 `click()`으로 바꾸고, 다른 요소는 그대로 둔다. 관련 변이 web/app.ts:808 조건 전체 → `false`가 살아남음) | 현재 구현대로 (테스트 판단: Claude) (반영: AC42, 6장 "Gate 칸 링크가 아닌 요소에서 Enter" 행) |
+| Q20 | (개발 · 검증 중 생김) 같은 Markets 화면 안에서 Gates 탭 → Markets 탭 → Gates 탭으로 오갈 때 게이트 선택을 유지하는가, Registered인 첫 게이트로 되돌리는가? R9 · AC37은 메뉴 · 새로 고침에서의 초기화만 정한다 (현재 구현: 선택을 화면 조작 상태 `ui['gate']`에 두어 같은 화면 안 탭 전환 동안 유지하고, 메뉴를 누르거나 다른 화면으로 가면 비운다) | 현재 구현대로 (테스트 판단: Claude) (반영: R9, AC43, 6장 "Gates · Markets 탭을 오감" 행) |
+| Q21 | (개발 · 검증 중 생김) Pending / Failed 칸의 두 수에 천 단위 구분(`fmt(n, 0)`)을 쓰는가? Q10의 대상(Members, 전체 인원, 제목 수, Used by)에 이 칸이 없다. 1,000 이상에서 `1000 / 0`과 `1,000 / 0`으로 달라진다 (현재 구현: 천 단위 구분 없이 그대로 보인다, 예 `1000 / 0`) | 현재 구현대로 (테스트 판단: Claude) (반영: AC8, AC9, EX22, 6장 "Pending / Failed 수가 1,000 이상" 행) |
+| Q22 | (개발 · 검증 중 생김) 버튼 모양: [+ Register gate]와 [Retry sync]를 주 버튼으로, 청산자 [Remove]를 작은 버튼으로 두는가? AC32는 [+ Add liquidator]가 주 버튼이 아니라는 것만 정한다 (현재 구현: 프로토타입대로 [+ Register gate] · [Retry sync]는 주 버튼(`btn p`), [Remove]는 작은 버튼(`btn sm`), [+ Add liquidator]는 주 버튼 아님) | 현재 구현대로 (테스트 판단: Claude) (반영: AC44) |
+| Q23 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? 근거가 `[추정]`이면 릴리스 관문에서 미결로 센다. — AC35: 컨트롤 고정 id 이름 [+ Register gate] `gate-register`, Gate 칸 이름 링크 `gate-select-<게이트 id>`, [Retry sync] `gate-retry-sync`, [+ Add liquidator] `gate-add-liquidator`, 청산자 [Remove] `liq-remove-<청산자 표 안 행 순번, 1부터>` (현재 구현: AC35에 적힌 id 그대로, `web/views/gates.ts`의 `GATE_IDS`, `gateSelectId`, `liqRemoveId`) | 현재 구현대로 (테스트 판단: Claude) (반영: AC35 근거, 0장) |
