@@ -1,8 +1,7 @@
 ---
 name: sdd-build
-description: 승인된 스펙으로 개발, 검증, 정합 체크, 릴리스 노트 작성을 순서대로 실행한다.
+description: 승인된 스펙으로 개발, 검증, 정합 체크, 릴리스 노트 작성을 순서대로 실행한다. 사람이 `/sdd-build`를 입력했거나 `/sdd-cloud` 절차가 이 명령을 부를 때만 실행한다.
 argument-hint: "[스펙ID]"
-disable-model-invocation: true
 ---
 
 스펙 ID: $0
