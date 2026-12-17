@@ -9,7 +9,7 @@
 - 배치: `web/styles.css` MKT-004 절 (`.gate-card`, `.gate-members`, `tr.gate-sel`, `.gate-sync`)
 - 예시 데이터: `web/data/sample.ts` `SAMPLE.gates` EG-01에 `"base": 211`(5.2)
 
-단위 테스트: `test/mkt-004.test.ts`, E2E: `e2e/mkt-004.test.ts`
+단위 테스트: `test/mkt-004.test.ts`, `test/mkt-004-change.test.ts`(스펙 변경), E2E: `e2e/mkt-004.test.ts`, `e2e/mkt-004-change.test.ts`(스펙 변경)
 
 | AC | 구현 | 단위 테스트 | E2E |
 |---|---|---|---|
@@ -20,8 +20,8 @@
 | AC5 | views `gateRowHtml` 마지막 `<td></td>` | AC4 AC5 | |
 | AC6 | lib `gateMembers`, `gateRows`, `rowGate` | AC6 EX10 EX17, AC6 5.1, EX2, EX4 | |
 | AC7 | lib `gateMembers`(Liquidator) | AC7 6장, EX3 | |
-| AC8 | lib `gatePendingFailed` | AC8, EX2 | |
-| AC9 | lib `pendingLiqRequests` | AC9 EX16 EX20 | |
+| AC8 | lib `gatePendingFailed`(천 단위 구분 없음) | AC8, EX2, change: AC8 | |
+| AC9 | lib `pendingLiqRequests`, `gatePendingFailed` | AC9 EX16 EX20, change: AC9 EX22 | |
 | AC10 | lib `gateUseCount`(Vault), `vaultVg` | AC10 EX8 5.1 | |
 | AC11 | lib `gateUseCount`, `marketEg`, `marketLg` | AC11 EX5 EX6 EX7, AC11(null · 빈 문자열) | |
 | AC12 | lib `useLabel` | AC12 | |
@@ -42,14 +42,30 @@
 | AC32 | views `liqCardHtml` | AC32 AC33 AC35 AC38 EX15, AC32 6장 | AC20 AC37 EX11 EX15 |
 | AC33 | lib `liqRemovalPending`, views `liqRowHtml` | AC33 EX16 EX20, AC33 | |
 | AC34 | 네 버튼에 `data-action`이 없음(app.ts 동작 없음) | AC34 | AC34 |
-| AC35 | views `GATE_IDS`, `gateSelectId`, `liqRemoveId` | AC35, AC40 AC35 | AC40 B13 |
+| AC35 | views `GATE_IDS`, `gateSelectId`, `liqRemoveId` | AC35, AC40 AC35, change: AC35(Q23 확정) | AC40 B13 |
 | AC36 | views는 역할을 받지 않는다 | AC36 | |
-| AC37 | app.ts `ui['gate']`(메뉴 · 화면 이동 · 새로 고침에서 비워짐, 주소에 쓰지 않음) | | AC37, AC20 AC37 EX11 EX15 |
+| AC37 | app.ts `ui['gate']`(메뉴 · 화면 이동 · 새로 고침에서 비워짐, 주소에 쓰지 않음) | | AC37, AC20 AC37 EX11 EX15, change: AC43 |
 | AC38 | views `membersHead`(`Sync` + `syncHtml`) | AC24 AC25 AC38 EX1 EX9, AC25 AC38 …, AC32 … EX15 | AC19 AC23 AC38 EX1 |
 | AC39 | views `table(GATE_COLUMNS, [])`(FND-001 `No results`) | AC39 EX18 | |
 | AC40 | views Gate 칸 `<a role="link" tabindex="0" id="gate-select-<id>" data-action="gate-select">`, app.ts keydown(Enter → click), 동작 뒤 링크에 포커스 | AC40 AC35 | AC40 B13 |
+| AC41 | app.ts `gate-select` 동작(`fromLink`일 때만 링크에 포커스) | | change: AC41 (2개) |
+| AC42 | app.ts keydown(href 없는 `a`이고 동작이 `gate-select`일 때만 `preventDefault`) | | change: AC42 (2개) |
+| AC43 | app.ts `ui['gate']`(FND-001 `setTab`은 `ui`를 비우지 않음) | | change: AC43 |
+| AC44 | views `button(..., { primary: true })`(Register gate, Retry sync), `liqRowHtml`의 `btn sm`, Add liquidator는 `primary` 없음 | change: AC44 | |
 
 ## 실행한 명령과 결과
+
+### 스펙 변경(Q18~Q23) 뒤
+
+- `npm test`: 통과(902개)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run build`: 통과
+- `npm run e2e`: 통과(482개 중 482개). 최초 개발 때 이의를 적은 2개도 지금은 통과한다
+- `npx tsx --test e2e/mkt-004-change.test.ts`: 5개 모두 통과
+- 코드 변경이 없어 변이 테스트는 다시 돌리지 않았다
+
+### 최초 개발
 
 - `npm test`: 통과(892개)
 - `npm run lint`: 통과
@@ -66,7 +82,23 @@
 - `e2e/mkt-001.test.ts` "AC3 AC4 AC21 AC44(1)": `#view table` 0개와 "Not built yet." 단언을 `.mkt-card` 0개와 `.gate-card` 1개로 바꿨다
 - `e2e/fnd-001.test.ts` "AC9: Admin 역할끼리 바꾸면 화면, 탭, 주소가 그대로다": 선택 탭 찾기 `#view [aria-selected="true"]`를 `#view [data-tab][aria-selected="true"]`로 좁혔다. Gates 탭에서는 선택 게이트 행에도 `aria-selected="true"`가 있다(MKT-004 AC23)
 
+## 스펙 변경 조치 내역
+
+스펙 변경 확인: `git diff 4ae9a5a HEAD -- specs/MKT-004/spec.md`. 새 답(Q18~Q23)이 모두 "현재 구현대로"라 코드는 바꾸지 않고 자기 테스트만 더했다.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| R9(탭 전환 동안 선택 유지), AC43, 6장 "Gates · Markets 탭을 오감" (Q20) | 테스트만 추가: `e2e/mkt-004-change.test.ts` "AC43" |
+| AC41, 6장 "마우스로 행의 링크가 아닌 칸" (Q18) | 테스트만 추가: `e2e/mkt-004-change.test.ts` "AC41" 2개 |
+| AC42, 6장 "Gate 칸 링크가 아닌 요소에서 Enter" (Q19) | 테스트만 추가: `e2e/mkt-004-change.test.ts` "AC42" 2개 |
+| AC8, AC9, EX22, 6장 "Pending / Failed 수가 1,000 이상" (Q21) | 테스트만 추가: `test/mkt-004-change.test.ts` "AC9 EX22", "AC8" |
+| AC44 (Q22) | 테스트만 추가: `test/mkt-004-change.test.ts` "AC44" |
+| AC35 근거 `[추정]` → `[답변 Q23]` | 테스트만 추가: `test/mkt-004-change.test.ts` "AC35(Q23 확정)" |
+| 0장 검토 요약(크기, 분할 제안) | 변경 없음(구현 대상 아님) |
+
 ## 테스트 이의
+
+스펙 변경 회차: 없음. 아래 최초 개발 회차의 2건은 지금 `npm run e2e`에서 통과한다(기록으로 남긴다).
 
 두 테스트는 MKT-004 구현 전 Gates 탭(FND-001 빈 자리, 본문에 `aria-selected="true"`가 탭 하나뿐)을 고정한다. MKT-004가 이 탭을 채우므로 스펙대로 구현하면 실패한다. 검증 담당 파일이라 고치지 않고 실패한 채로 둔다.
 
@@ -84,10 +116,6 @@
 
 ## 구현에서 정한 사항
 
-- 탭 전환(Markets ↔ Gates) 동안 게이트 선택: 스펙은 메뉴 · 새로 고침에서만 초기화를 정했다. 선택은 화면 조작 상태 `ui['gate']`에 두어 MKT-001의 필터 값처럼 같은 화면 안에서 탭을 오가는 동안은 유지된다(FND-001 `setTab`은 `ui`를 비우지 않는다). 다른 화면으로 가거나 메뉴를 누르면 비워진다.
-- 마우스로 행의 다른 칸을 눌러 선택한 뒤 포커스: 스펙은 Enter로 링크를 눌렀을 때만 정했다(AC40). 링크를 눌렀을 때(마우스 · Enter)만 다시 그린 뒤 그 링크에 포커스를 두고, 행의 다른 칸을 눌렀을 때는 포커스를 옮기지 않는다.
-- Pending / Failed의 수는 천 단위 구분 없이 그대로 보인다. 스펙의 `fmt(n, 0)` 대상(Q10)에 이 칸이 없다.
-- [+ Register gate]와 [Retry sync]는 프로토타입대로 주 버튼(`btn p`), [Remove]는 작은 버튼(`btn sm`)이다.
 - `marketsHtml`이 받는 데이터 타입은 `MktData`에 Gates 탭 목록(`gates`, `enter`, `liqs`, `vaults`)을 선택으로 더한 것이다. 기존 호출(Markets 탭만 그리는 테스트)의 타입을 그대로 받기 위해서이고, 앱은 항상 전체 데이터를 넘긴다. 목록이 없으면 빈 목록으로 본다(5.1 빈 목록).
 
 ## 스펙과 다르게 구현한 부분
