@@ -157,7 +157,7 @@ test('AC9: Admin 역할끼리 바꾸면 화면, 탭, 주소가 그대로다', as
     assert.equal(await hash(page), h);
     assert.equal(await histLen(page), len);
     assert.equal(await h1(page), 'Markets');
-    assert.equal(await page.locator('#view [aria-selected="true"]').innerText(), second);
+    assert.equal(await page.locator('#view [data-tab][aria-selected="true"]').innerText(), second);
     assert.equal(await page.locator('#role').inputValue(), 'co');
   });
 });

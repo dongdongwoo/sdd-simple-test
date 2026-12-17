@@ -173,7 +173,9 @@ test('B13 AC2 AC3 AC4: 키보드만으로 [+ Register market]을 누르고(변�
     assert.equal(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset['tab'] ?? ''), 'Gates');
     await page.keyboard.press('Enter');
     assert.equal(await selectedTab(page), 'Gates');
-    assert.equal(await page.locator('#view p.empty').innerText(), 'Not built yet.');
+    // MKT-001 AC3 "MKT-004 구현 전에는" 빈 자리였다. MKT-004 R1 이후 Gates 탭은 게이트 목록 카드를 그린다.
+    assert.equal(await page.locator('#view .gate-card').count(), 1);
+    assert.equal(await page.locator('#view .mkt-card').count(), 0);
     await page.locator('#view [data-tab="Markets"]').focus();
     await page.keyboard.press('Enter');
     assert.equal(await selectedTab(page), 'Markets');

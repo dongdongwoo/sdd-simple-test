@@ -35,6 +35,8 @@ import { POS_ACTIONS, POS_IDS, POS_TABS, POS_TEXT, positionHtml } from './views/
 import type { MktFilter } from './lib/markets.ts';
 import { mktFilterFromUi } from './lib/markets.ts';
 import { MKT_ACTIONS, MKT_TABS, marketsHtml, marketsResultsHtml } from './views/markets.ts';
+import { gateSelFromUi } from './lib/gates.ts';
+import { GATE_ACTIONS, gateSelectId } from './views/gates.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -789,9 +791,28 @@ registerAction(MKT_ACTIONS.st, (value) => setMktFilter({ st: value }));
 registerAction(MKT_ACTIONS.ex, (value) => setMktFilter({ ex: value }));
 registerAction(MKT_ACTIONS.bl, (value) => setMktFilter({ bl: value }));
 registerAction(MKT_ACTIONS.open, (id) => navigate('market', id));
+// MKT-004: Gates 탭. 선택 게이트 id는 화면 조작 상태(ui)의 `gate`에 두고 주소에 담지 않는다. 메뉴를 누르거나 새로 고치면
+// Registered인 첫 게이트로 돌아간다(R9, AC37). 행이나 Gate 칸 링크를 누르면 선택을 바꾸고 다시 그린다(AC20, AC40).
+// 링크로 선택했으면 다시 그린 뒤 그 링크에 포커스를 둔다(AC40). 네 버튼에는 동작을 달지 않는다(AC34, MKT-005 · MKT-006).
+const GATE_UI = 'gate';
+registerAction(GATE_ACTIONS.select, (id, target) => {
+  const fromLink = target.tagName === 'A';
+  ui[GATE_UI] = id;
+  render();
+  if (fromLink) document.getElementById(gateSelectId(id))?.focus();
+});
+// Gate 칸 링크는 href가 없어 Enter를 누르면 click을 직접 일으킨다(AC40).
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.defaultPrevented || modal) return;
+  const t = e.target;
+  if (!(t instanceof HTMLAnchorElement) || t.hasAttribute('href') || t.dataset['action'] !== GATE_ACTIONS.select) return;
+  e.preventDefault();
+  t.click();
+});
 registerView('markets', {
   tabs: MKT_TABS,
-  render: (c) => marketsHtml({ data: c.data, tab: c.tab ?? (MKT_TABS[0] as string), filter: mktFilterFromUi(c.ui[MKT_UI]) }),
+  render: (c) =>
+    marketsHtml({ data: c.data, tab: c.tab ?? (MKT_TABS[0] as string), filter: mktFilterFromUi(c.ui[MKT_UI]), gate: gateSelFromUi(c.ui[GATE_UI]) }),
   results: (c) => marketsResultsHtml({ data: c.data, filter: mktFilterFromUi(c.ui[MKT_UI]) }),
 });
 

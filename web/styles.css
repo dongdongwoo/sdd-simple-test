@@ -245,3 +245,23 @@ tr.hl-bad td{background:var(--bad-bg)}
 .mkt-card td{font-size:12px}
 .mkt-card td.c-col,.mkt-card td.c-oracle,.mkt-card td.c-bs{white-space:normal;min-width:90px}
 .mkt-card td.c-oracle .badge{white-space:nowrap}
+
+/* Markets › Gates(MKT-004): 카드 제목 줄, 선택 행(왼쪽 막대 + 배경 + ▸ 글자, 경고 강조보다 우선), Gate 칸 링크, 명단 카드 Sync 표시. */
+.gate-card .ch,.gate-members .ch{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}
+.gate-card .ch h2,.gate-members .ch h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.gate-card .ch h2{flex:1}
+.gate-members .ch .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.gate-sync{display:inline-flex;align-items:center;gap:6px}
+.gate-sync .l{color:var(--mute);font-size:12px;font-weight:600}
+.gate-card th,.gate-card td{padding:8px 6px}
+.gate-card th{letter-spacing:0;white-space:normal}
+.gate-card td{font-size:12px}
+.gate-card td.c-basis{white-space:normal;min-width:140px}
+.gate-card .gate-link{color:inherit;text-decoration:underline;cursor:pointer}
+.gate-card tr.gate-sel td,.gate-card tr.gate-sel:hover td{background:var(--accent-soft)}
+.gate-card tr.gate-sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.gate-card .gate-mark{color:var(--accent)}
+.gate-note{margin:12px 0 0;overflow-wrap:anywhere}
+.gate-members > p.muted{margin:0 0 12px;overflow-wrap:anywhere}
+.gate-members > p.muted:last-child{margin:12px 0 0}
+.gate-members > .banner{margin-bottom:12px;overflow-wrap:anywhere}
