@@ -56,7 +56,15 @@ export interface BrwData {
   collat: readonly BrwCollat[];
   markets: readonly BrwMarket[];
   positions: readonly BrwPosition[];
+  /**
+   * 청산 이벤트(BRW-003 5장): [시각, 포지션, 유형, LTV 전후, 가져간 담보, 상환된 부채, 부족액, 이후 상태].
+   * 앞단이 늘 넘기지만(5.1), 이 필드를 읽지 않는 All · Maturity 뷰의 기존 호출 모양을 깨지 않으려고 선택 필드로 둔다.
+   */
+  liqEvents?: readonly LiqEvent[];
 }
+
+/** 청산 이벤트 한 건(BRW-003 5장). 0번째 값은 `YYYY-MM-DD HH:mm`(UTC)이다. */
+export type LiqEvent = readonly string[];
 
 /** Grade 순서(AC8, AC15). */
 export const GRADES: readonly Grade[] = ['Safe', 'Normal', 'Caution', 'Liquidatable'];
@@ -401,4 +409,30 @@ export function applyResend(state: AppState, id: string, reason: string, nowMs: 
   events[id] = list;
   addAudit(state, 'Resend notice', id, reason, nowMs);
   return { ok: true, at };
+}
+
+// ---- Liquidation 뷰(BRW-003) ----
+
+/** Waiting for liquidation 대상(R2, AC2~AC6, AC26, AC28, AC29): Grade가 Liquidatable인 포지션, 배열 순서 그대로. */
+export function liquidationPositions<T extends BrwPosition>(list: readonly T[], data: BrwData): T[] {
+  return list.filter((p) => gradeOfPosition(p, data) === 'Liquidatable');
+}
+
+/** 이벤트 기간(R7, AC17, AC18): 경과일 30 이하. */
+export const LIQ_WINDOW_DAYS = 30;
+
+const DAY_MS = 86_400_000;
+
+/** 이벤트 시각 `YYYY-MM-DD HH:mm`을 UTC로 읽은 ms. */
+export function liqEventTime(at: string): number {
+  return Date.parse(`${at.replace(' ', 'T')}:00Z`);
+}
+
+/**
+ * Liquidation events 대상(R7, AC17~AC20, AC25): 경과일 = (`today` − 이벤트 시각) ÷ 1일이 30 이하인 이벤트, 배열 순서 그대로.
+ * 하한은 없어 `today`보다 뒤의 이벤트도 들어간다. 정수 ms끼리 비교한다.
+ */
+export function recentLiqEvents(events: readonly LiqEvent[], today: string): LiqEvent[] {
+  const base = Date.parse(today);
+  return events.filter((e) => base - liqEventTime(e[0] ?? '') <= LIQ_WINDOW_DAYS * DAY_MS);
 }
