@@ -265,3 +265,12 @@ tr.hl-bad td{background:var(--bad-bg)}
 .gate-members > p.muted{margin:0 0 12px;overflow-wrap:anywhere}
 .gate-members > p.muted:last-child{margin:12px 0 0}
 .gate-members > .banner{margin-bottom:12px;overflow-wrap:anywhere}
+
+/* Lending Settings(LST-001): 승인 대기 배너는 배너 부품의 info 색조, 카드 제목 줄, 설명 문구 여백. */
+.banner.info{background:var(--info-bg);color:var(--info)}
+.lst-card{min-width:0}
+.lst-card .ch{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}
+.lst-card .ch h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.lst-card .lst-note{margin:12px 0;overflow-wrap:anywhere}
+.lst-card .lst-note:last-child{margin-bottom:0}
+.lst-fees td:nth-child(3),.lst-fees td:nth-child(4),.lst-hist td:nth-child(4),.lst-hist td:nth-child(7){white-space:normal;min-width:140px}
