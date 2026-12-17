@@ -236,7 +236,8 @@ test('B13 AC1 AC12 R10 R12: 키보드만으로 메뉴를 옮기고 탭을 바꾸
     const second = (await page.locator('#view [data-tab]').allInnerTexts())[1] ?? '';
     await tabTo(page, async (p) => (await activeText(p)) === second);
     await page.keyboard.press('Enter');
-    assert.equal(await page.locator('#view [aria-selected="true"]').innerText(), second);
+    // MKT-004 AC23: Gates 탭에서는 선택 게이트 행에도 aria-selected="true"가 있어 탭으로 좁힌다.
+    assert.equal(await page.locator('#view [data-tab][aria-selected="true"]').innerText(), second);
     assert.equal(await hash(page), `#/markets?tab=${encodeURIComponent(second)}`);
     // 역할 선택 상자와 Audit log 버튼
     await tabTo(page, async (p) => (await activeId(p)) === 'role');
