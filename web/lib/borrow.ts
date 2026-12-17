@@ -3,7 +3,8 @@
 // 반올림은 표시할 때 한 번만 하며 절반은 0에서 먼 쪽으로 올리고, 반올림 결과가 0이면 부호 없이 보인다.
 import type { Dec, Grade } from './dashboard.ts';
 import { cmp, dday, dec, matured, mul, roundFixed, sumDec } from './dashboard.ts';
-import { matchText } from './state.ts';
+import type { AppState } from './state.ts';
+import { addAudit, auditTime, matchText } from './state.ts';
 
 /** 화면이 읽는 포지션 필드(5장). 형식은 앞단이 보장한다(5.1). */
 export interface BrwPosition {
@@ -17,6 +18,15 @@ export interface BrwPosition {
   rate?: number;
   status: string;
   liqN: number;
+  /** 마지막 알림(BRW-002). 없으면 null. */
+  notice?: BrwNotice | null;
+}
+
+/** 마지막 알림(BRW-002 5장): 종류 `t`, 시각 `at`, 발송 성공 `ok`. */
+export interface BrwNotice {
+  t: string;
+  at: string;
+  ok: boolean;
 }
 
 export interface BrwMarket {
@@ -31,6 +41,8 @@ export interface BrwCollat {
   a: string;
   max: number;
   a1: number;
+  /** Alert 2 단계값(BRW-002 AC23). Maturity 뷰의 재발송 표시 조건에서 쓴다. */
+  a2?: number;
   feed?: string;
 }
 
@@ -325,4 +337,68 @@ export function filterPositions<T extends BrwPosition>(list: readonly T[], f: Br
 /** 표에 그릴 목록: 필터 뒤 청산가까지 거리 오름차순(AC29, AC30). */
 export function visiblePositions(data: BrwData, f: BrwFilter): BrwPosition[] {
   return sortPositions(filterPositions(data.positions, f, data), data);
+}
+
+// ---- Maturity 뷰(BRW-002) ----
+
+/**
+ * Maturity 뷰 대상(R1, R2, AC1~AC7): Active이고 D-day 값 7 이하(만기 경과 포함), `debt`와 관계없음.
+ * 마켓 만기일(YYYY-MM-DD) 오름차순, 같으면 배열 순서(안정 정렬).
+ */
+export function maturityPositions<T extends BrwPosition>(list: readonly T[], data: Pick<BrwData, 'markets' | 'today'>): T[] {
+  const keyed = list
+    .filter((p) => p.status === 'Active' && dday(marketOf(p, data).mat, data.today) <= 7)
+    .map((p) => ({ p, mat: marketOf(p, data).mat }));
+  keyed.sort((a, b) => (a.mat < b.mat ? -1 : a.mat > b.mat ? 1 : 0));
+  return keyed.map((k) => k.p);
+}
+
+/**
+ * 현재 알림 단계(AC23, AC43, AC45, 00-common 8장 `alv`): Active가 아니거나 `debt` ≤ 0이면 0,
+ * `debt × 100 ≥ 평가액 × a2`이면 2, `≥ 평가액 × a1`이면 1, 그 밖 0. 평가액 0이고 `debt` > 0이면 2다.
+ */
+export function alertLevel(p: BrwPosition, data: Pick<BrwData, 'markets' | 'price' | 'collat'>): number {
+  if (p.status !== 'Active' || !(p.debt > 0)) return 0;
+  const m = marketOf(p, data);
+  const c = data.collat.find((x) => x.a === m.col);
+  if (!c || c.a2 === undefined) throw new Error(`담보 ${m.col}의 단계값이 없다`);
+  const value = collateralValue(p, data);
+  const debt100 = mul(dec(p.debt), dec(100));
+  if (cmp(debt100, mul(value, dec(c.a2))) >= 0) return 2;
+  if (cmp(debt100, mul(value, dec(c.a1))) >= 0) return 1;
+  return 0;
+}
+
+/**
+ * [Resend notice] 표시 조건(R7, AC22~AC25, AC39): `notice`가 있고 Active이고 `debt` > 0이며
+ * "Alert n"이면 현재 알림 단계 ≥ n, "Liquidatable"이면 현재 Grade가 Liquidatable, 그 밖의 알림은 항상.
+ */
+export function canResend(p: BrwPosition, data: BrwData): boolean {
+  const n = p.notice;
+  if (!n || p.status !== 'Active' || !(p.debt > 0)) return false;
+  if (/^Alert \d/.test(n.t)) return alertLevel(p, data) >= Number(n.t.slice(6));
+  if (n.t === 'Liquidatable') return gradeOfPosition(p, data) === 'Liquidatable';
+  return true;
+}
+
+/** 재발송 확인의 결과(AC28~AC33, AC40). */
+export type ResendResult = { ok: true; at: string } | { ok: false };
+
+/**
+ * 재발송 확인(R9, AC28~AC33, AC40, AC41). 실행 순간 대상과 표시 조건을 다시 판정하고, 어긋나면 아무것도 바꾸지 않는다.
+ * 맞으면 기록 시각을 한 번 구해 `notice`(ok, at), `posEvents[id]` 맨 앞, 감사 기록 맨 앞(FND-001 `addAudit`)에 모두 쓴다.
+ */
+export function applyResend(state: AppState, id: string, reason: string, nowMs: number): ResendResult {
+  const data = state.data;
+  const p = data.positions.find((x) => x.id === id);
+  if (!p || !p.notice || !canResend(p, data)) return { ok: false };
+  const at = auditTime(data.today, nowMs);
+  const events = data.posEvents as Record<string, string[][] | undefined>;
+  p.notice.ok = true;
+  p.notice.at = at;
+  const list = events[id] ?? [];
+  list.unshift([at, 'Admin', 'Notice resent', reason]);
+  events[id] = list;
+  addAudit(state, 'Resend notice', id, reason, nowMs);
+  return { ok: true, at };
 }
