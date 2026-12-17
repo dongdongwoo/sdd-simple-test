@@ -6,10 +6,14 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 39개, 예시 23행, 미결 질문 23개(답이 빈 것 3개: Q21, Q22, Q23)
-- 추정 항목: AC38(오라클 배지 자리 `Grade` 행, Q21에서 확인), 5장 연결 표 `grade` 값 철자(Grade 이름 그대로), 5장 추가 필드 · 상수 이름(`lossFactor`, `LOAN_TOKEN`, `AT_MATURITY`)
+- 크기: 요구사항 14개, AC 42개, 예시 26행, 미결 질문 24개(답이 빈 것 1개: Q24)
+- 추정 항목: 5장 연결 표 `grade` 값 철자(Grade 이름 그대로), 5장 추가 필드 · 상수 이름(`lossFactor`, `LOAN_TOKEN`, `AT_MATURITY`)
 - 사람 답변 점검: 없음
-- 답을 기다리는 항목: AC38의 24/5 장외 지연 배지(Q21), 비활성 이유 글자(Q22, 6장), 평가액 0 포지션의 Grade(Q23, 6장)
+- 답을 기다리는 항목: 토글 버튼 비활성 이유가 겹칠 때의 글자(Q24, AC40, 6장 비활성 행)
+- 분할 제안(AC 40개 초과, 스펙은 나누지 않음)
+  - 머리: 제목 · 배지 · 아래 줄, 토글 버튼 표시와 비활성 이유, 배너, not found(AC3, AC5~AC17, AC30의 머리 · 배너 부분, AC32, AC34, AC35, AC37, AC40)
+  - Overview: On-chain terms, Borrowing 카드(포지션 수 · 차입액 · Grade 분포 · 오라클 배지 · Loss factor), Borrow 연결과 비활성 이유(AC20~AC23, AC25~AC28, AC33, AC36, AC38, AC41, AC42)
+  - 탭과 History: 탭 값 처리와 전환, History 표(AC1, AC2, AC4, AC18, AC19, AC24, AC29, AC31, AC39)
 - 기획 문서 안에서 서로 다른 곳(모두 답변으로 정해졌다)
   - 화면 설명 "Grade 분포 → Borrow 마켓 필터"와 프로토타입(Grade 배지에 연결 없음, [Open in Borrow]만 Grade All로 연다): 본문대로 Grade 배지를 연결로 두고 누른 Grade로 거른다. [Open in Borrow]도 남긴다(R14, AC33, Q5).
   - 상태 배지 색조: 이 화면 프로토타입(모두 `ok`)과 Market List 프로토타입(Active `ok`, Pending `warn`, 그 밖 `neu`): Market List에 맞췄다(AC32, Q12).
@@ -109,8 +113,11 @@
 | AC35 | R5 | 표시 상태(`mStatus`)가 Active가 아니다(Matured, Pending, Unregistered) | 머리를 그린다 | 두 토글 버튼이 보이고 글자는 AC13, AC14대로이며, 둘 다 비활성(`disabled`)이다 | [답변 Q14] |
 | AC36 | R12, R14 | 표시 상태가 Unregistered 또는 Pending이다 | Overview를 그린다 | [Open in Borrow] 버튼과 Grade 배지 4개의 연결이 보이되 비활성(`disabled`)이라 눌러도 이동하지 않는다. 표시 상태가 Active, Matured이면 활성이다 | [답변 Q15] |
 | AC37 | R5, R12, R14 | 역할이 `ops`, `appr`, `co` 중 하나다 | 화면을 그린다 | 토글 버튼 2개, [Open in Borrow], Grade 배지 연결의 표시와 활성 · 비활성이 역할과 관계없이 같다(AC15, AC35, AC36의 규칙만 따른다) | [답변 Q16] |
-| AC38 | R10 | 마켓 담보(`col`)의 오라클이 정지 또는 지연이다 | Overview를 그린다 | Grade 분포는 현재 저장 가격(`price`)으로 계산한 값이다(마지막 Grade를 보관하지 않는다). Borrowing 카드 `Grade` 행에 오라클 배지를 함께 보인다: `oraclePaused[col]`이 true면 `Paused`(색조 `bad`), Paused가 아니고 `oracleDelay[col]`이 true면 `Delayed`(색조 `warn`). 둘 다 아니면 오라클 배지가 없다. 24/5 담보의 장외 지연(`equityOpen` false)에 배지를 붙이는지는 Q21 답변으로 확정한다 | [답변 Q7], 배지 글자와 색조는 [코드] web/lib/markets.ts `mktOracleBadge`, 배지 자리(`Grade` 행)는 [추정](Q21에서 확인) |
+| AC38 | R10 | 마켓 담보(`col`)의 오라클이 정지 또는 지연이다 | Overview를 그린다 | Grade 분포는 현재 저장 가격(`price`)으로 계산한 값이다(마지막 Grade를 보관하지 않는다). Borrowing 카드 `Grade` 행에 오라클 배지를 함께 보인다(On-chain terms의 `Oracle` 행에는 두지 않는다): `oraclePaused[col]`이 true면 `Paused`(색조 `bad`), Paused가 아니고 `oracleDelay[col]`이 true이며 장외 지연이 아니면 `Delayed`(색조 `warn`). 장외 지연은 담보의 `collat` 항목 `feed`가 `24/5`이고 `equityOpen`이 false인 경우이며, 이때 `Delayed` 배지를 붙이지 않는다(MKT-001 · BRW-001과 같은 판정). 그 밖에는 오라클 배지가 없다. 활성 포지션이 0건이어도 오라클 상태만 보고 같은 규칙으로 배지를 보인다 | [답변 Q7], [답변 Q21], 배지 글자와 색조, 장외 판정은 [코드] web/lib/markets.ts `mktOracleBadge` `delayCounted` |
 | AC39 | R12 | History 탭, 이 마켓 대상 감사 기록이 수백 건 이상이다 | History를 그린다 | 모든 기록을 한 표에 그린다. 페이지 나눔이나 더 보기가 없다 | [답변 Q18] |
+| AC40 | R5 | 두 토글 버튼이 비활성이다(AC15, AC35) | 머리를 그린다 | 토글 버튼 옆에 비활성 이유 글자 하나가 보인다. 글자는 이 마켓 대상 승인 대기 요청(AC15)이 있으면 `Pending`, 표시 상태가 Matured면 `Matured`, Pending이면 `Pending`, Unregistered면 `Unregistered`다. 승인 대기 요청이 있으면서 표시 상태가 Matured 또는 Unregistered일 때 어느 글자를 보이는지는 Q24 답변으로 확정한다. 두 토글 버튼이 활성이면 이유 글자가 없다 | [답변 Q22], FND-001 R25 |
+| AC41 | R12, R14 | [Open in Borrow]와 Grade 배지 연결이 비활성이다(AC36) | Overview를 그린다 | [Open in Borrow] 옆에 비활성 이유 글자 하나가 보인다. 글자는 표시 상태가 Pending이면 `Pending`, Unregistered면 `Unregistered`다. Grade 배지마다 따로 이유 글자를 두지 않는다. [Open in Borrow]가 활성이면 이유 글자가 없다 | [답변 Q22], FND-001 R25 |
+| AC42 | R10 | 활성 포지션의 평가액(`qty` × 담보 `price`)이 0이다(가격 0 또는 `qty` 0) | Overview를 그린다 | 그 포지션을 만기 경과 여부와 관계없이 Liquidatable로 센다(BRW-001 AC5와 같은 Grade) | [답변 Q23] |
 
 ### 4.1 예시
 
@@ -118,17 +125,17 @@
 
 | ID | 입력 | 기대 결과 | 관련 AC |
 |---|---|---|---|
-| EX1 | MKT-1120, 탭 없음 | 제목 `ACRED · 2026-11-20`, 배지 `Active` `Exposed`, New borrow blocked 배지 없음, 아래 줄 `0x3c4d…77e0 · USDC · LLTV 55% · matures 2026-11-20 (D-3)`, 버튼 `Exposed OFF` `New Borrow Blocked ON` 둘 다 활성, 배너 없음, Overview 선택 | AC1, AC5, AC6, AC8, AC12, AC13, AC14, AC15, AC17 |
+| EX1 | MKT-1120, 탭 없음 | 제목 `ACRED · 2026-11-20`, 배지 `Active` `Exposed`, New borrow blocked 배지 없음, 아래 줄 `0x3c4d…77e0 · USDC · LLTV 55% · matures 2026-11-20 (D-3)`, 버튼 `Exposed OFF` `New Borrow Blocked ON` 둘 다 활성(이유 글자 없음), 배너 없음, Overview 선택 | AC1, AC5, AC6, AC8, AC12, AC13, AC14, AC15, AC17, AC40 |
 | EX2 | MKT-1120 Overview | On-chain terms: Loan token `USDC`, Collateral `ACRED`, LLTV `55%`, Liquidation incentive `4.2%`, Oracle `Chainlink NAV`, Maturity `2026-11-20 00:00 UTC`, At maturity `Unpaid debt can be liquidated in full`, Enter gate `DAP Enter Gate 01 · 0xe61a…07c1`, Liquidator gate `DAP Liquidator Gate 01 · 0x1d0c…a4e2` | AC20, AC21, AC22 |
 | EX3 | MKT-1120 Overview | Active positions `2`(POS-0061, POS-0066. POS-0070은 Repaid라 빠짐), Borrowed `USDC 15,350.50`(12,040 + 3,310.50), Grade `S 0` `N 0` `C 2` `L 0`(LTV 50.78%, 51.86%는 Alert 1 45% 이상, LLTV 55% 미만) | AC23, AC25 |
 | EX4 | MKT-1209 Overview | Active positions `2`, Borrowed `USDC 7,304.30`, Grade `S 0` `N 0` `C 1` `L 1`(POS-0091 LTV 56.93% ≥ LLTV 55% → Liquidatable, POS-0084 LTV 50.49% → Caution) | AC23, AC25 |
 | EX5 | MKT-0309A Overview | Active positions `1`, Borrowed `USDC 1,000.00`, Grade `S 1` `N 0` `C 0` `L 0`(POS-0102 LTV 36.55% ≤ Max Borrow LTV 40%) | AC23, AC25 |
 | EX6 | MKT-1031 Overview | Active positions `0`, Borrowed `USDC 0.00`, Grade `S 0` `N 0` `C 0` `L 0` | AC26 |
-| EX7 | MKT-1031 머리 | 상태 배지 `Matured`(중립 색조 `neu`), 아래 줄 끝 `(D+17)`, 버튼 `Exposed OFF` `New Borrow Blocked ON` 둘 다 비활성, [Open in Borrow] 활성 | AC10, AC12, AC32, AC35, AC36 |
+| EX7 | MKT-1031 머리 | 상태 배지 `Matured`(중립 색조 `neu`), 아래 줄 끝 `(D+17)`, 버튼 `Exposed OFF` `New Borrow Blocked ON` 둘 다 비활성, 토글 버튼 옆 이유 글자 `Matured`, [Open in Borrow] 활성(이유 글자 없음) | AC10, AC12, AC32, AC35, AC36, AC40, AC41 |
 | EX8 | MKT-0309B 머리 | 배지 `Active` `Exposed` `New borrow blocked`, 아래 줄 `0x7e8f…b210 · USDC · LLTV 50% · matures 2027-03-09 (D-112)`, 둘째 버튼 `New Borrow Blocked OFF` | AC8, AC12, AC14 |
-| EX9 | MKT-0612 머리와 Overview | 배지 `Unregistered`(중립 색조 `neu`) `Hidden`, 첫 버튼 `Exposed ON`, 두 토글 버튼 비활성, 아래 줄 끝 `(D-207)`, Enter gate `0x4f4f…0a0a (not registered) · 0x4f4f…0a0a`, Liquidator gate `DAP Liquidator Gate 01 · 0x1d0c…a4e2`, [Open in Borrow]와 Grade 배지 연결 비활성 | AC7, AC11, AC13, AC21, AC22, AC32, AC35, AC36 |
-| EX10 | MKT-0909, `requests`에 `{type:"mkt_register", payload:{id:"MKT-0909"}, status:"In Review", …}` 추가 | 상태 배지 `Pending`(경고 색조 `warn`), 두 토글 버튼 비활성, [Open in Borrow]와 Grade 배지 연결 비활성 | AC9, AC32, AC35, AC36 |
-| EX11 | MKT-1120, `requests`에 `{id:"REQ-L-0013", target:"MKT-1120", summary:"Exposed ON · ACRED · 2026-11-20", status:"In Review", …}` 추가 | 배너 `Pending REQ-L-0013 · Exposed ON · ACRED · 2026-11-20`, 두 토글 버튼 비활성 | AC15, AC17 |
+| EX9 | MKT-0612 머리와 Overview | 배지 `Unregistered`(중립 색조 `neu`) `Hidden`, 첫 버튼 `Exposed ON`, 두 토글 버튼 비활성(옆 이유 글자 `Unregistered`), 아래 줄 끝 `(D-207)`, Enter gate `0x4f4f…0a0a (not registered) · 0x4f4f…0a0a`, Liquidator gate `DAP Liquidator Gate 01 · 0x1d0c…a4e2`, [Open in Borrow]와 Grade 배지 연결 비활성([Open in Borrow] 옆 이유 글자 `Unregistered`) | AC7, AC11, AC13, AC21, AC22, AC32, AC35, AC36, AC40, AC41 |
+| EX10 | MKT-0909, `requests`에 `{type:"mkt_register", payload:{id:"MKT-0909"}, status:"In Review", …}` 추가 | 상태 배지 `Pending`(경고 색조 `warn`), 두 토글 버튼 비활성(옆 이유 글자 `Pending`), [Open in Borrow]와 Grade 배지 연결 비활성([Open in Borrow] 옆 이유 글자 `Pending`) | AC9, AC32, AC35, AC36, AC40, AC41 |
+| EX11 | MKT-1120, `requests`에 `{id:"REQ-L-0013", target:"MKT-1120", summary:"Exposed ON · ACRED · 2026-11-20", status:"In Review", …}` 추가 | 배너 `Pending REQ-L-0013 · Exposed ON · ACRED · 2026-11-20`, 두 토글 버튼 비활성(옆 이유 글자 `Pending`), [Open in Borrow] 활성(이유 글자 없음) | AC15, AC17, AC40, AC41 |
 | EX12 | MKT-1120, 탭 값 Maturity | Overview 선택, 탭 줄 `Overview` `History`, 화면 주소의 탭 값 `Overview`(이력 항목 수 그대로) | AC18, AC19 |
 | EX13 | MKT-1120 Overview에서 [Open in Borrow] | route `borrow`로 이동 요청, 주소 매개변수 `market`=`MKT-1120`, `grade` 없음 | AC28 |
 | EX14 | MKT-1120, `audit` = [{at:"11-17 08:30", who:"Ops Lee", action:"Exposed OFF", target:"MKT-1120", reason:"Oracle issue · <b>check</b>"}, {at:"11-17 08:20", who:"Ops Lee", action:"Exposed OFF", target:"MKT-1209", reason:"Other"}], 탭 History | 감사 기록 행은 1개: `11-17 08:30` · `Exposed OFF` · `Ops Lee` · `Oracle issue · <b>check</b>`(글자 그대로). MKT-1209 기록은 없음 | AC24, AC30 |
@@ -141,6 +148,9 @@
 | EX21 | MKT-0309B Overview, MKT-T1231 Overview, MKT-1120 Overview | MKT-0309B(BUIDL, `oracleDelay` true) `Grade` 행에 `Delayed`(warn). MKT-T1231(tAAPL, `oraclePaused` true) `Grade` 행에 `Paused`(bad). MKT-1120(ACRED) 오라클 배지 없음 | AC38 |
 | EX22 | MKT-1120, 역할 `appr`. 이어서 역할 `co` | 두 경우 모두 버튼 `Exposed OFF` `New Borrow Blocked ON` 활성, [Open in Borrow] 활성(EX1과 같음) | AC37 |
 | EX23 | MKT-1120, `today` = 2026-11-20T08:00:00Z | 상태 배지 `Matured`, 아래 줄 끝 `(D-0)`, Grade `S 0` `N 0` `C 0` `L 2`(만기 경과) | AC10, AC12, AC25 |
+| EX24 | MKT-T1231 Overview, `oraclePaused.tAAPL` = false(`oracleDelay.tAAPL` true, `equityOpen` false 초기값). 이어서 `equityOpen` = true | 처음에는 `Grade` 행에 오라클 배지 없음(24/5 장외 지연). `equityOpen` true로 바꾼 뒤 `Delayed`(warn) | AC38 |
+| EX25 | MKT-1031 Overview, `oracleDelay.ACRED` = true | Grade `S 0` `N 0` `C 0` `L 0`와 함께 `Delayed`(warn) | AC38 |
+| EX26 | MKT-1120 Overview, `price.ACRED` = 0. 따로 MKT-0309A Overview, POS-0102 `qty` = 0 | MKT-1120 Grade `S 0` `N 0` `C 0` `L 2`. MKT-0309A Grade `S 0` `N 0` `C 0` `L 1` | AC42 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -185,8 +195,9 @@
 | 탭 값이 대소문자만 다르다(예: `history`) | 정해진 값이 아닌 탭 값이므로 AC4대로 Overview를 보이고 주소를 고친다(replace) [답변 Q11] |
 | 탭 값이 Maturity, LP Supply | AC19대로 Overview를 보이고 주소를 고친다(replace) |
 | 마켓의 담보가 `collat`에 없다 | 입력 계약 밖(5.1, 앞단이 보장한다) [답변 Q1] |
-| 담보 가격이 없거나 0이라 LTV가 계산되지 않는다 | 가격이 없는 경우는 입력 계약 밖(5.1) [답변 Q1]. 가격이 0(또는 `qty` 0)이라 평가액이 0인 경우의 Grade는 Q23 답변으로 확정한다 |
-| 오라클이 지연 또는 정지 상태다 | AC38대로 현재 저장 가격으로 Grade를 계산하고 오라클 배지를 함께 보인다 [답변 Q7] |
+| 담보 가격이 없거나 0이라 LTV가 계산되지 않는다 | 가격이 없는 경우는 입력 계약 밖(5.1) [답변 Q1]. 가격이 0(또는 `qty` 0)이라 평가액이 0인 활성 포지션은 Liquidatable로 센다(AC42, BRW-001과 같음) [답변 Q23] |
+| 오라클이 지연 또는 정지 상태다 | AC38대로 현재 저장 가격으로 Grade를 계산하고 Borrowing 카드 `Grade` 행에 오라클 배지를 함께 보인다. 활성 포지션이 0건이어도 보인다 [답변 Q7], [답변 Q21] |
+| 24/5 담보가 장외(`equityOpen` false)라 지연이다 | `Delayed` 배지를 붙이지 않는다(AC38, MKT-001 · BRW-001과 같은 판정). 정지면 `Paused`를 보인다 [답변 Q21] |
 | 이 마켓 대상 승인 대기 요청이 있는 동안 토글 버튼을 누르려 한다 | 버튼이 비활성이라 조작이 열리지 않는다(AC15) |
 | 같은 토글 조작이 동시에 들어온다 | MKT-002와 공통 문서 5장 "동시에 들어온 변경은 거절" 규칙이 처리한다. 이 화면은 데이터를 바꾸지 않는다 |
 | `lp` 역할로 화면 주소를 연다 | FND-001이 정한 역할별 접근 규칙(`lp`는 LP Console만)을 따른다 |
@@ -198,7 +209,7 @@
 | Unregistered · Pending · Matured 마켓을 화면 주소로 연다 | 토글 버튼은 보이되 비활성이다(AC35) [답변 Q14]. Unregistered · Pending이면 [Open in Borrow]와 Grade 배지 연결도 비활성이다(AC36) [답변 Q15]. Matured면 둘 다 활성이다 |
 | `appr`, `co` 역할로 연다 | `ops`와 같다(AC37) [답변 Q16] |
 | 기준 시각이 만기일 00:00 UTC 이후, 12:00 UTC 이전이다 | 만기 경과로 본다. 상태 배지 `Matured`, D-day `D-0`, 활성 포지션 Grade는 Liquidatable(AC10, AC12, AC25) [답변 Q20] |
-| 비활성 토글 버튼, [Open in Borrow], Grade 배지 옆에 비활성 이유 글자를 보이는가 | Q22 답변으로 확정한다 |
+| 토글 버튼, [Open in Borrow], Grade 배지 연결이 비활성이다 | 토글 버튼 옆과 [Open in Borrow] 옆에 비활성 이유 글자를 하나씩 보인다(AC40, AC41). Grade 배지마다 따로 두지 않는다 [답변 Q22]. 승인 대기 요청과 Matured · Unregistered 상태가 겹칠 때의 글자는 Q24 답변으로 확정한다 |
 
 ## 7. 미결 질문
 
@@ -224,6 +235,7 @@
 | Q19 | `Borrowed` 합계와 LTV · Grade 경계 비교(`≥ LLTV`, `≥ a1`, `> max`)를 부동소수로 계산하는가, 센트 정수나 10진 계산으로 하는가? 공통 기준 B22(금액과 수량은 부동소수로 계산하지 않는다)는 "API가 있는 변경" 절에 있어 API가 없는 이 화면에 적용되는지도 정해 달라. 10진 계산이면 `fmt`의 절반 반올림 방식도 정해 달라 — D4에서 정한 부분(부동소수 및 10진 선택과 B22 적용(fmt 절반 반올림은 '표시 반올림' 묶음)): B22를 API가 없는 화면 계산에도 적용한다. (다) 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 비율 경계는 곱셈으로 바꿔 정수끼리 비교한다(예: debt×100 ≥ value×LLTV). 반올림은 표시할 때 한 번만 한다. — D14에서 정한 부분(fmt의 절반 반올림 방식): fmt(toLocaleString) 반올림을 그대로 쓴다. 음수 0은 0으로 보인다("0.0%", "0.00"). | 남은 부분 없음: D4(USDC 최소 단위 정수 계산, 경계는 곱셈으로 정수 비교)와 D14(fmt 반올림 그대로)로 정해졌다. (테스트 판단: Claude) (반영: AC23, AC25) |
 | Q20 | 공통 `dday`는 (만기일 00:00 UTC − 기준 시각)을 `Math.round`로 반올림하므로, 만기일 00:00 UTC부터 12:00 UTC까지는 `dday`가 0(`D-0`)이라 상태는 Active, 만기 경과 Liquidatable도 아니고 12:00 UTC를 넘어야 `D+1`, Matured가 된다. On-chain terms의 `Maturity … 00:00 UTC`와 공통 문서 9장 "만기 경과 = LTV와 무관하게 Liquidatable"과 12시간 어긋난다. (가) 공통 계산 그대로 (나) 기준 시각이 만기일 00:00 UTC 이상이면 만기 경과로 보고 당일 D-day 표시를 따로 정한다. 공통 계산이므로 다른 스펙에도 영향이 있다 | (나) 기준 시각이 만기일 00:00 UTC 이상이면 만기 경과로 본다. 만기일 당일 D-day 표시는 D-0이다. 기준 시간대는 UTC다. (공통 결정 D30, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC10, AC12, AC25, 6장 만기일 당일 행, EX23) |
 | Q10 | 화면 주소의 마켓 ID가 데이터에 없을 때 무엇을 보이는가(예: Market List로 이동, "Market not found" 안내)? 프로토타입은 이 경우를 다루지 않는다 | (나) 상세 자리에 "... not found" 안내와 목록으로 돌아가는 버튼을 보인다. lp 역할 규칙(R4)을 먼저 적용한다. (공통 결정 D31, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R1, AC34, 5.1, 6장 마켓 ID 없음 행, EX18) |
-| Q21 | Q7 답변(D25)의 오라클 배지를 이 화면에 붙일 때 정해 달라: (1) 배지 자리 — 지금은 Borrowing 카드 `Grade` 행에 두었다(AC38, [추정]). On-chain terms의 `Oracle` 행에 두는가, 둘 다인가? (2) 24/5 담보(tAAPL)가 장외(`equityOpen` false)라 지연인 경우 `Delayed` 배지를 붙이는가? D25는 "장외도 같은 규칙"이라고 하고, MKT-001(Market List)은 장외 지연을 세지 않는다(MKT-001 Q6). (3) 활성 포지션이 0건이어도 배지를 보이는가(지금 AC38은 오라클 상태만 본다) | (1) 지금처럼 Borrowing 카드 `Grade` 행에 둔다. (2) 24/5 담보의 장외 지연은 Delayed로 보지 않는다. MKT-001·BRW-001과 같은 판정(장외 제외)을 써서 화면끼리 같은 배지를 보인다. (3) 활성 포지션이 0건이어도 오라클 상태만 보고 배지를 보인다. (테스트 판단: Claude) |
-| Q22 | 비활성 토글 버튼(AC15, AC35)과 비활성 [Open in Borrow] · Grade 배지 연결(AC36) 옆에 비활성 이유 글자를 보이는가? 공통 결정 D6은 "비활성 이유가 있으면 옆에 짧은 글자(예: Pending)를 함께" 보인다고 하고, Q15 답변이 D6을 가리킨다. 보인다면 이유별 글자(승인 대기 요청, Matured, Pending, Unregistered)와 자리를 정해 달라. 머리의 상태 배지와 배너로 충분하면 따로 두지 않아도 되는가? | 공통 결정 D6대로 비활성 이유 글자를 보인다. 토글 버튼과 [Open in Borrow] 옆에 짧은 글자 하나를 둔다: 승인 대기 요청이 있으면 `Pending`, 표시 상태가 Matured면 `Matured`, Pending이면 `Pending`, Unregistered면 `Unregistered`. Grade 배지마다 따로 글자를 두지 않고 [Open in Borrow] 옆 글자로 갈음한다. (테스트 판단: Claude) |
-| Q23 | 담보 가격이 0이거나 `qty`가 0이라 평가액이 0인 활성 포지션을 Grade 분포에서 무엇으로 세는가? 공통 `gradeOf`를 그대로 쓰면 만기 전에는 Safe로 세고, BRW-001(AC5)은 LTV를 무한대로 보아 Liquidatable로 센다. 같은 포지션이 두 화면에서 다른 Grade로 보이지 않게 BRW-001과 맞추는가? | BRW-001(AC5)과 맞춰 Liquidatable로 센다. 같은 포지션이 두 화면에서 같은 Grade로 보이게 한다. (테스트 판단: Claude) |
+| Q21 | Q7 답변(D25)의 오라클 배지를 이 화면에 붙일 때 정해 달라: (1) 배지 자리 — 지금은 Borrowing 카드 `Grade` 행에 두었다(AC38, [추정]). On-chain terms의 `Oracle` 행에 두는가, 둘 다인가? (2) 24/5 담보(tAAPL)가 장외(`equityOpen` false)라 지연인 경우 `Delayed` 배지를 붙이는가? D25는 "장외도 같은 규칙"이라고 하고, MKT-001(Market List)은 장외 지연을 세지 않는다(MKT-001 Q6). (3) 활성 포지션이 0건이어도 배지를 보이는가(지금 AC38은 오라클 상태만 본다) | (1) 지금처럼 Borrowing 카드 `Grade` 행에 둔다. (2) 24/5 담보의 장외 지연은 Delayed로 보지 않는다. MKT-001·BRW-001과 같은 판정(장외 제외)을 써서 화면끼리 같은 배지를 보인다. (3) 활성 포지션이 0건이어도 오라클 상태만 보고 배지를 보인다. (테스트 판단: Claude) (반영: AC38, 6장 오라클 행 · 24/5 장외 행, EX24, EX25, 0장) |
+| Q22 | 비활성 토글 버튼(AC15, AC35)과 비활성 [Open in Borrow] · Grade 배지 연결(AC36) 옆에 비활성 이유 글자를 보이는가? 공통 결정 D6은 "비활성 이유가 있으면 옆에 짧은 글자(예: Pending)를 함께" 보인다고 하고, Q15 답변이 D6을 가리킨다. 보인다면 이유별 글자(승인 대기 요청, Matured, Pending, Unregistered)와 자리를 정해 달라. 머리의 상태 배지와 배너로 충분하면 따로 두지 않아도 되는가? | 공통 결정 D6대로 비활성 이유 글자를 보인다. 토글 버튼과 [Open in Borrow] 옆에 짧은 글자 하나를 둔다: 승인 대기 요청이 있으면 `Pending`, 표시 상태가 Matured면 `Matured`, Pending이면 `Pending`, Unregistered면 `Unregistered`. Grade 배지마다 따로 글자를 두지 않고 [Open in Borrow] 옆 글자로 갈음한다. (테스트 판단: Claude) (반영: AC40, AC41, 6장 비활성 행, EX1, EX7, EX9, EX10, EX11. 이유가 겹칠 때는 Q24) |
+| Q23 | 담보 가격이 0이거나 `qty`가 0이라 평가액이 0인 활성 포지션을 Grade 분포에서 무엇으로 세는가? 공통 `gradeOf`를 그대로 쓰면 만기 전에는 Safe로 세고, BRW-001(AC5)은 LTV를 무한대로 보아 Liquidatable로 센다. 같은 포지션이 두 화면에서 다른 Grade로 보이지 않게 BRW-001과 맞추는가? | BRW-001(AC5)과 맞춰 Liquidatable로 센다. 같은 포지션이 두 화면에서 같은 Grade로 보이게 한다. (테스트 판단: Claude) (반영: AC42, 6장 담보 · 가격 행, EX26) |
+| Q24 | (Q22 답변 반영 중 생김) 토글 버튼의 비활성 이유가 둘 겹칠 때 옆 글자 하나로 무엇을 보이는가? 이 마켓 대상 승인 대기 요청(AC15)이 있으면서 표시 상태가 Matured 또는 Unregistered인 경우다(예: 만기 전에 낸 Exposed OFF 요청이 In Review인 채로 만기가 지난 마켓). (가) 승인 대기 요청이 앞선다: `Pending` (나) 표시 상태가 앞선다: `Matured` / `Unregistered` (다) 두 글자를 모두 보인다 | |
