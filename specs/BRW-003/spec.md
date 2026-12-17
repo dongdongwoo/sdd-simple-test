@@ -6,10 +6,11 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 13개, AC 32개, 예시 19행, 미결 질문 16개(답이 빈 질문 2개: Q15, Q16)
+- 크기: 요구사항 13개, AC 33개, 예시 21행, 미결 질문 16개(답이 빈 질문 없음)
 - 추정 항목: 없음(AC15는 Q9 답으로 확정)
 - 답변 반영(Q1~Q9): 정의(LTV, Liquidatable, 만기 경과) · AC3 · AC4 · AC10 · AC12 · AC15 · AC23 수정, R13 · AC26~AC30 추가, EX1 · EX7 · EX8 수정, EX12~EX17 추가, 2장 · 5장 · 5.1 · 6장 갱신. Q3 답의 배지 위치는 Q10, Q6 답의 소수 6자리 처리는 Q11로 올림
 - 답변 반영(Q10~Q14): R13 · AC10 · AC15 · AC16 · AC27 · AC29 · AC30 · EX16 · EX17 수정, AC31 · AC32 · EX18 · EX19 추가, 5장 · 5.1 · 6장 갱신
+- 답변 반영(Q15~Q16, 둘 다 "현재 구현대로"): AC11 수정, AC33 · EX20 · EX21 추가, 5.1 · 6장 갱신
 - 기획 문서 안에서 서로 다른 곳
   - 오라클 지연 처리: 본문 "정책 · 확인 필요"는 "오라클 지연 시 마지막 Grade 유지 + '가격 지연' 표시"라고 하지만, 프로토타입의 Waiting for liquidation 표는 현재 가격으로 계산한 Grade만 쓰고 지연 표시를 하지 않는다. Q3 답으로 "현재 저장 가격으로 계산 + 오라클 상태 배지"로 정했다.
   - 검색 필터: 본문 §5.3은 화면 단위로 검색 필터를 적었지만, 1단계 화면과 프로토타입의 Liquidation 탭에는 필터가 없고 두 표에 필터를 적용하지 않는다. Q4 답으로 2단계로 보고 뺐다.
@@ -82,7 +83,7 @@ Ops가 지금 청산 가능 상태(Liquidatable)인 포지션과 최근 30일 �
 | AC8 | R4 | Waiting for liquidation 표 | 표를 그린다 | 머리 행이 왼쪽부터 `Position`, `Investor`, `LTV`, `LLTV`, `Past maturity`, `Last notice`이다 | [기획] 1단계 화면 표 |
 | AC9 | R4 | Waiting for liquidation 행 | 행을 그린다 | Position 칸은 `id`, Investor 칸은 `{inv} · {name}`이다 | [기획] 프로토타입 `${p.id}`, `${p.inv} · ${p.name}` |
 | AC10 | R4 | Waiting for liquidation 행 | 행을 그린다 | LTV 칸은 fmt(LTV, 1) 뒤에 `%`를 붙인 값이다. 소수 1자리 반올림은 AC31을 따른다. 담보 평가액이 0이라 LTV가 무한대인 행은 AC26을 따른다 | [기획] 프로토타입 `fmt(ltv(p),1)%`. 평가액 0은 [답변 Q2], 반올림은 [답변 Q11] |
-| AC11 | R4 | Waiting for liquidation 행 | 행을 그린다 | LLTV 칸은 마켓 `lltv` 값을 형식 변환 없이 쓰고 뒤에 `%`를 붙인 값이다 | [기획] 프로토타입 `${mkt(p.mkt).lltv}%` |
+| AC11 | R4 | Waiting for liquidation 행 | 행을 그린다 | LLTV 칸은 마켓 `lltv` 값을 형식 변환 없이(JavaScript 기본 문자열 변환 결과 그대로, 지수 표기가 나오면 지수 표기 그대로) 쓰고 뒤에 `%`를 붙인 값이다 | [기획] 프로토타입 `${mkt(p.mkt).lltv}%`. 기본 문자열 변환 그대로는 [답변 Q16] |
 | AC12 | R4 | Waiting for liquidation 행 | 행을 그린다 | Past maturity 칸은 만기 경과(`today` ≥ 마켓 `mat` 00:00 UTC, 만기일 당일 포함)이면 `Yes`, 아니면 `No`이다 | [기획] 프로토타입 `dday(...)<0?"Yes":"No"`. 만기 경과 기준은 [답변 Q5] |
 | AC13 | R4 | 포지션 `notice`가 있다 | 행을 그린다 | Last notice 칸은 `{notice.t} · {notice.at}`이다. `notice.ok` 값과 무관하다 | [기획] 프로토타입 `p.notice.t+" · "+p.notice.at` |
 | AC14 | R4 | 포지션 `notice`가 null | 행을 그린다 | Last notice 칸은 `—`이다 | [기획] 프로토타입 `:"—"` |
@@ -104,6 +105,7 @@ Ops가 지금 청산 가능 상태(Liquidatable)인 포지션과 최근 30일 �
 | AC30 | R6 | Waiting for liquidation 행 | Position 칸의 링크를 누르거나, Tab으로 링크에 가서 Enter를 누르거나, 행의 다른 곳을 마우스로 누른다 | Position 칸은 `id`를 글자로 한 링크이고, 세 동작 모두 그 행 `id`의 Position Detail(BRW-004) 화면으로 이동한다(주소가 `#/position/<id>`로 바뀐다). 행 클릭은 마우스용 보조다 | [답변 Q7], 이동 판정은 [답변 Q14] |
 | AC31 | R4 | Waiting for liquidation 행, 담보 평가액 > 0 | LTV 칸을 그린다 | 정확한 LTV 값을 소수 1자리로 한 번만 반올림한다. 버리는 자리가 정확히 절반이면 0에서 먼 쪽으로 올린다 | [답변 Q11] (BRW-001 Q20과 같은 규칙) |
 | AC32 | R6 | Waiting for liquidation 행 | Position 칸의 링크를 마우스로 누르거나 Enter로 연다 | 이동은 한 번만 일어난다. 행 클릭 처리가 다시 이동을 일으키지 않는다(주소 변경이 한 번) | [답변 Q14] |
+| AC33 | R7, R8 | 데이터에 `liqEvents` 필드가 없다 | Liquidation 탭을 연다 | `liqEvents`가 빈 배열일 때와 같게 보인다. 제목은 `Liquidation events · Last 30 days · 0`이고 표는 빈 표 표시를 따른다(6장). Waiting for liquidation 카드는 영향을 받지 않는다 | [답변 Q15] |
 
 ### 4.1 예시
 
@@ -130,6 +132,8 @@ Ops가 지금 청산 가능 상태(Liquidatable)인 포지션과 최근 30일 �
 | EX17 | `oracleDelay.ACRED`를 참으로 바꾼다 | POS-0091 행이 그대로 보이고, LTV 칸 값 뒤에 "Price delayed"(warn) 배지가 붙는다(ACRED 피드는 24/5가 아니다) | AC27, AC28 |
 | EX18 | POS-0091의 `qty`, `debt`를 100, 513으로 바꾼다 | 담보 평가액 100 × 9.12 = 912, LTV = 513 ÷ 912 × 100 = 56.25(정확한 값) ≥ 55 → 표에 보이고, 버리는 자리가 정확히 절반이라 0에서 먼 쪽으로 올려 LTV 칸 `56.3%` | AC10, AC31 |
 | EX19 | 예시 데이터 그대로 | POS-0091 행을 누르면 주소가 `#/position/POS-0091`로 바뀐다. Position 칸 링크 `POS-0091`을 누르면 주소 변경이 한 번만 일어난다 | AC16, AC30, AC32 |
+| EX20 | 데이터에서 `liqEvents` 필드를 지운다 | Liquidation events 제목 `Liquidation events · Last 30 days · 0`, 행 없음. Waiting for liquidation은 EX1과 같다 | AC33 |
+| EX21 | POS-0091 마켓의 `lltv`를 0.0000001로 바꾼다 | LTV 56.93 ≥ 0.0000001 → 표에 보이고 LLTV 칸 `1e-7%` | AC2, AC11 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -154,6 +158,8 @@ Ops가 지금 청산 가능 상태(Liquidatable)인 포지션과 최근 30일 �
   - 이 뷰는 범위 안의 값을 자르지 않고 정확히 계산한다(AC29).
 - 형식이 맞는 입력 안에서 이 뷰가 다루는 경우
   - `positions` 또는 `liqEvents`가 빈 배열(6장)
+  - `liqEvents` 필드가 없음. 빈 배열과 같게 본다(AC33, [답변 Q15])
+  - `lltv`가 범위 안의 아주 작은 값이라 기본 문자열 변환이 지수 표기가 됨. 그대로 보인다(AC11, [답변 Q16])
   - 포지션의 `notice`가 null(AC14)
   - `liqEvents`의 포지션이 `positions`에 없음(예시 데이터의 POS-0058, POS-0031, POS-0012, 6장)
   - `debt` > 0인데 담보 평가액이 0(AC26)
@@ -172,6 +178,8 @@ Ops가 지금 청산 가능 상태(Liquidatable)인 포지션과 최근 30일 �
 |---|---|---|
 | Liquidatable 포지션이 없다 | 제목은 `Waiting for liquidation · 0`, 표는 FND-001 공통 표 부품의 빈 표 표시를 따른다 | [기획] 프로토타입 `table(...)`, 선행 스펙 FND-001 |
 | 30일 안의 청산 이벤트가 없다 | 제목은 `Liquidation events · Last 30 days · 0`, 표는 FND-001 공통 표 부품의 빈 표 표시를 따른다 | [기획] 프로토타입 `lqList`, 선행 스펙 FND-001 |
+| 데이터에 `liqEvents` 필드가 없다 | 빈 배열과 같게 보아 제목은 `Liquidation events · Last 30 days · 0`, 표는 빈 표 표시를 따른다(AC33) | [답변 Q15] |
+| `lltv`가 범위 안의 아주 작은 값(예: 0.0000001) | LLTV 칸은 기본 문자열 변환 결과 그대로 지수 표기(`1e-7%`)로 보인다(AC11, EX21) | [답변 Q16] |
 | 이벤트의 포지션이 `positions`에 없다 | 이벤트 행은 그대로 보인다. 이벤트 행은 링크가 아니므로 이동하지 않는다 | [기획] 프로토타입 Liquidation events `<tr>` |
 | `debt` > 0인데 담보 평가액이 0이고 만기가 지났다 | LTV를 무한대로 보아 Liquidatable로 표에 보이고, LTV 칸은 `—`이다(AC26) | [답변 Q2] |
 | `debt` > 0인데 담보 평가액이 0이고 만기 전이다 | LTV를 무한대로 보아 Liquidatable로 표에 보이고, LTV 칸은 `—`이다(AC26) | [답변 Q8] |
@@ -202,5 +210,5 @@ Ops가 지금 청산 가능 상태(Liquidatable)인 포지션과 최근 30일 �
 | Q12 | (검토 spec-review 4-3, spec-review-2 4-3) 5.1 입력 계약에 `qty`·`price`·`debt`의 소수 자릿수와 범위, `lltv`의 범위가 없다. | BRW-001 Q23·Q24 답과 같이 앞단 보장에 더한다: `qty`, `price`, `debt`는 0 이상, 소수 6자리 이하의 유한한 수이고, `lltv`는 % 값으로 0보다 크고 100 이하인 유한한 수다. 범위 밖 값은 이 화면이 처리하지 않는다. (테스트 판단: Claude) (반영: 5.1, 6장) |
 | Q13 | (검토 spec-review 4-4, spec-review-2 5-1) AC15 LTV 칸 "굵은 글꼴"의 굵기는? (기존 `.t-bad`는 600, BRW-001 AC31은 700) | BRW-001 AC31과 같이 700으로 한다. (테스트 판단: Claude) (반영: AC15) |
 | Q14 | (검토 spec-review 4-5, spec-review-2 5-2) Position 링크를 누르면 행 클릭 처리도 함께 일어나 이동이 두 번 일어나는가? AC16과 AC30이 겹친다. | 링크를 누르면 이동은 한 번만 일어난다(행 클릭 처리가 다시 이동하지 않는다, D21·BRW-001과 같은 방식). AC16(행 클릭 이동)과 AC30(링크 이동)은 하나로 합쳐 적어도 된다. BRW-004 화면이 아직 없으므로 이동 판정은 주소(`#/position/<id>`)가 바뀌는 것까지로 한다. (테스트 판단: Claude) (반영: AC16, AC30, AC32, EX19, 5장, 6장. AC16과 AC30은 번호를 유지하려고 합치지 않았다) |
-| Q15 | (verify-report 스펙 질문 1, conformance-report 스펙 질문 1, dev-notes "구현에서 정한 사항"을 합침) 데이터에 `liqEvents` 필드 자체가 없을 때 어떻게 보는가? 5.1은 빈 배열만 다루고(6장) 필드가 없는 경우를 형식 이탈 목록에 적지 않았다. (가) 형식 이탈로 보고 5.1 앞단 보장 목록에 더한다(이 뷰는 처리하지 않는다) (나) 빈 배열과 같게 본다. (현재 구현: `data.liqEvents ?? []`로 빈 배열과 같게 보아 제목 `Liquidation events · Last 30 days · 0`과 빈 표를 보인다. 테스트로 고정하지 않았다. 변이 web/views/borrow.ts:257:52) || 현재 구현대로 (테스트 판단: Claude) |
-| Q16 | (verify-report 스펙 질문 2, conformance-report 스펙 질문 2) `lltv`가 계약(5.1: 0보다 크고 100 이하인 유한한 수, 소수 자릿수 제한 없음) 안의 아주 작은 값(예: 0.0000001)이면 AC11 "형식 변환 없이"에 따라 LLTV 칸이 JavaScript 문자열 변환 결과인 지수 표기 `1e-7%`가 된다. 이 표시를 그대로 두는가, 아니면 다른 형식(예: 일반 소수 표기)으로 보이는가? 또는 `lltv` 소수 자릿수를 5.1 앞단 보장에 더하는가? (현재 구현: `${m.lltv}%`로 JavaScript 기본 문자열 변환을 써서 `1e-7%`를 보인다. 이 경우는 테스트하지 않았다) || 현재 구현대로 (테스트 판단: Claude) |
+| Q15 | (verify-report 스펙 질문 1, conformance-report 스펙 질문 1, dev-notes "구현에서 정한 사항"을 합침) 데이터에 `liqEvents` 필드 자체가 없을 때 어떻게 보는가? 5.1은 빈 배열만 다루고(6장) 필드가 없는 경우를 형식 이탈 목록에 적지 않았다. (가) 형식 이탈로 보고 5.1 앞단 보장 목록에 더한다(이 뷰는 처리하지 않는다) (나) 빈 배열과 같게 본다. (현재 구현: `data.liqEvents ?? []`로 빈 배열과 같게 보아 제목 `Liquidation events · Last 30 days · 0`과 빈 표를 보인다. 테스트로 고정하지 않았다. 변이 web/views/borrow.ts:257:52) | 현재 구현대로 (테스트 판단: Claude) (반영: AC33, EX20, 5.1, 6장) |
+| Q16 | (verify-report 스펙 질문 2, conformance-report 스펙 질문 2) `lltv`가 계약(5.1: 0보다 크고 100 이하인 유한한 수, 소수 자릿수 제한 없음) 안의 아주 작은 값(예: 0.0000001)이면 AC11 "형식 변환 없이"에 따라 LLTV 칸이 JavaScript 문자열 변환 결과인 지수 표기 `1e-7%`가 된다. 이 표시를 그대로 두는가, 아니면 다른 형식(예: 일반 소수 표기)으로 보이는가? 또는 `lltv` 소수 자릿수를 5.1 앞단 보장에 더하는가? (현재 구현: `${m.lltv}%`로 JavaScript 기본 문자열 변환을 써서 `1e-7%`를 보인다. 이 경우는 테스트하지 않았다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC11, EX21, 6장) |
