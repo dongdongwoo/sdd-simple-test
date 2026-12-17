@@ -98,6 +98,7 @@ CLAUDE.md "## Slack 질문" 절에 `- 테스트 위임: 예`가 있으면, 사�
 - `main`(줄이 없을 때도 같다): main의 `specs/_cloud-state.md`.
 - `sdd-state`: `sdd-state` 브랜치의 `cloud-state.md`. 작업 트리 `../sdd-state`(`git worktree add ../sdd-state sdd-state`)에서 `git pull --ff-only origin sdd-state` 뒤 읽고, 고치면 커밋해 `git push origin sdd-state`한다. 이 스킬에서 `_cloud-state.md`, "main의 상태 파일", "main에 커밋해 push"라고 쓴 것 가운데 잠금, 스레드, 처리한 마지막 답, 스펙 스레드, 먼저 할 스펙, 답글 규칙은 모두 이 파일과 이 브랜치를 뜻한다. main에는 상태 커밋을 하지 않는다.
 - `옮기기 예약`: 지금은 main의 `specs/_cloud-state.md`를 쓴다. `확인` 실행이 잠금을 잡은 직후(잠금 push가 성공한 뒤) 한 번 옮긴다. (1) `../sdd-state` 작업 트리를 `origin/sdd-state`에서 만들고(브랜치가 없으면 `git worktree add --orphan -b sdd-state ../sdd-state`), 그 안의 파일을 `cloud-state.md` 하나만 남기고 main의 상태 파일 내용(방금 잡은 잠금 포함)으로 덮어써 "[cloud] 상태를 sdd-state 브랜치로 옮김"으로 커밋·push한다. 강제 push는 하지 않는다. (2) 성공하면 main에서 `specs/_cloud-state.md`를 지우고 CLAUDE.md의 값을 `sdd-state`로 고쳐 한 커밋("[cloud] 상태 위치를 sdd-state로 바꿈")으로 push한다. (1)이나 (2)가 실패하면 되돌리고 이번 실행은 main의 파일로 마친다. 지켜보기 실행은 옮기지 않는다.
+- `sdd-state` 브랜치의 `vercel.json`은 Vercel이 이 브랜치를 배포하지 않게 하는 파일이다. 지우거나 고치지 않는다.
 - `specs/_decisions-answers.md`와 `specs/_change-requests.md`는 스펙 내용이므로 main에 그대로 둔다.
 
 `specs/_cloud-state.md`. 아래 세 줄은 그대로 두고, 그 밑에 `- 스펙 스레드 <ID>: <ts>`(완료 알림), `- 먼저 할 스펙: <ID>`(순서 지정) 줄만 더한다. 처리한 마지막 답은 채널 전체 기준의 ts 하나다.
