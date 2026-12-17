@@ -6,13 +6,11 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 10개, AC 56개, 예시 33행, 미결 질문 18개(Q1~Q16 답변 반영, Q17 · Q18 답 없음)
+- 크기: 요구사항 10개, AC 60개, 예시 37행, 미결 질문 23개(모두 답변 반영, 답이 빈 질문 없음)
 - 답변 반영(Q1~Q16): AC10 · AC16 · AC17 · AC18 · AC20 · AC22 · AC24 · AC26 · AC32 수정, AC41~AC56 추가, EX22~EX32 추가, 2장 제외 · 5장 · 5.1 · 6장 갱신
-- 사람이 먼저 볼 것(답이 빈 새 질문):
-  - Q17: 담보 평가액 0(Q1 ②, Q11 답, D29)일 때 배너의 LTV · 청산가 자리 글자 형식. 답은 "—"로 보인다고만 정해, 단위("%", "USD")와 청산가 대비 % 괄호를 남기는지 정해지지 않았다.
-  - Q18: Q12 답(D4 정확한 계산 + D14 fmt 반올림)만으로 정해지지 않는 두 가지. ① 담보 평가액이 소수 6자리를 넘을 때 정확한 값으로 비교하는가 ② 정확한 값을 표시할 때 fmt(부동소수로 바꾼 뒤 toLocaleString)로 반올림하는가, BRW-001 Q20(정확한 값에서 절반을 0에서 먼 쪽)과 같게 하는가. 같은 `web/lib/borrow.ts`를 쓰는 BRW-001과 표시가 갈릴 수 있다.
+- 답변 반영(Q15 답 변경, Q17~Q23): 4장 서두(D-day를 UTC 날짜 차로, 만기일 당일을 만기 경과로, `fmt`를 정확한 값에서 한 번 반올림 · 절반은 0에서 먼 쪽으로), AC5 · AC31 · AC32 · AC43 · AC45 · AC48 · AC49 · AC54 수정, AC57~AC60 추가, EX22 · EX23 수정, EX34~EX37 추가, 2장 제외 · 5장 · 5.1 · 6장 갱신. Q15 답 변경으로 AC31의 `maxlength` 500, AC32의 줄바꿈 변환, 6장의 500자 행을 빼고 BRW-002 AC44와 같이 FND-001 공통 모달의 `trim()` 처리만 쓴다. Q12 답의 "fmt 표시"는 Q18 답의 반올림 방식으로 바뀌었다(Q12 답변 칸에 일부 철회 표시). Q17 · Q18 답변이 표의 넷째 칸에 적혀 있어 답변 칸으로 옮겼다.
 - 사람이 다시 볼 것(사람 답변 점검):
-  - Q15: 답은 D9대로 Memo 줄바꿈을 공백으로 바꾸고 `maxlength` 500으로 막는다(AC32, AC54). BRW-002는 Q22 답 변경으로 같은 내용을 빼고 FND-001 공통 모달(한 줄 입력 `rmemo`, `maxlength` 없음, `web/views/components.ts` `reasonModalBody`)의 `trim()` 처리만 쓴다. 두 화면이 같은 모달 부품을 쓰므로 BRW-004만 `maxlength` 500을 두면 화면마다 다르게 동작한다. 답대로 반영했다.
+  - Q18: 답은 "LTV · 청산가 · 상환액"의 표시를 정했고, "BRW-001과 같은 규칙"에 따라 BRW-001 AC22 · AC37처럼 데이터 값(`qty`, `debt`, 가격)과 담보 평가액의 표시에도 같은 반올림을 적용했다(AC49).
   - Q16: 답(D35)의 둘째 문장 "선택 행은 막대+배경과 aria-selected로 보인다"는 이 화면에 선택 행이 없어 반영할 곳이 없다. 첫 문장만 AC55에 옮겼다.
   - Q11: 답의 기호 "(나)"는 질문의 (나) "Grade 없음으로 보고 배지·배너를 숨긴다"와 뜻이 반대이고, 답의 내용 "Liquidatable로 본다"는 질문의 (가)와 같다. 내용대로 AC45에 반영했다.
   - Q1 ①: 답의 "Position not found"는 FND-001 R24 안내("<대상 종류> <ID> not found", FND-001 EX37 "Position POS-9999 not found")로 옮겼다(AC56).
@@ -31,7 +29,8 @@
   - 실제 알림 발송과 발송 실패 모의: 1단계 범위 밖(Q4 답, D26).
   - Alert 단계 변경의 고객 고지 기간 처리: `collat` 현재 값만 쓴다(Q5 답, D3).
   - 입력 금리 보조 표시, 차입액 · 수수료 · 실수령액 별도 칸: 두지 않는다(Q8, Q7 답).
-- 분할 제안(AC 56개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 ① 표시(R1, R3~R8, R10: AC1~AC6, AC13~AC29, AC39~AC41, AC45~AC50, AC52, AC53, AC55, AC56) ② 재발송(R2, R9: AC7~AC12, AC30~AC38, AC42~AC44, AC51, AC54)으로 나눈다. ②의 표시 조건은 ①의 Grade · LTV 계산(AC41, AC45, AC48)에 기대므로 ①을 먼저 한다.
+  - Memo 500자 상한과 줄바꿈 처리: FND-001 공통 부품 변경 후보(Q15 답 변경). 이 스펙에서 정하거나 확인하지 않는다.
+- 분할 제안(AC 60개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 ① 표시(R1, R3~R8, R10: AC1~AC6, AC13~AC29, AC39~AC41, AC45~AC50, AC52, AC53, AC55, AC56, AC60) ② 재발송(R2, R9: AC7~AC12, AC30~AC38, AC42~AC44, AC51, AC54, AC57~AC59)으로 나눈다. ②의 표시 조건은 ①의 Grade · LTV 계산(AC41, AC45, AC48)에 기대므로 ①을 먼저 한다.
 
 ## 1. 목적
 
@@ -55,6 +54,7 @@
 - 실제 알림 발송과 발송 실패 모의(Q4)
 - Alert 단계 변경의 고객 고지 기간 처리(Q5)
 - 입력 금리 보조 표시(Q8), 차입액 · 수수료 · 실수령액 별도 칸이나 새 필드(Q7)
+- Memo의 500자 상한과 줄바꿈 처리: FND-001 공통 부품 변경 후보(Q15)
 - 2단계 요소 전부
 - FND-001, BRW-001이 맡는 부분(0장 "범위에서 뺀 것")
 
@@ -75,7 +75,7 @@
 
 ## 4. 수용 기준 (AC)
 
-용어: "LTV", "Grade", "D-day 표기", "현재 시각"은 공통 문서 8장의 `ltv`, `gradeOf`, `ddl`, `now` 정의를 따른다. "담보"는 포지션 마켓(`mkt`)의 `col`에 해당하는 `collat` 항목, "가격"은 `price[col]`이다. 숫자 표기는 `fmt(값, 자릿수)`(en-US, 천 단위 쉼표, 고정 소수)다.
+용어: "LTV", "Grade", "D-day 표기", "현재 시각"은 공통 문서 8장의 `ltv`, `gradeOf`, `ddl`, `now` 정의를 따른다. 다만 D-day 값은 만기일(`mat`, UTC 날짜)에서 `today`의 UTC 날짜를 뺀 일수(정수, 만기일 당일 0)이고, 기준 시각 `today`가 만기일 00:00 UTC 이상이면(D-day 값 0 이하) 만기 경과로 본다. Grade의 만기 경과 판정도 이 기준을 쓴다(BRW-001 · BRW-002 · BRW-003과 같음) [답변 Q22](D30). "담보"는 포지션 마켓(`mkt`)의 `col`에 해당하는 `collat` 항목, "가격"은 `price[col]`이다. 숫자 표기 `fmt(값, 자릿수)`는 정확한 값(AC48)을 소수 `자릿수`자리에서 한 번만 반올림(절반은 0에서 먼 쪽)하고 천 단위 쉼표를 넣은 고정 소수 글자이며, 반올림 결과가 0이면 부호 없이 보인다(AC49) [답변 Q18].
 
 | ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
 |---|---|---|---|---|---|
@@ -83,7 +83,7 @@
 | AC2 | R1 | 포지션에 Grade가 있다 | 화면을 그린다 | Status 배지 뒤에 Grade 글자 배지를 보이고, 색조는 `GT[Grade]`다. Grade가 없으면 Grade 배지를 그리지 않는다 | [기획] 프로토타입 `vPos`, 공통 문서 8장 `GT` |
 | AC3 | R1 | `hold`가 참이다 | 화면을 그린다 | "Hold" 배지를 bad 색조로 보인다. `hold`가 거짓이면 그리지 않는다 | [기획] 프로토타입 `vPos` `p.hold?B("Hold","bad")` |
 | AC4 | R1 | 포지션 상세 화면을 연다 | 화면을 그린다 | 제목 아래 줄이 `{inv} · {name} · {담보 col} · matures {마켓 mat} ({D-day 표기}) · opened {opened}` 형식이다 | [기획] 1단계 화면 BRW-02, 프로토타입 `vPos` |
-| AC5 | R1 | 만기일까지 남은 일수 n을 공통 `dday`로 구한다 | 머리 줄을 그린다 | n ≥ 0이면 `D-n`, n < 0이면 `D+{-n}`로 보인다 | [기획] 공통 문서 8장 `ddl` |
+| AC5 | R1 | 만기일까지 남은 일수 n(4장 서두의 D-day 값: UTC 날짜 차, 만기일 당일 0)을 구한다 | 머리 줄을 그린다 | n ≥ 0이면 `D-n`, n < 0이면 `D+{-n}`로 보인다. 만기일 당일은 `D-0`이며 만기 경과로 보아 Active · `debt` > 0 포지션의 Grade는 Liquidatable이다 | [기획] 공통 문서 8장 `ddl`. D-day 값과 만기 경과 기준은 [답변 Q22](D30, [코드] web/lib/dashboard.ts `dday`, `matured`) |
 | AC6 | R1 | 화면이 열려 있다 | "← Positions" 버튼을 누른다 | Borrow › Position List(BRW-001) 화면으로 이동한다 | [기획] 1단계 화면 `BUTTON: [← Positions] .back`, 프로토타입 `["Positions","go('borrow')"]` |
 | AC7 | R2 | 포지션 `notice`가 null이다 | 화면을 그린다 | [Resend notice] 버튼이 없다 | [기획] 화면 설명 A "숨김: 알림 이력 없음", 프로토타입 `canResend` |
 | AC8 | R2 | `status`가 Active가 아니거나 `debt` ≤ 0이다 | 화면을 그린다 | [Resend notice] 버튼이 없다 | [기획] 화면 설명 A "숨김: 상환 완료", 프로토타입 `canResend` |
@@ -109,8 +109,8 @@
 | AC28 | R8 | `posEvents[id]`가 없거나 빈 목록이다 | History 탭을 그린다 | 표 자리에 "No events"를 보인다 | [기획] 프로토타입 `table(...,"No events")` |
 | AC29 | R8, R9 | 데이터 값이나 사유 메모에 `<`, `&`, `"` 등 HTML 특수 문자가 있다 | 머리, 배너, 카드, History, 모달을 그린다 | 모든 데이터 값과 입력값을 `esc()`를 거쳐 글자 그대로 보인다(HTML로 해석되지 않는다) | [코드] CLAUDE.md "화면 규칙" |
 | AC30 | R9 | [Resend notice] 버튼이 보인다 | 버튼을 누른다 | FND-001의 사유 입력 모달이 열린다. 제목은 "Resend notice", 안내 문구는 `Resend the last notice ({notice.t}) to {inv}.`다 | [기획] 프로토타입 `resendPos` `reasonModal(...)` |
-| AC31 | R9 | 모달이 열려 있다 | 사유를 고른다 | Reason code는 필수 선택이고 목록은 `REASONS`, 초기값은 첫 항목이다. Memo는 선택 입력이며 `maxlength` 500(JS `length`)이라 500자를 넘게 입력하거나 붙여 넣을 수 없다 | [기획] 공통 문서 8장 `reasonModal`, 5장 사유 목록. 길이 상한은 [답변 Q15](D9) |
-| AC32 | R9 | 모달에서 Reason code와 Memo를 정했다 | "Apply now"를 누른다 | Memo를 정리한다: 줄바꿈 문자 하나를 공백 하나로 바꾸고, 앞뒤 공백을 JS `trim()` 기준으로 지운다(가운데 공백은 그대로). 사유 문자열 = 정리한 Memo가 빈 글자이면 Reason code, 아니면 `{Reason code} · {정리한 Memo}`다. 이 문자열을 AC33~AC35의 기록에 쓰고 History Detail 칸에 한 줄로 보인다 | [기획] 공통 문서 8장 `reasonModal` onOk 인자. 정리는 [답변 Q15](D11 앞뒤 공백, D9 줄바꿈) |
+| AC31 | R9 | 모달이 열려 있다 | 사유를 고른다 | Reason code는 필수 선택이고 목록은 `REASONS`, 초기값은 첫 항목이다. Memo는 선택 입력이며 FND-001 공통 모달의 한 줄 입력 칸 `rmemo`를 그대로 쓴다. 이 스펙은 Memo에 `maxlength`나 길이 자르기를 두지 않는다 | [기획] 공통 문서 8장 `reasonModal`, 5장 사유 목록. 공통 부품 그대로와 길이 상한 없음은 [답변 Q15] |
+| AC32 | R9 | 모달에서 Reason code와 Memo를 정했다 | "Apply now"를 누른다 | FND-001 공통 사유 입력 모달이 만든 사유 문자열을 그대로 쓴다: Memo의 앞뒤 공백을 JS `trim()` 기준으로 지우고(가운데 공백은 그대로), 지운 Memo가 빈 글자이면 Reason code, 아니면 `{Reason code} · {지운 Memo}`다. 이 스펙은 별도 정리 함수, 줄바꿈 변환, 길이 자르기를 두지 않는다. 이 문자열을 AC33~AC35의 기록에 쓰고 History Detail 칸에 보인다 | [기획] 공통 문서 8장 `reasonModal` onOk 인자. 공통 모달 처리 그대로는 [답변 Q15]([코드] web/lib/state.ts `reasonText`) |
 | AC33 | R9 | Apply now를 눌렀다 | 알림 상태를 바꾼다 | 포지션 `notice.at`이 현재 시각(`MM-DD HH:mm`)으로, `notice.ok`가 참으로 바뀐다. `notice.t`는 그대로다. 배너의 마지막 알림이 새 시각과 `sent`로 보인다 | [기획] 프로토타입 `resendPos` `p.notice.ok=true;p.notice.at=now()` |
 | AC34 | R9 | Apply now를 눌렀다 | History에 남긴다 | `posEvents[id]`의 맨 앞에 [현재 시각, "Admin", "Notice resent", 사유 문자열] 한 건이 더해지고 History 표 맨 위 행에 보인다 | [기획] 프로토타입 `resendPos` `unshift([now(),'Admin','Notice resent',rs])` |
 | AC35 | R9 | Apply now를 눌렀다 | 감사 기록을 남긴다 | FND-001의 감사 기록 함수로 action "Resend notice", target 포지션 `id`, reason 사유 문자열인 기록 한 건이 더해진다 | [기획] 화면 설명 A "감사 기록", 프로토타입 `audit('Resend notice',id,rs)` |
@@ -121,20 +121,24 @@
 | AC40 | R1, R2, R4 | 화면을 그린다 | 컨트롤을 찾는다 | ← Positions 버튼 id `pos-back`, [Resend notice] 버튼 id `pos-resend`, Overview 탭 id `pos-tab-overview`, History 탭 id `pos-tab-history`가 붙어 있고, 같은 화면에서 id가 겹치지 않는다 | [추정] id 이름(고정 id를 두는 것은 CLAUDE.md 화면 규칙 "모든 입력 컨트롤에 고정 id") |
 | AC41 | R2, R3, R5, R6, R7 | 담보 오라클이 일시 정지(Paused), 지연(Delayed), 장외(Market closed) 중 하나 | LTV, Grade, 배너, 게이지, [Resend notice] 표시를 구한다 | 오라클 상태와 무관하게 지금 저장된 가격(`price[col]`)으로 계산한다. 지연 전 마지막 Grade를 쓰지 않으며 "마지막 Grade" 데이터 필드를 두지 않는다. 오라클 상태는 AC23의 배지로 함께 보인다 | [답변 Q2](D25) |
 | AC42 | R9 | 역할이 ops, appr, co 중 하나 | AC7~AC11의 표시 조건이 맞는 포지션을 열고 [Resend notice]를 누른다 | 세 역할 모두 버튼이 보이고 AC30~AC36대로 처리된다. 역할에 따라 버튼을 숨기거나 실행을 거절하지 않는다. 판정 순서는 권한 → 표시 조건(AC7~AC11, 맞지 않으면 버튼을 그리지 않음) → 실행 시점 재판정(AC43)이다 | [답변 Q3](D8, D10) |
-| AC43 | R9 | 모달이 열린 뒤 포지션이 `positions`에서 없어지거나 표시 조건(AC7~AC11)이 맞지 않게 바뀜 | Apply now를 누른다 | 실행 순간 대상 존재와 표시 조건을 다시 판정한다. 어긋나면 `notice`, `posEvents`, 감사 기록 중 아무것도 바꾸지 않고 모달을 닫은 뒤 토스트 "Changed by another action. Try again."을 보인다. 맞으면 AC33~AC36을 모두 반영하며 일부만 반영하는 경우는 없다. 기록하는 값은 실행 시점 값이다. 발송은 즉시 성공(`notice.ok` 참)으로 처리하고 발송 실패 표시는 두지 않는다 | [답변 Q4](D12, D26, D48) |
+| AC43 | R9 | 모달이 열린 뒤 포지션이 `positions`에서 없어지거나 표시 조건(AC7~AC11)이 맞지 않게 바뀜 | Apply now를 누른다 | 실행 순간 대상 존재와 표시 조건을 다시 판정한다. 어긋나면 `notice`, `posEvents`, 감사 기록 중 아무것도 바꾸지 않고 모달을 닫은 뒤 토스트 "Changed by another action. Try again."을 보이고 화면을 현재 데이터로 다시 그린다(포커스는 AC59). 맞으면 AC33~AC36을 모두 반영하며 일부만 반영하는 경우는 없다(`posEvents`에 그 포지션 키가 없는 경우는 AC57). 기록하는 값은 실행 시점 값이다. 발송은 즉시 성공(`notice.ok` 참)으로 처리하고 발송 실패 표시는 두지 않는다 | [답변 Q4](D12, D26, D48). 다시 그리기는 [답변 Q21] |
 | AC44 | R9 | 두 운영자가 같은 포지션의 모달을 각각 열고 차례로 Apply now를 누른다 | 두 번째 운영자가 적용한다 | 두 번째 실행 시점에도 표시 조건이 맞으면 그 실행도 반영되어 History 행과 감사 기록이 각각 2건 더해진다. 재발송 횟수 제한은 없다 | [답변 Q4] |
-| AC45 | R2, R3, R5, R7 | `status` Active, `debt` > 0, 담보 평가액(`qty` × 가격)이 0(`qty` 0 또는 가격 0) | 화면을 그린다 | LTV를 무한대로 보아 Grade는 Liquidatable이고(Grade 배지 bad, 배너 bad), AC10의 alv는 2다. Overview 카드의 LTV 칸은 "—"다. 배너의 LTV 값 자리와 청산가 값 자리는 "—"로 보인다(앞뒤 글자 형식은 Q17). 게이지를 그리지 않는다. 가격이 0이면 배너의 복귀 문구를 그리지 않는다. `qty`가 0이고 가격 > 0이면 복귀 문구는 AC17 식대로 그린다 | [답변 Q1](D29, 가격 0), [답변 Q11](D29, `qty` 0). `qty` 0의 복귀 문구는 [기획] AC17 식(화면 설명 B, 프로토타입 `rep`, `addC`) |
+| AC45 | R2, R3, R5, R7 | `status` Active, `debt` > 0, 담보 평가액(`qty` × 가격)이 0(`qty` 0 또는 가격 0) | 화면을 그린다 | LTV를 무한대로 보아 Grade는 Liquidatable이고(Grade 배지 bad, 배너 bad), AC10의 alv는 2다. Overview 카드의 LTV 칸은 "—"다. 배너의 LTV 부분은 `LTV —`("%" 없음), 청산가 부분은 ` · Liquidation price —`("USD"와 괄호 안 대비 % 없음)로 보인다. 곧 배너 앞부분은 `Liquidatable · LTV — · Last notice {알림} · Liquidation price —`다. 게이지를 그리지 않는다. 가격이 0이면 배너의 복귀 문구를 그리지 않는다. `qty`가 0이고 가격 > 0이면 복귀 문구는 AC17 식대로 그린다 | [답변 Q1](D29, 가격 0), [답변 Q11](D29, `qty` 0). 배너 글자 형식은 [답변 Q17]. `qty` 0의 복귀 문구는 [기획] AC17 식(화면 설명 B, 프로토타입 `rep`, `addC`) |
 | AC46 | R7 | 게이지를 그린다 | 구간 색을 본다 | 0~Max는 ok, Max~Alert 1은 neu, Alert 1~LLTV는 warn, LLTV~70%는 bad 색조다. Alert 2는 warn 구간 안의 경계선으로만 둔다. 70을 넘는 경계는 AC24대로 100% 위치로 자른다. 색은 FND-001 공통 토큰(라이트 · 다크 두 테마)으로 쓴다 | [답변 Q10] ①, ⑤(D27) |
 | AC47 | R7 | 게이지를 그린다 | 현재 LTV 표시와 눈금 글자를 본다 | 현재 LTV 표시는 세로 막대 하나이며 수치 글자를 넣지 않는다. AC25의 눈금 글자 6개는 실제 비율 위치가 아니라 게이지 폭을 고르게 나눈 위치에 이 순서로 둔다 | [답변 Q10] ②, ③ |
-| AC48 | R2, R3, R5 | LTV가 단계값(`max`, `a1`, `a2`, `lltv`)과 수학적으로 같거나 가깝다 | Grade, alv, 상환액, 추가 담보를 구한다 | 부동소수로 계산하지 않는다. 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 비율 경계는 곱셈으로 바꿔 비교한다(예: `debt` × 100 ≥ 담보 평가액 × `lltv`). `a1`, `a2`, `lltv`는 같으면 "이상" 쪽에 놓인다. `max`는 공통 `gradeOf`대로 `debt` × 100 > 담보 평가액 × `max`일 때만 Normal이고, 같으면 Safe다. 추가 담보의 올림(`ceil`)도 정확한 값에 한다. 판정은 반올림하지 않은 값으로 하므로 표시값과 판정이 어긋날 수 있다(예: LTV 44.96%는 "45.0%"로 보이지만 Alert 1 미만). 담보 평가액이 소수 6자리를 넘는 경우는 Q18 | [답변 Q12] ①, ④(D4). `max` 경계는 [기획] 공통 문서 8장 `gradeOf` `l>c.max` |
-| AC49 | R3, R5 | 금액 · 비율을 표시한다 | 숫자 글자를 만든다 | 반올림은 표시할 때 한 번만 하며 `fmt`(en-US `toLocaleString`) 반올림을 쓴다. 반올림 결과가 0인 음수는 부호 없이 보인다("0.0%", "0.00"). 정확한 값을 `fmt`에 넘기는 방식은 Q18 | [답변 Q12] ③(D14) |
+| AC48 | R2, R3, R5 | LTV가 단계값(`max`, `a1`, `a2`, `lltv`)과 수학적으로 같거나 가깝다 | Grade, alv, 상환액, 추가 담보를 구한다 | 부동소수로 계산하지 않는다. 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 비율 경계는 곱셈으로 바꿔 비교한다(예: `debt` × 100 ≥ 담보 평가액 × `lltv`). 담보 평가액(`qty` × 가격), LTV, 청산가, 청산가 대비 %, 상환액은 소수 6자리를 넘어도 자르거나 반올림하지 않은 정확한 값(정확한 유리수 몫)으로 구하고 비교한다. `a1`, `a2`, `lltv`는 같으면 "이상" 쪽에 놓인다. `max`는 공통 `gradeOf`대로 `debt` × 100 > 담보 평가액 × `max`일 때만 Normal이고, 같으면 Safe다. 추가 담보의 올림(`ceil`)도 정확한 값에 한다. 판정은 반올림하지 않은 값으로 하므로 표시값과 판정이 어긋날 수 있다(예: LTV 44.96%는 "45.0%"로 보이지만 Alert 1 미만) | [답변 Q12] ①, ④(D4). `max` 경계는 [기획] 공통 문서 8장 `gradeOf` `l>c.max`. 정확한 평가액 · 몫은 [답변 Q18] ①(BRW-001 Q20 · BRW-002 Q17과 같음) |
+| AC49 | R3, R5 | 금액 · 비율을 표시한다 | 숫자 글자를 만든다 | 반올림은 표시할 때 한 번만 한다. 정확한 값(AC48, 데이터 값 `qty`, `debt`, 가격 포함)에서 표시 자릿수로 한 번 반올림하고, 자릿수 바로 아래가 정확히 절반이면 0에서 먼 쪽으로 올린다. 부동소수로 바꾼 뒤 `toLocaleString`으로 반올림하지 않는다. 천 단위 쉼표를 넣는다. 반올림 결과가 0인 음수는 부호 없이 보인다("0.0%", "0.00") | [답변 Q12] ③(D14, 음수 0). 반올림 방식은 [답변 Q18] ②(BRW-001 Q20 · AC22 · AC37과 같음, [코드] web/lib/borrow.ts `fmtRatio`, `fmtDec`) |
 | AC50 | R4 | 화면 주소의 탭 값이 Overview, History와 정확히 같지 않음(대소문자 구분) / 탭을 누름 | 화면을 연다 / 탭을 바꾼다 | 탭 값이 다르면 Overview 탭을 열고 주소의 탭 값을 Overview로 고친다. 탭을 누르면 주소의 탭 값을 그 탭으로 바꾼다. 두 경우 모두 브라우저 이력을 바꿔 쓴다(replace, `history.length`가 늘지 않음) | [답변 Q13] ①, ②(D17) |
 | AC51 | R9 | 재발송을 적용한 뒤 | 브라우저를 새로 고친다 | `notice`, `posEvents`, 감사 기록은 메모리에만 있으므로 예시 데이터 초기값으로 돌아간다. 열려 있던 모달은 새로 고침이나 화면 주소 변경 때 닫힌다 | [답변 Q13] ③(D7) |
 | AC52 | R1 | 목록에서 필터를 바꾼 뒤 이 화면으로 들어옴 | "← Positions"를 누른다 | Borrow 화면이 열리고 목록의 필터 · 선택은 처음 값(BRW-001 AC11)이다. 탭은 이동한 주소에 담긴 탭만 복원하며, ← Positions는 탭 값 없이 Borrow 화면으로 가므로 All 탭이 열린다 | [답변 Q13] ④(D15), [기획] 프로토타입 `go('borrow')`(탭 값 없음), BRW-001 R1 |
 | AC53 | R4 | 화면이 열려 있다 | 키보드로 탭을 조작한다 | Overview · History 탭은 button 요소라 Tab 키로 이동하고 Enter · Space로 고른다. 화살표 키 조작은 없다. 탭을 고른 뒤(같은 탭을 다시 고른 경우 포함) 포커스는 누른 탭에 있다 | [답변 Q14] |
-| AC54 | R9 | [Resend notice]로 사유 입력 모달을 연다 | 키보드로 조작하고 닫는다 | FND-001 공통 모달대로 열 때 첫 입력 칸(Reason code)에 포커스가 가고, Tab 포커스는 모달 안에 갇힌다. Esc는 Cancel과 같은 결과이고 바깥 클릭으로는 닫히지 않는다. 입력 칸의 Enter와 IME 조합 중 Enter는 아무 동작도 하지 않는다. 닫힌 뒤 포커스는 [Resend notice](`pos-resend`)로 돌아가고, 다시 그린 화면에 그 버튼이 없으면 ← Positions(`pos-back`)로 간다 | [답변 Q14](D5) |
+| AC54 | R9 | [Resend notice]로 사유 입력 모달을 연다 | 키보드로 조작하고 닫는다 | FND-001 공통 모달대로 열 때 첫 입력 칸(Reason code)에 포커스가 가고, Tab 포커스는 모달 안에 갇힌다. Esc는 Cancel과 같은 결과이고 바깥 클릭으로는 닫히지 않는다. 입력 칸의 Enter와 IME 조합 중 Enter는 아무 동작도 하지 않는다. 닫힌 뒤 포커스는 [Resend notice](`pos-resend`)로 돌아가고, 다시 그린 화면에 그 버튼이 없으면 ← Positions(`pos-back`)로 간다. 포지션이 없어져 not found 화면(AC56)이 되면 포커스를 옮기지 않는다(AC59) | [답변 Q14](D5). not found는 [답변 Q21] |
 | AC55 | R5 | Overview 탭, 포지션에 Grade가 있다 | LTV 칸을 그린다 | LTV 값과 함께 Grade 이름(Safe, Normal, Caution, Liquidatable)을 글자로 보인다(배지로 보여도 된다). Grade가 없으면 더하지 않는다 | [답변 Q16](D35, CLAUDE.md "색만으로 상태를 구분하지 않고 글자나 배지를 함께 쓴다") |
 | AC56 | R1 | Admin Portal 역할, 화면 주소의 포지션 ID가 `positions`에 없음 | 화면을 연다 | 상세 자리에 FND-001 R24 안내 "Position {ID} not found"와 "← Positions" 버튼을 보이고, 머리 · 배너 · 탭은 그리지 않는다. 버튼을 누르면 Borrow 화면이 열린다. `lp` 역할이면 FND-001 R4를 먼저 적용해 안내를 보이지 않는다 | [답변 Q1] ①(D31), FND-001 AC53, AC54, AC93 |
+| AC57 | R9 | 표시 조건(AC7~AC11)이 맞는 포지션이고 `posEvents`에 그 포지션 `id` 키가 없다 | 모달에서 Apply now를 누른다 | 거절하지 않는다. `posEvents[id]`를 새 목록으로 만들어 [현재 시각, "Admin", "Notice resent", 사유 문자열] 한 건을 넣고, AC33, AC35, AC36도 그대로 반영한다. History 표는 그 한 행을 보인다. AC43의 "아무것도 바꾸지 않음"은 포지션 자체가 `positions`에 없거나 감사 기록 대상이 없을 때만 해당한다 | [답변 Q20]([코드] web/lib/borrow.ts `applyResend` `events[id] ?? []`) |
+| AC58 | R2, R9 | [Resend notice]를 그린 뒤 포지션이 `positions`에서 없어지거나 표시 조건(AC7~AC11)이 맞지 않게 바뀜 | [Resend notice]를 누른다 | 누르는 순간 대상 존재와 표시 조건을 판정한다. 어긋나면 모달을 열지 않고 토스트도 보이지 않으며 화면을 현재 데이터로 다시 그린다(버튼은 AC7~AC11로 다시 판정, 포지션이 없으면 AC56 화면). 맞으면 AC30대로 모달을 연다. 다시 그린 뒤 포커스는 AC59를 따른다 | [답변 Q21](BRW-002 AC46과 같은 방식) |
+| AC59 | R2, R9 | AC58로 다시 그림, 또는 AC43의 재판정 거절로 모달을 닫고 토스트를 보인 뒤 다시 그림 | 다시 그린 뒤 포커스를 본다 | ① 다시 그린 화면에 [Resend notice](`pos-resend`)가 있으면 그 버튼에 포커스가 있다 ② 없으면 ← Positions(`pos-back`)에 포커스가 있다 ③ 포지션이 없어져 not found 화면(AC56)이 되면 포커스를 옮기지 않는다 | [답변 Q21](BRW-002 AC48과 같은 방식) |
+| AC60 | R8 | History Detail 칸에 공백 없는 긴 문자열이 있다 | History 탭을 그린다 | 그 칸 안에서 줄을 바꿔(공백 없는 긴 문자열도 중간에서 끊어) 보이고, 그 문자열 때문에 카드 영역이나 본문에 가로 스크롤이 생기지 않는다. 표는 `.table-wrap` 안에 둔다 | [답변 Q23](공통 기준 B10, CLAUDE.md 화면 규칙 `.table-wrap`) |
 
 ### 4.1 예시
 
@@ -163,8 +167,8 @@
 | EX19 | POS-0066에서 [Resend notice] | 모달 제목 "Resend notice", 안내 "Resend the last notice (D-7) to INV-0201." Reason code "Protocol incident", Memo 비움 → Apply now: 사유 "Protocol incident", 배너 "Last notice D-7 · {현재 시각} · sent", History 맨 위 [현재 시각, "Admin", "Notice resent", "Protocol incident"], 감사 기록 1건(action "Resend notice", target "POS-0066") | AC30~AC36 |
 | EX20 | POS-0084에서 [Resend notice], Reason code "Other", Memo "Customer asked" | 사유 "Other · Customer asked". History 4행이 되고 맨 위가 [현재 시각, "Admin", "Notice resent", "Other · Customer asked"]. notice.t는 "Alert 1" 그대로. 토스트 "Notice resent" | AC32~AC36 |
 | EX21 | 가정: POS-0084, `notice.t` "Alert 3" | alv 1(LTV 50.49 ≥ 45, < 52), k 3이므로 [Resend notice] 없음 | AC10 |
-| EX22 | 가정: POS-0084, `qty` 0 | 배지 "Active", "Liquidatable"(bad). 배너(bad)는 "Liquidatable"로 시작하고 LTV · 청산가 값 자리가 "—"(형식은 Q17), 복귀 문구 " · To return to Max Borrow LTV 40%: repay 4,604.30 USDC or add 1,263 ACRED"(4,604.30 ÷ 0.4 ÷ 9.12 = 1,262.14 → 올림). Collateral "0 ACRED · 0.00 USD", LTV "—"와 "Liquidatable" 글자, 게이지 없음. [Resend notice] 보임(alv 2 ≥ 1) | AC10, AC45, AC55 |
-| EX23 | 가정: ACRED 가격 0, POS-0084 | Oracle price "0.000 USD", Collateral "1,000 ACRED · 0.00 USD", LTV "—", Grade "Liquidatable", 게이지 없음, 배너에 복귀 문구 없음, [Resend notice] 보임 | AC45 |
+| EX22 | 가정: POS-0084, `qty` 0 | 배지 "Active", "Liquidatable"(bad). 배너(bad) "Liquidatable · LTV — · Last notice Alert 1 · 11-15 09:12 · sent · Liquidation price — · To return to Max Borrow LTV 40%: repay 4,604.30 USDC or add 1,263 ACRED"(4,604.30 ÷ 0.4 ÷ 9.12 = 1,262.14 → 올림). Collateral "0 ACRED · 0.00 USD", LTV "—"와 "Liquidatable" 글자, 게이지 없음. [Resend notice] 보임(alv 2 ≥ 1) | AC10, AC45, AC55 |
+| EX23 | 가정: ACRED 가격 0, POS-0084 | Oracle price "0.000 USD", Collateral "1,000 ACRED · 0.00 USD", LTV "—", Grade "Liquidatable", 게이지 없음, 배너(bad) "Liquidatable · LTV — · Last notice Alert 1 · 11-15 09:12 · sent · Liquidation price —"(복귀 문구 없음), [Resend notice] 보임 | AC45 |
 | EX24 | POS-0084 Overview 게이지 | 구간 색 ok 0~57.14%, neu 57.14~64.29%, warn 64.29~78.57%(74.29%에 Alert 2 경계선), bad 78.57~100%. 72.12% 위치에 세로 막대 하나, 수치 글자 없음. 눈금 글자 6개는 고르게 나눈 위치 | AC46, AC47 |
 | EX25 | 가정: MKT-1209 `lltv` 75, POS-0084 게이지 | LLTV 경계 위치 100%(75 > 70), 눈금 글자 "LLTV 75%" | AC24, AC25, AC46 |
 | EX26 | 가정: POS-0084, `qty` 35, `debt` 143.64(평가액 319.2, LTV 정확히 45%) | Grade "Caution", [Resend notice] 보임(alv 1 ≥ 1). 배너(warn) "Caution · LTV 45.0% · Last notice Alert 1 · 11-15 09:12 · sent · Liquidation price 7.462 USD (-18.2%) · To return to Max Borrow LTV 40%: repay 15.96 USDC or add 5 ACRED"(143.64 ÷ 0.4 ÷ 9.12 − 35 = 4.375 → 5) | AC10, AC16, AC17, AC48 |
@@ -175,6 +179,10 @@
 | EX31 | POS-0066의 모달을 연 뒤 데이터에서 POS-0066 `debt`를 0으로 바꾸고 Apply now | `notice`, `posEvents["POS-0066"]`, 감사 기록 그대로. 모달 닫힘, 토스트 "Changed by another action. Try again." | AC43 |
 | EX32 | POS-0084 화면 주소의 탭 값 "history"(소문자) | Overview 탭이 열리고 주소의 탭 값이 Overview로 바뀐다. `history.length`는 그대로 | AC50 |
 | EX33 | 역할 ops, 주소의 포지션 ID "POS-9999" | 안내 "Position POS-9999 not found"와 버튼 "← Positions". 누르면 Borrow 화면 | AC56 |
+| EX34 | 가정: POS-0084, `debt` 4099.44(LTV 정확히 44.95%) | 배너(neu) "Normal · LTV 45.0% · Last notice Alert 1 · 11-15 09:12 · sent · Liquidation price 7.454 USD (-18.3%) · To return to Max Borrow LTV 40%: repay 451.44 USDC or add 124 ACRED"(44.95는 소수 1자리에서 절반이라 0에서 먼 쪽 "45.0". 청산가 4099.44 ÷ 550 = 7.453527…, 대비 −18.27…%. 4099.44 ÷ 0.4 ÷ 9.12 − 1000 = 123.75 → 124). Overview LTV "45.0%"와 "Normal". Grade Normal(409,944 < 9,120 × 45 = 410,400)이라 [Resend notice] 없음 | AC10, AC48, AC49 |
+| EX35 | 가정: POS-0061, today 2026-11-20T08:00Z(만기일 당일) | 머리 줄의 만기 "(D-0)", Grade "Liquidatable"(만기 경과), 배너(bad) | AC2, AC5 |
+| EX36 | 가정: `posEvents`에 "POS-0066" 키 없음. POS-0066에서 [Resend notice], Reason code "Other", Memo 비움, Apply now | 거절하지 않는다. `posEvents["POS-0066"]`이 [현재 시각, "Admin", "Notice resent", "Other"] 한 건인 목록이 되고 History 1행, 감사 기록 1건, 토스트 "Notice resent" | AC57 |
+| EX37 | POS-0066 화면을 그린 뒤 데이터에서 POS-0066 `debt`를 0으로 바꾸고 `#pos-resend`에 포커스를 두고 Enter / POS-0066을 `positions`에서 지우고 같은 조작 | 모달이 열리지 않고 토스트 없음. 다시 그린 화면에 [Resend notice]가 없고 포커스가 `pos-back`에 있다 / "Position POS-0066 not found" 화면이 되고 포커스를 옮기지 않는다 | AC58, AC59 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -182,7 +190,7 @@
 - 재발송(Apply now)이 바꾸는 데이터
   - `positions[i].notice.at`: 현재 시각 문자열(`MM-DD HH:mm`)
   - `positions[i].notice.ok`: true
-  - `posEvents[id]` 맨 앞에 `[at, "Admin", "Notice resent", reason]` 추가
+  - `posEvents[id]` 맨 앞에 `[at, "Admin", "Notice resent", reason]` 추가. `posEvents`에 `id` 키가 없으면 이 한 건만 든 새 목록을 만든다(AC57)
   - `audit` 맨 앞에 `{at, who, role, action: "Resend notice", target: id, reason}` 추가(FND-001 감사 기록 함수)
   - 실행 시점 재판정(AC43)에서 어긋나면 위 넷 중 아무것도 바꾸지 않는다
   - 바뀐 값은 메모리에만 있고 새로 고침하면 예시 데이터 초기값으로 돌아간다(AC51)
@@ -199,6 +207,7 @@
   - 포지션의 `mkt`에 해당하는 마켓이 있고, 마켓의 `col`에 해당하는 `collat` 항목과 `price` 값이 있다
   - 이 화면이 읽는 필드가 빠지지 않는다
   - 담보의 단계값 순서는 `max` ≤ `a1` ≤ `a2` ≤ 마켓 `lltv`다 [답변 Q10] ④
+  - `qty`, 가격(`price`), `debt`, `rate`는 0 이상, 소수 6자리 이하의 유한한 수다. 마켓 `lltv`는 % 값으로 0보다 크고 100 이하인 유한한 수다. 단계값 `max`, `a1`, `a2`는 0보다 큰 유한한 수다. 범위 밖 값은 이 화면이 처리하지 않는다. 계약 안의 값은 자르지 않고 정확히 계산한다(AC48) [답변 Q19](BRW-002 Q24 · BRW-003 Q12와 같음)
 - 이 화면이 처리하는 값
   - 화면 주소의 포지션 ID가 `positions`에 없음(→ AC56, FND-001 "not found") [답변 Q1] ①
   - `posEvents`에 해당 포지션 키가 없음(→ AC28 "No events")
@@ -214,9 +223,10 @@
 |---|---|
 | 포지션 ID가 없는 주소로 들어옴 | 상세 자리에 "Position {ID} not found"와 "← Positions" 버튼(FND-001 R24). `lp` 역할은 FND-001 R4를 먼저 적용한다(AC56, EX33) |
 | 마켓·담보·가격 참조가 없음 | 입력 계약 밖(5.1). 이 화면은 따로 처리하지 않는다 |
-| 담보 가격 0 또는 `qty` 0(담보 평가액 0)인 Active, `debt` > 0 포지션 | LTV를 무한대로 보아 Grade Liquidatable, alv 2. LTV · 청산가 "—", 게이지 없음. 가격 0이면 복귀 문구 없음(AC45, EX22, EX23). 배너 글자 형식은 Q17 |
+| 담보 가격 0 또는 `qty` 0(담보 평가액 0)인 Active, `debt` > 0 포지션 | LTV를 무한대로 보아 Grade Liquidatable, alv 2. LTV · 청산가 "—", 게이지 없음. 가격 0이면 복귀 문구 없음(AC45, EX22, EX23). 배너는 `LTV —`, `Liquidation price —`(단위 · 괄호 % 없음)로 보인다 [답변 Q17] |
 | 포지션이 Repaid 또는 Liquidated | Grade 배지, 배너, [Resend notice] 없음. Overview는 저장값을 보이고 LTV는 `—`, 게이지 없음(AC2, AC8, AC13, AC21, AC24) |
 | 만기가 지난 Active 포지션 | LTV와 무관하게 Grade Liquidatable, 머리 줄 `D+n`(AC2, AC5, 공통 문서 8장) |
+| 만기일 당일(`today` ≥ 만기일 00:00 UTC)인 Active 포지션 | 만기 경과로 보아 Grade Liquidatable, 머리 줄 `D-0`. D-day는 UTC 날짜 차라 같은 날이면 시각과 관계없이 같다(4장 서두, AC5, EX35) [답변 Q22] |
 | LTV가 70%를 넘음 | 게이지 현재 LTV 표시를 오른쪽 끝(100%)에 둔다(AC24) |
 | 사건 이력이 없음 | History에 "No events"(AC28) |
 | 마지막 알림 발송 실패(`ok` 거짓) | 배너에 `failed`로 보이고, 표시 조건을 만족하면 [Resend notice]를 보인다(AC12, AC15) |
@@ -228,7 +238,10 @@
 | 재발송 외부 호출 실패 | 발송 연동이 없으며 적용 즉시 성공(`notice.ok` 참)으로 반영한다. 실패 모의는 1단계 범위 밖(AC43) |
 | 모달이 열린 사이 포지션이 없어지거나 표시 조건이 더는 맞지 않음 | 아무것도 바꾸지 않고 모달을 닫은 뒤 토스트 "Changed by another action. Try again."(AC43, EX31) |
 | 두 운영자가 같은 포지션을 차례로 재발송 | 각 실행 시점에 조건이 맞으면 각각 1건씩 기록한다(AC44) |
-| `notice`, `posEvents`, 감사 기록 중 일부만 바뀔 수 있음 | 반영 전에 대상을 모두 확인하고, 하나라도 없으면 아무것도 바꾸지 않는다(AC43) |
+| `notice`, `posEvents`, 감사 기록 중 일부만 바뀔 수 있음 | 반영 전에 대상을 모두 확인하고, 포지션 자체나 감사 기록 대상이 없으면 아무것도 바꾸지 않는다(AC43). `posEvents`에 그 포지션 키가 없는 것은 거절 사유가 아니다(AC57) [답변 Q20] |
+| `posEvents`에 그 포지션 키가 없는데 재발송 | 새 목록을 만들어 한 건을 기록하고 나머지도 그대로 반영한다(AC57, EX36) [답변 Q20] |
+| 그린 뒤 조건이 깨진 [Resend notice]를 누름 | 모달을 열지 않고 토스트 없이 다시 그린다. 포커스는 `pos-resend` → `pos-back` → not found면 옮기지 않음(AC58, AC59, EX37) [답변 Q21] |
+| Apply now 재판정 거절 뒤 | 모달을 닫고 토스트를 보인 뒤 다시 그리고, 포커스는 AC59를 따른다 [답변 Q21] |
 | 오라클 Delayed, Paused, 장외인 담보의 Grade·LTV | 현재 저장 가격으로 계산하고 오라클 상태 배지를 함께 보인다(AC23, AC41) |
 | Alert 단계 변경이 승인됐으나 고객 고지 기간 중 | `collat`의 현재 값만 쓴다. 고지 기간 처리는 두지 않는다(D3) |
 | `notice.t`가 `Alert 3`처럼 담보에 없는 단계 | [Resend notice] 없음(AC10, EX21) |
@@ -236,15 +249,17 @@
 | 상환액이 표시상 "0.00" | 복귀 문구를 그리지 않는다(AC17, EX27) |
 | 청산가 대비 %가 "-0.0%"로 반올림됨 | "0.0%"로 보인다(AC16, AC49, EX28) |
 | 표시값은 단계값 이상인데 실제 값은 미만(예: 44.96% → "45.0%") | 판정은 실제 값으로 한다(AC48, EX29) |
-| 담보 평가액이 소수 6자리를 넘음, 정확한 값의 표시 반올림 방식 | Q18 답변으로 확정한다 |
+| 담보 평가액이 소수 6자리를 넘음 | 자르거나 반올림하지 않은 정확한 값으로 비교한다(AC48) [답변 Q18] |
+| 표시 자릿수 바로 아래가 정확히 절반(예: LTV 44.95%) | 정확한 값에서 0에서 먼 쪽으로 올려 "45.0%"로 보인다. 부동소수 오차로 내려가지 않는다(AC49, EX34) [답변 Q18] |
+| `qty`, 가격, `debt`, `rate`가 음수 · 유한하지 않음 · 소수 6자리 초과, `lltv`가 0 이하 · 100 초과, 단계값이 0 이하 | 입력 계약 밖(5.1). 이 화면은 따로 처리하지 않는다 [답변 Q19] |
+| History Detail에 공백 없는 긴 문자열 | 칸 안에서 끊어 줄을 바꾸고, 카드 · 본문에 가로 스크롤이 생기지 않는다(AC60) [답변 Q23] |
 | 화면 주소의 탭 값이 Overview·History가 아님(대소문자 다름 포함) | Overview를 열고 주소를 replace로 고친다(AC50, EX32) |
 | 새로 고침 | 재발송 기록은 사라지고 예시 데이터 초기값으로 돌아간다. 열린 모달은 닫힌다(AC51) |
 | ← Positions 뒤 목록 상태 | 필터 · 선택은 처음 값, All 탭(AC52) |
 | 게이지 경계값이 70%를 넘음 | 100% 위치에 둔다(AC24, EX25) |
 | 게이지 경계값의 순서가 뒤집힘 | 입력 계약 밖(5.1) |
-| Memo가 공백뿐이거나 앞뒤 공백이 있음 | 앞뒤 공백을 `trim()`으로 지우고, 비면 Reason code만 쓴다(AC32, EX30) |
-| Memo에 줄바꿈이 있음 | 줄바꿈 문자 하나를 공백 하나로 바꿔 한 줄로 저장 · 표시한다(AC32) |
-| Memo가 500자를 넘음 | `maxlength` 500으로 더 입력되지 않는다(AC31) |
+| Memo가 공백뿐이거나 앞뒤 공백이 있음 | FND-001 공통 모달이 앞뒤 공백을 `trim()`으로 지우고, 비면 Reason code만 쓴다(AC32, EX30) |
+| Memo에 줄바꿈이 있음, 매우 긺 | 이 스펙은 따로 처리하지 않는다(정리 함수 · 줄바꿈 변환 · 자르기 · `maxlength` 없음). Memo는 공통 모달의 한 줄 입력 칸이다. 500자 상한과 줄바꿈 처리는 FND-001 공통 부품 변경 후보이며 이 스펙에서 확인하지 않는다(AC31, AC32) [답변 Q15] |
 | 모달을 닫은 뒤 [Resend notice]가 사라짐 | 포커스를 ← Positions(`pos-back`)로 옮긴다(AC54) |
 | 사건 글자의 `multicall` 변형(여러 번, 대문자, 구분자 없음) | AC27 |
 
@@ -263,15 +278,15 @@
 | Q9 | 게이지 구간 경계에 Alert 2를 넣는가? 본문(화면 설명 C "담보별 LTV 단계 위에 현재 LTV")과 1단계 화면 눈금 글자에는 Alert 2가 있지만 프로토타입 게이지 경계는 Max, Alert 1, LLTV뿐이다. 기획 문서 규칙(본문 우선)에 따라 AC24에 Alert 2 경계를 넣었다. 맞는가? | 범위(그 요소가 1단계에 있는지)는 공통 문서 2장(1단계 화면에 없는 요소는 2단계)을 따른다. 1단계에 있는 요소의 동작·값이 본문과 프로토타입에서 다르면 본문을 따른다. (공통 결정 D1, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC24, 0장) |
 | Q10 | 게이지와 배너의 표현: `web/styles.css`에 게이지·배너 스타일이 없고 FND-001 제공 부품 목록에도 없다. ① 구간별 색 토큰과 Grade(Safe·Normal·Caution·Liquidatable)의 대응, ② 현재 LTV 표시의 모양과 수치 글자 표시 여부, ③ 눈금 글자 위치(실제 비율 위치 / 고르게 나눔), ④ 경계값(`max`·`a1`·`a2`·`lltv`)이 70%를 넘을 때(100%로 자름 / 축을 늘림)와 순서가 뒤집혔을 때, ⑤ 배너·게이지 부품을 FND-001이 제공하는지 이 스펙이 만드는지 정해 달라 — D27에서 정한 부분(⑤ 부품 제공 주체): (가) FND-001 공통 부품·토큰으로 추가한다. 기존 토큰에 대응시킬 수 있으면 대응시키고, 없으면 새 토큰을 라이트·다크 둘 다 더한다. | ① 구간 색은 GT를 따라 0~Max ok, Max~Alert 1 neu, Alert 1~LLTV warn, LLTV~70% bad로 하고 Alert 2는 warn 구간 안의 경계선으로만 둔다. ② 현재 LTV는 세로 막대 표시만 두고 수치 글자는 넣지 않는다(LTV 값은 카드에 있다). ③ 눈금 글자는 프로토타입대로 고르게 나눠 둔다. ④ 70%를 넘는 경계값은 100% 위치로 자르고, 순서가 뒤집힌 경우는 D2(앞단 보장)로 처리하지 않는다. (테스트 판단: Claude) (반영: AC24, AC46, AC47, 5장, 5.1, 6장, EX24, EX25, 0장) |
 | Q11 | Active, `debt` > 0인데 담보 평가액이 0(`qty` 0, 예: 청산으로 담보가 모두 넘어가고 부족액이 남음)일 때: 공통 `ltv`는 null인데 `gradeOf`는 Safe를 돌려, 배너가 "Safe · LTV 0.0%", 청산가 "∞ USD (∞%)", "repay {debt 전액} … or add …"로 그려진다. (가) Grade를 Liquidatable로 본다, (나) Grade 없음으로 보고 배지·배너를 숨긴다, (다) Safe를 두되 배너의 LTV·청산가·복귀 문구를 `—`로 보인다. 가격 0(Q1)과 같은 규칙으로 묶을지도 정해 달라 | (나) LTV를 무한대로 보고 Liquidatable로 본다. LTV·청산가 칸은 "—"로 보인다. (공통 결정 D29, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC10, AC16, AC24, AC45, 5.1, 6장, EX22. 답의 기호 "(나)"는 이 질문의 (나) "Grade 없음"과 뜻이 달라 답의 내용(질문의 (가))대로 반영. 배너 글자 형식은 Q17로 올림) |
-| Q12 | 계산 방식과 경계: 프로토타입은 부동소수로 계산하는데 공통 기준 B22는 "금액과 수량은 부동소수로 계산하지 않는다"이다. 예: ACRED 9.12, `qty` 35, `debt` 143.64는 LTV가 수학적으로 45%인데 44.99999999999999로 Normal이 되고 Alert 1 버튼이 숨는다. `qty` 25, `debt` 91.2는 정확히 Max인데 "repay 0.00 USDC or add 1 ACRED"가 붙는다. ① 판정과 금액을 (가) 부동소수 그대로, (나) 비교 전 정한 자릿수로 반올림, (다) 센트·bp 같은 정수 단위 중 어느 것으로 계산하는가, ② 상환액이 표시상 0.00이면 복귀 문구를 숨기는가, ③ 청산가 대비 %가 "-0.0%"일 때 "0.0%"로 보이는가, ④ LTV 44.96%가 "45.0%"로 보이는데 Alert 1 미만으로 판정되는 것처럼 표시값과 판정이 어긋나는 것을 허용하는가 — D4에서 정한 부분(① ④): B22를 API가 없는 화면 계산에도 적용한다. (다) 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 비율 경계는 곱셈으로 바꿔 정수끼리 비교한다(예: debt×100 ≥ value×LLTV). 반올림은 표시할 때 한 번만 한다. — D14에서 정한 부분(②의 0.00 판정과 ③): fmt(toLocaleString) 반올림을 그대로 쓴다. 음수 0은 0으로 보인다("0.0%", "0.00"). | ② 상환액이 fmt 표시로 "0.00"이면 복귀 문구를 그리지 않는다. (테스트 판단: Claude) (반영: AC10, AC16, AC17, AC48, AC49, 6장, EX26~EX29. 평가액 정밀도와 정확한 값의 표시 반올림은 Q18로 올림) |
+| Q12 | 계산 방식과 경계: 프로토타입은 부동소수로 계산하는데 공통 기준 B22는 "금액과 수량은 부동소수로 계산하지 않는다"이다. 예: ACRED 9.12, `qty` 35, `debt` 143.64는 LTV가 수학적으로 45%인데 44.99999999999999로 Normal이 되고 Alert 1 버튼이 숨는다. `qty` 25, `debt` 91.2는 정확히 Max인데 "repay 0.00 USDC or add 1 ACRED"가 붙는다. ① 판정과 금액을 (가) 부동소수 그대로, (나) 비교 전 정한 자릿수로 반올림, (다) 센트·bp 같은 정수 단위 중 어느 것으로 계산하는가, ② 상환액이 표시상 0.00이면 복귀 문구를 숨기는가, ③ 청산가 대비 %가 "-0.0%"일 때 "0.0%"로 보이는가, ④ LTV 44.96%가 "45.0%"로 보이는데 Alert 1 미만으로 판정되는 것처럼 표시값과 판정이 어긋나는 것을 허용하는가 — D4에서 정한 부분(① ④): B22를 API가 없는 화면 계산에도 적용한다. (다) 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 비율 경계는 곱셈으로 바꿔 정수끼리 비교한다(예: debt×100 ≥ value×LLTV). 반올림은 표시할 때 한 번만 한다. — D14에서 정한 부분(②의 0.00 판정과 ③): fmt(toLocaleString) 반올림을 그대로 쓴다. 음수 0은 0으로 보인다("0.0%", "0.00"). | ② 상환액이 fmt 표시로 "0.00"이면 복귀 문구를 그리지 않는다. (테스트 판단: Claude) (반영: AC10, AC16, AC17, AC48, AC49, 6장, EX26~EX29. 평가액 정밀도와 정확한 값의 표시 반올림은 Q18로 올림) (Q18 답변으로 일부 철회) |
 | Q13 | 상태 유지: ① 화면 주소의 탭 값이 Overview·History가 아닐 때 보일 탭(프로토타입은 본문이 비어 보인다), ② 탭을 바꿀 때 주소와 브라우저 기록에 남기는가(FND-001 화면 주소 방식이 정한다면 그대로 따른다고 적는다), ③ 재발송으로 바뀐 `notice`, `posEvents`, `audit`가 새로 고침 뒤에도 남는가(예시 데이터는 메모리에 있다), ④ ← Positions로 돌아갈 때 목록의 뷰·필터를 들어오기 전 상태로 되살리는가 — D7에서 정한 부분(③): (가) 메모리에만 둔다(새로 고침하면 예시 데이터 초기값). 열린 모달은 새로 고침·화면 주소 변경 때 닫는다. — D15에서 정한 부분(④): (나) 메뉴를 누르면 필터·선택을 초기화하고, 주소에 담긴 탭만 복원한다. — D17에서 정한 부분(① ②): (가) 없는 탭이면 첫 탭을 열고 주소를 고친다(이력에 남기지 않음). 대소문자는 구분한다. 탭을 바꾸면 주소에 반영하되 브라우저 이력은 바꿔 쓴다(replace). | 문서대로: ① ②는 D17(없는 탭은 Overview를 열고 주소를 replace로 고침, 탭 변경은 replace), ③은 D7(메모리에만 두어 새로 고침하면 초기값), ④는 D15(필터·선택 초기화, 주소에 담긴 탭만 복원)를 따른다. (테스트 판단: Claude) (반영: AC18, AC50, AC51, AC52, 5장, 6장, EX32) |
 | Q14 | 키보드와 포커스: Overview·History 탭이 `role="tab"`과 화살표 키 조작을 쓰는가, Tab 키 이동만 하는가? 탭을 바꾼 뒤(같은 탭을 다시 누른 경우 포함)와 사유 모달을 적용·취소한 뒤 포커스는 어디로 가는가(누른 컨트롤 / 본문 처음 / [Resend notice]가 사라졌을 때의 대체 위치)? FND-001 탭·모달 부품이 정한다면 그대로 따른다고 적는다 — D5에서 정한 부분(사유 모달 적용 및 취소 뒤 포커스): FND-001 공통 모달 부품을 따른다. Esc로 닫고(Cancel과 같은 결과) 바깥 클릭으로는 닫지 않는다. 열 때 첫 입력 칸(없으면 첫 버튼)에 포커스, Tab 포커스는 모달 안에 가두고, 닫으면 연 버튼으로 포커스를 돌린다. 입력 칸 Enter는 아무 동작 없음, IME 조합 중 Enter는 무시한다. | FND-001 탭 부품을 따르며 Overview·History 탭은 button 요소로 Tab 키 이동과 Enter·Space 선택만 하고 화살표 키 조작은 두지 않는다. 탭을 바꾼 뒤(같은 탭 포함) 포커스는 누른 탭에 두고, 모달을 닫은 뒤 [Resend notice]가 사라졌으면 포커스를 ← Positions 버튼(pos-back)으로 옮긴다. (테스트 판단: Claude) (반영: AC53, AC54, 6장) |
-| Q15 | Memo 정리: 프로토타입은 Memo가 공백뿐이어도 그대로 붙여 "Other ·    "을 만든다(AC32). 앞뒤 공백을 지우고 비면 Reason code만 쓰는가? 줄바꿈이 있는 Memo를 History Detail 칸에 한 줄로 보이는가 줄을 나누는가? 길이 상한(없음 / N자에서 거절 / 자르기)을 두는가? FND-001 사유 모달이 정한다면 그대로 따른다고 적는다 — D9에서 정한 부분(줄바꿈 및 길이 부분): 상한 500자(JS length), 입력 칸 maxlength로 더 입력하지 못하게 막는다. 줄바꿈은 공백 하나로 바꿔 저장한다. — D11에서 정한 부분(공백 부분): (나) 앞뒤 공백을 지우고 저장하며 공백만이면 빈 값으로 본다. 공백 범위는 JS trim() 기준, 가운데 공백은 그대로 둔다. | BRW-002 Q22와 같이 FND-001 공통 사유 모달과 그 처리를 그대로 쓴다: Memo는 공통 모달(한 줄 입력 `rmemo`, `reasonText`의 trim() 뒤 "코드 · 메모" 결합)이 만든 사유 문자열을 그대로 기록하고, 이 스펙에서 따로 maxlength·줄바꿈 변환·자르기를 두지 않는다. 500자 상한과 줄바꿈 처리(D9)는 공통 부품 변경 후보로 남긴다. (테스트 판단: Claude) [답 변경] |
+| Q15 | Memo 정리: 프로토타입은 Memo가 공백뿐이어도 그대로 붙여 "Other ·    "을 만든다(AC32). 앞뒤 공백을 지우고 비면 Reason code만 쓰는가? 줄바꿈이 있는 Memo를 History Detail 칸에 한 줄로 보이는가 줄을 나누는가? 길이 상한(없음 / N자에서 거절 / 자르기)을 두는가? FND-001 사유 모달이 정한다면 그대로 따른다고 적는다 — D9에서 정한 부분(줄바꿈 및 길이 부분): 상한 500자(JS length), 입력 칸 maxlength로 더 입력하지 못하게 막는다. 줄바꿈은 공백 하나로 바꿔 저장한다. — D11에서 정한 부분(공백 부분): (나) 앞뒤 공백을 지우고 저장하며 공백만이면 빈 값으로 본다. 공백 범위는 JS trim() 기준, 가운데 공백은 그대로 둔다. | BRW-002 Q22와 같이 FND-001 공통 사유 모달과 그 처리를 그대로 쓴다: Memo는 공통 모달(한 줄 입력 `rmemo`, `reasonText`의 trim() 뒤 "코드 · 메모" 결합)이 만든 사유 문자열을 그대로 기록하고, 이 스펙에서 따로 maxlength·줄바꿈 변환·자르기를 두지 않는다. 500자 상한과 줄바꿈 처리(D9)는 공통 부품 변경 후보로 남긴다. (테스트 판단: Claude) [답 변경] (반영: AC31, AC32, 2장, 6장, 0장. 이전 반영의 `maxlength` 500 · 줄바꿈 변환 · 6장 500자 행을 뺌) |
 | Q16 | Overview 카드의 LTV 값은 Grade를 색조(AC22)로만 나타내고 카드 안에는 Grade 글자가 없다. CLAUDE.md "색만으로 상태를 구분하지 않고 글자나 배지를 함께 쓴다"에 맞추려면 (가) 같은 화면 머리의 Grade 배지와 배너 글자로 충분하다고 보고 그대로 둔다, (나) 카드의 LTV 옆에 Grade 글자나 배지를 더한다. 어느 쪽인가? | (a) 글자나 배지를 더한다. 선택 행은 막대+배경과 aria-selected로 보인다. (공통 결정 D35, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC22, AC55, EX22, 0장. 둘째 문장은 이 화면에 선택 행이 없어 반영할 곳 없음) |
-| Q17 | (Q1 · Q11 답 반영 중) 담보 평가액이 0(`qty` 0 또는 가격 0)인 Active, `debt` > 0 포지션의 배너 글자 형식: 답은 "LTV · 청산가는 '—'"만 정했다. ① LTV 부분을 "LTV —"로 보이는가, "LTV —%"인가? ② 청산가 부분을 "Liquidation price —"로 보이는가(단위 "USD"와 괄호 안 대비 %를 빼는가), 청산가 부분 전체를 그리지 않는가? 예: `qty` 0인 POS-0084의 배너 앞부분 "Liquidatable · LTV — · Last notice Alert 1 · 11-15 09:12 · sent · Liquidation price —" 가 맞는가? || ① "LTV —"(% 없음) ② "Liquidation price —"(USD와 괄호 % 없음). 질문의 예시 문장이 맞다. (테스트 판단: Claude) |
-| Q18 | (Q12 답 반영 중) Q12 답(D4: 금액은 USDC 최소 단위 정수, 반올림은 표시할 때 한 번 / D14: fmt(toLocaleString) 반올림)만으로 정해지지 않는 두 가지. ① 담보 평가액(`qty` × 가격)이 소수 6자리를 넘을 때(예: `qty` 1.5, 가격 9.123457 → 13.6851855) 자르거나 반올림하지 않은 정확한 값으로 비교하는가, 소수 6자리로 맞춘 뒤 비교하는가(BRW-001 Q20 · BRW-002 Q17 답은 정확한 값)? ② 정확히 구한 LTV · 청산가 · 상환액을 표시할 때 (가) 부동소수로 바꾼 뒤 `toLocaleString`으로 반올림하는가(D14 그대로), (나) 정확한 값에서 표시 자릿수로 한 번 반올림하는가(BRW-001 Q20 답 "절반은 0에서 먼 쪽", `web/lib/borrow.ts` `fmtRatio`)? 예: POS-0084 `debt` 4099.44이면 LTV는 정확히 44.95%라 (나)는 "45.0%", (가)는 부동소수 44.949999…라 "44.9%"다. || BRW-001 Q20·BRW-002·BRW-003과 같은 규칙을 쓴다: ① 평가액·LTV·청산가는 자르거나 반올림하지 않은 정확한 값으로 비교한다 ② 표시는 정확한 값에서 한 번만 반올림하고 절반은 0에서 먼 쪽으로 올린다(`web/lib/borrow.ts` `fmtRatio` 재사용). 예: 44.95%는 "45.0%". (테스트 판단: Claude) |
-| Q19 | (검토 spec-review 4-3) 5.1 입력 계약의 수치 범위 | BRW-002 Q24·BRW-003 Q12와 같이 앞단 보장에 더한다: `qty`, `price`, `debt`, `rate`는 0 이상, 소수 6자리 이하의 유한한 수이고, `lltv`는 0보다 크고 100 이하인 % 값, 단계값(`max`, `a1`, `a2`)은 0보다 큰 유한한 수다. 범위 밖 값은 이 화면이 처리하지 않는다. (테스트 판단: Claude) |
-| Q20 | (검토 spec-review-2 5-2) 6장 "일부만 바뀔 수 있음" 행대로 읽으면 `posEvents`에 그 포지션 키가 없을 때 재발송을 거절하는가? | 거절하지 않는다. 기존 `applyResend`와 프로토타입처럼 그 포지션의 사건 목록을 새로 만들어 기록한다. "하나라도 없으면 아무것도 바꾸지 않는다"는 포지션 자체와 감사 기록 대상이 없을 때만 해당한다. (테스트 판단: Claude) |
-| Q21 | (검토 spec-review 4-4, spec-review-2 4-3) AC43으로 거절한 뒤, 그리고 그린 뒤 조건이 깨진 [Resend notice]를 누를 때의 화면과 포커스는? | BRW-002 AC46·AC48과 같은 방식이다. 누르는 순간 조건이 맞지 않으면 모달을 열지 않고 화면을 다시 그린다. [Apply now] 재판정 거절이면 모달을 닫고 토스트를 보인 뒤 다시 그린다. 다시 그린 뒤 포커스는 같은 id 버튼이 있으면 그 버튼, 없으면 `pos-back`이고, 포지션이 없어져 not found 화면이 되면 포커스를 옮기지 않는다. (테스트 판단: Claude) |
-| Q22 | (검토 spec-review 참고) 만기 경과·D-day 계산을 공통 `dday`(반올림)로 하는가, BRW-001·BRW-002의 D30(UTC 날짜 차, 만기일 00:00 UTC부터 경과)으로 하는가? | D30을 따른다. 목록(BRW-001~003)과 같은 기존 `web/lib/dashboard.ts` `dday`·`matured`를 써서 같은 포지션의 Grade가 목록과 상세에서 같게 한다. (공통 결정 D30, 테스트 판단: Claude) |
-| Q23 | (검토 spec-review 4-6) History Detail 칸에 긴 공백 없는 문자열이 들어오면? | 칸 안에서 줄을 바꿔(긴 단어도 끊어) 보이고, 카드 영역에 가로 스크롤이 생기지 않게 한다(B10). 표는 기존 `.table-wrap` 규칙을 그대로 쓴다. (테스트 판단: Claude) |
+| Q17 | (Q1 · Q11 답 반영 중) 담보 평가액이 0(`qty` 0 또는 가격 0)인 Active, `debt` > 0 포지션의 배너 글자 형식: 답은 "LTV · 청산가는 '—'"만 정했다. ① LTV 부분을 "LTV —"로 보이는가, "LTV —%"인가? ② 청산가 부분을 "Liquidation price —"로 보이는가(단위 "USD"와 괄호 안 대비 %를 빼는가), 청산가 부분 전체를 그리지 않는가? 예: `qty` 0인 POS-0084의 배너 앞부분 "Liquidatable · LTV — · Last notice Alert 1 · 11-15 09:12 · sent · Liquidation price —" 가 맞는가? | ① "LTV —"(% 없음) ② "Liquidation price —"(USD와 괄호 % 없음). 질문의 예시 문장이 맞다. (테스트 판단: Claude) (반영: AC45, EX22, EX23, 6장, 0장) |
+| Q18 | (Q12 답 반영 중) Q12 답(D4: 금액은 USDC 최소 단위 정수, 반올림은 표시할 때 한 번 / D14: fmt(toLocaleString) 반올림)만으로 정해지지 않는 두 가지. ① 담보 평가액(`qty` × 가격)이 소수 6자리를 넘을 때(예: `qty` 1.5, 가격 9.123457 → 13.6851855) 자르거나 반올림하지 않은 정확한 값으로 비교하는가, 소수 6자리로 맞춘 뒤 비교하는가(BRW-001 Q20 · BRW-002 Q17 답은 정확한 값)? ② 정확히 구한 LTV · 청산가 · 상환액을 표시할 때 (가) 부동소수로 바꾼 뒤 `toLocaleString`으로 반올림하는가(D14 그대로), (나) 정확한 값에서 표시 자릿수로 한 번 반올림하는가(BRW-001 Q20 답 "절반은 0에서 먼 쪽", `web/lib/borrow.ts` `fmtRatio`)? 예: POS-0084 `debt` 4099.44이면 LTV는 정확히 44.95%라 (나)는 "45.0%", (가)는 부동소수 44.949999…라 "44.9%"다. | BRW-001 Q20·BRW-002·BRW-003과 같은 규칙을 쓴다: ① 평가액·LTV·청산가는 자르거나 반올림하지 않은 정확한 값으로 비교한다 ② 표시는 정확한 값에서 한 번만 반올림하고 절반은 0에서 먼 쪽으로 올린다(`web/lib/borrow.ts` `fmtRatio` 재사용). 예: 44.95%는 "45.0%". (테스트 판단: Claude) (반영: 4장 서두, AC48, AC49, EX34, 6장, 0장. Q12 답의 "fmt 표시"는 이 반올림 방식으로 읽음) |
+| Q19 | (검토 spec-review 4-3) 5.1 입력 계약의 수치 범위 | BRW-002 Q24·BRW-003 Q12와 같이 앞단 보장에 더한다: `qty`, `price`, `debt`, `rate`는 0 이상, 소수 6자리 이하의 유한한 수이고, `lltv`는 0보다 크고 100 이하인 % 값, 단계값(`max`, `a1`, `a2`)은 0보다 큰 유한한 수다. 범위 밖 값은 이 화면이 처리하지 않는다. (테스트 판단: Claude) (반영: 5.1, 6장) |
+| Q20 | (검토 spec-review-2 5-2) 6장 "일부만 바뀔 수 있음" 행대로 읽으면 `posEvents`에 그 포지션 키가 없을 때 재발송을 거절하는가? | 거절하지 않는다. 기존 `applyResend`와 프로토타입처럼 그 포지션의 사건 목록을 새로 만들어 기록한다. "하나라도 없으면 아무것도 바꾸지 않는다"는 포지션 자체와 감사 기록 대상이 없을 때만 해당한다. (테스트 판단: Claude) (반영: AC43, AC57, EX36, 5장, 6장) |
+| Q21 | (검토 spec-review 4-4, spec-review-2 4-3) AC43으로 거절한 뒤, 그리고 그린 뒤 조건이 깨진 [Resend notice]를 누를 때의 화면과 포커스는? | BRW-002 AC46·AC48과 같은 방식이다. 누르는 순간 조건이 맞지 않으면 모달을 열지 않고 화면을 다시 그린다. [Apply now] 재판정 거절이면 모달을 닫고 토스트를 보인 뒤 다시 그린다. 다시 그린 뒤 포커스는 같은 id 버튼이 있으면 그 버튼, 없으면 `pos-back`이고, 포지션이 없어져 not found 화면이 되면 포커스를 옮기지 않는다. (테스트 판단: Claude) (반영: AC43, AC54, AC58, AC59, EX37, 6장) |
+| Q22 | (검토 spec-review 참고) 만기 경과·D-day 계산을 공통 `dday`(반올림)로 하는가, BRW-001·BRW-002의 D30(UTC 날짜 차, 만기일 00:00 UTC부터 경과)으로 하는가? | D30을 따른다. 목록(BRW-001~003)과 같은 기존 `web/lib/dashboard.ts` `dday`·`matured`를 써서 같은 포지션의 Grade가 목록과 상세에서 같게 한다. (공통 결정 D30, 테스트 판단: Claude) (반영: 4장 서두, AC5, EX35, 6장) |
+| Q23 | (검토 spec-review 4-6) History Detail 칸에 긴 공백 없는 문자열이 들어오면? | 칸 안에서 줄을 바꿔(긴 단어도 끊어) 보이고, 카드 영역에 가로 스크롤이 생기지 않게 한다(B10). 표는 기존 `.table-wrap` 규칙을 그대로 쓴다. (테스트 판단: Claude) (반영: AC60, 6장) |
