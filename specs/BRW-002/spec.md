@@ -6,7 +6,7 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 47개, 예시 23행, 미결 질문 27개(Q1~Q27 모두 답변 반영)
+- 크기: 요구사항 12개, AC 47개, 예시 23행, 미결 질문 28개(Q1~Q27 답변 반영, Q28 답변 대기)
 - 추정 항목: 없음
 - 답변 반영(Q1~Q15): R1 · R4 · R7 · R9, AC4 · AC9 · AC10 · AC17 · AC20 · AC21 · AC28 · AC31 · AC33 · AC37 · AC38 수정, AC39~AC44 추가, EX2 · EX3 수정, EX13~EX18 추가, 2장 · 5장 · 5.1 · 6장 갱신
 - 답변 반영(Q16~Q22): 4장 서두(D-day를 UTC 날짜 차로, 만기일 당일을 만기 경과로), R1 · R5, AC4 · AC5 · AC13 · AC17 · AC18 · AC23 · AC39 · AC43 · AC44 수정, AC45 추가, EX1 · EX4~EX7 · EX17 수정, EX19~EX21 추가, 5.1 · 6장 갱신. EX6은 Q19에 따라 D-0 행이 강조 없음에서 위험 강조 · Liquidatable로 바뀌었다.
@@ -255,3 +255,4 @@ D-day 값은 `SAMPLE.today`를 UTC 날짜로 내린 날짜에서 마켓 만기�
 | Q25 | (개발 · 검증 중, dev-notes "구현에서 정한 사항", 검증 변이 "나" web/app.ts:717 3건, 두 리포트 스펙 질문 1) [Resend notice]를 누른 순간(모달을 열기 전)에 대상 포지션이 없거나 표시 조건(`status` Active, `debt` > 0, AC22–AC25)이 맞지 않으면 어떻게 하는가? 스펙은 모달을 연 뒤의 재판정(AC40)만 정한다. 누르는 순간에도 판정하는가, 판정한다면 모달을 열지 않는지와 안내(예: AC40과 같은 토스트 "Changed by another action. Try again.")를 보이는지 정해 달라. (현재 구현: 누르는 순간 대상 존재와 `canResend`를 판정해, 어긋나면 모달을 열지 않고 토스트 없이 화면만 다시 그린다. 맞으면 모달을 연다. 테스트로 고정하지 않았다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC46, EX23, 6장, 0장) |
 | Q26 | (개발 · 검증 중, dev-notes "구현에서 정한 사항", 검증 변이 "나" web/lib/borrow.ts:379, 두 리포트 스펙 질문 2) `notice.t`의 값 범위: "Alert 2x", "Alert 1.5", "Alert 1 "(끝 공백), "xAlert 1"처럼 "Alert n(n은 숫자)"에 딱 맞지 않는 값을 (가) 5.1 앞단 보장에 넣어(`notice.t`는 "D-n", "Alert n", "Liquidatable" 중 하나) 입력 계약 밖으로 볼 것인가, (나) AC23 · AC25의 판정 규칙을 더 정할 것인가? (나)라면 각 값의 버튼 유무를 정해 달라. AC25의 글자("Alert n"도 "Liquidatable"도 아님 → 버튼 있음)대로면 "Alert 2x"에도 버튼이 있어야 한다. (현재 구현: 프로토타입 `canResend`대로 `notice.t`가 `/^Alert \d/`에 맞으면 `Number(t.slice(6))`를 알림 단계와 비교한다. "Alert 2x" · "Alert 1.5x"처럼 숫자가 아니면 NaN이라 버튼 없음, "Alert 1 "은 "Alert 1"과 같이 봄, "xAlert 1"은 AC25대로 버튼 있음. 테스트로 고정하지 않았다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC23, AC25, EX22, 6장, 0장) |
 | Q27 | (개발 중, dev-notes "구현에서 정한 사항") [Resend notice] 버튼의 고정 id 값은? CLAUDE.md 화면 규칙은 고정 id만 요구하고 스펙은 값을 정하지 않는다. (현재 구현: `brw-resend-<포지션 id>`. 모달을 닫은 뒤 포커스를 이 버튼으로 돌리는 데 쓴다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC47, 0장) |
+| Q28 | (검증 · 정합 체크 중, 두 리포트 스펙 질문 1, 공통 기준 B13) AC46에서 [Resend notice]를 누른 순간 조건이 맞지 않아 화면을 다시 그리면, 키보드로 누른 버튼이 사라지거나 새 요소로 바뀌어 포커스가 문서 본문(`body`)으로 떨어진다. 이때 포커스를 어디에 두는가? 같은 id(`brw-resend-<포지션 id>`) 버튼이 다시 그린 표에 남아 있으면 그 버튼으로 돌리는가? 버튼이나 행이 사라졌으면 어디로 두는가(예: 그 행의 Position 링크, 카드 제목, 그대로 `body`)? (현재 구현: `web/app.ts` `registerAction(BRW_ACTIONS.resend, …)`가 `render()`만 하고 포커스를 되돌리지 않는다. 재현: Maturity 탭을 연 뒤 POS-0061 `debt`를 0으로 바꾸고 `#brw-resend-POS-0061`에 포커스를 둔 채 Enter → `document.activeElement`가 BODY. 테스트로 고정하지 않았다) | |
