@@ -3,3 +3,5 @@ node_modules/
 reports/
 .omc/
 web/dist/
+__pycache__/
+*.pyc
