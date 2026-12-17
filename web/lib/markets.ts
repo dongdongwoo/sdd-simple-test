@@ -165,6 +165,11 @@ export function normalizeMktFilter(f: MktFilter, markets: readonly Pick<MktMarke
   return { q: f.q, col: pick(f.col, collateralOptions(markets)), st: pick(f.st, MKT_STATUS_OPTIONS), ex: pick(f.ex, MKT_ONOFF_OPTIONS), bl: pick(f.bl, MKT_ONOFF_OPTIONS) };
 }
 
+/** On/Off 필터 값과 저장 값을 그대로 비교한다. All · On · Off 밖의 값은 어떤 행과도 맞지 않는다(6장 [답변 Q19]). */
+function onOffMatch(v: string, stored: boolean): boolean {
+  return v === 'All' || (v === 'On' && stored) || (v === 'Off' && !stored);
+}
+
 /**
  * 목록에 보일 마켓(AC5, AC6, AC11, AC14~AC18). Unregistered가 아닌 마켓을 데이터 순서대로 두고 필터를 모두 적용한다.
  * Market ID는 `addr`만 대소문자를 무시한 부분 일치로 찾고 앞뒤 공백을 자르지 않는다.
@@ -178,8 +183,8 @@ export function filterMarkets(data: MktData, f: MktFilter): MktMarket[] {
       (q === '' || m.addr.toLowerCase().includes(q)) &&
       (f.col === 'All' || m.col === f.col) &&
       (f.st === 'All' || st === f.st) &&
-      (f.ex === 'All' || (f.ex === 'On') === m.exposed) &&
-      (f.bl === 'All' || (f.bl === 'On') === m.blocked)
+      onOffMatch(f.ex, m.exposed) &&
+      onOffMatch(f.bl, m.blocked)
     );
   });
 }

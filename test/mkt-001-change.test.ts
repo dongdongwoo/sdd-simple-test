@@ -143,6 +143,20 @@ test('6장 Q19: 내보낸 filterMarkets는 값을 바꾸지 않고 비교해 선
   assert.deepEqual(filterMarkets(data(), f({ col: 'GONE' })), []);
 });
 
+test('6장 Q19 (재작업 1회차 결함 1): filterMarkets의 Exposed · New Borrow Blocked 값이 On · Off · All 밖이면 0행', () => {
+  const fids = (dd: MktData, filter: MktFilter): string[] => filterMarkets(dd, filter).map((m) => m.id);
+  const d = data((x) => {
+    mkt(x, 'MKT-1209').exposed = false;
+  });
+  for (const v of ['on', 'off', 'OFF', 'x', '']) {
+    assert.deepEqual(fids(d, f({ ex: v })), [], `ex ${v}`);
+    assert.deepEqual(fids(d, f({ bl: v })), [], `bl ${v}`);
+  }
+  // 선택지 안 값은 저장 값 그대로 거른다.
+  assert.deepEqual(fids(d, f({ bl: 'Off' })), fids(d, f({})).filter((id) => !d.markets.find((m) => m.id === id)?.blocked));
+  assert.deepEqual(fids(d, f({ ex: 'On' })), fids(d, f({})).filter((id) => d.markets.find((m) => m.id === id)?.exposed));
+});
+
 test('AC53(2) AC53(3): 필터 상태가 없거나 객체가 아니면 초기값, 문자열이 아닌 칸은 그 칸만 초기값', () => {
   for (const raw of [undefined, null, 'ACRED', 1, true]) assert.deepEqual(mktFilterFromUi(raw), defaultMktFilter(), String(raw));
   assert.deepEqual(mktFilterFromUi({ q: 5, col: 'ACRED', st: null, ex: 'On', bl: ['Off'] }), { q: '', col: 'ACRED', st: 'All', ex: 'On', bl: 'All' });

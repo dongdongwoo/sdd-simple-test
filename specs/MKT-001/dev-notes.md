@@ -72,6 +72,13 @@
 
 ## 실행한 명령과 결과
 
+재작업 1회차(verify-report 회차 1, 차수 1)
+- `npm test`: 통과(843개, 검증 담당의 "6장 Q19" 결함 재현 테스트 포함)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run build`: 통과
+- `npm run e2e`: 통과(462개)
+
 스펙 변경(Q16–Q27 반영) 회차
 - `npm test`: 통과(835개)
 - `npm run lint`: 통과
@@ -87,6 +94,15 @@
 - `npm run build`: 통과
 - `npm run e2e`: 통과(444개, MKT-001 16개 포함). 첫 실행에서 FND-001의 B10 검사(`e2e/fnd-001-verify.test.ts`)가 1280px에서 Markets 표가 표 영역보다 넓다고 실패해, `.mkt-card`의 글자 크기를 12px로 하고 Collateral · Oracle · Borrowed / Supplied 칸을 줄바꿈 가능하게 해 고쳤다
 - 변이 테스트: 실행하지 않음(개발 절차의 명령 목록 밖)
+
+## 재작업 조치 내역
+
+### 재작업 1회차 (verify-report 회차 1, 차수 1)
+
+| 번호 | 조치 |
+|---|---|
+| 결함 1 (중) | `web/lib/markets.ts`의 `filterMarkets`에서 Exposed · New Borrow Blocked 비교를 `onOffMatch`로 바꿨다. 값이 `All`이면 통과, `On`이면 저장 값 true, `Off`이면 저장 값 false만 맞고, 그 밖의 값(`on`, `off`, `OFF`, `x`, `''` 등)은 어떤 행과도 맞지 않아 0행이 된다(6장 [답변 Q19] "그대로 비교해 선택지 밖 값이면 0행"). 화면은 `normalizeMktFilter`로 먼저 All로 바꾸므로 화면 동작은 바뀌지 않는다. 자기 테스트: `test/mkt-001-change.test.ts` "6장 Q19 (재작업 1회차 결함 1)" |
+| 품질 1 (하) | 지시에 따라 고치지 않음 |
 
 ## 스펙 변경 조치 내역
 
@@ -115,6 +131,7 @@
 
 ## 검증 담당에게 알릴 것
 
+- 검증 리포트 스펙 질문 1(Status 칸에 선택지 밖 `'Closed'`를 넣은 경우)은 스펙이 정하지 않아 손대지 않았다. Collateral · Status는 지금처럼 값을 그대로 비교한다(`st:'Closed'`이면 표시 상태가 Closed인 마켓이 남는다).
 - 기존 `matchText`(FND-001 R23)는 검색어 앞뒤 공백을 자르지만 AC11은 자르지 않으므로 `filterMarkets`는 `matchText`를 쓰지 않는다.
 - 기존 `web/lib/dashboard.ts`의 `dday`/`mStatus`는 DASH-001 Q11 기준(날짜 단위, 당일 만기)이라 EX24와 다르다. MKT-001은 공통 문서 8장 프로토타입 규칙(`Math.round((만기 00:00Z − today) / 1일)`, `dday < 0`이면 Matured)을 `web/lib/markets.ts`에 따로 두었다.
 
