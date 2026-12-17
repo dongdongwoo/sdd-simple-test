@@ -236,3 +236,12 @@ tr.hl-bad td{background:var(--bad-bg)}
 .pos-history td.c-event{white-space:normal}
 .pos-history td.c-event .badge{white-space:nowrap}
 .pos-history td.c-detail{white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:160px}
+
+/* Markets › Market List(MKT-001): 표 여백, Market 칸 이름 링크. 행 강조와 스위치는 위의 공통 규칙(tr.hl-warn, .sw, .pend)을 쓴다. */
+.mkt-card .results h2{margin:0 0 12px}
+.mkt-card th,.mkt-card td{padding:8px 6px}
+.mkt-card th{letter-spacing:0;white-space:normal}
+.mkt-card .c-mkt a{color:inherit;text-decoration:underline}
+.mkt-card td{font-size:12px}
+.mkt-card td.c-col,.mkt-card td.c-oracle,.mkt-card td.c-bs{white-space:normal;min-width:90px}
+.mkt-card td.c-oracle .badge{white-space:nowrap}
