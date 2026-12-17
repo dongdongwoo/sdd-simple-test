@@ -2,8 +2,8 @@
 import { GT } from '../data/sample.ts';
 import { esc } from '../lib/format.ts';
 import { formatHash } from '../lib/route.ts';
-import { dday, dec } from '../lib/dashboard.ts';
-import type { BrwData, BrwFilter, BrwPosition } from '../lib/borrow.ts';
+import { dday, dec, matured } from '../lib/dashboard.ts';
+import type { BrwData, BrwFilter, BrwPosition, LiqEvent } from '../lib/borrow.ts';
 import {
   GRADE_OPTIONS,
   STATUS_OPTIONS,
@@ -15,6 +15,7 @@ import {
   fmtRatio,
   gradeCards,
   gradeOfPosition,
+  liquidationPositions,
   liqGapPct,
   liqPriceOf,
   ltvOf,
@@ -22,6 +23,7 @@ import {
   marketOptions,
   normalizeFilter,
   oracleBadge,
+  recentLiqEvents,
   visiblePositions,
 } from '../lib/borrow.ts';
 import type { Tone } from './components.ts';
@@ -213,12 +215,61 @@ export function maturityHtml(data: BrwData): string {
   );
 }
 
+/** Waiting for liquidation 표 머리(BRW-003 AC8). */
+export const LIQ_COLUMNS: readonly string[] = ['Position', 'Investor', 'LTV', 'LLTV', 'Past maturity', 'Last notice'];
+
+/** Liquidation events 표 머리(BRW-003 AC22). */
+export const LIQ_EVENT_COLUMNS: readonly string[] = ['Time', 'Position', 'Type', 'LTV before → after', 'Collateral seized', 'Debt repaid', 'Shortfall', 'After'];
+
+/** Liquidation 뷰 카드 제목(BRW-003 R3, R8). */
+export const LIQ_TEXT = {
+  waiting: 'Waiting for liquidation',
+  events: 'Liquidation events · Last 30 days',
+} as const;
+
+/** Waiting for liquidation 한 행(BRW-003 AC9~AC16, AC26~AC28, AC30~AC32). */
+function liquidationRowHtml(p: BrwPosition, data: BrwData): string {
+  const m = data.markets.find((x) => x.id === p.mkt);
+  if (!m) throw new Error(`마켓 ${p.mkt}이 없다`);
+  const ltv = ltvOf(p, data);
+  const ob = oracleBadge(m.col, data);
+  const n = p.notice;
+  return (
+    `<tr class="click hl-bad" data-action="${BRW_ACTIONS.open}" data-value="${esc(p.id)}">` +
+    `<td class="c-pos b"><a href="${esc(formatHash('position', p.id))}">${esc(p.id)}</a></td>` +
+    `<td class="c-inv">${esc(`${p.inv} · ${p.name}`)}</td>` +
+    `<td class="c-ltv t-bad b">${esc(ltv ? `${fmtRatio(ltv, 1)}%` : '—')}${ob ? ` ${badge(ob.text, ob.tone)}` : ''}</td>` +
+    `<td class="c-lltv">${esc(`${m.lltv}%`)}</td>` +
+    `<td class="c-past">${matured(m.mat, data.today) ? 'Yes' : 'No'}</td>` +
+    `<td class="c-notice">${esc(n ? `${n.t} · ${n.at}` : '—')}</td>` +
+    '</tr>'
+  );
+}
+
+/** Liquidation events 한 행(BRW-003 AC22). 값을 그대로 보이고 행 이동이 없다. */
+function liqEventRowHtml(e: LiqEvent): string {
+  return `<tr>${e.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`;
+}
+
+/** Liquidation 뷰 카드 두 개(BRW-003 R1~R13). 조작 버튼은 두지 않는다(R10). */
+export function liquidationHtml(data: BrwData): string {
+  const waiting = liquidationPositions(data.positions, data);
+  const events = recentLiqEvents(data.liqEvents ?? [], data.today);
+  return (
+    `<section class="card brw-card brw-liq-wait"><h2>${esc(`${LIQ_TEXT.waiting} · ${waiting.length}`)}</h2>` +
+    `${table(LIQ_COLUMNS, waiting.map((p) => liquidationRowHtml(p, data)))}</section>` +
+    `<section class="card brw-card brw-liq-events"><h2>${esc(`${LIQ_TEXT.events} · ${events.length}`)}</h2>` +
+    `${table(LIQ_EVENT_COLUMNS, events.map(liqEventRowHtml))}</section>`
+  );
+}
+
 /** Borrow — Positions 화면(R1~R13). 페이지 머리는 어느 탭에서도 한 벌만 그린다(AC44). */
 export function borrowHtml(o: BrwInput): string {
   const tab = BRW_TABS.includes(o.tab) ? o.tab : (BRW_TABS[0] as string);
   const head =
     pageHead({ title: 'Borrow — Positions', actions: button('Export CSV', { id: BRW_IDS.csv, action: BRW_ACTIONS.csv }) }) + tabs(BRW_TABS, tab);
   if (tab === 'Maturity') return head + maturityHtml(o.data);
+  if (tab === 'Liquidation') return head + liquidationHtml(o.data);
   if (tab !== 'All') return `${head}<p class="empty">${esc(BRW_NOT_BUILT)}</p>`;
   const f = normalizeFilter(o.filter, o.data.markets);
   return (
