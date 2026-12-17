@@ -1113,7 +1113,8 @@ export const SAMPLE = {
       "name": "DAP Enter Gate 01",
       "addr": "0xe61a…07c1",
       "st": "Registered",
-      "since": "2026-09-20"
+      "since": "2026-09-20",
+      "base": 211
     },
     {
       "id": "LG-01",

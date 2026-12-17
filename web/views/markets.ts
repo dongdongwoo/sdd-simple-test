@@ -18,6 +18,8 @@ import {
   utilizationText,
 } from '../lib/markets.ts';
 import { badge, button, filters, pageHead, results, table, tabs } from './components.ts';
+import type { GateData } from '../lib/gates.ts';
+import { gatesHtml } from './gates.ts';
 
 /** 화면의 탭(R1, R3). 첫 탭이 기본이다. */
 export const MKT_TABS: readonly string[] = ['Markets', 'Gates'];
@@ -45,13 +47,15 @@ export const MKT_ACTIONS = {
 /** 표 머리(AC22). */
 export const MKT_COLUMNS: readonly string[] = ['Market', 'Collateral', 'LLTV', 'Oracle', 'Maturity', 'Borrowed / Supplied', 'Positions', 'New Borrow Blocked', 'Exposed', 'Status'];
 
-/** MKT-004 구현 전 Gates 탭 내용 자리(AC3, FND-001 빈 자리 문구). */
-export const MKT_GATES_PLACEHOLDER = 'Not built yet.';
+/** Gates 탭이 더 읽는 목록(MKT-004). Markets 탭만 그리는 호출은 주지 않아도 되고, 없으면 빈 목록으로 본다. */
+export type MarketsData = MktData & Partial<Pick<GateData, 'gates' | 'enter' | 'liqs' | 'vaults'>>;
 
 export interface MarketsInput {
-  data: MktData;
+  data: MarketsData;
   tab: string;
   filter: MktFilter;
+  /** Gates 탭의 선택 게이트 id(MKT-004 R9). 없으면 Registered인 첫 게이트다. */
+  gate?: string | undefined;
 }
 
 /** Market 칸(AC23, AC41, AC47). Pending이 아닌 행은 이름이 Market Detail 링크다. */
@@ -117,11 +121,15 @@ export function marketsResultsHtml(o: Pick<MarketsInput, 'data' | 'filter'>): st
   return `<h2>${esc(`Markets · ${list.length}`)}</h2>${table(MKT_COLUMNS, list.map((m) => rowHtml(m, o.data)))}`;
 }
 
+function gateData(d: MarketsData): GateData {
+  return { ...d, gates: d.gates ?? [], enter: d.enter ?? [], liqs: d.liqs ?? [], vaults: d.vaults ?? [] };
+}
+
 /** Markets 화면(R1~R17). 머리(H1, [+ Register market], 탭 줄)는 탭과 무관하게 그린다(AC3). */
 export function marketsHtml(o: MarketsInput): string {
   const tab = MKT_TABS.includes(o.tab) ? o.tab : (MKT_TABS[0] as string);
   const head = pageHead({ title: 'Markets', actions: button('+ Register market', { id: MKT_IDS.register, primary: true }) }) + tabs(MKT_TABS, tab);
-  if (tab === 'Gates') return `${head}<p class="empty">${esc(MKT_GATES_PLACEHOLDER)}</p>`;
+  if (tab === 'Gates') return head + gatesHtml(gateData(o.data), o.gate);
   return (
     head +
     `<section class="card mkt-filters">${filtersHtml(o.data, normalizeMktFilter(o.filter, o.data.markets))}</section>` +

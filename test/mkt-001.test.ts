@@ -118,13 +118,14 @@ test('AC2: [+ Register market]은 disabled가 아니고 동작이 붙어 있지 
   assert.ok(!btn.includes('data-modal'));
 });
 
-test('AC3: Gates 탭은 머리 · 탭 줄과 "Not built yet."만 보이고 필터와 표가 없다', () => {
+test('AC3: Gates 탭은 머리 · 탭 줄과 Gates 탭 내용(MKT-004)이 보이고 Markets 탭의 필터와 표가 없다', () => {
   const h = marketsHtml({ data: data(), tab: 'Gates', filter: f({ q: '0x7' }) });
   assert.match(h, /<h1 title="Markets">Markets<\/h1>/);
   assert.ok(h.includes('id="mkt-register"'));
   assert.match(h, /data-tab="Gates" aria-selected="true"/);
-  assert.ok(h.includes('<p class="empty">Not built yet.</p>'));
-  assert.ok(!h.includes('<table'));
+  assert.ok(!h.includes('Not built yet.'));
+  assert.ok(h.includes('class="card gate-card"'));
+  assert.ok(!h.includes('mkt-card'));
   assert.ok(!h.includes('data-filters'));
   assert.ok(!h.includes(`id="${MKT_IDS.q}"`));
 });

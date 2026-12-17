@@ -81,7 +81,7 @@ test('AC2: [+ Register market]을 눌러도 주소, 모달, 토스트가 바뀌�
   });
 });
 
-test('AC3 AC4 AC21 AC44(1): 탭 전환. Gates는 "Not built yet.", 필터는 탭을 오가도 유지, 이력은 바꿔 쓴다', async () => {
+test('AC3 AC4 AC21 AC44(1): 탭 전환. Gates는 Gates 탭 내용(MKT-004), 필터는 탭을 오가도 유지, 이력은 바꿔 쓴다', async () => {
   await withApp({ hash: '/markets' }, async ({ page, errors }) => {
     await changeFilters(page);
     const len = await histLen(page);
@@ -91,9 +91,9 @@ test('AC3 AC4 AC21 AC44(1): 탭 전환. Gates는 "Not built yet.", 필터는 탭
     assert.equal(await histLen(page), len);
     assert.equal(await page.locator('#view h1').innerText(), 'Markets');
     assert.equal(await page.locator('#mkt-register').count(), 1);
-    assert.equal(await page.locator('#view table').count(), 0);
+    assert.equal(await page.locator('#view .mkt-card').count(), 0);
     assert.equal(await page.locator('#mq').count(), 0);
-    assert.equal(await page.locator('#view p.empty').innerText(), 'Not built yet.');
+    assert.equal(await page.locator('#view .gate-card').count(), 1);
     await page.locator('#view [data-tab="Markets"]').click();
     assert.equal(await selectedTab(page), 'Markets');
     assert.equal(await hash(page), '#/markets?tab=Markets');
