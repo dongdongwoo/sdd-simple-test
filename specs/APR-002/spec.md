@@ -7,7 +7,7 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 15개, AC 57개, 예시 25행, 미결 질문 25개(Q1~Q25 모두 답변 반영, Q19 · Q20 바뀐 답 반영)
+- 크기: 요구사항 15개, AC 57개, 예시 25행, 미결 질문 25개(Q1~Q25 모두 답변 반영, Q19 · Q20 · Q24 바뀐 답 반영)
 - 추정 항목: R14의 함수 위치(5.3 `web/lib/requests.js`). 다른 스펙이 이 경로로 가져다 쓰므로 승인 전에 확정이 필요하다. 그 밖에는 없음
 - 선행 관계: 저장 검사 함수 `settingsCheck`는 선행 스펙 LST-001이 정의한다(기획 문서 이번 범위 · 선행 스펙, 공통 문서 §3 표). 이 스펙은 결과만 쓴다. 요청 ID가 없을 때의 "not found" 안내는 FND-001 R24 · AC93을 쓴다(AC45)
 - 사람 답변 점검: 없음
@@ -134,10 +134,10 @@ Ops가 올린 승인 요청을 승인 역할 계정이 한 화면에서 검토�
 | AC51 | R8~R12 | 승인 시점에 같은 대상이 이미 있다(vault_register · gate_register 같은 `addr`, lp_register 같은 `inv`, collat_add 같은 `a`, liq_add 같은 게이트에 같은 `addr`의 Member), 또는 liq_remove로 그 게이트의 활성 청산자가 0명이 된다 | 승인한다 | 막지 않고 AC27~AC37대로 반영한다(중복 행이 더해지거나 활성 청산자가 0명이 된다) | [답변 Q14] |
 | AC52 | R6, R13 | 승인 · 반려 · 요청 생성 · 체크를 했다, 또는 반려 모달이 열려 있다 | 새로 고침하거나 화면 주소를 바꾼다 | 새로 고침하면 요청 상태, 체크 상태, `seq.req`, 감사 기록, `setHist`가 예시 데이터 초기값으로 돌아간다. 열린 반려 모달은 새로 고침과 화면 주소 변경 때 닫힌다 | [답변 Q15] |
 | AC53 | R6, R13 | [Approve] 또는 반려 모달의 [Reject]로 처리가 끝났다 | 화면을 다시 그린다 | 키보드 포커스가 [← Approvals] 버튼에 있다 | [답변 Q12] |
-| AC54 | R6, R7, R8, R10, R11 | [Approve]가 활성이고, 승인 처리를 실행하는 시점에 대상이 이미 바뀌어 있다: toggle_on 대상이 이미 그 상태(mexp인데 마켓 `exposed` true, mblk인데 마켓 `blocked` false, vexp인데 볼트 `exposed` true, vdep인데 볼트 `newDep` true이고 `status` Active), lp_revoke 대상 LP의 `st`가 이미 Revoked, settings collat 대상 담보의 `status`가 Removed, vault_change 대상 볼트의 `status`가 Active가 아님, settings fees · mins의 `payload.g`의 모든 키 값이 이미 `globals`의 값과 같다. 데이터를 직접 바꿔 재현한다 | 승인 처리를 실행한다 | AC46과 같이 반영 전에 확인해 아무것도 바꾸지 않는다: 데이터, 요청 상태(In Review 그대로), `setHist`, 감사 기록이 그대로다. 토스트 "Changed by another action. Try again."이 뜬다. 이 확인은 AC48의 대상 조건에 들어가므로 저장 검사보다 먼저 한다 | [답변 Q19]. vault_change · vdep 기준은 [답변 Q24], fees · mins 모든 키는 [답변 Q23] |
+| AC54 | R6, R7, R8, R10, R11 | [Approve]가 활성이고, 승인 처리를 실행하는 시점에 대상이 이미 바뀌어 있다: toggle_on 대상이 이미 그 상태(mexp인데 마켓 `exposed` true, mblk인데 마켓 `blocked` false, vexp인데 볼트 `exposed` true, vdep인데 볼트 `newDep` true이고 `status` Active), lp_revoke 대상 LP의 `st`가 이미 Revoked, settings collat 대상 담보의 `status`가 Removed, vault_change 대상 볼트의 `status`가 "Deactivated", settings fees · mins의 `payload.g`의 모든 키 값이 이미 `globals`의 값과 같다. 데이터를 직접 바꿔 재현한다 | 승인 처리를 실행한다 | AC46과 같이 반영 전에 확인해 아무것도 바꾸지 않는다: 데이터, 요청 상태(In Review 그대로), `setHist`, 감사 기록이 그대로다. 토스트 "Changed by another action. Try again."이 뜬다. 이 확인은 AC48의 대상 조건에 들어가므로 저장 검사보다 먼저 한다 | [답변 Q19]. vault_change · vdep 기준은 [답변 Q24], fees · mins 모든 키는 [답변 Q23] |
 | AC55 | R3 | 상태 In Review이고 [Reject], [Approve], 체크 상자 중 비활성인 것이 있다 | 검토 화면을 연다 | 비활성인 컨트롤마다 그 옆에 AC10 배너 이유에 맞는 짧은 글자가 보인다: 본인 요청 "Own request", 역할 불일치 "Needs Approver"(승인 역할 `appr`) 또는 "Needs Compliance Officer"(승인 역할 `co`), 저장 검사 실패 "Checks failing", 체크하지 않은 항목이 있음 "Check all items". 글자는 AC10과 같이 위에서부터 처음 맞는 조건 하나로 정한다. 활성인 컨트롤 옆에는 이 글자가 없다. AC10 안내 배너도 그대로 보인다 | [답변 Q20] |
 | AC56 | R3 | 상태가 Approved 또는 Rejected다 | 검토 화면을 연다 | 비활성인 체크 상자 옆에 AC55의 짧은 글자가 없다 | [답변 Q25] |
-| AC57 | R7, R11 | [Approve]가 활성이고, 승인 처리를 실행하는 시점에 (1) settings fees · mins의 `payload.g` 키 중 일부만 이미 `globals`의 값과 같고 나머지는 다르다, 또는 (2) toggle_on vdep 대상 볼트의 `newDep`가 true이고 `status`가 Active가 아니다. 데이터를 직접 바꿔 재현한다 | 승인 처리를 실행한다 | 막지 않는다. (1)은 AC33대로 `payload.g`의 키 값을 반영하고, (2)는 AC26대로 `newDep` true, `status` Active로 바꾼다. 상태가 Approved가 되고 AC22, AC23대로 기록한다 | [답변 Q23], [답변 Q24] |
+| AC57 | R7, R11 | [Approve]가 활성이고, 승인 처리를 실행하는 시점에 (1) settings fees · mins의 `payload.g` 키 중 일부만 이미 `globals`의 값과 같고 나머지는 다르다, 또는 (2) toggle_on vdep 대상 볼트의 `newDep`가 true이고 `status`가 Active가 아니다, 또는 (3) vault_change 대상 볼트의 `status`가 "Deactivated"가 아니다(예: "Closed to New Deposits"). 데이터를 직접 바꿔 재현한다 | 승인 처리를 실행한다 | 막지 않는다. (1)은 AC33대로 `payload.g`의 키 값을 반영하고, (2)는 AC26대로 `newDep` true, `status` Active로 바꾸고, (3)은 AC28대로 `name`과 `min`만 바꾼다(`status`는 그대로). 상태가 Approved가 되고 AC22, AC23대로 기록한다 | [답변 Q23], [답변 Q24] |
 
 ### 4.1 예시
 
@@ -180,7 +180,7 @@ Ops가 올린 승인 요청을 승인 역할 계정이 한 화면에서 검토�
 - 보장하는 곳: 앞단에서 검증한다. 요청의 `type`, `target`, `summary`, `payload` 형식은 요청을 만드는 스펙이 정하고 `newReq`를 부르기 전에 검증한다(공통 문서 §3 "승인 요청을 만드는 스펙은 요청의 유형, 대상, 요약 문구, 내용(payload)까지 정한다"). `type`은 `RT`의 키 중 하나이고, payload는 5.2 표의 필드를 가진다고 본다. 형식 이탈은 이 스펙에서 다루지 않는다.
 - 실제로 들어올 수 있는 형식 이탈:
   - 화면 주소의 요청 ID에 해당하는 요청이 없음: "Request {id} not found" 안내(AC45)
-  - 요청 생성 뒤 승인 전에 payload가 가리키는 대상이 없어지거나 상태가 바뀜(예: 청산자가 이미 해제됨, 담보가 이미 제외됨): 승인을 막는다(AC46). 이미 그 상태인 toggle_on, 이미 Revoked인 LP, Removed 담보 · `status`가 Active가 아닌 볼트 대상 변경, `payload.g`의 모든 키가 이미 `globals`와 같은 값인 변경도 "이미 바뀜"으로 보고 막는다(AC54). 일부 키만 같으면 막지 않는다(AC57)
+  - 요청 생성 뒤 승인 전에 payload가 가리키는 대상이 없어지거나 상태가 바뀜(예: 청산자가 이미 해제됨, 담보가 이미 제외됨): 승인을 막는다(AC46). 이미 그 상태인 toggle_on, 이미 Revoked인 LP, Removed 담보 · `status`가 "Deactivated"인 볼트 대상 변경, `payload.g`의 모든 키가 이미 `globals`와 같은 값인 변경도 "이미 바뀜"으로 보고 막는다(AC54). 일부 키만 같은 변경, `status`가 "Deactivated"가 아닌 볼트(예: "Closed to New Deposits") 대상 변경은 막지 않는다(AC57)
   - settings fees · mins 요청에서 `payload.g`에 일부 키만 있음. 있는 키만 표시하고 반영한다(AC14, AC33)
   - 승인 시점에 추가하려는 대상이 이미 있거나(같은 담보, LP, 주소), 해제하면 게이트의 활성 청산자가 0명이 됨: 그대로 반영한다(AC51)
 - 1단계에는 생기지 않는다고 보는 입력: `RT`의 키이지만 1단계 범위 밖인 요청(`gate_remove`, settings `kind: "limits"`). 1단계에는 이 요청을 만드는 화면이 없으므로 이 스펙에서 다루지 않는다([답변 Q13])
@@ -234,7 +234,8 @@ Ops가 올린 승인 요청을 승인 역할 계정이 한 화면에서 검토�
 | 화면 주소의 요청 ID가 없음 | "Request {id} not found" 안내와 [← Approvals](AC45) |
 | 승인 시 payload 대상이 없거나 이미 바뀜 | 아무것도 바꾸지 않고 상태 In Review, 토스트 "Changed by another action. Try again."(AC46, AC54) |
 | settings fees · mins의 `payload.g` 키 중 일부만 이미 `globals`와 같음 | 막지 않고 반영한다. 모든 키가 같을 때만 막는다(AC54, AC57) |
-| vault_change 대상 볼트의 `status`가 Active가 아님 | 비활성으로 보고 승인을 막는다(AC54) |
+| vault_change 대상 볼트의 `status`가 "Deactivated" | 비활성으로 보고 승인을 막는다(AC54) |
+| vault_change 대상 볼트의 `status`가 "Deactivated"가 아님(예: "Closed to New Deposits") | 막지 않고 `name`과 `min`만 반영한다(AC57) |
 | toggle_on vdep 대상 볼트가 `newDep` true이지만 `status`가 Active가 아님 | 막지 않고 반영해 `status`를 Active로 바꾼다(AC57) |
 | 실행 시점에 저장 검사 실패와 다른 조건(상태, 역할, 체크, 대상)이 함께 깨짐 | 토스트 "Changed by another action. Try again."을 보이고 아무것도 바꾸지 않는다. 다른 조건이 모두 맞을 때만 저장 검사를 다시 실행한다(AC48) |
 | 확인 항목 체크 도중 다른 화면으로 갔다가 돌아옴 | 체크 상태 유지(AC21) |
@@ -270,6 +271,6 @@ Ops가 올린 승인 요청을 승인 역할 계정이 한 화면에서 검토�
 | Q20 | (Q12 · Q18 답변 보완) 화면에 더하는 글자를 정해 주세요. (1) AC13 · AC14의 강조 행에 더하는 글자나 배지의 문구와 위치(예: Requested 칸 옆 "Changed" 배지, 또는 새 열). (2) D6 "비활성 이유가 있으면 옆에 짧은 글자"를 이 화면에도 적용하는가: AC10 안내 배너로 충분한가, [Approve] · [Reject] · 체크 상자 옆에 따로 짧은 글자(문구를 정해 주세요)를 보이는가 | (1) 강조 행(Current와 Requested가 다른 행)의 Requested 칸 값 뒤에 neu 색조 "Changed" 배지를 둔다. 값이 같은 행에는 두지 않는다(fees·mins 표도 같다). (2) 공통 결정 D6대로 비활성인 [Approve] 옆에 AC10 배너 이유의 짧은 글자를 보인다: 본인 요청 "Own request", 역할 불일치 "Needs Approver" 또는 "Needs Compliance Officer", 저장 검사 실패 "Checks failing", 체크 미완 "Check all items". [Reject]·체크 상자가 비활성이면 그 옆에도 같은 규칙의 글자를 보인다. AC10 배너는 그대로 둔다. (테스트 판단: Claude) [답 변경] (반영: 4절 용어, AC13, AC14, AC55, 6절, EX1~EX6, EX8, EX18. fees · mins 표의 같은 값 행 색 강조는 Q22, In Review가 아닌 요청의 체크 상자 글자는 Q25) |
 | Q22 | (Q20 답변 보완) Q20 답은 fees · mins 표(AC14)도 Current와 Requested가 같은 행에 "Changed" 배지를 두지 않는다고 정했다. 프로토타입과 이전 AC14는 fees · mins 표의 모든 행을 색으로 강조한다. 같은 값 행의 색 강조도 없애는가(collat 표와 같이 다른 행만 강조), 색 강조는 남기는가(이 경우 배지 없이 색만으로 구분되는 행이 생긴다)? |  같은 값 행의 색 강조도 없앤다. collat 표와 같이 Current와 Requested가 다른 행만 색으로 강조하고 "Changed" 배지를 둔다. (테스트 판단: Claude) (반영: AC14) |
 | Q23 | (Q19 답변 보완) settings fees · mins 요청에서 `payload.g`의 키 중 일부만 이미 `globals`와 같고 나머지는 다를 때 승인을 막는가, 막지 않고 반영하는가? AC54는 모든 키가 같은 경우만 막는다고 적었다 |  막지 않고 반영한다. `payload.g`의 키가 모두 이미 같을 때만 막는다(AC54 그대로). (테스트 판단: Claude) (반영: AC54, AC57, 5.1, 6절) |
-| Q24 | (Q19 답변 보완) vault_change 대상 볼트가 "비활성"이라 승인을 막는 조건은 무엇인가? 볼트 `status`의 값 목록이 기획 문서에 없고(예시 데이터는 Active만), toggle_on vdep 승인은 `status`를 Active로 바꾼다. (a) `status`가 Active가 아님, (b) `newDep` false 또는 `exposed` false 포함, (c) 그 밖의 기준 | (a)를 좁힌다: vault_change는 대상 볼트 `status`가 "Deactivated"일 때만 비활성으로 보고 막는다. "Closed to New Deposits"는 신규 예치만 멈춘 상태라 막지 않고 반영한다(EARN-004 AC9로 잠긴 요청이 반려로만 풀리는 일을 피한다). toggle_on vdep의 "이미 그 상태"는 `newDep`가 true이고 `status`가 Active일 때만이다(`status`가 Active가 아니면 막지 않고 반영해 Active로 바꾼다). (테스트 판단: Claude) [답 변경] |
+| Q24 | (Q19 답변 보완) vault_change 대상 볼트가 "비활성"이라 승인을 막는 조건은 무엇인가? 볼트 `status`의 값 목록이 기획 문서에 없고(예시 데이터는 Active만), toggle_on vdep 승인은 `status`를 Active로 바꾼다. (a) `status`가 Active가 아님, (b) `newDep` false 또는 `exposed` false 포함, (c) 그 밖의 기준 | (a)를 좁힌다: vault_change는 대상 볼트 `status`가 "Deactivated"일 때만 비활성으로 보고 막는다. "Closed to New Deposits"는 신규 예치만 멈춘 상태라 막지 않고 반영한다(EARN-004 AC9로 잠긴 요청이 반려로만 풀리는 일을 피한다). toggle_on vdep의 "이미 그 상태"는 `newDep`가 true이고 `status`가 Active일 때만이다(`status`가 Active가 아니면 막지 않고 반영해 Active로 바꾼다). (테스트 판단: Claude) [답 변경] (반영: AC54, AC57, 5.1, 6절) |
 | Q25 | (Q20 답변 보완) 상태가 Approved · Rejected인 요청은 AC10 배너가 없지만 체크 상자는 비활성이다(AC20). 이때 체크 상자 옆에 짧은 글자를 보이는가(보인다면 문구), 보이지 않는가? AC55는 In Review 상태만 정했다 |  보이지 않는다. 처리된 요청은 상태 배지로 충분하고, 컨트롤 옆 글자는 In Review 상태에서만 둔다. (테스트 판단: Claude) (반영: AC56, 6절) |
 | Q21 | (Q6 · Q17 답변 보완) 채번 세부를 정해 주세요. (1) 새 볼트 ID의 "기존 볼트 id의 다음 번호": 기존 ID 번호 중 가장 큰 값 + 1인가, 볼트 수 + 1에서 시작해 겹치면 건너뛰는가(번호 사이가 빈 데이터에서 결과가 다르다). 세 자리를 넘으면 그대로 늘리는가. (2) `newReq`가 같은 ID 때문에 번호를 건너뛰었을 때 `seq.req`는 n + 1인가, 실제로 쓴 번호 + 1인가 |  (1) 기존 볼트 ID 번호 중 가장 큰 값 + 1이고, 세 자리를 넘으면 그대로 늘린다. (2) 실제로 쓴 번호 + 1로 둔다. (테스트 판단: Claude) (반영: AC27, AC41, 6절) |
