@@ -89,7 +89,7 @@ interface Expect {
   now: number | null;
 }
 
-/** 4장 서두, AC2, AC5, AC10, AC11, AC14~AC17, AC20, AC21, AC24, AC45, AC48, AC49로 기대값을 만든다(today는 만기 전). */
+/** 4장 서두, AC2, AC5, AC10, AC11, AC14~AC17, AC20, AC21, AC24, AC45, AC48, AC49, AC61로 기대값을 만든다(today는 만기 전). */
 function expected(p: { qty: number; debt: number; status: string; notice: { t: string; at: string; ok: boolean } | null }, price: number, c: { max: number; a1: number; a2: number }, lltv: number, col: string): Expect {
   for (const v of [c.max, c.a1, c.a2, lltv]) assert.ok(Number.isInteger(v));
   const Q = scaled(p.qty);
@@ -167,7 +167,8 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-const NOTICES = ['Alert 1', 'Alert 2', 'Alert 3', 'Liquidatable', 'D-7', null] as const;
+// 'Alert 1 (email)', 'Alert 2x'는 숫자로 읽을 수 없는 단계 k(AC10, EX39, 답변 Q25)
+const NOTICES = ['Alert 1', 'Alert 2', 'Alert 3', 'Liquidatable', 'D-7', 'Alert 1 (email)', 'Alert 2x', null] as const;
 
 function randomCase(rnd: () => number): { qty: number; price: number; debt: number; notice: (typeof NOTICES)[number]; ok: boolean; status: string } {
   const dec6 = (max: number, places: number): number => {
@@ -183,10 +184,12 @@ function randomCase(rnd: () => number): { qty: number; price: number; debt: numb
   let debt = rnd() < 0.5 && value > 0 ? Number((value * ratio).toFixed(Math.floor(rnd() * 7))) : dec6(value > 0 ? value * 0.9 : 5000, Math.floor(rnd() * 7));
   if (rnd() < 0.05) debt = 0;
   const notice = NOTICES[Math.floor(rnd() * NOTICES.length)] ?? null;
-  return { qty, price, debt, notice, ok: rnd() < 0.5, status: rnd() < 0.08 ? 'Repaid' : 'Active' };
+  // Repaid · Liquidated에 debt > 0이 남은 경우도 섞는다(AC61, 답변 Q24)
+  const st = rnd();
+  return { qty, price, debt, notice, ok: rnd() < 0.5, status: st < 0.06 ? 'Repaid' : st < 0.12 ? 'Liquidated' : 'Active' };
 }
 
-test('불변식 AC2 AC10 AC11 AC13~AC17 AC20 AC22 AC24 AC45 AC48 AC49 AC55: 임의 입력의 Grade · 버튼 · 배너 · 카드 · 게이지가 스펙 식과 같다', () => {
+test('불변식 AC2 AC10 AC11 AC13~AC17 AC20 AC22 AC24 AC45 AC48 AC49 AC55 AC61: 임의 입력의 Grade · 버튼 · 배너 · 카드 · 게이지가 스펙 식과 같다', () => {
   const rnd = mulberry32(20261217);
   const N = 450;
   // 담보 · 마켓이 서로 다른 세 포지션(ACRED lltv 55, BUIDL lltv 50, tAAPL lltv 55)을 돌아가며 쓴다
