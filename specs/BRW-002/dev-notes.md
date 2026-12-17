@@ -7,7 +7,7 @@
 - 화면: `web/views/borrow.ts` (`MAT_COLUMNS`, `MAT_TEXT`, `resendDesc`, `resendButtonId`, `maturityRowHtml`, `maturityHtml`, `BRW_ACTIONS.resend`). `borrowHtml`이 Maturity 탭이면 머리 + 이 카드를 그린다
 - 동작: `web/app.ts` `registerAction(BRW_ACTIONS.resend, …)` → FND-001 `reasonModal` → `applyResend` → 토스트 → 다시 그림
 
-단위 테스트: `test/brw-002.test.ts`, E2E: `e2e/brw-002.test.ts`
+단위 테스트: `test/brw-002.test.ts`, E2E: `e2e/brw-002.test.ts`. 스펙 변경(Q25~Q27) 회차에 더한 테스트: `test/brw-002-change.test.ts`, `e2e/brw-002-change.test.ts`
 
 | AC | 구현 | 단위 테스트(이름의 AC ID) | E2E |
 |---|---|---|---|
@@ -26,7 +26,7 @@
 | AC19 | views 행 `hl-bad` | EX3, AC19 | AC1 … (배경색) |
 | AC20 | views 링크 `#/position/<id>`, 행 `brw-open`, 동작 열 `data-action="noop"` | AC20 AC21 | AC20 |
 | AC21 | views 버튼 `brw-resend` | AC20 AC21 | AC21 AC26 AC27 EX10 |
-| AC22~AC25 | lib `canResend`, `alertLevel` | AC16 AC22, AC23 EX9, AC23 3개, EX13, AC24, AC25, AC39 AC22 | |
+| AC22~AC25 | lib `canResend`(`/^Alert \d/`, `Number(t.slice(6))`), `alertLevel` | AC16 AC22, AC23 EX9, AC23 3개, EX13, AC24, AC25, AC39 AC22. 변경 회차: change "AC23 AC25 EX22", "AC23: n은 …", "AC25: /^Alert \d/에 …" | |
 | AC26, AC27 | views `MAT_TEXT`, `resendDesc`, FND-001 `reasonModalBody` | AC26 AC27 EX10 | AC21 AC26 AC27 EX10 |
 | AC28~AC30, AC33 | lib `applyResend` | EX12, EX18, AC29 | AC28~AC33 … EX18 |
 | AC31, AC44 | FND-001 `reasonText`(trim) 결과를 그대로 기록 | AC31 AC44 EX11 EX17 | AC28~AC33 AC31 AC44 EX17 EX18 |
@@ -41,6 +41,8 @@
 | AC42 | 계산이 오라클 상태를 보지 않음 | AC38 AC42 EX14 | |
 | AC43 | 정확한 십진 비교(`cmp`, `mul`) | EX13, EX19, AC43 | |
 | AC45 | `alertLevel`(평가액 0 → `debt × 100 ≥ 0`) | AC45 EX20, AC23 AC39 | |
+| AC46 | app.ts `registerAction(BRW_ACTIONS.resend, …)`의 누르는 순간 판정(대상 없음 또는 `!canResend` → `render()`만) | (DOM 동작이라 E2E) | change "AC46 EX23", "AC46: … Enter로 …", "AC46: … 모달을 연다" |
+| AC47 | views `resendButtonId`, `maturityRowHtml` 버튼 id. 포커스 돌리기는 FND-001 모달 | change "AC47" | change "AC47" |
 | 6장 특수 문자 | `esc()` | 6장 2개 | |
 | B11 | `.table-wrap` | | B11 |
 
@@ -61,6 +63,29 @@ BRW-001 개발 담당 테스트(검증 담당 파일 아님) 중 Maturity 탭 �
 - `npx stryker run --mutate web/lib/borrow.ts:342-404,web/views/borrow.ts:68-214`: 1차 92.95%(277개 중 21개 살아남음). 정렬의 "늦은 만기가 앞" 경우, D-day 칸 class, `debt` 0 · 평가액 0의 알림 단계, 담보별 단계값을 잡는 테스트를 더한 뒤 2차 결과는 아래 "2차"에 적는다
 - 2차: 94.30%(281개 중 17개 살아남음, lib 92.17, views 95.63, 기준 90 이상). 남은 것은 계약 밖 값의 예외 분기(마켓 · 담보 · 단계값 없음의 throw와 그 문구), 만기일 비교 함수의 "큼" 분기(V8 정렬이 0과 1을 이 데이터에서 같은 결과로 다룸), `/^Alert \d/`의 `^`(앞에 글자가 붙은 알림 종류는 스펙이 정하지 않음), `resendDesc`의 `notice` 없음 분기(버튼이 `notice`가 있을 때만 보여 닿지 않음), `GT`에 없는 Grade의 기본 색조, BRW-001 영역(142~152행)의 기존 변이다
 
+### 스펙 변경 회차(Q25~Q27 반영)
+
+- `npm test`: 584개 통과, 실패 0
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 369개 모두 통과(새 `e2e/brw-002-change.test.ts` 4개 포함)
+- 변이 테스트: 소스 파일을 바꾸지 않아 실행하지 않았다
+
+## 스펙 변경 조치 내역
+
+변경 확인: `git diff 2cb007b HEAD -- specs/BRW-002/spec.md`. Q25~Q27 답이 모두 "현재 구현대로"라 소스 코드는 바꾸지 않고 자기 테스트만 더했다.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC23 수정(`/^Alert \d/`, 일곱째 글자부터 `Number()`, NaN이면 버튼 없음) | 테스트만 추가(`test/brw-002-change.test.ts` "AC23 AC25 EX22", "AC23: n은 …") |
+| AC25 수정(`/^Alert \d/`에 맞지 않으면 버튼 있음, "xAlert 1") | 테스트만 추가("AC23 AC25 EX22", "AC25: /^Alert \d/에 …") |
+| AC46 추가(누르는 순간 판정, 어긋나면 모달 · 토스트 없이 다시 그림) | 테스트만 추가(`e2e/brw-002-change.test.ts` AC46 3개) |
+| AC47 추가(버튼 id `brw-resend-<포지션 id>`, 포커스 돌리기) | 테스트만 추가(단위 "AC47", E2E "AC47") |
+| EX22 추가 | 테스트만 추가("AC23 AC25 EX22") |
+| EX23 추가 | 테스트만 추가(E2E "AC46 EX23") |
+| 6장 행 2개 추가(누르기 전 조건 사라짐, "Alert n" 형식 이탈) | 테스트만 추가(위 AC46, AC23 · AC25 테스트) |
+| 0장 검토 요약 갱신 | 변경 없음 |
+
 ## 테스트 이의
 
 없음
@@ -74,9 +99,6 @@ BRW-001 개발 담당 테스트(검증 담당 파일 아님) 중 Maturity 탭 �
 
 ## 구현에서 정한 사항
 
-- [Resend notice]를 누른 순간(모달을 열기 전) 대상이 없거나 표시 조건이 맞지 않으면 모달을 열지 않고 화면을 다시 그린다. 스펙은 모달을 연 뒤의 변화(AC40)만 정한다. 화면은 데이터가 바뀔 때마다 다시 그리므로 보통은 생기지 않는다. 테스트로 고정하지 않았다.
-- "Alert n" 판정은 프로토타입 `canResend`를 그대로 옮겼다: `notice.t`가 `/^Alert \d/`에 맞으면 `Number(t.slice(6))`과 비교한다. "Alert 2x"처럼 숫자 뒤에 글자가 붙으면 숫자가 아니어서(NaN) 버튼이 없다. 스펙은 "Alert n(n은 숫자)"만 정한다. 테스트로 고정하지 않았다.
-- 버튼에 고정 id `brw-resend-<포지션 id>`를 줬다(CLAUDE.md 화면 규칙, 모달을 닫은 뒤 포커스를 이 버튼으로 돌린다).
 - 동작 열 머리는 빈 `<th></th>`다(AC9 "빈 칸").
 
 ## 스펙과 다르게 구현한 부분
