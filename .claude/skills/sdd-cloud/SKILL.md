@@ -1,8 +1,7 @@
 ---
 name: sdd-cloud
-description: 노트북 없이 클라우드 예약 작업으로 SDD를 이어 간다. Slack 봇 스레드 하나에 HTML 질문지를 올리고, 답을 받아 스펙에 넣고, 승인된 스펙은 /sdd-build로 개발한다.
+description: 노트북 없이 클라우드 예약 작업으로 SDD를 이어 간다. Slack 봇 스레드 하나에 HTML 질문지를 올리고, 답을 받아 스펙에 넣고, 승인된 스펙은 /sdd-build로 개발한다. 사람이 `/sdd-cloud`를 입력했거나 예약 작업 지침이 이 명령을 지정했을 때만 실행한다.
 argument-hint: "시작 | 확인 | 지켜보기"
-disable-model-invocation: true
 ---
 
 모드: $0 (`시작`, `확인`, `지켜보기` 중 하나)
