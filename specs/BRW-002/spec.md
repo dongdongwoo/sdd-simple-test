@@ -6,11 +6,12 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 44개, 예시 18행, 미결 질문 17개(Q1~Q15 답변 반영, Q16 · Q17 답변 대기)
+- 크기: 요구사항 12개, AC 45개, 예시 21행, 미결 질문 23개(Q1~Q22 답변 반영, Q23 답변 대기)
 - 추정 항목: 없음
 - 답변 반영(Q1~Q15): R1 · R4 · R7 · R9, AC4 · AC9 · AC10 · AC17 · AC20 · AC21 · AC28 · AC31 · AC33 · AC37 · AC38 수정, AC39~AC44 추가, EX2 · EX3 수정, EX13~EX18 추가, 2장 · 5장 · 5.1 · 6장 갱신
-- 답변 대기: Q16(D-day 계산 기준, 기존 코드와 차이), Q17(금액 정밀도). 현재 예시(EX1~EX18)는 두 질문의 답과 관계없이 같은 값이다.
-- 분할 제안(AC 44개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 ① 목록과 표시(R1~R5, R11, R12: AC1~AC19, AC35, AC36, AC38, AC39, AC42, AC43) ② 행 이동과 재발송(R6~R10: AC20~AC34, AC37, AC40, AC41, AC44)으로 나눈다. ①을 먼저 하고 ②는 ①의 표시 조건 계산에 기대어 진행한다.
+- 답변 반영(Q16~Q22): 4장 서두(D-day를 UTC 날짜 차로, 만기일 당일을 만기 경과로), R1 · R5, AC4 · AC5 · AC13 · AC17 · AC18 · AC23 · AC39 · AC43 · AC44 수정, AC45 추가, EX1 · EX4~EX7 · EX17 수정, EX19~EX21 추가, 5.1 · 6장 갱신. EX6은 Q19에 따라 D-0 행이 강조 없음에서 위험 강조 · Liquidatable로 바뀌었다.
+- 답변 대기: Q23(Memo 500자 자르기와 `trim()` 순서, "\r\n" 처리)
+- 분할 제안(AC 45개): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 ① 목록과 표시(R1~R5, R11, R12: AC1~AC19, AC35, AC36, AC38, AC39, AC42, AC43, AC45) ② 행 이동과 재발송(R6~R10: AC20~AC34, AC37, AC40, AC41, AC44)으로 나눈다. ①을 먼저 하고 ②는 ①의 표시 조건 계산에 기대어 진행한다.
 - 기획 문서 안에서 서로 다른 곳:
   - 목록 대상: 본문 §5.2는 "Active 중 만기 D-7 이내 · 만기 경과", 프로토타입은 여기에 `debt>0` 조건을 더한다. Q2 답(본문대로 `debt`와 관계없이 넣는다)을 R1, AC4, AC39에 옮겼다.
   - 오라클 상태 표시: 본문 "정책 · 확인 필요"는 오라클 지연 시 '가격 지연' 표시를 정하지만, 프로토타입 Maturity 뷰의 Grade 칸은 배지만 그리고 오라클 상태 배지를 그리지 않는다(All 뷰는 그린다). Q3 답(All 뷰와 같은 배지)을 R4, AC38에 옮겼다.
@@ -19,7 +20,7 @@
   - 열 이름: 본문 §5.2는 "Repayment Due · Last Notice", 1단계 화면과 프로토타입은 "Repayment due", "Last notice"다. Q11 답(D1, 본문 우선)에 따라 AC9를 본문 표기로 바꿨다.
   - 오라클 지연 시 Grade: 정책 "마지막 Grade 유지"가 지연 시작 시점의 Grade를 고정하는 뜻인지, 마지막 가격으로 계속 계산하는 뜻인지 기획 문서로 정할 수 없었다. Q10 답(현재 저장 가격으로 계산)을 AC42에 옮겼다.
 - 재발송 표시 조건의 알림 단계는 00-common §8 `alv`(LTV가 없거나 Active가 아니면 0, `a2` 이상 2, `a1` 이상 1, 그 밖 0)를 근거로 AC23에 옮겼다.
-- 사람이 다시 볼 것(사람 답변 점검): Q10(답의 기호 "(가)"는 질문의 (가) "지연 시작 시점 Grade 고정"과 뜻이 반대이고, 답의 내용 "현재 저장 가격으로 계산"은 질문의 (나)와 같다. 내용대로 AC42에 반영했다), Q11(일반 규칙 D1을 열 이름 표기에 적용해 본문 표기 "Repayment Due", "Last Notice"로 바꿨다)
+- 사람이 다시 볼 것(사람 답변 점검): Q10(답의 기호 "(가)"는 질문의 (가) "지연 시작 시점 Grade 고정"과 뜻이 반대이고, 답의 내용 "현재 저장 가격으로 계산"은 질문의 (나)와 같다. 내용대로 AC42에 반영했다), Q11(일반 규칙 D1을 열 이름 표기에 적용해 본문 표기 "Repayment Due", "Last Notice"로 바꿨다), Q15 · Q22(Q22 답이 Q15 답의 `maxlength` 500 입력 제한을 저장 전 정리 함수의 500자 자르기로 바꿨다. BRW-004 Q15와 같은 규칙이라고 한 Q15 답과 BRW-004가 여전히 맞는지 확인 필요), Q19(만기일 당일을 만기 경과로 보아 기획 프로토타입 `dday(...)<0`보다 강조 · Liquidatable 범위가 하루 넓어졌다)
 - 범위에서 뺀 것:
   - 화면 머리(H1, Export CSV), 탭 3개와 탭 전환: BRW-001 범위(brw-position-list-all.md "이번 범위")
   - All 뷰의 Grade 요약, 검색 필터, 포지션 표: BRW-001
@@ -59,11 +60,11 @@
 
 | ID | 요구사항 | 근거 |
 |---|---|---|
-| R1 | Maturity 뷰는 Active 포지션 중 만기까지 남은 일수(D-day 값)가 7 이하인 포지션을 `debt`와 관계없이 보인다. 만기가 지난 포지션(음수)도 모두 포함한다. | [기획] §5.2 "Active 중 만기 D-7 이내 · 만기 경과", 프로토타입 `vBorrow` Maturity 분기. `debt` 무관은 [답변 Q2] |
+| R1 | Maturity 뷰는 Active 포지션 중 만기까지 남은 일수(D-day 값)가 7 이하인 포지션을 `debt`와 관계없이 보인다. 만기가 지난 포지션(D-day 값 0 이하)도 모두 포함한다. | [기획] §5.2 "Active 중 만기 D-7 이내 · 만기 경과", 프로토타입 `vBorrow` Maturity 분기. `debt` 무관은 [답변 Q2], 만기 경과 기준은 [답변 Q16], [답변 Q19] |
 | R2 | 목록은 마켓 만기일 오름차순으로 정렬한다. | [기획] 프로토타입 `sort((a,b)=>mkt(a.mkt).mat.localeCompare(mkt(b.mkt).mat))` |
 | R3 | 카드 제목은 "Due within 7 days or past due · <행 수>"이다. | [기획] 1단계 화면 H2 |
 | R4 | 표는 열 8개(Position, Investor, Market, D-day, Repayment Due, Last Notice, Grade, 이름 없는 동작 열)를 이 순서로 보이고, 각 칸을 공통 계산 규칙으로 표시한다. Grade 칸에는 All 뷰와 같은 오라클 상태 배지를 함께 보인다. | [기획] 1단계 화면 TABLE, 프로토타입 `table([...])`, 00-common §8. 열 이름 표기는 [답변 Q11], 오라클 상태 배지는 [답변 Q3] |
-| R5 | 만기가 지난 행의 D-day 칸과 마지막 알림이 실패한 행을 강조한다. | [기획] 프로토타입 `t-bad b`, `hl-bad` |
+| R5 | 만기가 지난 행(만기일 당일 포함)의 D-day 칸과 마지막 알림이 실패한 행을 강조한다. | [기획] 프로토타입 `t-bad b`, `hl-bad`. 만기일 당일 포함은 [답변 Q19] |
 | R6 | 행을 고르면 그 포지션의 Position Detail로 이동한다. 동작 열의 버튼은 이동을 일으키지 않는다. | [기획] 프로토타입 `go('position',{id})`, `event.stopPropagation()` |
 | R7 | `debt` > 0이고 마지막 알림이 아직 유효한 행에만 [Resend notice] 버튼을 보인다. | [기획] 프로토타입 `canResend`, brw-position-detail.md §5.5 "마지막 알림이 아직 유효할 때만 표시". `debt` > 0은 [답변 Q2] |
 | R8 | [Resend notice]를 누르면 사유 입력 모달을 연다. | [기획] 이번 범위 "사유 입력", 프로토타입 `resendPos`, 00-common §8 `reasonModal` |
@@ -74,15 +75,15 @@
 
 ## 4. 수용 기준 (AC)
 
-D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UTC − `SAMPLE.today`)를 일 단위로 나눈 값을 반올림한 정수. Grade, LTV는 00-common §8의 정의를 따른다.
+D-day 값은 `SAMPLE.today`를 UTC 날짜로 내린 날짜에서 마켓 만기일까지의 날짜 차(일, 정수)다. 만기일 당일은 0이다. 기준 시각이 만기일 00:00 UTC 이상이면(D-day 값 0 이하) 만기 경과로 본다 [답변 Q16], [답변 Q19]. Grade, LTV는 00-common §8의 정의를 따르되, Grade의 만기 경과 판정은 이 만기 경과 기준을 쓰고 경계 비교는 AC43, 담보 평가액 0은 AC45를 따른다.
 
 | ID | 요구사항 | 조건 | 동작 | 기대 결과 | 근거 |
 |---|---|---|---|---|---|
 | AC1 | R1 | 포지션 `status`가 Active, `debt`>0, D-day 값 ≤ 7 | Maturity 뷰를 연다 | 그 포지션 행이 표에 있다 | [기획] §5.2, 프로토타입 |
 | AC2 | R1 | 포지션 D-day 값 ≥ 8 | Maturity 뷰를 연다 | 그 포지션 행이 표에 없다 | [기획] §5.2 "D-7 이내" |
 | AC3 | R1 | 포지션 `status`가 Repaid 또는 Liquidated | Maturity 뷰를 연다 | D-day 값과 관계없이 행이 없다 | [기획] §5.2 "Active 중" |
-| AC4 | R1 | 포지션 `status`가 Active이고 `debt`가 0 이하이며 D-day 값 ≤ 7 | Maturity 뷰를 연다 | 그 포지션 행이 표에 있다. 칸 표시와 버튼은 AC39를 따른다 | [답변 Q2] |
-| AC5 | R1 | 포지션 D-day 값이 음수(만기 경과) | Maturity 뷰를 연다 | 경과 일수와 관계없이 행이 있다 | [기획] §5.2 "만기 경과" |
+| AC4 | R1 | 포지션 `status`가 Active이고 `debt`가 0이며 D-day 값 ≤ 7 | Maturity 뷰를 연다 | 그 포지션 행이 표에 있다. 칸 표시와 버튼은 AC39를 따른다 | [답변 Q2]. 음수 `debt`는 입력 계약 밖(5.1) [답변 Q21] |
+| AC5 | R1 | 포지션 D-day 값이 0 이하(만기 경과) | Maturity 뷰를 연다 | 경과 일수와 관계없이 행이 있다 | [기획] §5.2 "만기 경과". 0 포함은 [답변 Q19] |
 | AC6 | R2 | 만기일이 다른 두 대상 포지션 | Maturity 뷰를 연다 | 만기일(YYYY-MM-DD)이 이른 포지션 행이 위에 있다 | [기획] 프로토타입 정렬 |
 | AC7 | R2 | 만기일이 같은 두 대상 포지션 | Maturity 뷰를 연다 | `positions` 배열에서 앞에 있는 포지션 행이 위에 있다 | [기획] 프로토타입 `sort`(안정 정렬)와 1단계 화면 순서(POS-0061, POS-0066). 배열 순서는 예시 데이터 `web/data/sample.js`의 `positions` 순서다 |
 | AC8 | R3 | 대상 포지션 N개 | Maturity 뷰를 연다 | 카드 제목이 "Due within 7 days or past due · N"이고 표 본문 행이 N개다 | [기획] 1단계 화면 H2 |
@@ -90,17 +91,17 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | AC10 | R4 | 대상 행 | 표를 본다 | Position 칸은 `id`를 글자로 한 링크(AC20), Investor 칸은 "`inv` · `name`"이다 | [기획] 프로토타입 `${p.inv} · ${p.name}`. 링크는 [답변 Q13] |
 | AC11 | R4 | 대상 행 | 표를 본다 | Market 칸은 "마켓 `col` · 마켓 `mat`"이다 | [기획] 00-common §8 `mname` |
 | AC12 | R4 | 대상 행 | 표를 본다 | D-day 칸은 D-day 값 n이 0 이상이면 "D-n", 음수면 "D+|n|"이다 | [기획] 00-common §8 `ddl` |
-| AC13 | R4 | 대상 행 | 표를 본다 | Repayment Due 칸은 `debt`를 천 단위 쉼표와 소수 둘째 자리까지(en-US) 표시한 값이다 | [기획] 프로토타입 `fmt(p.debt)`, §5.4 "Debt = 만기 상환액" |
+| AC13 | R4 | 대상 행 | 표를 본다 | Repayment Due 칸은 `debt`를 천 단위 쉼표와 소수 둘째 자리까지(en-US) 표시한 값이다. `debt`가 0이거나 반올림한 결과가 0이면 부호 없이 "0.00"이다 | [기획] 프로토타입 `fmt(p.debt)`, §5.4 "Debt = 만기 상환액". 0 표시는 [답변 Q21] |
 | AC14 | R4 | `notice`가 있고 `notice.ok`가 true | 표를 본다 | Last Notice 칸은 "`notice.t` · Sent" 배지(ok 색조)다 | [기획] 프로토타입 Last notice 칸 |
 | AC15 | R4 | `notice`가 있고 `notice.ok`가 false | 표를 본다 | Last Notice 칸은 "`notice.t` · Failed" 배지(bad 색조)다 | [기획] 프로토타입 Last notice 칸 |
 | AC16 | R4 | `notice`가 null | 표를 본다 | Last Notice 칸은 "—"다 | [기획] 프로토타입 `:"—"` |
-| AC17 | R4 | `debt` > 0인 대상 행 | 표를 본다 | Grade 칸은 00-common §8 `gradeOf` 결과를 글자로 보인 배지이고 색조는 `GT`(Safe ok, Normal neu, Caution warn, Liquidatable bad)를 따른다 | [기획] 프로토타입 `gB`, 00-common §8. 조건의 `debt` > 0(그 밖은 AC39)은 [답변 Q2] |
-| AC18 | R5 | D-day 값이 음수 | 표를 본다 | D-day 칸이 위험 강조(굵게, bad 색 토큰)로 표시된다. D-day 값이 0 이상이면 강조하지 않는다 | [기획] 프로토타입 `dday(...)<0?"t-bad b":""` |
+| AC17 | R4 | `debt` > 0인 대상 행 | 표를 본다 | Grade 칸은 00-common §8 `gradeOf` 결과를 글자로 보인 배지이고 색조는 `GT`(Safe ok, Normal neu, Caution warn, Liquidatable bad)를 따른다. D-day 값이 0 이하(만기일 당일 포함)이면 Grade는 Liquidatable이다 | [기획] 프로토타입 `gB`, 00-common §8. 조건의 `debt` > 0(그 밖은 AC39)은 [답변 Q2]. 만기일 당일 Liquidatable은 [답변 Q19] |
+| AC18 | R5 | D-day 값이 0 이하(만기일 당일 포함) | 표를 본다 | D-day 칸이 위험 강조(굵게, bad 색 토큰)로 표시된다. D-day 값이 1 이상이면 강조하지 않는다 | [기획] 프로토타입 `dday(...)<0?"t-bad b":""`. 당일 포함은 [답변 Q19] |
 | AC19 | R5 | `notice`가 있고 `notice.ok`가 false | 표를 본다 | 그 행 전체가 위험 강조로 표시된다. 그 밖의 행은 강조하지 않는다 | [기획] 프로토타입 `hl-bad` |
 | AC20 | R6 | 대상 행 | Position 칸의 링크를 누르거나 Tab으로 링크에 가서 Enter를 누른다. 또는 동작 열 밖의 행 영역을 마우스로 누른다 | 그 포지션 `id`의 Position Detail 화면(BRW-004)으로 이동한다. 행 클릭은 마우스용 보조다 | [기획] 프로토타입 `go('position',{id})`. 링크와 마우스 보조는 [답변 Q13] |
 | AC21 | R6 | [Resend notice]가 보이는 행 | 버튼을 마우스로 누르거나 버튼에 포커스를 두고 Enter를 누른다 | 화면 이동 없이 재발송 모달만 열린다 | [기획] 프로토타입 `event.stopPropagation()`. Enter는 [답변 Q13] |
 | AC22 | R7 | `notice`가 null | 표를 본다 | 동작 열이 비어 있다(버튼 없음) | [기획] 프로토타입 `canResend` `!p.notice` |
-| AC23 | R7 | `notice.t`가 "Alert n"(n은 숫자) | 표를 본다 | 현재 알림 단계가 n 이상일 때만 버튼이 있다. 현재 알림 단계는 LTV가 담보의 `a2` 이상이면 2, `a1` 이상이면 1, 그 밖이나 LTV를 계산할 수 없으면 0이다 | [기획] 프로토타입 `canResend`, 00-common §8 `alv` |
+| AC23 | R7 | `notice.t`가 "Alert n"(n은 숫자) | 표를 본다 | 현재 알림 단계가 n 이상일 때만 버튼이 있다. 현재 알림 단계는 LTV가 담보의 `a2` 이상이면 2, `a1` 이상이면 1, 그 밖이면 0이다. 담보 평가액이 0이고 `debt` > 0이면 2다(AC45) | [기획] 프로토타입 `canResend`, 00-common §8 `alv`. 평가액 0은 [답변 Q20] |
 | AC24 | R7 | `notice.t`가 "Liquidatable" | 표를 본다 | 현재 Grade가 Liquidatable일 때만 버튼이 있다 | [기획] 프로토타입 `canResend`, brw-position-detail.md §5.5 "Liquidatable = 아직 청산 가능" |
 | AC25 | R7 | `notice.t`가 "Alert n"도 "Liquidatable"도 아님(예: 만기 알림 "D-7") | 표를 본다 | 버튼이 있다 | [기획] 프로토타입 `canResend` `return true`, brw-position-detail.md §5.5 "만기 알림 = 상환할 부채가 남아 있음" |
 | AC26 | R8 | 버튼이 있는 행 | [Resend notice]를 누른다 | 제목 "Resend notice", 설명 배너, 필수 선택 상자 "Reason code"(`REASONS` 6개, 첫 값 선택), 선택 입력 "Memo"(안내 글 "Shown in the audit log"), 버튼 [Cancel]과 [Apply now]가 있는 모달이 열린다. 모달 부품은 FND-001 사유 입력 모달을 쓴다 | [기획] 00-common §8 `reasonModal`, 프로토타입 `resendPos`, fnd-common-shell.md "이번 범위" 공통 부품 |
@@ -116,12 +117,13 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | AC36 | R12 | Maturity 탭 선택 | 화면을 본다 | 탭 아래에는 이 카드만 있다(Grade 요약, 검색 필터, Positions 표 없음). 탭의 선택 상태 표시는 BRW-001이 검증한다 | [기획] 1단계 화면 BRW-01:Maturity |
 | AC37 | R9 | 역할 ops, appr, co 중 어느 것 | 표시 조건(AC22–AC25, AC39)이 맞는 행을 보고 [Resend notice]를 누른다 | 세 역할 모두 버튼이 보이고 AC26–AC33대로 처리된다. 역할에 따라 버튼을 숨기거나 실행을 거절하지 않는다. 판정 순서는 권한 → 표시 조건(맞지 않으면 버튼을 그리지 않음) → 실행 시점 재판정(AC40)이다 | [답변 Q6] |
 | AC38 | R4 | Grade가 있는 행 | Grade 칸을 본다 | Grade 배지 뒤에 담보의 오라클 상태 배지를 최대 1개 더한다. ① `oraclePaused[담보]`가 참 → "Price paused"(bad) ② 아니고 `oracleDelay[담보]`가 참이며 "담보 피드가 24/5이고 `equityOpen`이 거짓"이 아님 → "Price delayed"(warn) ③ 아니고 담보 피드가 24/5이며 `equityOpen`이 거짓 → "Market closed"(neu) ④ 그 밖 → 더하지 않는다. Grade가 없는 행(AC39)에는 배지를 보이지 않는다. 규칙은 BRW-001 AC27, AC28과 같다 | [답변 Q3](All 뷰와 같은 배지), [기획] 정책 · 확인 필요, 00-common §8 `pausedNow`, `delayCounted`, `closedNow` |
-| AC39 | R1, R4, R7 | `debt`가 0 이하인 대상 행 | 표를 본다 | Grade 칸은 "—"이고 오라클 상태 배지가 없다. 동작 열이 비어 있다([Resend notice] 없음). 다른 칸은 AC10–AC16대로 보인다 | [답변 Q2]. 배지 없음은 [답변 Q3](All 뷰와 같은 규칙, BRW-001 AC6) |
+| AC39 | R1, R4, R7 | `debt`가 0인 대상 행 | 표를 본다 | Grade 칸은 "—"이고 오라클 상태 배지가 없다. 동작 열이 비어 있다([Resend notice] 없음). 다른 칸은 AC10–AC16대로 보인다 | [답변 Q2]. 배지 없음은 [답변 Q3](All 뷰와 같은 규칙, BRW-001 AC6) |
 | AC40 | R9 | 모달이 열린 뒤 대상 포지션이 없어지거나 표시 조건(`status` Active, `debt` > 0, AC22–AC25)이 맞지 않게 바뀜 | [Apply now]를 누른다 | 실행 순간 대상 존재와 표시 조건을 다시 판정한다. 어긋나면 `notice`, `posEvents`, 감사 기록 중 아무것도 바꾸지 않고 모달을 닫은 뒤 토스트 "Changed by another action. Try again."을 보인다. 맞으면 AC28–AC32를 모두 반영하고 일부만 반영하지 않는다. 기록하는 값은 실행 시점 값이다 | [답변 Q7], 모두 확인 뒤 반영은 [답변 Q14] |
 | AC41 | R9 | 두 운영자가 같은 포지션의 모달을 각각 열고 차례로 [Apply now]를 누름 | 두 번째 운영자가 확인한다 | 두 번째 실행 시점에도 표시 조건이 맞으면 그 실행도 반영되어 사건 이력과 감사 기록이 각각 2건이 된다. 재발송 횟수 제한은 없다 | [답변 Q7] |
 | AC42 | R4, R7 | 담보 오라클이 일시 정지, 지연, 장외 중 하나 | Grade, 알림 단계, 버튼 표시를 구한다 | 오라클 상태와 무관하게 지금 저장된 `price`로 계산한다(지연 시작 시점의 Grade를 고정하지 않는다). 오라클 상태는 AC38의 배지로만 보인다 | [답변 Q10], [답변 Q3] |
-| AC43 | R4, R7 | LTV가 단계값(`max`, `a1`, `a2`, `lltv`)과 수학적으로 같음 | Grade(AC17)와 알림 단계(AC23)를 구한다 | 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 경계 비교는 곱셈으로 바꿔 정수끼리 비교한다(예: `debt` × 100 ≥ 담보 평가액 × 단계값). 수학적으로 같은 값은 "이상" 쪽에 놓인다. 반올림은 표시할 때 한 번만 한다 | [답변 Q12] |
-| AC44 | R8 | 사유 입력 모달의 Memo 입력 칸 | Memo를 입력하고 [Apply now]를 누른다 | 앞뒤 공백을 JS `trim()` 기준으로 지우고(가운데 공백은 유지) 줄바꿈은 공백 하나로 바꾼 값을 쓴다. 지운 결과가 비면 Memo 없음으로 본다(AC31). Memo 입력 칸에 `maxlength` 500이 있어 500자(JS `length`)까지만 들어간다 | [답변 Q15] |
+| AC43 | R4, R7 | LTV가 단계값(`max`, `a1`, `a2`, `lltv`)과 수학적으로 같음 | Grade(AC17)와 알림 단계(AC23)를 구한다 | 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 경계 비교는 곱셈으로 바꿔 부동소수 없이 비교한다(예: `debt` × 100 ≥ 담보 평가액 × 단계값). 담보 평가액(`qty` × `price`)은 소수 6자리를 넘어도 자르거나 반올림하지 않은 정확한 값으로 비교한다. `a1`, `a2`, `lltv` 경계는 수학적으로 같으면 "이상" 쪽에 놓인다. `max` 경계는 `debt` × 100 > 담보 평가액 × `max`일 때만 Normal이고, 같으면 Safe다. 반올림은 표시할 때 한 번만 한다 | [답변 Q12]. 정확한 평가액은 [답변 Q17], `max` 경계는 [답변 Q18] |
+| AC44 | R8 | 사유 입력 모달의 Memo 입력 칸 | Memo를 입력하고 [Apply now]를 누른다 | 저장 전 정리 함수가 줄바꿈을 공백 하나로 바꾸고, 앞뒤 공백을 JS `trim()` 기준으로 지우고(가운데 공백은 유지), 500자(JS `length`)까지만 남긴 값을 쓴다. 지운 결과가 비면 Memo 없음으로 본다(AC31). 입력 칸은 FND-001 공통 부품(한 줄 입력) 그대로이며 `maxlength`를 두지 않는다. 줄바꿈 처리는 정리 함수의 단위 테스트로 확인한다. 500자 자르기와 `trim()`의 순서는 Q23 답에 따른다 | [답변 Q15], 정리 함수 · `maxlength` 없음 · 단위 테스트는 [답변 Q22] |
+| AC45 | R4, R7 | Active이고 `debt` > 0인 대상 행의 담보 평가액(`qty` × `price`)이 0 | Grade와 알림 단계(AC23)를 구한다 | LTV를 무한대로 보아 Grade는 Liquidatable이고 알림 단계는 2다. 따라서 `notice.t`가 "Alert 1", "Alert 2", "Liquidatable"인 행에 [Resend notice]가 있다 | [답변 Q20] |
 
 ### 4.1 예시
 
@@ -129,13 +131,13 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 
 | ID | 입력 | 기대 결과 | 관련 AC |
 |---|---|---|---|
-| EX1 | 예시 데이터 초기값 | 표 행은 POS-0061, POS-0066 두 개, 이 순서. 제목 "Due within 7 days or past due · 2". POS-0091, POS-0084(MKT-1209, D-day round(21.67) = 22), POS-0077, POS-0102, POS-0110(만기 2027-03-09 또는 2026-12-31)은 없다. POS-0070(Repaid)은 없다 | AC1, AC2, AC3, AC7, AC8 |
+| EX1 | 예시 데이터 초기값 | 표 행은 POS-0061, POS-0066 두 개, 이 순서. 제목 "Due within 7 days or past due · 2". POS-0091, POS-0084(MKT-1209, D-day 2026-12-09 − 2026-11-17 = 22), POS-0077, POS-0102, POS-0110(만기 2027-03-09 또는 2026-12-31)은 없다. POS-0070(Repaid)은 없다 | AC1, AC2, AC3, AC7, AC8 |
 | EX2 | POS-0061(INV-0150, Investor E, MKT-1120, qty 2600, debt 12040, notice D-7 · ok true) | Position "POS-0061", Investor "INV-0150 · Investor E", Market "ACRED · 2026-11-20", D-day "D-3", Repayment Due "12,040.00", Last Notice "D-7 · Sent"(ok), Grade "Caution"(LTV 12040 ÷ 23712 × 100 = 50.78%), 오라클 상태 배지 없음(ACRED 정지 · 지연 아님, 24/5 피드 아님), [Resend notice] 있음, 행 강조 없음 | AC10–AC14, AC17, AC25, AC38 |
 | EX3 | POS-0066(INV-0201, Investor B, MKT-1120, qty 700, debt 3310.5, notice D-7 · ok false) | D-day "D-3", Repayment Due "3,310.50", Last Notice "D-7 · Failed"(bad), Grade "Caution"(LTV 3310.5 ÷ 6384 × 100 = 51.86%), 오라클 상태 배지 없음, [Resend notice] 있음, 행 위험 강조 | AC13, AC15, AC17, AC19, AC25, AC38 |
-| EX4 | Active, debt>0 포지션의 마켓 만기 2026-11-24 | D-day 값 round(6.67) = 7, "D-7", 표에 있음 | AC1, AC12 |
-| EX5 | Active, debt>0 포지션의 마켓 만기 2026-11-25 | D-day 값 round(7.67) = 8, 표에 없음 | AC2 |
-| EX6 | Active, debt>0 포지션의 마켓 만기 2026-11-17 | D-day 값 round(−0.33) = 0, "D-0", 표에 있음, D-day 칸 강조 없음 | AC1, AC12, AC18 |
-| EX7 | Active, debt>0 포지션의 마켓 만기 2026-11-16 | D-day 값 round(−1.33) = −1, "D+1", 표에 있음, D-day 칸 위험 강조, Grade "Liquidatable" | AC5, AC12, AC17, AC18 |
+| EX4 | Active, debt>0 포지션의 마켓 만기 2026-11-24 | D-day 값 7(2026-11-24 − 2026-11-17), "D-7", 표에 있음, D-day 칸 강조 없음 | AC1, AC12, AC18 |
+| EX5 | Active, debt>0 포지션의 마켓 만기 2026-11-25 | D-day 값 8, 표에 없음 | AC2 |
+| EX6 | Active, debt>0 포지션의 마켓 만기 2026-11-17 | D-day 값 0, "D-0", 표에 있음, D-day 칸 위험 강조(만기일 당일), Grade "Liquidatable" | AC5, AC12, AC17, AC18 |
+| EX7 | Active, debt>0 포지션의 마켓 만기 2026-11-16 | D-day 값 −1, "D+1", 표에 있음, D-day 칸 위험 강조, Grade "Liquidatable" | AC5, AC12, AC17, AC18 |
 | EX8 | 대상 포지션 두 개, 만기 2026-11-20과 2026-11-12 | 2026-11-12 포지션 행이 위 | AC6 |
 | EX9 | ACRED 담보 포지션 LTV 50%, notice "Alert 2" / 같은 LTV에 notice "Alert 1" / Grade Caution에 notice "Liquidatable" | 순서대로 버튼 없음(알림 단계 1 < 2) / 버튼 있음(1 ≥ 1) / 버튼 없음 | AC23, AC24 |
 | EX10 | POS-0066에서 [Resend notice] | 모달 설명 "Resend the last notice (D-7) to INV-0201." | AC27 |
@@ -145,8 +147,11 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | EX14 | 예시 데이터의 오라클 상태(BUIDL `oracleDelay` true · `oraclePaused` false, tAAPL `oraclePaused` true · 피드 24/5, `equityOpen` false)에서 Grade가 있는 대상 행 / 같은 조건에서 tAAPL `oraclePaused`만 false로 바꿈 | BUIDL 담보 행: Grade 배지 뒤 "Price delayed"(warn). tAAPL 담보 행: "Price paused"(bad) / tAAPL 담보 행: "Market closed"(neu)(장외라 지연으로 세지 않음). Grade는 모두 저장된 `price`로 계산 | AC38, AC42 |
 | EX15 | Active, MKT-1120(D-3), qty 500, debt 0, notice "D-7" · ok false | 표에 있음. D-day "D-3", Repayment Due "0.00", Last Notice "D-7 · Failed"(bad), Grade "—", 오라클 상태 배지 없음, [Resend notice] 없음 | AC4, AC13, AC15, AC39 |
 | EX16 | POS-0061의 모달을 연 뒤 데이터에서 POS-0061 `debt`를 0으로 바꾸고 [Apply now] | `notice`, `posEvents["POS-0061"]`, 감사 기록 그대로. 모달 닫힘, 토스트 "Changed by another action. Try again." | AC40 |
-| EX17 | Reason code "Other", Memo "  Called customer  " / Memo "   " / Memo "Called\ncustomer" | 사유 문자열 "Other · Called customer" / "Other" / "Other · Called customer" | AC31, AC44 |
+| EX17 | Reason code "Other", Memo "  Called customer  " / Memo "   " / Memo "Called\ncustomer"(정리 함수 단위 테스트로만 확인) | 사유 문자열 "Other · Called customer" / "Other" / "Other · Called customer" | AC31, AC44 |
 | EX18 | POS-0066에서 [Resend notice], Reason code "Other", Memo 비움, [Apply now] | `notice`는 t "D-7", ok true, at은 기록 시각. `posEvents["POS-0066"]` 첫 건 시각과 감사 기록 첫 건 `at`이 `notice.at`과 같은 문자열("11-17 HH:mm" 형식). 다시 그린 표에서 Last Notice "D-7 · Sent"(ok), 행 강조 없음, [Resend notice] 있음 | AC25, AC28, AC33 |
+| EX19 | ACRED 담보(`max` 40), MKT-1120(D-3), Active, qty 1000, debt 3648 / 같은 조건에 debt 3648.000001 | 담보 평가액 9120. `debt` × 100 = 364800 = 9120 × 40이므로 Grade "Safe" / 364800.0001 > 364800이므로 Grade "Normal" | AC17, AC43 |
+| EX20 | ACRED 담보, MKT-1120(D-3), Active, qty 0, debt 100, notice "Alert 2" · ok false | 담보 평가액 0. Grade "Liquidatable", 알림 단계 2, [Resend notice] 있음 | AC23, AC45 |
+| EX21 | `today` 2026-11-17T13:00:00Z, Active, debt>0 포지션의 마켓 만기 2026-11-24 / 2026-11-25 / 2026-11-17 | D-day 값 7, "D-7", 표에 있음 / 8, 표에 없음 / 0, "D-0", D-day 칸 위험 강조, Grade "Liquidatable" | AC1, AC2, AC12, AC17, AC18 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -173,11 +178,12 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 - 앞단이 보장하는 형식(이 화면은 처리하지 않는다):
   - 포지션의 `mkt`에 해당하는 마켓이 있고, 마켓의 `col`에 해당하는 담보와 가격이 있다
   - 이 화면이 읽는 필드(5장 표)가 빠지지 않는다
+  - `debt`는 0 이상이다. 음수 `debt`는 범위 밖이다 [답변 Q21]
 - 이 화면이 처리하는 값(형식 안의 값):
   - 대상 포지션이 0개(6장)
   - `notice`가 null(AC16, AC22)
-  - 가격이나 수량이 0이라 LTV를 계산할 수 없음(AC23 알림 단계 0)
-  - `debt`가 0 이하인 Active 포지션(AC4, AC39)
+  - 가격이나 수량이 0이라 담보 평가액이 0(AC45: `debt` > 0이면 Grade Liquidatable, 알림 단계 2)
+  - `debt`가 0인 Active 포지션(AC4, AC39)
 
 ## 6. 엣지 케이스·오류 처리
 
@@ -195,12 +201,17 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | 오라클 지연 | 현재 저장된 가격으로 Grade를 계산하고 "Price delayed" 배지를 함께 보인다(AC38, AC42). [답변 Q10], [답변 Q3] |
 | 주식 피드(24/5) 장외 | 현재 저장된 가격으로 Grade를 계산하며 지연으로 세지 않고 "Market closed" 배지를 보인다(AC38, AC42). [기획] 정책 · 확인 필요 "장외에는 마지막 가격과 'Market closed' 표시", [답변 Q3] |
 | 오라클 일시 정지(Paused) | 현재 저장된 가격으로 Grade를 계산하고 "Price paused" 배지를 보인다(AC38, AC42). [답변 Q3], [답변 Q10] |
-| LTV가 단계값(`max`, `a1`, `a2`, LLTV)과 수학적으로 같은데 부동소수 계산값이 조금 작음 | 정수 비교로 "이상" 쪽에 놓는다(AC43, EX13). [답변 Q12] |
+| LTV가 단계값(`max`, `a1`, `a2`, LLTV)과 수학적으로 같은데 부동소수 계산값이 조금 작음 | 부동소수 없이 비교해 `a1`, `a2`, LLTV는 "이상" 쪽에 놓고, `max`와 같으면 Safe다(AC43, EX13, EX19). [답변 Q12], [답변 Q18] |
+| 담보 평가액이 소수 6자리를 넘음 | 자르거나 반올림하지 않은 정확한 값으로 비교한다(AC43). [답변 Q17] |
+| 담보 평가액이 0이고 `debt` > 0 | Grade Liquidatable, 알림 단계 2(AC45, EX20). [답변 Q20] |
+| 만기일 당일(D-0) | 만기 경과로 보아 Grade Liquidatable, D-day 칸 위험 강조(AC17, AC18, EX6). [답변 Q19] |
+| `today` 시각이 12:00 UTC 이후 | D-day는 UTC 날짜 차라 시각과 관계없이 같은 날이면 같은 값이다(EX21). [답변 Q16] |
 | 확인 처리 중 사건 이력 · 감사 기록 · `notice` 갱신 중 일부만 성공 | 반영 전에 대상을 모두 확인하고 하나라도 없으면 아무것도 바꾸지 않는다(AC40). [답변 Q14] |
-| Memo가 공백만, 줄바꿈 포함, 매우 긺 | 앞뒤 공백을 지우고 비면 Memo 없음, 줄바꿈은 공백 하나로, 500자까지만 입력된다(AC44, EX17). [답변 Q15] |
+| Memo가 공백만, 줄바꿈 포함, 매우 긺 | 저장 전 정리 함수가 앞뒤 공백을 지우고 비면 Memo 없음, 줄바꿈은 공백 하나로, 500자까지만 남긴다. 입력 칸 `maxlength`는 없다(AC44, EX17). 자르기와 `trim()` 순서는 Q23. [답변 Q15], [답변 Q22] |
 | 새로 고침 · 재시작 뒤 재발송 기록 | FND-001의 화면 상태 유지 방식을 따른다. [기획] fnd-common-shell.md "이번 범위" 예시 데이터 상태 유지 |
 | 마켓 · 담보 · 가격 참조가 없음 | 입력 계약 밖이다(5.1). 이 화면은 따로 처리하지 않는다. [답변 Q1] |
-| `debt`가 0 이하인 Active 포지션이 D-7 이내 | 목록에 넣고 Grade "—", 버튼 없음(AC4, AC39, EX15). [답변 Q2] |
+| `debt`가 0인 Active 포지션이 D-7 이내 | 목록에 넣고 Repayment Due "0.00", Grade "—", 버튼 없음(AC4, AC13, AC39, EX15). [답변 Q2], [답변 Q21] |
+| `debt`가 음수 | 입력 계약 밖이다(5.1). 이 화면은 따로 처리하지 않는다. [답변 Q21] |
 | Memo에 HTML 특수 문자 | 저장은 입력 그대로, 화면에 넣을 때 `esc()`를 거친다. [코드] CLAUDE.md "화면 규칙" |
 
 ## 7. 미결 질문
@@ -221,11 +232,12 @@ D-day 값은 00-common §8의 `dday`로 계산한다: (마켓 만기일 00:00 UT
 | Q12 | LTV와 단계값(`max`, `a1`, `a2`, LLTV) 비교의 부동소수 오차: 예) ACRED 가격 9.12, qty 1000, debt 4742.4면 LTV는 수학적으로 52%(= `a2`)지만 계산값이 51.99999999999999라 알림 단계 1이 되어 "Alert 2" 알림의 [Resend notice]가 숨는다. (가) 공통 계산 그대로 비교, (나) 정해진 자릿수로 반올림한 뒤 비교(자릿수 지정 필요, BRW-001 · BRW-004와 공통) 중 무엇인가? | B22를 API가 없는 화면 계산에도 적용한다. (다) 금액은 USDC 최소 단위(소수 6자리) 정수로 계산하고, 비율 경계는 곱셈으로 바꿔 정수끼리 비교한다(예: debt×100 ≥ value×LLTV). 반올림은 표시할 때 한 번만 한다. (공통 결정 D4, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC43, 6장, EX13. 소수 6자리를 넘는 평가액은 Q17로 올림) |
 | Q13 | 행 이동과 행 안 버튼의 키보드 조작: 행을 탭 순서에 넣고 Enter(또는 Space)로 이동하는가, Position 칸을 링크로 두는가? [Resend notice]에 포커스가 있을 때 Enter가 행 이동을 일으키지 않아야 하는가? | (나) ID 칸을 링크로 둔다(Tab, Enter). 행 클릭은 마우스용 보조로 두고, 행 안 버튼의 클릭·Enter는 행 이동을 일으키지 않는다. (공통 결정 D21, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC10, AC20, AC21, 2장) |
 | Q14 | 확인 처리 중 `notice` 갱신, 사건 이력 추가, 감사 기록 추가 중 일부만 성공하면 (가) 모두 되돌리는가, (나) 된 것만 남기는가? | (가) 반영 전에 대상을 모두 확인하고, 하나라도 없으면 아무것도 바꾸지 않는다. (공통 결정 D48, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC40, 6장) |
-| Q15 | Memo 입력: 공백만 입력하면 (가) 프로토타입처럼 그대로 붙이는가("Other ·    "), (나) 앞뒤 공백을 지우고 비었으면 Memo 없음으로 보는가? 줄바꿈은 그대로 두는가 공백으로 바꾸는가? 길이 상한을 두는가, 두면 초과 시 자르는가 막는가? — D9에서 정한 부분(줄바꿈 및 길이 부분): 상한 500자(JS length), 입력 칸 maxlength로 더 입력하지 못하게 막는다. 줄바꿈은 공백 하나로 바꿔 저장한다. — D11에서 정한 부분(공백 부분): (나) 앞뒤 공백을 지우고 저장하며 공백만이면 빈 값으로 본다. 공백 범위는 JS trim() 기준, 가운데 공백은 그대로 둔다. | 문서대로: D11대로 Memo 앞뒤 공백을 trim()으로 지우고 비면 Memo 없음으로 보아 사유 문자열은 Reason code만 쓰며, D9대로 줄바꿈은 공백 하나로 바꾸고 maxlength 500자로 막는다(BRW-004 Q15와 같은 규칙). (테스트 판단: Claude) (반영: AC31, AC44, 6장, EX17) |
-| Q16 | (답변 반영 중 확인) D-day 계산 기준: 이 스펙 4장 서두는 00-common §8 `dday`대로 (만기일 00:00 UTC − `today`)를 일 단위로 나눠 반올림한다. 기존 코드 `web/lib/dashboard.ts` `dday`는 `today`를 UTC 날짜로 내린 뒤 차이를 구하며(만기일 당일 0), BRW-001 Q10 답(공통 결정 D30, "기준 시각이 만기일 00:00 UTC 이상이면 만기 경과, 당일 D-0")과 같다. `today` 시각이 12:00 UTC 이후면 결과가 갈린다(예: `today` 2026-11-17T13:00Z, 만기 2026-11-24 → 반올림 6 "D-6", 날짜 차 7 "D-7"로 표시가 다르고, 만기 2026-11-25면 반올림 7은 목록에 포함 · 날짜 차 8은 제외). Maturity 뷰도 D30(UTC 날짜 차)을 따르는가? 현재 예시(`today` 08:00Z)는 두 방식의 값이 같다. || D30을 따른다. D-day는 `today`를 UTC 날짜로 내린 뒤 만기일과의 날짜 차로 구하고(기존 web/lib/dashboard.ts `dday`, BRW-001과 같은 규칙), 기준 시각이 만기일 00:00 UTC 이상이면 만기 경과, 당일 표시는 D-0이다. (공통 결정 D30, 테스트 판단: Claude) |
-| Q17 | (Q12 답 반영 중) Q12 답은 "금액은 USDC 최소 단위(소수 6자리) 정수로 계산"이다. 담보 평가액(`qty` × `price`)은 소수 6자리를 넘을 수 있다(예: `qty` 1.5, `price` 9.123457 → 13.6851855). 이때 평가액을 (가) 자르거나 반올림하지 않은 정확한 값으로 비교하는가(BRW-001 Q20 답과 같음), (나) 소수 6자리로 맞춘 뒤 비교하는가(맞추는 방식 지정 필요)? || (가) 자르거나 반올림하지 않은 정확한 값으로 비교한다(BRW-001 Q20 답과 같음, 기존 web/lib/borrow.ts 계산을 그대로 쓴다). 반올림은 표시할 때 한 번만 한다. (테스트 판단: Claude) |
-| Q18 | (검토 spec-review 3-1, spec-review-2 3-1) AC43은 `max`도 "수학적으로 같으면 이상 쪽"에 넣지만 기획 §5.4는 "Safe ≤ Max Borrow"(`gradeOf`는 `l>c.max`)다. LTV가 `max`와 정확히 같으면 Safe인가 Normal인가? | 기획 §5.4대로 Safe다. `max` 경계만 "초과"(debt × 100 > 평가액 × max)일 때 Normal이고, `a1`·`a2`·LLTV는 AC43대로 "이상" 쪽이다. 정확한 값 비교는 Q17 답과 같다. (테스트 판단: Claude) |
-| Q19 | (검토 spec-review 4-1, spec-review-2 4-3) 만기일 당일(D-0) 행의 Grade와 D-day 강조는? D30을 따르면 당일이 만기 경과다. | D30과 BRW-001(기존 코드 `matured`)대로 만기일 당일(기준 시각 ≥ 만기일 00:00 UTC)은 만기 경과로 보아 Grade는 Liquidatable이고, D-day 칸은 "D-0"으로 보이며 만기 경과 행과 같은 강조를 쓴다. (공통 결정 D30, 테스트 판단: Claude) |
-| Q20 | (검토 spec-review 4-3, spec-review-2 4-5) 담보 평가액이 0이고 `debt` > 0이면 Grade와 알림 단계는? (AC23 "LTV 없음 → 단계 0"과 AC43 정수 비교 결과가 다르다) | D29대로 LTV를 무한대로 보아 Grade는 Liquidatable, 알림 단계는 가장 높은 단계(2)로 본다. LTV 칸은 "—"다(BRW-001과 같은 규칙). (공통 결정 D29, 테스트 판단: Claude) |
-| Q21 | (검토 spec-review 4-4, spec-review-2 4-4) `debt` ≤ 0 행의 Repayment Due 표시는? 음수나 반올림 뒤 −0이면? | 1단계 입력 계약(Q1, D2)상 `debt`는 0 이상이며 음수는 범위 밖이다. `debt` 0이면 공통 금액 표시대로 보이고, 반올림 결과가 0이면 부호 없이 보인다(BRW-001 Q20과 같음). (테스트 판단: Claude) |
-| Q22 | (검토 spec-review 5-1, spec-review-2 5-1) AC44의 Memo maxlength 500·줄바꿈 처리는 FND-001 공통 모달 부품(한 줄 `<input type="text" id="rmemo">`, maxlength 없음)과 맞지 않는다. 어떻게 하는가? | 공통 부품은 바꾸지 않는다(FND-001 Q37). 한 줄 입력이라 줄바꿈은 화면에서 생기지 않으므로 저장 전 정리 함수에서만 줄바꿈→공백 하나, trim()을 적용하고 단위 테스트로 확인한다. 500자 상한도 저장 전 정리 함수에서 500자까지만 남기는 방식으로 지키고 입력 칸 maxlength는 두지 않는다. EX17의 줄바꿈 경우는 단위 테스트로만 확인한다. (테스트 판단: Claude) |
+| Q15 | Memo 입력: 공백만 입력하면 (가) 프로토타입처럼 그대로 붙이는가("Other ·    "), (나) 앞뒤 공백을 지우고 비었으면 Memo 없음으로 보는가? 줄바꿈은 그대로 두는가 공백으로 바꾸는가? 길이 상한을 두는가, 두면 초과 시 자르는가 막는가? — D9에서 정한 부분(줄바꿈 및 길이 부분): 상한 500자(JS length), 입력 칸 maxlength로 더 입력하지 못하게 막는다. 줄바꿈은 공백 하나로 바꿔 저장한다. — D11에서 정한 부분(공백 부분): (나) 앞뒤 공백을 지우고 저장하며 공백만이면 빈 값으로 본다. 공백 범위는 JS trim() 기준, 가운데 공백은 그대로 둔다. | 문서대로: D11대로 Memo 앞뒤 공백을 trim()으로 지우고 비면 Memo 없음으로 보아 사유 문자열은 Reason code만 쓰며, D9대로 줄바꿈은 공백 하나로 바꾸고 maxlength 500자로 막는다(BRW-004 Q15와 같은 규칙). (테스트 판단: Claude) (반영: AC31, AC44, 6장, EX17) (Q22 답변으로 일부 철회) |
+| Q16 | (답변 반영 중 확인) D-day 계산 기준: 이 스펙 4장 서두는 00-common §8 `dday`대로 (만기일 00:00 UTC − `today`)를 일 단위로 나눠 반올림한다. 기존 코드 `web/lib/dashboard.ts` `dday`는 `today`를 UTC 날짜로 내린 뒤 차이를 구하며(만기일 당일 0), BRW-001 Q10 답(공통 결정 D30, "기준 시각이 만기일 00:00 UTC 이상이면 만기 경과, 당일 D-0")과 같다. `today` 시각이 12:00 UTC 이후면 결과가 갈린다(예: `today` 2026-11-17T13:00Z, 만기 2026-11-24 → 반올림 6 "D-6", 날짜 차 7 "D-7"로 표시가 다르고, 만기 2026-11-25면 반올림 7은 목록에 포함 · 날짜 차 8은 제외). Maturity 뷰도 D30(UTC 날짜 차)을 따르는가? 현재 예시(`today` 08:00Z)는 두 방식의 값이 같다. | D30을 따른다. D-day는 `today`를 UTC 날짜로 내린 뒤 만기일과의 날짜 차로 구하고(기존 web/lib/dashboard.ts `dday`, BRW-001과 같은 규칙), 기준 시각이 만기일 00:00 UTC 이상이면 만기 경과, 당일 표시는 D-0이다. (공통 결정 D30, 테스트 판단: Claude) (반영: 4장 서두, R1, AC5, EX1, EX4~EX7, EX21, 6장, 0장) |
+| Q17 | (Q12 답 반영 중) Q12 답은 "금액은 USDC 최소 단위(소수 6자리) 정수로 계산"이다. 담보 평가액(`qty` × `price`)은 소수 6자리를 넘을 수 있다(예: `qty` 1.5, `price` 9.123457 → 13.6851855). 이때 평가액을 (가) 자르거나 반올림하지 않은 정확한 값으로 비교하는가(BRW-001 Q20 답과 같음), (나) 소수 6자리로 맞춘 뒤 비교하는가(맞추는 방식 지정 필요)? | (가) 자르거나 반올림하지 않은 정확한 값으로 비교한다(BRW-001 Q20 답과 같음, 기존 web/lib/borrow.ts 계산을 그대로 쓴다). 반올림은 표시할 때 한 번만 한다. (테스트 판단: Claude) (반영: AC43, 6장) |
+| Q18 | (검토 spec-review 3-1, spec-review-2 3-1) AC43은 `max`도 "수학적으로 같으면 이상 쪽"에 넣지만 기획 §5.4는 "Safe ≤ Max Borrow"(`gradeOf`는 `l>c.max`)다. LTV가 `max`와 정확히 같으면 Safe인가 Normal인가? | 기획 §5.4대로 Safe다. `max` 경계만 "초과"(debt × 100 > 평가액 × max)일 때 Normal이고, `a1`·`a2`·LLTV는 AC43대로 "이상" 쪽이다. 정확한 값 비교는 Q17 답과 같다. (테스트 판단: Claude) (반영: AC43, 6장, EX19) |
+| Q19 | (검토 spec-review 4-1, spec-review-2 4-3) 만기일 당일(D-0) 행의 Grade와 D-day 강조는? D30을 따르면 당일이 만기 경과다. | D30과 BRW-001(기존 코드 `matured`)대로 만기일 당일(기준 시각 ≥ 만기일 00:00 UTC)은 만기 경과로 보아 Grade는 Liquidatable이고, D-day 칸은 "D-0"으로 보이며 만기 경과 행과 같은 강조를 쓴다. (공통 결정 D30, 테스트 판단: Claude) (반영: 4장 서두, R1, R5, AC5, AC17, AC18, EX6, EX21, 6장) |
+| Q20 | (검토 spec-review 4-3, spec-review-2 4-5) 담보 평가액이 0이고 `debt` > 0이면 Grade와 알림 단계는? (AC23 "LTV 없음 → 단계 0"과 AC43 정수 비교 결과가 다르다) | D29대로 LTV를 무한대로 보아 Grade는 Liquidatable, 알림 단계는 가장 높은 단계(2)로 본다. LTV 칸은 "—"다(BRW-001과 같은 규칙). (공통 결정 D29, 테스트 판단: Claude) (반영: 4장 서두, AC23, AC45, 5.1, 6장, EX20. Maturity 뷰에는 LTV 칸이 없어 LTV 칸 표시는 반영할 곳이 없다) |
+| Q21 | (검토 spec-review 4-4, spec-review-2 4-4) `debt` ≤ 0 행의 Repayment Due 표시는? 음수나 반올림 뒤 −0이면? | 1단계 입력 계약(Q1, D2)상 `debt`는 0 이상이며 음수는 범위 밖이다. `debt` 0이면 공통 금액 표시대로 보이고, 반올림 결과가 0이면 부호 없이 보인다(BRW-001 Q20과 같음). (테스트 판단: Claude) (반영: AC4, AC13, AC39, 5.1, 6장) |
+| Q22 | (검토 spec-review 5-1, spec-review-2 5-1) AC44의 Memo maxlength 500·줄바꿈 처리는 FND-001 공통 모달 부품(한 줄 `<input type="text" id="rmemo">`, maxlength 없음)과 맞지 않는다. 어떻게 하는가? | 공통 부품은 바꾸지 않는다(FND-001 Q37). 한 줄 입력이라 줄바꿈은 화면에서 생기지 않으므로 저장 전 정리 함수에서만 줄바꿈→공백 하나, trim()을 적용하고 단위 테스트로 확인한다. 500자 상한도 저장 전 정리 함수에서 500자까지만 남기는 방식으로 지키고 입력 칸 maxlength는 두지 않는다. EX17의 줄바꿈 경우는 단위 테스트로만 확인한다. (테스트 판단: Claude) (반영: AC44, 6장, EX17) |
+| Q23 | (Q22 답 반영 중) Memo 정리 함수에서 500자 자르기와 `trim()`의 순서는? 예) 앞 공백 10자 + 글자 495자: (가) `trim()` 뒤 자르면 495자가 모두 남고, (나) 500자로 자른 뒤 `trim()`하면 490자만 남는다. 또 자른 결과의 끝이 공백이면 다시 지우는가? 줄바꿈 "\r\n"은 공백 하나인가 둘인가? | |
