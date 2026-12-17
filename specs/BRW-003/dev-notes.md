@@ -8,7 +8,7 @@
 - 이동: 행은 BRW-001의 `brw-open` 동작(`web/app.ts`의 기존 `registerAction(BRW_ACTIONS.open, …)`), Position 칸은 `#/position/<id>` 링크. 행 안 링크 클릭은 `web/app.ts` 기존 클릭 처리가 링크로만 처리한다(AC32). `web/app.ts`는 바꾸지 않았다
 - 스타일: 기존 `web/styles.css`의 `tr.hl-bad td`(`--bad-bg`), `.brw-card td.t-bad`(`--bad`), `.brw-card td.c-ltv.b`(700)를 쓴다. 카드에 `brw-card` class를 준다. CSS는 바꾸지 않았다
 
-단위 테스트: `test/brw-003.test.ts`, E2E: `e2e/brw-003.test.ts`
+단위 테스트: `test/brw-003.test.ts`, 스펙 변경 단위 테스트: `test/brw-003-change.test.ts`, E2E: `e2e/brw-003.test.ts`
 
 | AC | 구현 | 단위 테스트(이름의 AC ID) | E2E |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | AC8 | views `LIQ_COLUMNS` | AC8 | AC1 … |
 | AC9 | views `liquidationRowHtml` | EX1 | AC1 … |
 | AC10, AC31 | `fmtRatio(ltv, 1)`(정확한 유리수, 절반은 0에서 먼 쪽) | EX1, EX18, AC10(천 단위) | |
-| AC11 | `${m.lltv}%` | EX1, AC11 | |
+| AC11 | `${m.lltv}%` | EX1, AC11, (change) AC2 AC11 EX21 6장 | |
 | AC12 | `matured(m.mat, today)` | EX1, EX7, EX8, AC25 | |
 | AC13, AC14 | `notice` 칸 | EX10, EX9 | |
 | AC15 | 행 `hl-bad`, LTV 칸 `t-bad b` | AC15 | AC15(light, dark 계산 색 · 굵기) |
@@ -36,6 +36,7 @@
 | AC27 | `oracleBadge`를 LTV 칸 값 뒤에 | EX1, EX16, EX17, AC27 | |
 | AC28 | 계산이 오라클 상태를 보지 않음 | EX16, EX17, AC28 | |
 | AC29 | `gradeOfPosition`의 `cmp`(정확한 십진) | EX13, EX14, AC29 | |
+| AC33 | views `liquidationHtml`의 `data.liqEvents ?? []` | (change) AC33 EX20 2개 | |
 | B11 | `.table-wrap` | | B11 |
 
 ## 다른 스펙의 기존 테스트에서 고친 단언
@@ -54,6 +55,27 @@ BRW-001 개발 담당 테스트(검증 담당 파일 아님) 중 Liquidation 탭
 - `npm run e2e`(빌드 포함): 392개 모두 통과(새 `e2e/brw-003.test.ts` 8개 포함)
 - `npx stryker run --mutate web/lib/borrow.ts:413-438,web/views/borrow.ts:218-272`: 94.79%(96개 중 5개 살아남음, lib 95.45, views 94.59, 기준 90 이상). 그 뒤 이벤트 행 HTML을 그대로 보는 단위 테스트 1개를 더해 `join('')` 변이를 잡았다(다시 실행하지 않음). 남은 것은 계약 밖 경우(마켓 없음 throw와 문구, `e[0] ?? ''`, `liqEvents ?? []`)다
 
+### 스펙 변경 회차(Q15~Q16)
+
+- `npm run typecheck`: 통과
+- `npm run lint`: 통과
+- `npm test`: 650개 통과, 실패 0(새 `test/brw-003-change.test.ts` 3개 포함)
+- `npm run e2e`(빌드 포함): 400개 모두 통과
+
+## 스펙 변경 조치 내역
+
+### 스펙 변경 1회차(Q15~Q16 답변 반영, 개발 기준 스펙 c138a22)
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC11(기본 문자열 변환 그대로, 지수 표기 포함) | 테스트만 추가. 구현 `${m.lltv}%`가 이미 같다 |
+| AC33(`liqEvents` 필드 없음 = 빈 배열) | 테스트만 추가. 구현 `data.liqEvents ?? []`가 이미 같다 |
+| EX20 | 테스트만 추가(`test/brw-003-change.test.ts` "AC33 EX20" 2개) |
+| EX21 | 테스트만 추가(`test/brw-003-change.test.ts` "AC2 AC11 EX21 6장") |
+| 5.1(필드 없음, 아주 작은 `lltv`를 다루는 경우로 추가) | 변경 없음. 위 테스트로 고정 |
+| 6장(두 행 추가) | 변경 없음. 위 테스트로 고정 |
+| 0장(검토 요약) | 변경 없음(문서 요약) |
+
 ## 테스트 이의
 
 없음
@@ -64,7 +86,7 @@ BRW-001 개발 담당 테스트(검증 담당 파일 아님) 중 Liquidation 탭
 
 ## 구현에서 정한 사항
 
-- `BrwData.liqEvents`를 선택 필드로 두고, 없으면 빈 배열로 본다. 검증 담당 테스트(`test/brw-001-verify.test.ts`)가 `liqEvents` 없는 `BrwData` 값을 만들어 필수 필드로 두면 타입체크가 실패하기 때문이다. `liqEvents`가 없는 경우는 5.1의 형식 이탈(앞단 보장)이라 이 동작은 테스트로 고정하지 않았다.
+없음(이전에 적은 `liqEvents` 필드 없음 처리는 스펙 AC33으로 정해져 지웠다)
 
 ## 스펙과 다르게 구현한 부분
 
