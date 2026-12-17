@@ -25,7 +25,10 @@ import { filterFromUi, toggleStatus } from './lib/earn.ts';
 import type { EarnInput } from './views/earn.ts';
 import { EARN_ACTIONS, EARN_CSV_TOAST, EARN_IDS, earnHtml, earnResultsHtml } from './views/earn.ts';
 import { depositorFilterFromUi, pendingFor, submitVaultEdit } from './lib/vault.ts';
-import { requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
+import { newReq as createRequestRecord, requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
+import type { RvRequest } from './lib/review.ts';
+import { AUTO_FAIL_TOAST, SHORT_REASON_TOAST, STALE_TOAST, approveRequest, approvedToast, checksOf, rejectRequest, rejectedToast } from './lib/review.ts';
+import { REVIEW_ACTIONS, REVIEW_IDS, rejectBody, rejectTitle, reviewHtml } from './views/review.ts';
 import type { VaultViewInput } from './views/vault.ts';
 import { VAULT_ACTIONS, VAULT_IDS, VAULT_TABS, VAULT_TEXT, vaultEditBody, vaultHtml, vaultResultsHtml } from './views/vault.ts';
 import type { BrwFilter } from './lib/borrow.ts';
@@ -194,6 +197,17 @@ export function openModal(title: string, body: string): void {
 /** 모달을 닫고 모달을 연 버튼으로 포커스를 돌린다(R16). */
 export function closeModal(): void {
   closeModalInternal(true);
+}
+
+/**
+ * 요청 생성 공통 함수(APR-002 R14, AC41, 5.3). 요청을 만들고 감사 기록을 남긴 뒤 토스트를 띄우고 요청 id를 돌려준다.
+ * 화면을 다시 그리는 것은 부른 쪽이 한다.
+ */
+export function newReq(type: string, target: string, summary: string, payload: Readonly<Record<string, unknown>>): string {
+  const id = createRequestRecord(state, type, target, summary, payload, Date.now());
+  renderPanel();
+  toast(requestCreatedToast(id));
+  return id;
 }
 
 /** 사유 입력 모달(R18). Apply now를 누르면 사유 문자열로 `onApply`를 한 번 부른 뒤 스스로 닫는다. */
@@ -584,6 +598,77 @@ registerAction(APR_OPEN_ACTION, (id) => {
 registerView('approvals', {
   tabs: APR_TABS,
   render: (c) => approvalsHtml({ requests: c.data.requests, role: c.role, filter: filterValue(c.ui['apf']) }),
+});
+
+// APR-002: Approvals › Request 검토 · 승인 · 반려. 체크 상태는 요청 id별로 메모리에 두어 다른 화면이나 다른 요청을 다녀와도
+// 그대로 남고(AC21), 새로 고치면 처음 상태로 돌아간다(AC52). 메뉴 이동으로 비우는 화면 조작 상태(ui)에는 두지 않는다.
+const reviewChecks: Record<string, boolean[]> = {};
+/** 반려 모달이 열려 있는 요청. 모달이 닫히면 제출을 받지 않는다. */
+let rejectId: string | null = null;
+function reviewReq(): RvRequest | undefined {
+  return state.data.requests.find((r) => r.id === route.id);
+}
+/** 처리 뒤 다시 그린 화면의 포커스. 처리가 끝났으면 [← Approvals](AC53), 아니면 `prefer` 버튼이 활성일 때 그 버튼, 아니면 [← Approvals]. */
+function focusAfterReview(prefer?: string): void {
+  const p = prefer ? document.getElementById(prefer) : null;
+  if (p instanceof HTMLButtonElement && !p.disabled) {
+    p.focus();
+    return;
+  }
+  document.getElementById(REVIEW_IDS.back)?.focus();
+}
+registerAction(REVIEW_ACTIONS.back, () => navigate('approvals'));
+registerAction(REVIEW_ACTIONS.check, (value, target) => {
+  const r = reviewReq();
+  if (!r || !(target instanceof HTMLInputElement)) return;
+  const list = checksOf(reviewChecks, r);
+  list[Number(value)] = target.checked;
+  reviewChecks[r.id] = list;
+  const id = target.id;
+  render();
+  document.getElementById(id)?.focus();
+});
+registerAction(REVIEW_ACTIONS.approve, (_value, target) => {
+  const r = reviewReq();
+  if (!r) return;
+  // 첫 누름에서 버튼을 비활성으로 둔다(AC47).
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  const res = approveRequest(state, r.id, checksOf(reviewChecks, r), Date.now());
+  toast(res.kind === 'ok' ? approvedToast(r.id) : res.kind === 'autofail' ? AUTO_FAIL_TOAST : STALE_TOAST);
+  render();
+  focusAfterReview(res.kind === 'ok' ? undefined : REVIEW_IDS.approve);
+});
+registerAction(REVIEW_ACTIONS.reject, () => {
+  const r = reviewReq();
+  if (!r) return;
+  rejectId = r.id;
+  openModal(rejectTitle(r.id), rejectBody());
+});
+registerAction(REVIEW_ACTIONS.rejectSubmit, (_value, target) => {
+  const id = rejectId;
+  if (!modal || id === null) return;
+  const box = document.getElementById(REVIEW_IDS.reason);
+  if (!(box instanceof HTMLTextAreaElement)) return;
+  // 누르는 순간의 입력 값으로 판정한다(AC39).
+  const res = rejectRequest(state, id, box.value, Date.now());
+  if (res.kind === 'short') {
+    toast(SHORT_REASON_TOAST);
+    box.focus();
+    return;
+  }
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  rejectId = null;
+  closeModalInternal(false);
+  toast(res.kind === 'ok' ? rejectedToast(id) : STALE_TOAST);
+  render();
+  focusAfterReview(res.kind === 'ok' ? undefined : REVIEW_IDS.reject);
+});
+registerView('review', {
+  render: (c) => {
+    const r = c.data.requests.find((x) => x.id === c.id);
+    if (!r) return notFoundHtml('review', c.id ?? '');
+    return reviewHtml({ req: r, role: c.role, checks: checksOf(reviewChecks, r), data: c.data });
+  },
 });
 
 // EARN-001: Earn › Vault List. 필터 값은 화면 조작 상태(ui)의 `earn`에 두어 메뉴 이동·뒤로 가기·새로 고침이면 처음 상태로 돌아간다(AC34).

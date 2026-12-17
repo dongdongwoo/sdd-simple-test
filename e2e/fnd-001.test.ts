@@ -243,8 +243,19 @@ test('AC16 AC17 AC20 AC21 AC81 EX9~EX12: 5.4 표의 Admin 화면 주소를 열�
       // EARN-004 AC2(EX1)가 Vault Detail 제목을 볼트 name으로 정했다.
       // BRW-001 AC1이 Borrow 화면 제목을 "Borrow — Positions"로 정했다.
       // BRW-004 AC1(EX1)이 Position Detail 제목을 포지션 id로 정했다.
+      // APR-002 AC1(EX1)이 Request 검토 화면 제목을 "Review · " + 요청 유형 label로 정했다.
       const title =
-        h === '/earn' ? 'Earn — Vaults' : h === '/vault/VLT-001' ? 'Hanwha Earn Vault' : h === '/borrow' ? 'Borrow — Positions' : h === '/position/POS-0091' ? 'POS-0091' : menu;
+        h === '/earn'
+          ? 'Earn — Vaults'
+          : h === '/vault/VLT-001'
+            ? 'Hanwha Earn Vault'
+            : h === '/borrow'
+              ? 'Borrow — Positions'
+              : h === '/position/POS-0091'
+                ? 'POS-0091'
+                : h === '/review/REQ-L-0012'
+                  ? 'Review · Lending Settings change'
+                  : menu;
       assert.equal(await h1(page), title, h);
       assert.deepEqual(errors, []);
     });
