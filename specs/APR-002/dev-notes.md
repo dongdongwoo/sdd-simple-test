@@ -62,6 +62,13 @@
 | AC55 | lib `reviewGate.short`, views `button({reason})` · 체크 상자 옆 `.why` | AC6…, AC7…, AC10(co), AC8…, AC9…EX8 | |
 | AC56 | views `checksCard`(In Review일 때만 글자) | AC5 AC56 | |
 | AC57 | lib `targetStale`(모든 키 같을 때만, vdep Active 조건, Deactivated만) | AC57 | |
+| AC58 | lib `applyRequest` settings(`snapGrades` 반영 직전 → `recalcGrades`, 문구는 돌려주기만), app `rv-approve`(토스트 하나) | (change) AC58 ×2 | (change) AC58 |
+| AC59 | lib `detailTable` → null(대상 없음), views `requestCard`, lib `targetStale` | (change) AC59 | |
+| AC60 | views `requestCard`(3열 표 마지막 칸만 `class="b"`, 2열 표는 강조 없음) | (change) AC60 ×2 | |
+| AC61 | lib `rejectRequest`(조건 재확인 → 사유 길이 순) | (change) AC61 | (change) AC61 |
+| AC62 | app `focusAfterReview(prefer)` | | (change) AC62 ×4 |
+
+스펙 변경 회차 테스트: 단위 `test/apr-002-change.test.ts`, E2E `e2e/apr-002-change.test.ts` (표에서 "(change)"로 적은 것)
 
 ### 컨트롤 고정 id (4장 용어, Q12)
 - `rv-back`: [← Approvals]
@@ -80,6 +87,37 @@
 - `npm run e2e`: 처음 실행에서 `e2e/fnd-001.test.ts`의 "AC16 AC17 AC20 AC21 AC81 EX9~EX12" 1건 실패(검토 화면 제목을 빈 자리 제목 "Approvals"로 기대). APR-002 AC1이 이 화면 제목을 정했으므로 다른 스펙들이 해 온 방식대로 그 테스트의 기대 제목 분기에 검토 화면을 더했다(주석 포함). 고친 뒤 `e2e/fnd-001.test.ts` 60개 통과, `e2e/apr-002.test.ts` 14개 통과. 나머지 E2E는 첫 실행에서 모두 통과(512개 중 위 1건만 실패).
 - `npx stryker run --mutate web/lib/review.ts,web/views/review.ts`: 변이 1072개를 만들었고 초기 테스트 실행은 통과했으나, 변이마다 전체 단위 테스트를 돌려 60분 제한 안에 끝나지 않아 중지됐다. 점수는 얻지 못했다(절차의 필수 명령은 아니다)
 
+### 스펙 변경 회차 (git diff 5d336a7 HEAD -- specs/APR-002/spec.md, Q26~Q36 반영)
+
+- `npm test`: 통과 (1151개, 실패 0)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 통과 (527개, 실패 0)
+- 변이 테스트(범위를 좁힘): 이번 스펙 변경이 정한 동작의 줄 범위만, 테스트 명령은 APR-002 단위 테스트 두 파일만 쓰는 임시 설정으로 실행했다.
+  `npx stryker run <임시 설정> --mutate web/lib/review.ts:277-300,web/lib/review.ts:396-441,web/views/review.ts:63-85`
+  (임시 설정 = `stryker.config.json`에서 commandRunner.command만 `node --import tsx --test test/apr-002.test.ts test/apr-002-change.test.ts`로 바꾼 것)
+  결과: 점수 93.42 (killed 227, survived 16, 기준 90 통과). 살아남은 변이 중 views는 마크업 문자열(`join('')`, 빈 속성 자리, 카드 닫기 태그)로, 4장 용어가 마크업 구조를 고정하지 않는다고 정한 부분(Q30)이다.
+
+## 스펙 변경 조치 내역
+
+| 스펙 항목 | 조치 |
+|---|---|
+| 0절 크기 · 추정 항목 · 분할 제안 | 변경 없음(문서 정리) |
+| 4절 용어(마크업 구조 고정 안 함, Q30) | 변경 없음. 마크업 구조는 단위 테스트로 고정하지 않는다(기존 B11 E2E 유지) |
+| AC14 원래 값 `!==` 비교(Q36) | 테스트만 추가 |
+| AC33 알림 토스트 · 이전 값은 AC58을 따름 | 테스트만 추가(AC58 테스트) |
+| AC37 아직 Removed가 아닌 첫 행, 없으면 막음(Q33) | 테스트만 추가 |
+| AC38 Reason 칸 Enter는 줄바꿈(Q35) | 테스트만 추가(E2E) |
+| AC54 빈 `payload.g` 막음 · 원래 값 비교(Q34, Q36) | 테스트만 추가 |
+| AC57 원래 값 비교(Q36) | 테스트만 추가 |
+| AC58 "Notices sent" 토스트 없음, PREV는 반영 직전 값(Q27) | 테스트만 추가(단위 · E2E) |
+| AC59 상세 표 대상 없음(Q28) | 테스트만 추가 |
+| AC60 2열 표 강조 없음 · 일반 글꼴, 3열 표 마지막 칸만 굵게(Q29) | 테스트만 추가 |
+| AC61 반려 조건 재확인이 사유 길이보다 먼저(Q31) | 테스트만 추가(단위 · E2E) |
+| AC62 조건 깨짐 · 저장 검사 실패 뒤 포커스(Q32) | 테스트만 추가(E2E) |
+| 5.3 `newReq` 위치와 형식(Q26) | 변경 없음(현재 구현이 새 스펙과 같다). lib 형식 테스트만 추가 |
+| 6절 추가 행 6개 | 위 AC 항목과 같은 조치 |
+
 ## 테스트 이의
 
 없음
@@ -92,15 +130,7 @@
 
 ## 구현에서 정한 사항
 
-- 요청 생성 함수 위치(5.3 [추정]): 계산 부분은 `web/lib/requests.ts`의 `newReq(state, type, target, summary, payload, nowMs?)`로 두고(요청 추가와 감사 기록), 토스트는 DOM이 필요해 `web/app.ts`의 `newReq(type, target, summary, payload)`가 lib 함수를 부른 뒤 띄운다. 다른 스펙은 app.ts의 `newReq`를 쓰면 프로토타입과 같은 동작이 된다. 화면을 다시 그리는 것은 부른 쪽이 한다.
-- `recalcGrades`의 이전 값(`PREV`): 프로토타입은 시작할 때 찍은 값과 마지막 재판정 값을 쓴다. 1단계에는 가격을 바꾸는 화면이 없어 반영 직전 값과 같으므로 반영 직전에 찍은 값(`snapGrades`)과 비교한다. 프로토타입의 "Notices sent: …" 토스트는 바로 뒤의 승인 토스트가 덮어 보이지 않으므로 띄우지 않는다(`recalcGrades`는 문구 목록을 돌려주기만 한다).
-- 반려 실행 시점에 조건이 깨졌고 사유도 짧을 때: 조건 재확인(AC49)을 먼저 해 모달을 닫고 "Changed by another action. Try again."을 보인다. 둘 다 아무것도 바꾸지 않는다.
-- 승인 · 반려가 `stale` 또는 `autofail`로 끝난 뒤의 포커스: 다시 그린 화면에서 누른 버튼([Approve] 또는 머리의 [Reject])이 활성이면 그 버튼, 아니면 [← Approvals].
-- 같은 addr · 게이트의 청산자 행이 여럿일 때(AC51로 생길 수 있음) liq_remove는 아직 Removed가 아닌 첫 행을 대상으로 한다. 그런 행이 없으면 대상 없음(AC46)이다.
-- 화면을 그리는 시점에 Request 카드 상세 표의 대상(settings collat의 담보, mkt_register의 마켓)이 데이터에 없으면 상세 표를 그리지 않는다(AC12의 세 값만 보인다). 승인은 AC46대로 막힌다.
-- `payload.g`가 빈 settings fees · mins 요청은 "모든 키가 이미 같다"(AC54)를 그대로 적용해 막는다.
 - toggle_on의 `kind`가 mexp · mblk · vexp · vdep가 아니면 대상 확인과 반영을 하지 않는다(5.1 입력 계약 밖).
-- 반려 모달 Reason 칸의 Enter는 줄바꿈을 넣는다(여러 줄 입력 칸이고 줄바꿈 저장 규칙이 AC40에 있다). FND-001 공통 모달의 "입력 칸 Enter는 아무 동작 없음"은 한 줄 입력 칸(`input`)에만 적용된다.
 - 검토 화면의 체크 상태는 `ui`(메뉴를 누르면 비우는 화면 조작 상태)가 아니라 app.ts의 요청 id별 메모리에 둔다(AC21). 새로 고치면 비워진다(AC52).
 
 ## 스펙과 다르게 구현한 부분
