@@ -48,7 +48,7 @@ E2E 테스트는 `e2e/*.test.ts`에 둔다. `e2e/helpers.ts`의 `openApp()`이 `
 - 스펙은 `specs/<ID>/spec.md`에 둔다.
 - 상태가 "승인"인 스펙만 구현한다.
 - 작업 브랜치는 `sdd/<ID>`를 쓴다.
-- agent는 배포를 실행하지 않는다. 머지는 "## Slack 질문"의 `테스트 위임: 예`일 때 `/sdd-cloud`가 완료된 `sdd/<ID>`를 main에 병합하는 경우만 허용한다. push는 `/sdd-cloud`를 실행하는 지휘자만, 그 스킬이 정한 범위(`sdd/<ID>` 브랜치와 main의 상태 파일)에서 한다. 서브에이전트는 push하지 않는다.
+- agent는 배포를 실행하지 않는다. 배포는 Vercel이 `deploy` 브랜치 push를 받아 스스로 한다(`vercel.json`). `/sdd-cloud`는 스펙을 main에 병합할 때만 `deploy`를 main과 같은 커밋으로 올린다. 머지는 "## Slack 질문"의 `테스트 위임: 예`일 때 `/sdd-cloud`가 완료된 `sdd/<ID>`를 main에 병합하는 경우만 허용한다. push는 `/sdd-cloud`를 실행하는 지휘자만, 그 스킬이 정한 범위(`sdd/<ID>` 브랜치, 상태 브랜치 `sdd-state`, main 병합, 배포 브랜치 `deploy`)에서 한다. 서브에이전트는 push하지 않는다.
 - SDD 키트(에이전트, `/sdd-spec`, `/sdd-build`, `/sdd-cloud`)는 `.claude/`에 들어 있다. 클라우드 세션도 이것을 쓴다.
 
 ## Slack 질문
@@ -57,3 +57,7 @@ E2E 테스트는 `e2e/*.test.ts`에 둔다. `e2e/helpers.ts`의 `openApp()`이 `
 - 보낼 곳: D0CT1CSNTPT
 - 답변 허용: U0AH524UAAD
 - 테스트 위임: 예
+- 배포 주소: https://sdd-simple-test.vercel.app/
+- 상태 위치: 옮기기 예약
+- 지켜보기 예약 작업: 없음
+- 병합 커밋 작성자: Rupee Park <dongdongwoo@users.noreply.github.com>
