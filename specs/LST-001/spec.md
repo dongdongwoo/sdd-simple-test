@@ -6,7 +6,7 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 20개, AC 35개, 예시 36행, 미결 질문 11개(Q1~Q10 답변 반영, 미답 Q11 1개)
+- 크기: 요구사항 20개, AC 35개, 예시 36행, 미결 질문 11개(Q1~Q11 모두 답변 반영, 미답 없음)
 - 추정 항목: 없음 (요구사항·AC·엣지 케이스 기준). 5.2의 모듈 경로(`web/lib/settings.js`)와 `state` 인자 형식만 `[추정]`이다. 이름과 위치는 어느 쪽으로 정해도 사용자가 보는 결과가 같다.
 - 기획 문서 안에서 서로 다른 곳
   - "이번 범위"의 "해당 항목 잠금 표시"와 1단계 화면·프로토타입(배너 문구 "only … is locked"만 있고 행별 잠금 표시 없음). 고르지 않고 Q3에 올렸다. Q3 답변(배너 문구만)으로 AC5에 반영했다.
@@ -14,7 +14,7 @@
   - 본문 C의 저장 검증 "Min Borrow ≤ 가장 낮은 1인 한도"와 본문 E·공통 문서 2장·7장(대출 한도 = 2단계). Q4에 올렸다. Q4 답변(1단계에는 두지 않는다)으로 R16, AC27에 반영했다.
   - 본문 A의 Request change 탭 "수수료(Borrower Fee · 수령 주소)"와 본문 C의 Lender Fee 변경 요청, 프로토타입 settingsCheck의 Lender Fee 요율 검사. Q7에 올렸다. Q7 답변(넣는다)으로 AC24를 그대로 둔다.
   - 본문 C의 "등록된 DAP 수수료 지갑(BitGo)만 허용"과 프로토타입 `AMATCH`(앞 6자 비교). 기획 문서의 우선 규칙대로 본문을 따라 전체 주소 비교로 고쳤고(AC17, AC25, 6절, EX28, EX29) Q8에 올렸다. Q8 답변(전체 비교, 대소문자 무시, 줄인 표기는 문자열 그대로)으로 확정했다.
-- 답변 반영(Q1~Q10): 입력 계약은 앞단 보장(Q1, Q9), Fees 설명 문구는 고정(Q5), 표시 반올림은 `fmt` 그대로이고 -0은 0으로 보임(Q6, AC34, AC35), `collat` LTV 단계 범위 검사 추가(Q10, R20, AC32, AC33). 범위 검사의 문구와 원소 구성은 답에 없어 Q11로 올렸고, 그때까지 EX21~EX24는 순서 원소만 확정한다.
+- 답변 반영(Q1~Q11): 입력 계약은 앞단 보장(Q1, Q9), Fees 설명 문구는 고정(Q5), 표시 반올림은 `fmt` 그대로이고 -0은 0으로 보임(Q6, AC34, AC35), `collat` LTV 단계 범위 검사 추가(Q10, R20, AC32, AC33). 범위 검사 결과 형식은 Q11 답변대로 범위를 벗어날 때만 순서 원소 바로 뒤에 실패 원소 `LTV steps are between 0% and 100%` 하나를 둔다(AC23, AC32, AC33, EX21~EX24, EX32, EX33).
 - 검토 리포트 반영(spec-review.md, spec-review-2.md): 3-1은 위와 같이 고쳤다. 4-8(리포트 1, `g`에 다른 키)은 Q9, 4-8(리포트 2, LTV 값 범위)은 Q10으로 올렸다. 리포트 2의 `g.fee=null` 통과 문제는 형식 이탈이므로 Q1에 더했다. 4-9(배너 색조, 칸 강조)는 프로토타입에 있으므로 R19, AC30, AC31로 넣었다. 5-1(AC6 문장), 5-2·5-3(AC28 대상)은 고쳤다. 리포트 2의 5-1(AC1·AC6과 Q2의 모순)은 AC1 근거를 보강하고 Q2를 [+ Add collateral]·[Remove]의 유무와 세 버튼의 동작으로 좁혀, EX5~EX7의 Remove 버튼을 Q2 조건부로 고쳤다.
 - 공통 기준 B22("API가 있는 변경" 절)를 이 화면에 적용하는지는 이 스펙에서 정하지 않았다. 사람이 정한다.
 - 범위에서 뺀 것
@@ -103,7 +103,7 @@
 | AC20 | R12 | `setHist`가 빈 배열 | 화면 함수 호출 | 제목 `Change history · 0`, 표 안에 "No approved changes yet"를 보인다 | [기획] 프로토타입 빈 표 문구 |
 | AC21 | R12 | 아무 데이터 | 화면 함수 호출 | 이력 표 아래 문구가 "Approved changes to collateral, LTV steps, fees, minimums and limits. Pending and rejected requests are in Approvals › Lending."이다 | [기획] 1단계 화면 |
 | AC22 | R13 | payload의 `kind`가 `collat`, `fees`, `mins` 중 하나 | settingsCheck 호출 | 각 원소가 [문자열, 불리언]인 배열을 돌려준다. payload와 현재 설정 객체를 바꾸지 않는다. `fees`, `mins`는 `payload.g`에 있는 항목만 현재 `globals` 값 위에 덮어쓴 값으로 검사한다. `payload.g`에는 그 `kind`의 키(`fees`: `fee`·`lenderFee`·`feeTo`, `mins`: `minBorrow`·`minLend`)만 들어오며 LST-002가 보장한다. settingsCheck는 다른 키를 검사하지 않는다(Q9) | [기획] 프로토타입 `Object.assign({},S.globals,p.g)` |
-| AC23 | R14 | `kind`가 `collat`, payload `a`, `max`, `a1`, `a2` | settingsCheck 호출 | 결과에 순서 원소가 있다. 문구 `Max Borrow {max}% < Alert 1 {a1}% < Alert 2 {a2}% < lowest LLTV {minL}%`, 통과는 `max < a1 < a2 < minL`(모두 작다, 같으면 실패)일 때다. minL은 AC11과 같은 마켓 조건(`col` = `a`, 저장된 `status` = `Active`)의 `lltv` 최솟값이고, 그런 마켓이 없으면 100이다. 단계 값의 범위 검사는 AC32, AC33을 따른다. 범위 검사를 순서 원소와 별도 원소로 둘지, 그 문구와 원소 순서는 Q11 답변으로 확정한다 | [기획] 프로토타입 `settingsCheck` |
+| AC23 | R14 | `kind`가 `collat`, payload `a`, `max`, `a1`, `a2` | settingsCheck 호출 | 결과에 순서 원소가 있다. 문구 `Max Borrow {max}% < Alert 1 {a1}% < Alert 2 {a2}% < lowest LLTV {minL}%`, 통과는 `max < a1 < a2 < minL`(모두 작다, 같으면 실패)일 때다. minL은 AC11과 같은 마켓 조건(`col` = `a`, 저장된 `status` = `Active`)의 `lltv` 최솟값이고, 그런 마켓이 없으면 100이다. 순서 원소는 결과의 첫 원소다. 단계 값의 범위 검사는 순서 원소와 별도 원소로 두며 AC32, AC33을 따른다(Q11) | [기획] 프로토타입 `settingsCheck` |
 | AC24 | R15 | `kind`가 `fees` | settingsCheck 호출 | 첫 원소 문구 "Fee rates are between 0% and 5%", 통과는 덮어쓴 `fee`와 `lenderFee`가 모두 0 이상 5 이하일 때다 | [기획] 본문 C "요율 0~5%", 프로토타입 `settingsCheck` |
 | AC25 | R15 | `kind`가 `fees` | settingsCheck 호출 | 둘째 원소: 덮어쓴 `feeTo`가 AC17의 지갑 일치 규칙(주소 전체 비교)으로 `treasury`의 지갑과 맞으면 문구 `Fee recipient is a registered DAP fee wallet ({label})`, 통과. 맞는 지갑이 없으면 문구 "Fee recipient is not a registered DAP fee wallet", 실패 | [기획] 본문 C "등록된 DAP 수수료 지갑(BitGo)만 허용", "등록 지갑 여부", 프로토타입 `settingsCheck` |
 | AC26 | R16 | `kind`가 `mins` | settingsCheck 호출 | 첫 원소 문구 "Minimums are positive", 통과는 덮어쓴 `minBorrow`와 `minLend`가 모두 0보다 클 때다 | [기획] 프로토타입 `settingsCheck` |
@@ -112,8 +112,8 @@
 | AC29 | R18 | `limits`가 데이터에 있다 | 화면 함수 호출 | "Borrow limits", "Platform outstanding", "Platform daily new" 글자가 화면에 없다 | [기획] 이번 범위 "빼는 것" |
 | AC30 | R19 | 대기 중인 `settings` 요청이 있다 | 화면 함수 호출 | 승인 대기 배너는 FND-001 배너 부품의 info 색조다 | [기획] 프로토타입 `banner info` |
 | AC31 | R19 | 아무 데이터 | 화면 함수 호출 | 승인 담보 표의 Collateral 칸, Fees 표의 Fee 칸, 이력 표의 Item 칸 글자는 굵게(font-weight 600 이상) 보인다. 이력 표의 Request 칸과 Fee recipient 값은 고정폭 글꼴로 보인다 | [기획] 프로토타입 class `b`, `mono` |
-| AC32 | R20 | `kind`가 `collat`이고 `max`, `a1`, `a2` 중 하나 이상이 0 이하이거나 100 이상이다 | settingsCheck 호출 | 결과에 통과 여부가 false인 원소가 하나 이상 있다. 순서가 맞아 순서 원소가 통과여도 마찬가지다 | [답변 Q10] |
-| AC33 | R20 | `kind`가 `collat`이고 `max`, `a1`, `a2`가 모두 0 초과 100 미만이다 | settingsCheck 호출 | 순서 원소를 뺀 원소는 모두 통과다 | [답변 Q10] |
+| AC32 | R20 | `kind`가 `collat`이고 `max`, `a1`, `a2` 중 하나 이상이 0 이하이거나 100 이상이다 | settingsCheck 호출 | 결과는 원소 2개다. 첫 원소는 AC23의 순서 원소이고, 바로 뒤 둘째 원소는 `["LTV steps are between 0% and 100%", false]`이다. 범위를 벗어난 단계가 여러 개여도 이 원소는 1개다. 순서가 맞아 순서 원소가 통과여도 마찬가지다 | [답변 Q10], [답변 Q11] |
+| AC33 | R20 | `kind`가 `collat`이고 `max`, `a1`, `a2`가 모두 0 초과 100 미만이다 | settingsCheck 호출 | 결과는 AC23의 순서 원소 1개뿐이다. 범위 검사 원소("LTV steps are between 0% and 100%")를 두지 않는다 | [답변 Q10], [답변 Q11] |
 | AC34 | R8, R11 | `globals`의 `fee`, `lenderFee`, `minBorrow`, `minLend` 중 값이 -0인 것이 있다 | 화면 함수 호출 | 그 값은 0일 때와 같은 글자로 보인다. 앞에 `-`가 붙지 않는다 | [답변 Q6] |
 | AC35 | R8, R11 | `globals`의 `fee`, `lenderFee`, `minBorrow`, `minLend`가 표시 자릿수보다 소수 자리가 많다 | 화면 함수 호출 | `fmt`(toLocaleString 기본 규칙)의 반올림 그대로 보인다. 정확히 절반인 값은 0에서 먼 쪽으로 올린다 | [답변 Q6] |
 
@@ -143,10 +143,10 @@
 | EX18 | SAMPLE | 제목 "Change history · 3". 첫 행: 11-14 16:05 · REQ-L-0011 · Minimums · Min Lend Amount 5,000 USDC → 10,000 USDC · Ops Lee · Sara Kim · LP offers posted after 11-14 16:05. 행 순서 REQ-L-0011, REQ-L-0009, REQ-L-0006 | AC19 |
 | EX19 | SAMPLE에서 `setHist`를 [] | 제목 "Change history · 0", 표 안 "No approved changes yet" | AC20 |
 | EX20 | SAMPLE에서 `setHist[0].item`을 "A<B>&C" | Item 칸 글자 "A<B>&C", 새 요소 없음 | AC28 |
-| EX21 | settingsCheck `{kind:"collat", a:"ACRED", max:40, a1:45, a2:50}`, 현재 설정 SAMPLE | 순서 원소 `["Max Borrow 40% < Alert 1 45% < Alert 2 50% < lowest LLTV 55%", true]`. 나머지 원소는 모두 통과 | AC23, AC33 |
-| EX22 | settingsCheck `{kind:"collat", a:"BUIDL", max:35, a1:40, a2:50}`, SAMPLE | 순서 원소 `["Max Borrow 35% < Alert 1 40% < Alert 2 50% < lowest LLTV 50%", false]`. 나머지 원소는 모두 통과 | AC23, AC33 |
-| EX23 | settingsCheck `{kind:"collat", a:"ACRED", max:45, a1:45, a2:50}`, SAMPLE | 순서 원소 `["Max Borrow 45% < Alert 1 45% < Alert 2 50% < lowest LLTV 55%", false]`. 나머지 원소는 모두 통과 | AC23, AC33 |
-| EX24 | settingsCheck `{kind:"collat", a:"tMSFT", max:40, a1:45, a2:60}`, SAMPLE | 순서 원소 `["Max Borrow 40% < Alert 1 45% < Alert 2 60% < lowest LLTV 100%", true]`. 나머지 원소는 모두 통과 | AC23, AC33 |
+| EX21 | settingsCheck `{kind:"collat", a:"ACRED", max:40, a1:45, a2:50}`, 현재 설정 SAMPLE | `[["Max Borrow 40% < Alert 1 45% < Alert 2 50% < lowest LLTV 55%", true]]` | AC23, AC33 |
+| EX22 | settingsCheck `{kind:"collat", a:"BUIDL", max:35, a1:40, a2:50}`, SAMPLE | `[["Max Borrow 35% < Alert 1 40% < Alert 2 50% < lowest LLTV 50%", false]]` | AC23, AC33 |
+| EX23 | settingsCheck `{kind:"collat", a:"ACRED", max:45, a1:45, a2:50}`, SAMPLE | `[["Max Borrow 45% < Alert 1 45% < Alert 2 50% < lowest LLTV 55%", false]]` | AC23, AC33 |
+| EX24 | settingsCheck `{kind:"collat", a:"tMSFT", max:40, a1:45, a2:60}`, SAMPLE | `[["Max Borrow 40% < Alert 1 45% < Alert 2 60% < lowest LLTV 100%", true]]` | AC23, AC33 |
 | EX25 | settingsCheck `{kind:"fees", g:{fee:5}}`, SAMPLE | `[["Fee rates are between 0% and 5%", true], ["Fee recipient is a registered DAP fee wallet (DAP Fee Wallet 1 · BitGo)", true]]` | AC22, AC24, AC25 |
 | EX26 | settingsCheck `{kind:"fees", g:{fee:5.01, feeTo:"0x1234…abcd"}}`, SAMPLE | `[["Fee rates are between 0% and 5%", false], ["Fee recipient is not a registered DAP fee wallet", false]]` | AC24, AC25 |
 | EX27 | settingsCheck `{kind:"fees", g:{lenderFee:-0.1, feeTo:"0x51AB…0e77"}}`, SAMPLE | `[["Fee rates are between 0% and 5%", false], ["Fee recipient is a registered DAP fee wallet (DAP Fee Wallet 2 · BitGo)", true]]` | AC24, AC25 |
@@ -154,8 +154,8 @@
 | EX29 | settingsCheck `{kind:"fees", g:{feeTo:"0x7d1e…0000"}}`, SAMPLE | `[["Fee rates are between 0% and 5%", true], ["Fee recipient is not a registered DAP fee wallet", false]]` | AC25 |
 | EX30 | settingsCheck `{kind:"mins", g:{minLend:0}}`, SAMPLE | `[["Minimums are positive", false]]` | AC26, AC27 |
 | EX31 | settingsCheck `{kind:"mins", g:{minBorrow:2000}}`, SAMPLE | `[["Minimums are positive", true]]`(SAMPLE `limits`의 값과 관계없다) | AC26, AC27 |
-| EX32 | settingsCheck `{kind:"collat", a:"ACRED", max:-5, a1:0, a2:1}`, SAMPLE | 순서 원소 `["Max Borrow -5% < Alert 1 0% < Alert 2 1% < lowest LLTV 55%", true]`. 결과에 통과 여부 false인 원소가 하나 이상 있다 | AC23, AC32 |
-| EX33 | settingsCheck `{kind:"collat", a:"tMSFT", max:40, a1:45, a2:100}`, SAMPLE | 순서 원소 `["Max Borrow 40% < Alert 1 45% < Alert 2 100% < lowest LLTV 100%", false]`. 결과에 통과 여부 false인 원소가 하나 이상 있다 | AC23, AC32 |
+| EX32 | settingsCheck `{kind:"collat", a:"ACRED", max:-5, a1:0, a2:1}`, SAMPLE | `[["Max Borrow -5% < Alert 1 0% < Alert 2 1% < lowest LLTV 55%", true], ["LTV steps are between 0% and 100%", false]]` | AC23, AC32 |
+| EX33 | settingsCheck `{kind:"collat", a:"tMSFT", max:40, a1:45, a2:100}`, SAMPLE | `[["Max Borrow 40% < Alert 1 45% < Alert 2 100% < lowest LLTV 100%", false], ["LTV steps are between 0% and 100%", false]]` | AC23, AC32 |
 | EX34 | SAMPLE에서 `globals.lenderFee`를 -0, `globals.minBorrow`를 -0으로 | Lender Fee Rate 칸 "0.00% · not charged for now", Min Borrow Amount "0 USDC" | AC15, AC34 |
 | EX35 | SAMPLE에서 `globals.fee`를 0.125, `globals.minLend`를 1000.5로 | Borrower Fee Rate 칸 "0.13%", Min Lend Amount "1,001 USDC" | AC15, AC18, AC35 |
 | EX36 | SAMPLE에서 `globals.fee`를 0.6으로 | Fees 표 아래 설명 문구는 SAMPLE일 때와 같다("… DAP 50 at 0.50%. …") | AC16 |
@@ -214,7 +214,7 @@ payload 형식
 | `feeTo`가 등록 지갑과 맞지 않는다 | Wallet "—"(EX16). settingsCheck `fees` 둘째 원소 실패(EX26) | [기획] 프로토타입 `treasuryOf` |
 | `feeTo`의 앞 6자만 등록 지갑과 같다 | 등록 지갑이 아니다. Wallet "—"(EX28), settingsCheck `fees` 둘째 원소 실패(EX29). 전체 주소 비교, 대소문자 무시 | [답변 Q8] |
 | settingsCheck `payload.g`에 그 `kind`가 검사하지 않는 키(예: `kind:"fees"`에 `minBorrow`) | 입력 계약 밖이다. LST-002가 그 `kind`의 키만 담는 것을 보장하고, settingsCheck는 다른 키를 검사하지 않는다 | [답변 Q9] |
-| settingsCheck `collat`의 단계 값이 0 이하이거나 100 이상(순서는 맞음) | 실패 원소를 돌려준다(AC32, EX32). 문구와 원소 위치는 Q11 답변으로 확정한다 | [답변 Q10] |
+| settingsCheck `collat`의 단계 값이 0 이하이거나 100 이상(순서는 맞음) | 순서 원소 바로 뒤에 실패 원소 `["LTV steps are between 0% and 100%", false]` 하나를 돌려준다(AC32, EX32). 모두 범위 안이면 이 원소가 없다(AC33) | [답변 Q10], [답변 Q11] |
 | settingsCheck `mins`에서 `state.limits`가 없거나 값이 작다 | 결과에 영향이 없다. `limits`를 읽지 않는다(AC27, EX31) | [답변 Q4] |
 | 표시 값이 -0 | 0과 같은 글자로 보인다(AC34, EX34) | [답변 Q6] |
 | 대기 중인 `settings` 요청이 여러 건 | 배너를 건마다 한 줄씩(EX2) | [기획] 프로토타입 `pds.map` |
@@ -243,4 +243,4 @@ payload 형식
 | Q8 | 수수료 수령 주소의 등록 지갑 판정을 주소 전체 비교로 확정해도 되는가. 본문 C는 "등록된 DAP 수수료 지갑(BitGo)만 허용"이고, 프로토타입(공통 8장 `AMATCH`)은 앞 6자만 비교한다(`0x` 포함이라 실제로는 16진수 4자). 기획 문서의 우선 규칙에 따라 본문대로 전체 비교로 고쳤고(AC17, AC25, EX28, EX29), 대소문자 무시와 `feeTo` 앞뒤 공백 제거는 프로토타입을 따랐다. 확인할 것: 전체 비교가 맞는지, 대소문자를 무시하는지(EX27의 `0x51AB…0e77`이 통과하는 근거), 예시 데이터의 줄인 표기("0x7d1e…a930")를 그대로 비교하는지. LST-002 프로토타입의 입력 안내("0x51ab… passes")와 입력값을 지갑 주소로 바꾸는 동작도 이 답에 맞춰야 한다 | (나) 전체 주소가 같아야 일치로 본다. 대소문자는 무시한다. 예시 데이터의 줄인 표기는 문자열 그대로 비교한다. (공통 결정 D54, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC17, 6절) |
 | Q9 | settingsCheck의 `payload.g`에 그 `kind`가 검사하지 않는 키가 섞여 오면 어떻게 하는가(예: `kind:"fees"`에 `g.minBorrow:0`). 지금 규칙(AC22)으로는 `fees` 검사가 `minBorrow`를 보지 않아 통과하고, APR-002 프로토타입 `applyReq`는 승인 때 `g` 전체를 `globals`에 덮어쓰므로 검사 없이 값이 바뀐다. LST-002 프로토타입은 그 `kind`의 키(`fees`: `fee`, `lenderFee`, `feeTo` · `mins`: `minBorrow`, `minLend`)만 담는다. 선택지: (가) 무시하고 통과 (나) 그 `kind`의 키 밖의 키가 있으면 실패 원소를 더한다(문구도 정한다) (다) Q1 (가)로 보고 LST-002가 보장한다 | (다) D2(Q1 (가))에 따라 LST-002가 그 `kind`의 키(`fees`: fee·lenderFee·feeTo, `mins`: minBorrow·minLend)만 담는 것을 보장하고, settingsCheck는 다른 키를 검사하지 않는다. (테스트 판단: Claude) (반영: AC22, 5.1, 6절) |
 | Q10 | `collat` 검사에 LTV 단계 값 자체의 범위 검사를 더하는가. 지금은 순서와 가장 낮은 LLTV만 보므로 `{max:-5, a1:0, a2:1}`도 통과한다. 본문은 순서와 가장 낮은 LLTV만 적었다. 더한다면 하한(0 초과), 상한, 자릿수 제한과 문구를 정한다 | 순서 검사에 더해, LTV 단계는 0 초과 100 미만, 최소 금액은 0 초과를 검사하고 어긋나면 settingsCheck가 실패 문구를 돌려준다. (공통 결정 D42, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R20, AC23, AC32, AC33, EX21~EX24, EX32, EX33, 6절. 최소 금액 0 초과는 기존 AC26과 같다. 문구와 원소 구성은 Q11) |
-| Q11 | Q10에 따른 `collat` LTV 단계 범위 검사(0 초과 100 미만)의 결과 형식. (가) 순서 원소와 별도 원소로 둔다 — 문구(예: `LTV steps are between 0% and 100%`), 원소 위치(순서 원소 앞인지 뒤인지), 통과일 때도 원소를 두는지 정한다 (나) 순서 원소 하나에 합친다 — 문구를 어떻게 바꾸는지 정한다. 이 경우 AC23의 순서 원소 문구와 EX21~EX24, EX32, EX33도 바뀐다. LST-002가 이 문구를 그대로 보여 주므로 사용자가 보는 글자가 달라진다. 자릿수 제한은 Q10 답에 없어 두지 않았다 | (가) 별도 원소로 둔다. 범위를 벗어난 단계가 하나라도 있을 때만 순서 원소 바로 뒤에 통과 여부 false인 원소 하나를 두고, 문구는 `LTV steps are between 0% and 100%`로 한다. 모두 범위 안이면 이 원소를 두지 않아 AC23의 순서 원소 문구와 EX21~EX24는 바뀌지 않는다. (테스트 판단: Claude) |
+| Q11 | Q10에 따른 `collat` LTV 단계 범위 검사(0 초과 100 미만)의 결과 형식. (가) 순서 원소와 별도 원소로 둔다 — 문구(예: `LTV steps are between 0% and 100%`), 원소 위치(순서 원소 앞인지 뒤인지), 통과일 때도 원소를 두는지 정한다 (나) 순서 원소 하나에 합친다 — 문구를 어떻게 바꾸는지 정한다. 이 경우 AC23의 순서 원소 문구와 EX21~EX24, EX32, EX33도 바뀐다. LST-002가 이 문구를 그대로 보여 주므로 사용자가 보는 글자가 달라진다. 자릿수 제한은 Q10 답에 없어 두지 않았다 | (가) 별도 원소로 둔다. 범위를 벗어난 단계가 하나라도 있을 때만 순서 원소 바로 뒤에 통과 여부 false인 원소 하나를 두고, 문구는 `LTV steps are between 0% and 100%`로 한다. 모두 범위 안이면 이 원소를 두지 않아 AC23의 순서 원소 문구와 EX21~EX24는 바뀌지 않는다. (테스트 판단: Claude) (반영: AC23, AC32, AC33, EX21~EX24, EX32, EX33, 6절, 0절) |
