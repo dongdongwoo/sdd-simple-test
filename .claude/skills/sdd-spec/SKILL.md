@@ -1,8 +1,7 @@
 ---
 name: sdd-spec
-description: 기획 문서로 개발 스펙 초안(specs/<ID>/spec.md)을 만든다.
+description: 기획 문서로 개발 스펙 초안(specs/<ID>/spec.md)을 만든다. 사람이 `/sdd-spec`를 입력했거나 `/sdd-cloud` 절차가 이 명령을 부를 때만 실행한다.
 argument-hint: "[기획문서-경로] [스펙ID]"
-disable-model-invocation: true
 ---
 
 기획 문서 경로: $0
