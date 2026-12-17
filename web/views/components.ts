@@ -151,3 +151,46 @@ export function toastMessage(msg: string): string {
   if (msg === '') throw new Error('toast: 빈 문구');
   return msg;
 }
+
+/** 상태 배너(BRW-004 AC13~AC17, Q10 ⑤). 글자를 색조 배경 위에 보인다. */
+export function banner(text: string, tone: Exclude<Tone, 'info'>): string {
+  return `<div class="banner ${tone}">${esc(text)}</div>`;
+}
+
+export interface GaugeOptions {
+  /** 경계 위치(%, 0~100). 색 구간은 0~max ok, max~a1 neu, a1~lltv warn, lltv~100 bad다. a2는 warn 구간 안의 경계선이다. */
+  max: number;
+  a1: number;
+  a2: number;
+  lltv: number;
+  /** 현재 값 표시 위치(%, 0~100). 세로 막대 하나이고 수치 글자는 없다. */
+  now: number;
+  /** 눈금 글자. 게이지 폭을 고르게 나눈 위치에 이 순서로 둔다. */
+  labels: readonly string[];
+  /** 접근 이름. */
+  label: string;
+}
+
+/** 단계 게이지(BRW-004 AC24, AC46, AC47, Q10 ⑤). 위치 값은 반올림하지 않고 그대로 쓴다. */
+export function gauge(o: GaugeOptions): string {
+  const seg = (tone: string, from: number, to: number): string =>
+    `<span class="g-seg ${tone}" style="left:${from}%;width:${Math.max(0, to - from)}%"></span>`;
+  const mark = (k: string, at: number): string => `<span class="g-mark" data-k="${k}" style="left:${at}%"></span>`;
+  const labels = o.labels.map((l) => `<span>${esc(l)}</span>`).join('');
+  return (
+    `<div class="gauge" role="img" aria-label="${esc(o.label)}">` +
+    '<div class="g-bar">' +
+    seg('ok', 0, o.max) +
+    seg('neu', o.max, o.a1) +
+    seg('warn', o.a1, o.lltv) +
+    seg('bad', o.lltv, 100) +
+    mark('max', o.max) +
+    mark('a1', o.a1) +
+    mark('a2', o.a2) +
+    mark('lltv', o.lltv) +
+    `<i class="g-now" style="left:${o.now}%"></i>` +
+    '</div>' +
+    `<div class="g-labels" style="grid-template-columns:repeat(${o.labels.length},minmax(0,1fr))">${labels}</div>` +
+    '</div>'
+  );
+}
