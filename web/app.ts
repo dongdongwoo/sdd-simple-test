@@ -37,6 +37,7 @@ import { mktFilterFromUi } from './lib/markets.ts';
 import { MKT_ACTIONS, MKT_TABS, marketsHtml, marketsResultsHtml } from './views/markets.ts';
 import { gateSelFromUi } from './lib/gates.ts';
 import { GATE_ACTIONS, gateSelectId } from './views/gates.ts';
+import { LST_ACTIONS, settingsHtml } from './views/settings.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -815,5 +816,12 @@ registerView('markets', {
     marketsHtml({ data: c.data, tab: c.tab ?? (MKT_TABS[0] as string), filter: mktFilterFromUi(c.ui[MKT_UI]), gate: gateSelFromUi(c.ui[GATE_UI]) }),
   results: (c) => marketsResultsHtml({ data: c.data, filter: mktFilterFromUi(c.ui[MKT_UI]) }),
 });
+
+// LST-001: Lending Settings 조회. [Request change], [+ Add collateral], [Remove]는 모달을 여는 연결만 두고 동작은 비워 둔다(AC2, AC7, AC13).
+// LST-002가 LST_ACTIONS.request, LST-003이 LST_ACTIONS.addCollat · LST_ACTIONS.remove를 registerAction으로 다시 등록해 모달을 연다.
+registerAction(LST_ACTIONS.request, () => undefined);
+registerAction(LST_ACTIONS.addCollat, () => undefined);
+registerAction(LST_ACTIONS.remove, () => undefined);
+registerView('settings', { render: (c) => settingsHtml(c.data) });
 
 init();
