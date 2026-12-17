@@ -1,14 +1,16 @@
 판정: PASS
 회차: 1
-차수: 0
+차수: 1
 
 # BRW-003 정합 체크 리포트
 
-대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (8개 파일: web/lib/borrow.ts, web/views/borrow.ts, test/brw-003.test.ts, test/brw-003-verify.test.ts, e2e/brw-003.test.ts, e2e/brw-003-verify.test.ts, test/brw-001.test.ts, e2e/brw-001.test.ts)
+대조 기준: 보강 차수 1의 spec.md 전체(Q15~Q16 답 반영: AC11 수정, AC33, EX20, EX21, 5.1·6장 행 추가).
 
-직접 실행: `npm test` 647개 통과, `npm run typecheck` 통과, `npm run e2e` 400개 통과.
+대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (11개 파일: web/lib/borrow.ts, web/views/borrow.ts, test/brw-003.test.ts, test/brw-003-verify.test.ts, test/brw-003-change.test.ts, test/brw-003-verify-2.test.ts, e2e/brw-003.test.ts, e2e/brw-003-verify.test.ts, e2e/brw-003-verify-2.test.ts, test/brw-001.test.ts, e2e/brw-001.test.ts). 이전 차수 리포트(0947a63) 이후 소스(web/) 변경은 없고 테스트 파일 3개만 더해졌다.
 
-표기: 단위 = test/brw-003.test.ts, 단위V = test/brw-003-verify.test.ts, E2E = e2e/brw-003.test.ts, E2EV = e2e/brw-003-verify.test.ts. 구현 위치의 `liquidationHtml`, `liquidationRowHtml`, `liqEventRowHtml`, `LIQ_*`는 web/views/borrow.ts, `liquidationPositions`, `recentLiqEvents`, `liqEventTime`은 web/lib/borrow.ts에 있다.
+직접 실행: `npm test` 654개 통과, `npm run typecheck` 통과, `npm run e2e` 402개 통과.
+
+표기: 단위 = test/brw-003.test.ts, 단위V = test/brw-003-verify.test.ts, 단위C = test/brw-003-change.test.ts, 단위V2 = test/brw-003-verify-2.test.ts, E2E = e2e/brw-003.test.ts, E2EV = e2e/brw-003-verify.test.ts, E2EV2 = e2e/brw-003-verify-2.test.ts. 구현 위치의 `liquidationHtml`, `liquidationRowHtml`, `liqEventRowHtml`, `LIQ_*`는 web/views/borrow.ts, `liquidationPositions`, `recentLiqEvents`, `liqEventTime`은 web/lib/borrow.ts에 있다.
 
 ## 대조표
 
@@ -26,7 +28,7 @@
 | AC8 | 충족 | `LIQ_COLUMNS` | 단위 "AC8", E2E "AC1…" | 머리 행 6개 일치 |
 | AC9 | 충족 | `liquidationRowHtml` c-pos, c-inv | 단위 "EX1", E2E "AC1…" | `POS-0091`, `INV-0201 · Investor B` |
 | AC10 | 충족 | c-ltv `fmtRatio(ltv, 1)%`, ltv null이면 `—` | 단위 "EX1", "EX18", "AC10 천 단위", 단위V 불변식 | `56.9%`, `56.3%`, `10,000.0%` |
-| AC11 | 충족 | c-lltv `${m.lltv}%` | 단위 "AC11"(52.25), 단위V "AC11 A-4" | 형식 변환 없이 표시 |
+| AC11 | 충족 | c-lltv `${m.lltv}%`(템플릿 리터럴 = JavaScript 기본 문자열 변환) | 단위 "AC11"(52.25), 단위V "AC11 A-4", 단위C "AC2 AC11 EX21 6장", 단위V2 "verify AC11 EX21 6장"(1e-7 → `1e-7%`, 5e-7 → `5e-7%` 등), 단위V2 "verify AC11 불변식"(임의 lltv 200회, `String(lltv)%`), E2EV2 "verify AC2 AC11 EX21 6장" | 형식 변환 없이, 지수 표기 그대로 표시 |
 | AC12 | 충족 | c-past `matured(m.mat, data.today)` | 단위 "EX7", "EX8", "EX1", 단위V "AC12 AC25" | 당일 Yes, 하루 전 No, −1ms No |
 | AC13 | 충족 | c-notice `${n.t} · ${n.at}` | 단위 "EX10"(ok false) | `Liquidatable · 11-17 07:00` |
 | AC14 | 충족 | c-notice `—` | 단위 "EX9" | `—` |
@@ -48,6 +50,7 @@
 | AC30 | 충족 | c-pos `<a href="#/position/<id>">id</a>`, 행 클릭 | 단위 "AC16 AC30 AC32", E2E "AC30 AC32"(링크 클릭, Tab → Enter), E2E "AC16 AC30"(행 클릭) | 세 동작 모두 `#/position/POS-0091` |
 | AC31 | 충족 | `fmtRatio` → `roundRatio`(rem×2 ≥ d이면 올림, 부호 분리 → 0에서 먼 쪽) | 단위 "EX18"(56.25 → 56.3), 단위V 불변식 | 한 번만 반올림 |
 | AC32 | 충족 | 기존 app.ts `onClick`: 동작 요소 안의 링크면 동작을 실행하지 않음 | E2E "AC30 AC32"(주소 변경 1회, history +1), E2EV "AC32 EX19"(다시 그리기 횟수 = 행 클릭과 같음) | 이동 1회 |
+| AC33 | 충족 | `liquidationHtml`의 `recentLiqEvents(data.liqEvents ?? [], data.today)` | 단위C "AC33 EX20" 두 건(필드 없음 HTML = 빈 배열 HTML, 제목 `· 0`, `No results` colspan 8, 대기 카드 = EX1), 단위V2 "verify AC33 EX20 불변식"(today·debt 40회), "verify AC33 6장", E2EV2 "verify AC33 EX20 6장"(브라우저에서 필드 삭제 후 다시 그림) | 빈 배열과 같은 결과, 대기 카드 영향 없음 |
 
 ### 4.1 예시
 
@@ -72,6 +75,8 @@
 | EX17 | 충족 | 단위 "AC27 AC28 EX17"(`badge warn` Price delayed) |
 | EX18 | 충족 | 단위 "AC10 AC31 EX18" |
 | EX19 | 충족 | E2E "AC16 AC30 EX19", "AC30 AC32 EX19", E2EV "AC32 EX19" |
+| EX20 | 충족 | 단위C "AC33 EX20" 두 건, 단위V2 불변식, E2EV2 "verify AC33 EX20 6장" |
+| EX21 | 충족 | 단위C "AC2 AC11 EX21 6장"(POS-0091 행 존재, LLTV `1e-7%`), 단위V2, E2EV2 "verify AC2 AC11 EX21 6장" |
 
 ### 6장 엣지 케이스
 
@@ -79,6 +84,8 @@
 |---|---|---|---|
 | Liquidatable 없음 | 충족 | 공통 `table()` 빈 표(`No results`, colspan 6) | 단위 "AC7 6장" |
 | 30일 안 이벤트 없음 | 충족 | 공통 `table()` 빈 표(colspan 8) | 단위 "AC21 6장" |
+| `liqEvents` 필드 없음 | 충족 | `data.liqEvents ?? []` | AC33과 같음(단위C, 단위V2, E2EV2) |
+| 아주 작은 `lltv`(0.0000001) | 충족 | c-lltv `${m.lltv}%` | AC11·EX21과 같음(단위C, 단위V2, E2EV2) |
 | 이벤트 포지션이 positions에 없음 | 충족 | `liqEventRowHtml`(링크·동작 없음) | 단위 "AC22 6장"(POS-0058), 단위V "6장 AC5", E2E "6장"(POS-0058 행 클릭 시 주소 불변) |
 | 평가액 0, 만기 경과 | 충족 | AC26과 같음 | 단위 "AC26 6장" |
 | 평가액 0, 만기 전 | 충족 | AC26과 같음 | 단위 "AC26 EX15" |
@@ -105,12 +112,14 @@
 | Q9, Q13 | 충족 | AC15 참조 |
 | Q12 | 충족 | 범위 밖 처리 없음 |
 | Q14 | 충족 | AC16, AC30, AC32 참조 |
+| Q15 | 충족 | AC33, EX20 참조(현재 구현대로 빈 배열과 같게 봄) |
+| Q16 | 충족 | AC11, EX21 참조(현재 구현대로 지수 표기 그대로) |
 
 ### 공통 기준
 
 | 항목 | 판정 | 근거 |
 |---|---|---|
-| B1 | 충족 | `npm test` 647, `npm run e2e` 400 모두 통과(직접 실행) |
+| B1 | 충족 | `npm test` 654, `npm run e2e` 402 모두 통과(직접 실행) |
 | B2 | 충족 | `npm run typecheck`(= lint) 통과 |
 | B3 | 충족 | 기존 동작 변경은 Liquidation 탭 본문("Not built yet." → 두 카드)뿐이고 이는 스펙 R1이 요구한 변경 |
 | B10 | 충족 | E2EV "B10"(1280px, 두 table-wrap 넘침 없음, 잘림 없음) |
@@ -144,8 +153,7 @@
 
 ## 스펙 질문
 
-1. `liqEvents` 필드 자체가 없을 때: 구현은 `data.liqEvents ?? []`로 빈 배열과 같게 본다(제목 `· 0`, 빈 표). 5.1은 빈 배열만 다루고 필드 부재를 형식 이탈 목록에 적지 않았다. 앞단 보장(형식 이탈)인지 빈 배열과 같은지 정해 달라.
-2. `lltv`가 계약 안의 아주 작은 값(예: 0.0000001)이면 AC11 "형식 변환 없이"에 따라 LLTV 칸이 JavaScript 문자열 변환 결과 `1e-7%`가 된다. 의도한 표시인지 정해 달라.
+없음. 이전 차수의 스펙 질문 1, 2는 spec.md Q15, Q16 답으로 AC33·EX20, AC11·EX21에 반영되었고 구현이 그 답과 같다.
 
 ## 사람 확인 요청
 
@@ -154,9 +162,9 @@
 ## 변이 분류 이의
 
 없음. "다" 4건을 코드에서 직접 확인했다.
-- web/lib/borrow.ts:437 `e[0] ?? ''` 대체값: `''`와 `"Stryker was here!"` 모두 `Date.parse`가 NaN이 되어 필터에서 빠지므로 어떤 입력에서도 결과가 같다.
-- web/views/borrow.ts:233 `if (!m) throw`와 그 문구: 마켓이 없으면 바로 뒤 `ltvOf`가 기존 `marketOf`에서 throw하므로 오류가 나는 결과는 같고 문구만 다르다. 마켓 없음은 5.1 형식 이탈이다.
-- web/views/borrow.ts:257 `data.liqEvents ?? []` 대체값: 대체 배열의 원소 `"Stryker was here"`는 시각으로 읽을 수 없어 NaN이 되어 필터에서 빠지므로 결과가 같다.
+- web/lib/borrow.ts:437:59 `e[0] ?? ''` 대체값: `''`와 `"Stryker was here!"` 모두 `liqEventTime`에서 `Date.parse`가 NaN이 되어 필터에서 빠지므로 어떤 입력에서도 결과가 같다.
+- web/views/borrow.ts:233:7 `if (!m) throw`, 233:27 그 문구: 이 함수는 `liquidationPositions`(`gradeOfPosition`)를 통과한 포지션에만 불리고, 마켓이 없으면 그 전에 또는 바로 뒤 `ltvOf`의 기존 `marketOf`(web/lib/borrow.ts:145)에서 같은 문구로 throw하므로 결과가 같다. 마켓 없음은 5.1 형식 이탈이다.
+- web/views/borrow.ts:257:52 `data.liqEvents ?? []` 대체값: 대체 분기는 이번 차수에 AC33으로 스펙 동작이 되었지만, 대체 배열의 원소 `"Stryker was here"`는 `e[0]`이 `"S"`라 `Date.parse("S:00Z")`가 NaN이 되어 필터에서 빠진다. 필드가 없을 때 제목 `· 0`과 빈 표가 그대로이므로 어떤 입력에서도 결과가 같다.
 
 ## 검증 agent에게 요청할 사항
 
