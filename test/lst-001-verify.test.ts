@@ -377,9 +377,10 @@ test('AC3 AC4 AC6 AC11 AC12 불변식: 배너는 settings·In Review 요청의 �
   }
 });
 
-const SHOW = [0, -0, 0.004, 0.005, 0.125, 0.5, 1.005, 1234.5678, 1000.5, 999999.995];
+// AC36(보강 1차): -0이 아닌 음수(반올림하면 0이 되는 값 포함)도 넣는다.
+const SHOW = [0, -0, 0.004, 0.005, 0.125, 0.5, 1.005, 1234.5678, 1000.5, 999999.995, -0.001, -0.004, -0.4, -0.005, -1.5, -1234.5];
 
-test('AC15 AC18 AC34 AC35 불변식: 요율과 최소 금액은 fmt 그대로이고 -0은 0과 같은 글자', () => {
+test('AC15 AC18 AC34 AC35 AC36 불변식: 요율과 최소 금액은 fmt 그대로이고 -0만 0과 같은 글자, not charged는 값 0일 때만', () => {
   const r = rng(31337);
   for (let i = 0; i < 200; i++) {
     const g = { fee: pick(r, SHOW), lenderFee: pick(r, SHOW), minBorrow: pick(r, SHOW), minLend: pick(r, SHOW) };
@@ -391,6 +392,10 @@ test('AC15 AC18 AC34 AC35 불변식: 요율과 최소 금액은 fmt 그대로이
     assert.deepEqual(rates, [`${fmt(z(g.fee), 2)}%`, `${fmt(z(g.lenderFee), 2)}%${g.lenderFee === 0 ? ' · not charged for now' : ''}`], ctx);
     assert.equal(kv(section(h, 'lst-mins'), 'Min Borrow Amount'), `${fmt(z(g.minBorrow), 0)} USDC`, ctx);
     assert.equal(kv(section(h, 'lst-mins'), 'Min Lend Amount'), `${fmt(z(g.minLend), 0)} USDC`, ctx);
-    assert.ok(!rates.join('').includes('-'), ctx);
+    // -0이 아닌 음수만 - 가 붙는다(AC34, AC36)
+    assert.equal(rates[0]?.startsWith('-'), g.fee < 0, ctx);
+    assert.equal(rates[1]?.startsWith('-'), g.lenderFee < 0, ctx);
+    assert.equal(kv(section(h, 'lst-mins'), 'Min Borrow Amount').startsWith('-'), g.minBorrow < 0, ctx);
+    assert.equal(kv(section(h, 'lst-mins'), 'Min Lend Amount').startsWith('-'), g.minLend < 0, ctx);
   }
 });
