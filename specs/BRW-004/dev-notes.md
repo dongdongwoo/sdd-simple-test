@@ -8,7 +8,7 @@
 - 공통 부품(Q10 ⑤, D27): `web/views/components.ts`에 `banner()`, `gauge()`를 더했다. `web/styles.css`에 `.banner.bad/.neu/.ok`, `.gauge` · `.g-*`(기존 `--ok`, `--neu`, `--warn`, `--bad`, `--panel`, `--ink`, `--head` 토큰, 라이트 · 다크)와 Position Detail 스타일(`.pos-card`, `.pos-history td.c-detail` 줄바꿈)을 더했다
 - 연결: `web/app.ts` 끝에 `registerView('position', { tabs: POS_TABS, … })`, 동작 `pos-back`(→ `navigate('borrow')`), `pos-resend`(누르는 순간 재판정 → FND-001 `reasonModal` → `applyResend` → 토스트 → 다시 그림 → 포커스 `focusAfterPosResend`)
 
-단위 테스트: `test/brw-004.test.ts`, `test/brw-004-html.test.ts`(예시 데이터 화면 HTML 전체 비교). E2E: `e2e/brw-004.test.ts`
+단위 테스트: `test/brw-004.test.ts`, `test/brw-004-html.test.ts`(예시 데이터 화면 HTML 전체 비교), `test/brw-004-change.test.ts`(스펙 변경 Q24~Q33 항목). E2E: `e2e/brw-004.test.ts`
 
 | AC | 구현 | 단위 테스트(이름의 AC ID) | E2E |
 |---|---|---|---|
@@ -39,6 +39,10 @@
 | AC53 | 탭 button + FND-001 `setTab` 포커스 | | AC19 AC50 AC53 |
 | AC56 | FND-001 `notFoundHtml`(주소 해석 시), 다시 그릴 때 포지션이 없으면 `positionHtml`이 같은 안내 | AC56 EX33, AC29 AC56 | AC56 EX33 |
 | AC58, AC59 | app.ts `pos-resend` 누를 때 재판정, `focusAfterPosResend` | AC58 | AC58 AC59 EX37, AC43 AC59 2개 |
+| AC61 | views `overviewHtml`(LTV · 게이지는 상태를 보지 않는 `ltvOf`), `gradeOfPosition`(Active 아니면 없음) | (brw-004-change) AC61 EX38, AC61(Repaid) | |
+| AC62 | views `overviewHtml` · `bannerText`의 `${c.max}%` 등 템플릿 문자열(String 변환) | (brw-004-change) AC62 EX40, AC62 | |
+
+스펙 변경 회차에 더한 자기 테스트(`test/brw-004-change.test.ts`): AC10 EX39, AC10(평가액 0), AC23(Market closed neu), AC40, AC46 EX24(네 경계선), AC47 EX24(6등분 칸 · 정렬), AC55 EX22 EX34(`GT[Grade]` 배지), AC57(거절 사유 두 가지), AC61 EX38, AC61(Repaid), AC62 EX40, AC62
 
 ## 실행한 명령과 결과
 
@@ -58,6 +62,32 @@ Position Detail 화면이 빈 자리("Not built yet.", 탭 없음, 제목 "Borro
 - `e2e/fnd-001-change.test.ts` "AC105 AC112 EX40 EX41": 탭 없는 화면 목록에서 `#/position/POS-0091`을 뺐다(BRW-004 AC18이 탭을 등록)
 - `e2e/fnd-001.test.ts` "AC16 AC17 AC20 AC21 AC81 EX9~EX12": `/position/POS-0091`의 제목 기대값을 `POS-0091`로(BRW-004 AC1)
 
+### 스펙 변경 회차(Q24~Q33 반영)
+
+- `npm test`: 756개 통과, 실패 0(새 `test/brw-004-change.test.ts` 12개 포함)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run e2e`(빌드 포함): 424개 모두 통과
+- 소스 코드를 바꾸지 않아 변이 테스트는 다시 돌리지 않았다
+
+## 스펙 변경 조치 내역
+
+확인 명령: `git diff 9590f46 HEAD -- specs/BRW-004/spec.md`. 모든 답이 "현재 구현대로"여서 소스는 바꾸지 않았다.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC10(숫자로 읽을 수 없는 k, Q25), EX39 | 테스트만 추가(`canResend`의 `Number(t.slice(6))` NaN → 숨김) |
+| AC23(Market closed neu, Q28) | 테스트만 추가 |
+| AC40(근거 `[추정]` → `[답변 Q33]`) | 테스트만 추가(id 이름 고정) |
+| AC46(네 경계선, Q29), EX24 | 테스트만 추가 |
+| AC47(6등분 칸 · 정렬, Q30), EX24 | 테스트만 추가(HTML grid와 `styles.css` 정렬 규칙) |
+| AC55(`GT[Grade]` 배지, Q31), EX22, EX34 | 테스트만 추가 |
+| AC57(거절 사유 두 가지, Q26), 6장 "일부만 바뀔 수 있음" 행 | 테스트만 추가 |
+| AC60(1280px · 400px 판정 폭, Q32), 6장 | 변경 없음. 기존 E2E `e2e/brw-004.test.ts` "AC60 B10 B11"이 두 폭에서 문서 · 본문 · 카드 가로 스크롤 없음, 1280px `.table-wrap` 안 스크롤 없음을 이미 검사한다 |
+| AC61(Repaid · Liquidated인데 `debt` > 0, Q24), EX38, 6장 | 테스트만 추가 |
+| AC62(단계값 원값 표시, Q27), EX40, 6장 | 테스트만 추가 |
+| 0장 검토 요약 | 변경 없음(문서 요약) |
+
 ## 테스트 이의
 
 없음
@@ -68,13 +98,9 @@ Position Detail 화면이 빈 자리("Not built yet.", 탭 없음, 제목 "Borro
 
 ## 구현에서 정한 사항
 
-- 오라클 배지 "Market closed · last price"의 색조: 스펙(AC23)은 정하지 않았고 프로토타입 `B(…)`의 기본 색조를 neu로 보았다(BRW-001 `oracleBadge`의 Market closed도 neu)
-- 게이지의 Max · Alert 1 · LLTV 경계에도 Alert 2와 같은 얇은 경계선(`.g-mark`)을 그린다. 구간 색(AC46)은 그대로이고 Alert 2만 색 구간을 만들지 않는다
-- 눈금 글자 6개는 6등분한 칸(grid)에 두고 첫 글자는 왼쪽, 마지막은 오른쪽, 나머지는 가운데 정렬한다(AC47 "고르게 나눈 위치")
 - 모달 Apply now 뒤 포커스(AC54, AC59): FND-001 공통 모달은 `onApply` 뒤에 닫으며 연 버튼(`pos-resend`)으로 포커스를 돌리고, 그 버튼이 없으면 돌리지 않는다. 그래서 `onApply`에서 `queueMicrotask`로 모달이 닫힌 뒤 `pos-resend` → `pos-back` → (not found) 옮기지 않음 순으로 포커스를 정한다. FND-001 함수는 바꾸지 않았다
 - 다시 그린 사이 포지션이 데이터에서 없어진 경우: 주소 해석(`route.notFound`)은 화면을 열 때만 하므로, `positionHtml`이 포지션을 못 찾으면 FND-001 `notFoundHtml('position', id)`를 그대로 돌려준다(AC56, AC58, AC59 ③)
-- Overview LTV 칸의 Grade 글자(AC55)는 배지(`GT` 색조)로 보인다
-- History Detail 칸은 `min-width:160px`에 `overflow-wrap:anywhere`로 둔다. 좁은 폭에서는 표가 `.table-wrap` 안에서만 가로로 스크롤될 수 있다(호출 지시대로)
+- History Detail 칸은 `min-width:160px`에 `overflow-wrap:anywhere`로 둔다(최소 폭 값은 스펙이 정하지 않았다. 400px에서 `.table-wrap` 안 가로 스크롤 허용은 이제 AC60이 정했다)
 
 ## 스펙과 다르게 구현한 부분
 
