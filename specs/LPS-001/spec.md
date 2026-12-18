@@ -6,8 +6,8 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 43개, 예시 28행, 미결 질문 17개(답이 없는 질문 없음)
-- 분할 제안(AC 40개 초과): (1) 목록 · 요약 표시(R1~R5, R9~R12: AC1~AC15, AC25~AC31, AC40) (2) Revoke 모달과 요청 생성(R6~R8: AC16~AC24, AC32~AC39, AC41~AC43). (2)는 (1)의 행과 [Revoke]에 기대므로 (1) 뒤에 개발 · 검증한다
+- 크기: 요구사항 12개, AC 44개, 예시 28행, 미결 질문 17개(답이 없는 질문 없음)
+- 분할 제안(AC 40개 초과): (1) 목록 · 요약 표시(R1~R5, R9~R12: AC1~AC15, AC25~AC31, AC40) (2) Revoke 모달과 요청 생성(R6~R8: AC16~AC24, AC32~AC39, AC41~AC44). (2)는 (1)의 행과 [Revoke]에 기대므로 (1) 뒤에 개발 · 검증한다
 - 추정 항목: 없음(AC4의 정수 합산 문장은 Q8 답으로 근거가 바뀌었다)
 - 기획 문서 안에서 서로 다른 곳
   - 요약 Lending (active): 기획서 본문(화면 설명 A)은 "대여 잔액", 프로토타입 `lpStat`과 1단계 화면은 공급 행 `st` Active만 합산("USDC 3.70M")이다. Q9 답으로 본문대로 Active와 Matured(00-common 9장 P1 "Matured · unclaimed")의 `sup` 합으로 확정했고, 표의 Lending 칸과 모달 배너도 같은 기준으로 맞췄다(AC4, AC11, AC17, EX1 "USDC 4.00M", EX3 · EX7 "2,000,000"). 칸 이름 "Lending (active)"는 그대로다.
@@ -129,8 +129,9 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | AC39 | R6, R8 | [Revoke]로 모달을 열었다 | 키보드로 조작한다 | 열리면 사유 칸(`lr2`)에 포커스가 있다. Tab 포커스는 모달 밖으로 나가지 않는다. Esc를 누르면 AC24와 같은 결과로 닫힌다. 모달 바깥을 클릭해도 닫히지 않는다. [Cancel], ✕, Esc로 닫으면 포커스가 모달을 연 그 행의 [Revoke]로 돌아간다. 사유 칸에서 Enter를 누르면 줄바꿈이 들어가고 제출되지 않는다(IME 조합 중 Enter도 제출하지 않는다). 그 밖의 모달 동작은 FND-001 공통 모달 부품을 따른다 | [답변 Q12], [답변 Q17] |
 | AC40 | R3, R6 | `inv`, `name`, `show`, `kyb`, `wallet` 값이 칸이나 모달 제목의 한 줄에 들어가지 않는다 | 표 행이나 Revoke 모달을 그린다 | 표의 LP, Shown to borrowers as, KYB, Wallet 칸과 모달 제목 "Revoke LP · {name}"은 한 줄로 말줄임되어 보이고(줄바꿈 없음), 그 요소의 `title` 속성 값은 말줄임 전 전체 글자와 같다. HTML 특수 문자가 있어도 `title` 값은 글자 그대로다. 표가 넓으면 `.table-wrap` 안에서만 가로로 스크롤되고 문서 전체에 가로 스크롤이 생기지 않는다 | [답변 Q14], [코드] CLAUDE.md 화면 규칙 `.table-wrap` |
 | AC41 | R7 | AC19로 "Enter a reason"이 떠 모달이 열려 있다 | 사유 칸에 공백이 아닌 글자를 넣고 [Submit for approval]을 다시 누른다 | AC19 뒤 [Submit for approval]은 비활성(`disabled`)이 아니다. 다시 누르면 AC20~AC22대로 요청 1건과 감사 기록 1건이 생긴다 | [답변 Q16] |
-| AC42 | R6, R7, R8 | Revoke 모달이 제출(AC20), 대상 변경(AC33), 역할 변경(AC37)으로 닫혔다 | 닫힌 뒤 포커스를 확인한다 | 모달을 연 그 행의 [Revoke]가 화면에 남아 있으면 포커스는 그 버튼에 있다. 남아 있지 않으면 포커스는 `document.body`에 있다 | [답변 Q17] |
+| AC42 | R6, R7 | Revoke 모달이 제출(AC20)이나 대상 변경(AC33)으로 닫혔다 | 닫힌 뒤 목록과 포커스를 확인한다 | 목록과 요약이 닫힌 시점의 데이터로 다시 그려져 있다. 다시 그린 표에 모달을 연 LP와 `inv`가 같은 행의 [Revoke]가 있으면 포커스는 그 버튼에 있고, 없으면 `document.body`에 있다 | [답변 Q17] |
 | AC43 | R7 | 모달이 열렸다 | AC19로 "Enter a reason"이 뜬다 | 포커스는 사유 칸 `lr2`에 있다 | [답변 Q17] |
+| AC44 | R8 | [Revoke]로 모달을 열었다 | 역할 변경(AC37)으로 모달이 닫힌다 | 포커스는 모달을 연 [Revoke]로 옮겨지지 않는다(`document.activeElement`가 그 버튼이 아니다). FND-001 R16 · AC118과 같다 | [답변 Q17] |
 
 ### 4.1 예시
 
@@ -156,7 +157,7 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | EX16 | lpList를 빈 배열로 바꾼 데이터(`lps`는 그대로) | 표 자리 "No results", 카드 제목 "LPs · 0", 요약 "0" / "0" / "USDC 0.00M"(lpList에 없는 `lp`의 공급 행은 세지 않는다) | AC3, AC4, AC30 |
 | EX17 | EX7 모달에서 사유 "Line1", 줄바꿈, "Line2"를 넣고 [Submit for approval] | 새 요청 `summary` "Revoke LP · Line1 Line2" | AC20 |
 | EX18 | EX7 모달에서 사유 칸에 "a" 600자를 붙여 넣고 [Submit for approval] | 칸의 값은 "a" 500자. 새 요청 `summary`는 "Revoke LP · " 뒤에 "a" 500자(전체 512자) | AC32 |
-| EX19 | EX7 모달을 연 뒤 데이터에서 INV-L001의 `st`를 "Revoked"로 바꾸고, 사유 "Regulatory review"로 [Submit for approval]. 사유를 비운 채 같은 순서로 해도 같다 | 모달 닫힘, 토스트 "Changed by another action. Try again.", `requests` 1건 그대로, `seq.req` 13 그대로 | AC33 |
+| EX19 | EX7 모달을 연 뒤 데이터에서 INV-L001의 `st`를 "Revoked"로 바꾸고, 사유 "Regulatory review"로 [Submit for approval]. 사유를 비운 채 같은 순서로 해도 같다 | 모달 닫힘, 토스트 "Changed by another action. Try again.", `requests` 1건 그대로, `seq.req` 13 그대로. 다시 그린 INV-L001 행: "Not shown" / Removed / Revoked / 조작 열 비어 있음, 요약 Approved LPs "1". [Revoke]가 없으므로 포커스는 `document.body` | AC33, AC42 |
 | EX20 | EX7 모달을 연 뒤 데이터에 요청 `{ id: "REQ-L-0013", type: "lp_revoke", payload: { inv: "INV-L001" }, status: "In Review" }`를 더하고 `seq.req`를 14로 바꾼 다음, 사유 "Regulatory review"로 [Submit for approval] | 새 요청 "REQ-L-0014"가 생긴다. `requests` 3건, `seq.req` 15. INV-L001 행 Status "Revoke pending" | AC34 |
 | EX21 | 역할 `appr`로 INV-L003 행 [Revoke], 사유 "Regulatory review"로 [Submit for approval] | 새 요청 "REQ-L-0013", `target` "INV-L003 · Institution C", `payload` `{ inv: "INV-L003" }`, `by` "appr" | AC36 |
 | EX22 | EX7 모달에서 사유 "Regulatory review"를 넣고 [Submit for approval]을 빠르게 두 번 누른다 | `requests` 2건(REQ-L-0012, REQ-L-0013), `seq.req` 14, 새 감사 기록 1건 | AC35 |
@@ -164,7 +165,7 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | EX24 | EX10 뒤 페이지를 새로 고친다 | `requests`는 REQ-L-0012 1건, `seq.req` 13, INV-L001 행 Status "Approved"와 [Revoke] | AC38 |
 | EX25 | EX9 뒤 사유 칸을 "Regulatory review"로 바꾸고 [Submit for approval] | EX9 직후 포커스는 `lr2`, [Submit for approval]은 비활성이 아니다. 다시 누르면 새 요청 "REQ-L-0013", `requests` 2건, `seq.req` 14, 모달 닫힘 | AC41, AC43 |
 | EX26 | EX10 직후 | INV-L001 행에 [Revoke]가 없으므로 포커스는 `document.body` | AC42 |
-| EX27 | EX7 모달을 연 뒤 역할을 `appr`로 바꾼다 | 모달 닫힘, `requests` 1건 그대로, 포커스는 INV-L001 행의 [Revoke] | AC37, AC42 |
+| EX27 | EX7 모달을 연 뒤 역할을 `appr`로 바꾼다 | 모달 닫힘, `requests` 1건 그대로, 포커스는 INV-L001 행의 [Revoke]가 아니다 | AC37, AC44 |
 | EX28 | 초기 데이터에서 [+ Register LP]를 누른다 | `location.hash`가 누르기 전과 같고, 모달 · 토스트 없음 | AC28 |
 
 ## 5. 인터페이스·데이터 변경
@@ -216,7 +217,7 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | 목록을 그릴 때 이미 Revoked인 LP | [Revoke]가 없다(AC14) |
 | 제출 뒤 목록 · 요약을 다시 그리는 시점 | 제출 직후 다시 그린다(AC23). 근거: [답변 Q10] |
 | 새로 고침 · 화면 이동 · 재시작 뒤 만든 요청, 감사 기록, `seq.req`, "Revoke pending" 표시가 남는지 | 메모리에만 둔다. 새로 고침하면 예시 데이터 초기값으로 돌아가고, 열린 모달은 새로 고침 · 화면 주소 변경 때 닫힌다(AC38). 근거: [답변 Q11] |
-| Revoke 모달의 키보드 동작(열릴 때 포커스, Esc · 바깥 클릭, 닫힌 뒤 포커스) | FND-001 공통 모달 부품을 따른다. 사유 칸에 포커스, Tab 가둠, Esc는 Cancel과 같음, 바깥 클릭은 닫지 않음, 닫으면 연 [Revoke]로 포커스(AC39). 제출 · 대상 변경 · 역할 변경으로 닫혔을 때 연 [Revoke]가 없으면 `document.body`에 포커스(AC42). "Enter a reason" 뒤 포커스는 사유 칸(AC43). 사유 칸 Enter는 줄바꿈을 넣고 제출하지 않는다(AC39). 근거: [답변 Q12], [답변 Q17] |
+| Revoke 모달의 키보드 동작(열릴 때 포커스, Esc · 바깥 클릭, 닫힌 뒤 포커스) | FND-001 공통 모달 부품을 따른다. 사유 칸에 포커스, Tab 가둠, Esc는 Cancel과 같음, 바깥 클릭은 닫지 않음, 닫으면 연 [Revoke]로 포커스(AC39). 제출 · 대상 변경으로 닫히면 목록과 요약을 다시 그리고, 같은 LP(`inv` 기준)의 [Revoke]가 있으면 그 버튼에, 없으면 `document.body`에 포커스(AC42). 역할 변경으로 닫히면 포커스를 연 [Revoke]로 돌리지 않는다(AC44, FND-001 AC118). "Enter a reason" 뒤 포커스는 사유 칸(AC43). 사유 칸 Enter는 줄바꿈을 넣고 제출하지 않는다(AC39). 근거: [답변 Q12], [답변 Q17] |
 | 긴 `inv`, `name`, `show`, `kyb`, `wallet`이 표 칸이나 모달 제목을 넘친다 | 한 줄 말줄임과 `title` 속성으로 전체 값을 보인다. 표는 `.table-wrap` 규칙을 따른다(AC40). 근거: [답변 Q14] |
 | LPS-002 구현 전에 [+ Register LP]를 누른다 | Register LP 모달을 열지 않는다. 버튼은 누를 수 있지만 주소 변경, 모달, 토스트가 모두 없다(AC28). 근거: [답변 Q13], [답변 Q15] |
 | [Export CSV]를 연달아 누른다 | 파일은 만들지 않는다. 토스트 "CSV exported"만 뜨고 토스트 겹침은 FND-001 토스트 부품 규칙을 따른다(AC27). 근거: [답변 Q3] |
@@ -246,4 +247,4 @@ Admin Portal에서 승인 LP 기관의 목록과 각 LP의 열린 오퍼 · 대�
 | Q14 | 긴 `inv`, `name`, `show`, `kyb`, `wallet`이 표 칸이나 모달 제목 "Revoke LP · {name}"을 넘칠 때 어떻게 보입니까? 표는 `.table-wrap` 가로 스크롤(AC7)로 충분한지, 칸 안 줄바꿈 · 말줄임인지, 모달 제목은 줄바꿈 · 말줄임인지 정해 주십시오(FND-001 공통 부품 규칙에 맡길 수도 있습니다). | (가) 말줄임으로 보이고 title 속성으로 전체 값을 보인다. 표는 .table-wrap 규칙으로 충분하다. 메뉴 숫자는 99+로 줄인다. (공통 결정 D28, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: AC40, 6장 긴 값 행. 메뉴 숫자는 FND-001 몫) |
 | Q15 | (Q13 답 반영 중 생김) Q13 답(D16)은 화면 이동 버튼의 규칙이라, 모달을 여는 버튼인 [+ Register LP]에는 이동할 주소가 없습니다. 이 스펙은 Register LP 모달을 열지 않는 것까지만 적었습니다(AC28). LPS-002 구현 전 [+ Register LP]를 누르면 무엇이 일어납니까? (가) 아무 일도 없다(버튼은 보이고 누를 수 있으며 주소 · 모달 · 토스트 변화 없음) (나) 버튼을 `disabled`로 둔다 (다) 안내 토스트를 보인다(문구 포함). 이 스펙에서의 판정 기준도 정해 주십시오. | (가) 아무 일도 없다. 버튼은 보이고 누를 수 있지만 모달, 주소 변경, 토스트가 모두 없다. 판정: 누른 뒤 `location.hash`가 그대로이고 모달과 토스트가 생기지 않는다. 모달 연결은 LPS-002가 한다(MKT-001 Q13, EARN-001 Q25와 같게). (테스트 판단: Claude) (반영: R11, AC28, EX28, 6장 LPS-002 구현 전 행, 0장) |
 | Q16 | (Q5 답 반영 중 생김) D13은 요청이 반영되는 첫 누름에서 [Submit for approval]을 비활성으로 두고 모달을 닫는다고 정했습니다. 사유가 비어 "Enter a reason"이 뜨고 모달이 남는 누름(AC19) 뒤에도 버튼을 비활성으로 둡니까, 사유를 고쳐 다시 누를 수 있게 둡니까? | 비활성으로 두지 않는다. 모달은 열린 채이고 사유를 적은 뒤 [Submit for approval]을 다시 누를 수 있다. (테스트 판단: Claude) (반영: AC41, EX25, 6장 "Enter a reason" 행) |
-| Q17 | (Q12 답 반영 중 생김) D5는 "닫으면 연 버튼으로 포커스를 돌린다", "입력 칸 Enter는 아무 동작 없음"이라 정했습니다. 다음은 답으로 정할 수 없습니다. (1) 제출로 모달이 닫히면 다시 그린 행에 [Revoke]가 없습니다(AC23). 포커스는 어디로 갑니까(예: 그 행, 표, 본문 처음)? AC33 토스트로 닫혀 그 행이나 버튼이 없어진 경우도 같습니까? (2) 여러 줄 입력 칸인 사유 칸에서 Enter가 줄바꿈을 넣습니까, 아무것도 넣지 않습니까? D9는 줄바꿈을 공백으로 바꿔 저장한다고 정해 줄바꿈 입력을 전제합니다. (3) "Enter a reason" 토스트 뒤 포커스는 사유 칸에 둡니까, 누른 버튼에 그대로 둡니까? | (1) 제출과 AC33으로 모달이 닫히면 목록과 요약을 다시 그린다. 다시 그린 표에 같은 LP(`inv` 기준)의 [Revoke]가 있으면 포커스를 그 버튼으로, 없으면 `document.body`에 둔다. 역할 변경(AC37)으로 닫힐 때는 FND-001 R16 · AC118(Q38)대로 포커스를 돌리지 않는다. (2) 사유 칸은 여러 줄 칸이라 Enter는 줄바꿈을 넣고 제출하지 않는다(D5는 한 줄 입력 칸 규칙으로 읽는다. 기존 FND-001 구현도 input에서만 Enter를 막는다). (3) "Enter a reason" 토스트 뒤 포커스는 사유 칸 `lr2`에 둔다. (테스트 판단: Claude) [답 변경] |
+| Q17 | (Q12 답 반영 중 생김) D5는 "닫으면 연 버튼으로 포커스를 돌린다", "입력 칸 Enter는 아무 동작 없음"이라 정했습니다. 다음은 답으로 정할 수 없습니다. (1) 제출로 모달이 닫히면 다시 그린 행에 [Revoke]가 없습니다(AC23). 포커스는 어디로 갑니까(예: 그 행, 표, 본문 처음)? AC33 토스트로 닫혀 그 행이나 버튼이 없어진 경우도 같습니까? (2) 여러 줄 입력 칸인 사유 칸에서 Enter가 줄바꿈을 넣습니까, 아무것도 넣지 않습니까? D9는 줄바꿈을 공백으로 바꿔 저장한다고 정해 줄바꿈 입력을 전제합니다. (3) "Enter a reason" 토스트 뒤 포커스는 사유 칸에 둡니까, 누른 버튼에 그대로 둡니까? | (1) 제출과 AC33으로 모달이 닫히면 목록과 요약을 다시 그린다. 다시 그린 표에 같은 LP(`inv` 기준)의 [Revoke]가 있으면 포커스를 그 버튼으로, 없으면 `document.body`에 둔다. 역할 변경(AC37)으로 닫힐 때는 FND-001 R16 · AC118(Q38)대로 포커스를 돌리지 않는다. (2) 사유 칸은 여러 줄 칸이라 Enter는 줄바꿈을 넣고 제출하지 않는다(D5는 한 줄 입력 칸 규칙으로 읽는다. 기존 FND-001 구현도 input에서만 Enter를 막는다). (3) "Enter a reason" 토스트 뒤 포커스는 사유 칸 `lr2`에 둔다. (테스트 판단: Claude) [답 변경] (반영: AC42, AC44, EX19, EX27, 6장 키보드 행, 0장. AC39 · AC43은 바뀐 답과 같아 그대로) |
