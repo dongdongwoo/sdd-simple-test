@@ -6,11 +6,10 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 44개, 예시 18행, 미결 질문 18개(Q1~Q14 답변 반영, Q15~Q18 미답)
-- 추정 항목
-  - UI1, UI2, UI3, UI4, UI5, UI6, UI7 (5.3 화면 요소 id 값. 어느 값으로 정해도 사용자가 보는 결과는 같다)
-- 답변 반영: Q1~Q14 답을 본문에 옮겼다(각 답변 칸의 반영 표시). Q13으로 비활성 이유 문구("No lending wallet", "Display name required")와 판정 순서(KYB → 지갑 → 표시 이름)를, Q14로 후보 0건일 때의 화면(AC39 수정, AC44 추가)을 정했다
-- 분할 제안(AC 40개 초과): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 (1) 모달 표시와 입력 칸: R1~R5, R9, R10, R14 (AC1~AC12, AC21, AC22, AC32, AC33, AC39, AC40, AC44) (2) 제출 활성 판정과 비활성 이유: R6 (AC13, AC14, AC26~AC31, AC34, AC41~AC43) (3) 요청 생성과 닫기: R7, R8, R12 (AC15~AC20, AC24, AC25, AC35, AC36) (4) 상태 유지와 이동: R13 (AC37, AC38) (5) 승인 반영 결과: R11 (AC23, APR-002 구현 뒤 판정)
+- 크기: 요구사항 15개, AC 49개, 예시 19행, 미결 질문 18개(Q1~Q18 모두 답변 반영)
+- 추정 항목: 없음(UI1~UI7은 Q18 답으로 확정)
+- 답변 반영: Q1~Q18 답을 본문에 옮겼다(각 답변 칸의 반영 표시). Q13으로 비활성 이유 문구("No lending wallet", "Display name required")와 판정 순서(KYB → 지갑 → 표시 이름)를, Q14로 후보 0건일 때의 화면(AC39 수정, AC44 추가)을, Q15로 후보 0건일 때 라벨 · 도움말 · 안내 문장 표시(R14, AC45)를, Q16으로 버튼 줄을 다시 그린 뒤의 포커스와 막힌 제출 뒤 모달 유지(R15, AC46~AC48)를, Q17로 줄바꿈 문자의 범위(R7, AC49, EX19, 5.2)를, Q18로 화면 요소 id(UI1~UI7)를 정했다
+- 분할 제안(AC 40개 초과): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 (1) 모달 표시와 입력 칸: R1~R5, R9, R10, R14 (AC1~AC12, AC21, AC22, AC32, AC33, AC39, AC40, AC44, AC45) (2) 제출 활성 판정, 비활성 이유, 포커스: R6, R15 (AC13, AC14, AC26~AC31, AC34, AC41~AC43, AC46~AC48) (3) 요청 생성과 닫기: R7, R8, R12 (AC15~AC20, AC24, AC25, AC35, AC36, AC49) (4) 상태 유지와 이동: R13 (AC37, AC38) (5) 승인 반영 결과: R11 (AC23, APR-002 구현 뒤 판정)
 - 검토 반영(spec-review.md, spec-review-2.md)
   - 추가: R11 · AC23 · EX11(APR-002 승인 반영 뒤 `lpList` 행), AC24(제출만으로는 `lpList` 불변, 기존 AC19에서 분리), AC25(`at` 형식), 2절 "다른 스펙과의 경계"(`newReq`는 APR-002, `audit`는 FND-001, 진입은 LPS-001), Q6~Q12
   - 수정: AC19 · 6절 중복 요청 행 근거를 `[추정]`으로, EX10 값을 속성을 벗어나는 `a"><b>D</b>`로, EX7 · EX8에 `at`, Q1 · Q4 · Q5 질문 보강
@@ -70,14 +69,15 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 | R4 | Shown to borrowers as *는 편집 가능한 필수 입력이다. 아래에 "Display name borrowers see when they take an offer"를 보인다. Institution을 바꾸면 이 칸의 값을 새로 고른 기관의 `name`으로 바꾼다. 칸에는 500자(JS `length`)를 넘게 입력할 수 없다(`maxlength`). 허용 문자는 제한하지 않는다. 이 칸에서 Enter를 누르면 아무 동작도 하지 않는다 | [기획] 화면 설명 A, 프로토타입 select `onchange` (`UI.rl.show=LP_CAND[UI.rl.i].name`), [답변 Q7], [답변 Q6] |
 | R5 | 입력 칸 아래에 "LP Console login accounts for this institution are issued in the existing Admin account management, not here."를 보인다 | [기획] 1단계 화면, 프로토타입 `div.muted` |
 | R6 | [Submit for approval]은 다음 중 하나라도 해당하면 비활성(`disabled` 속성)이다: 선택한 기관의 `kyb`가 "Completed"로 시작하지 않음, 선택한 기관의 `wallet`이 "—"(지갑 없음), Shown to borrowers as 값의 앞뒤 공백(JS `trim()` 기준)을 뺀 길이가 0. 판정은 입력할 때마다 하고(IME 조합 중에는 미루고 조합이 끝난 뒤), 누르는 순간 현재 값으로 한 번 더 한다. 비활성 이유는 KYB → 지갑 → 표시 이름 순서로 판정해 첫 사유 하나만 버튼 옆에 글자로 보인다. 문구는 KYB 미완료 "KYB not completed", 지갑 없음 "No lending wallet", 빈 표시 이름 "Display name required"다(후보가 없을 때는 R14). 이미 LP인 기관, 같은 기관의 검토 중 요청, 기존 LP와 같은 표시 이름 · 지갑, 계열사 여부로는 막지 않는다(승인자가 확인한다) | [기획] 프로토타입 `ok=(!AC()||…)&&d.show.trim()`, [답변 Q2], [답변 Q3], [답변 Q4], [답변 Q6], [답변 Q8], [답변 Q9], [답변 Q11], [답변 Q13] |
-| R7 | [Submit for approval]을 누르면 승인 요청 `lp_register` 한 건을 APR-002가 제공하는 `newReq`로 공통 문서 6장 형식과 8장 `newReq` 규칙대로 만들고(대상 · 요약 · payload는 5.2. 표시 이름은 줄바꿈을 공백 하나로 바꾸고 앞뒤 공백을 지워 저장한다), 모달을 닫는다. 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 요청은 한 번만 만든다 | [기획] 프로토타입 Submit `onclick`, 화면 설명 C, 공통 문서 6장 · 8장, apr-request-review.md 이번 범위, [답변 Q5], [답변 Q7], [답변 Q12] |
+| R7 | [Submit for approval]을 누르면 승인 요청 `lp_register` 한 건을 APR-002가 제공하는 `newReq`로 공통 문서 6장 형식과 8장 `newReq` 규칙대로 만들고(대상 · 요약 · payload는 5.2. 표시 이름은 줄바꿈을 공백 하나로 바꾸고 앞뒤 공백을 지워 저장한다. 줄바꿈은 `\r\n`, `\r` 단독, `\n` 단독이며 각각 공백 하나로 바꾼다. `\r\n`은 공백 하나다), 모달을 닫는다. 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 요청은 한 번만 만든다 | [기획] 프로토타입 Submit `onclick`, 화면 설명 C, 공통 문서 6장 · 8장, apr-request-review.md 이번 범위, [답변 Q5], [답변 Q7], [답변 Q12], [답변 Q17] |
 | R8 | [Cancel]이나 [✕]를 누르면 요청을 만들지 않고 모달을 닫는다 | [기획] 프로토타입 `closeM()` |
 | R9 | 1단계에서는 자동 확인 표(Auto check · Result)를 그리지 않는다 | [기획] 공통 문서 2장, 프로토타입 `acT`(class `p2`) |
 | R10 | 데이터 값과 사용자 입력을 화면에 넣을 때 HTML로 해석하지 않고 글자 그대로 보인다 | [코드] CLAUDE.md 화면 규칙 `esc()` |
 | R11 | 이 스펙이 만든 `lp_register` 요청이 APR-002의 승인 반영 뒤에는 승인 LP 목록(`lpList`) 끝에 행 하나가 더해진다: `inv` = `payload.inv`, `name` = `payload.name`, `show` = `payload.show`, `kyb` = `payload.kyb`에서 "Completed · "를 뺀 값, `st` = "Approved", `wallet` = `payload.wallet`. 반영 동작은 APR-002가 구현한다 | [기획] 공통 문서 3장 "반영 결과로 자기 화면에 나타나야 하는 변화는 … 밝혀 적는다", apr-request-review.md `applyReq` (`lp_register`) |
 | R12 | 모든 Admin 역할(`ops`, `appr`, `co`)이 모달을 열고 제출할 수 있다. 역할에 따라 버튼을 숨기거나 비활성으로 두지 않는다 | [답변 Q4] |
 | R13 | 요청 목록 · 감사 기록 · `seq.req`는 메모리에만 두며 새로 고침하면 예시 데이터 초기값으로 돌아간다. 열린 모달은 새로 고침, 화면 주소 변경, 역할 변경 때 요청을 만들지 않고 닫힌다 | [답변 Q10] |
-| R14 | 후보 기관(`LP_CAND`)이 없으면 모달의 Institution 선택 상자 자리에 FND-001 표 부품의 빈 표시와 같은 문구 "No results"를 보인다. 이때 Institution 선택 상자와 KYB · Lending wallet · Shown to borrowers as 칸은 숨긴다. [Submit for approval]은 보이되 비활성(`disabled`)이고 버튼 옆 비활성 이유 글자는 두지 않는다. [Cancel]은 그대로 동작한다. 첫 후보의 `name`이 빈 값이면 표시 이름 초기값이 빈 값이 되어 [Submit for approval]은 비활성이다 | [답변 Q1], [답변 Q14] |
+| R14 | 후보 기관(`LP_CAND`)이 없으면 모달의 Institution 선택 상자 자리에 FND-001 표 부품의 빈 표시와 같은 문구 "No results"를 보인다. 이때 Institution 선택 상자와 KYB · Lending wallet · Shown to borrowers as 칸은 숨긴다. [Submit for approval]은 보이되 비활성(`disabled`)이고 버튼 옆 비활성 이유 글자는 두지 않는다. [Cancel]은 그대로 동작한다. 라벨 "Institution *"(필수 표시 "*" 포함), 도움말 "Institutional investors onboarded in Investors", R5 안내 문장은 그대로 보이고, "No results"는 라벨과 도움말 사이(선택 상자 자리)에 둔다. 첫 후보의 `name`이 빈 값이면 표시 이름 초기값이 빈 값이 되어 [Submit for approval]은 비활성이다 | [답변 Q1], [답변 Q14], [답변 Q15] |
+| R15 | 버튼 줄([Submit for approval] · 비활성 이유 글자)을 다시 그린 뒤의 키보드 포커스: 다시 그리기 전 포커스가 버튼 줄 밖이면 그대로 둔다. 버튼 줄 안에 있었으면 다시 그린 같은 버튼으로 돌리고, 그 버튼이 비활성이 되었으면 Shown to borrowers as 칸으로 옮긴다. 누르는 순간 판정(R6)으로 제출이 막히면 요청을 만들지 않고 모달을 열어 둔 채 버튼 줄만 다시 그린다 | [답변 Q16] |
 
 ## 4. 수용 기준 (AC)
 
@@ -127,6 +127,11 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 | AC42 | R6 | `kyb`가 "Completed"로 시작하고 `wallet`이 "—"인 기관을 고름 | 표시 이름을 앞뒤 공백을 뺀 길이가 0이 되게 입력한다 | [Submit for approval]이 비활성이고, 버튼 옆 비활성 이유 글자는 "No lending wallet" 하나뿐이다 | [답변 Q13] |
 | AC43 | R6 | 모달이 열려 있음 | `kyb`가 "Completed"로 시작하지 않고 `wallet`이 "—"인 기관을 고른다 | [Submit for approval]이 비활성이고, 버튼 옆 비활성 이유 글자는 "KYB not completed" 하나뿐이다 | [답변 Q13] |
 | AC44 | R14 | 후보 기관이 0개, 모달이 열려 있음 | [Cancel]을 누른다 | 모달이 닫히고 요청 목록, 감사 기록, `seq.req`가 열기 전과 같다 | [답변 Q14] |
+| AC45 | R14 | 후보 기관이 0개 | 모달을 연다 | 라벨 "Institution"과 필수 표시 "*"가 보이고, 그 아래에 "No results", 그 아래에 "Institutional investors onboarded in Investors"가 차례로 있다. 버튼 줄 위에 R5의 안내 문장이 있다 | [답변 Q15] |
+| AC46 | R15 | 모달이 열려 있음, 포커스가 Institution 선택 상자에 있음 | 키보드로 다른 기관을 골라 버튼 줄이 다시 그려진다 | 포커스가 Institution 선택 상자에 남아 있다 | [답변 Q16] |
+| AC47 | R15 | 포커스가 활성인 [Submit for approval]에 있음 | 버튼 줄이 다시 그려지고 [Submit for approval]이 여전히 활성이다 | 포커스가 다시 그린 [Submit for approval]에 있다 | [답변 Q16] |
+| AC48 | R15 | AC31과 같음(포커스가 [Submit for approval]에 있음) | [Submit for approval]을 눌러 누르는 순간 판정으로 제출이 막힌다 | 모달이 열려 있고, [Submit for approval]에 `disabled` 속성이 있으며, 포커스가 Shown to borrowers as 칸에 있다. 요청 목록, 감사 기록, `seq.req`가 그대로다 | [답변 Q16] |
+| AC49 | R7 | AC15와 같음, 표시 이름 값에 `\r\n`, `\r` 단독, `\n` 단독이 섞여 있음(한 줄 입력 칸 밖의 경로로 들어온 값) | [Submit for approval]을 누른다 | 새 요청의 `payload.show`와 `summary`의 표시 이름 부분은 `\r\n` 하나를 공백 하나로, `\r` 단독과 `\n` 단독을 각각 공백 하나로 바꾼 뒤 JS `trim()`으로 앞뒤 공백을 지운 값이다 | [답변 Q17] |
 
 ### 4.1 예시
 
@@ -152,6 +157,7 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 | EX16 | 역할 `appr`로 EX7과 같이 한다 | 맨 앞 요청 `id` "REQ-L-0013", `by` "appr". 감사 기록 `who` "Sara Kim", `role` "Approver". `seq.req` 14 | AC36 |
 | EX17 | EX7 뒤 페이지를 새로 고친다 | 모달 닫힘, 요청 목록 1건, 감사 기록 0건, `seq.req` 13 | AC38 |
 | EX18 | EX7 뒤 모달을 다시 열어 그대로(Institution D, 표시 이름 "Institution D") [Submit for approval]을 누른다 | 버튼 활성, 요청 목록 3건, 맨 앞 `id` "REQ-L-0014", `target` "INV-L004 · Institution D", `summary` "Register LP · shown as Institution D". REQ-L-0013은 그대로 In Review. `seq.req` 15 | AC29 |
+| EX19 | EX1에서 표시 이름 값이 `A\r\nB\rC\nD`(JS 문자열 표기)인 상태로 [Submit for approval]을 누른다 | 맨 앞 요청 `payload.show` "A B C D", `summary` "Register LP · shown as A B C D" | AC49 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -168,7 +174,7 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 
 ### 5.2 승인 요청 `lp_register`
 
-요청 한 건의 형식은 공통 문서 6장, 생성 규칙(채번, `by`, `at`, `status`, 감사 기록, 알림)은 공통 문서 8장 `newReq`를 따른다. 이 스펙이 정하는 값은 아래와 같다. c는 제출 시점에 선택된 후보 기관, s는 제출 시점의 표시 이름 칸 값의 줄바꿈을 공백 하나로 바꾸고 JS `trim()`으로 앞뒤 공백을 지운 값이다. 가운데 공백은 그대로 둔다(Q5, Q7 답변).
+요청 한 건의 형식은 공통 문서 6장, 생성 규칙(채번, `by`, `at`, `status`, 감사 기록, 알림)은 공통 문서 8장 `newReq`를 따른다. 이 스펙이 정하는 값은 아래와 같다. c는 제출 시점에 선택된 후보 기관, s는 제출 시점의 표시 이름 칸 값의 줄바꿈(`\r\n`, `\r` 단독, `\n` 단독)을 각각 공백 하나로 바꾸고 JS `trim()`으로 앞뒤 공백을 지운 값이다. `\r\n`은 공백 하나가 된다. 가운데 공백은 그대로 둔다(Q5, Q7, Q17 답변).
 
 | 필드 | 값 | 근거 |
 |---|---|---|
@@ -191,13 +197,13 @@ CLAUDE.md는 모든 입력 컨트롤에 고정 id를 요구한다. 테스트가 
 
 | ID | 요소 | id | 근거 |
 |---|---|---|---|
-| UI1 | Institution 선택 상자 | `rl-inst` | [추정] |
-| UI2 | KYB 칸 | `rl-kyb` | [추정] |
-| UI3 | Lending wallet 칸 | `rl-wallet` | [추정] |
-| UI4 | Shown to borrowers as 칸 | `rl-show` | [추정] |
-| UI5 | [Cancel] | `rl-cancel` | [추정] |
-| UI6 | [Submit for approval] | `rl-submit` | [추정] |
-| UI7 | [✕] | `rl-close` | [추정] |
+| UI1 | Institution 선택 상자 | `rl-inst` | [답변 Q18] |
+| UI2 | KYB 칸 | `rl-kyb` | [답변 Q18] |
+| UI3 | Lending wallet 칸 | `rl-wallet` | [답변 Q18] |
+| UI4 | Shown to borrowers as 칸 | `rl-show` | [답변 Q18] |
+| UI5 | [Cancel] | `rl-cancel` | [답변 Q18] |
+| UI6 | [Submit for approval] | `rl-submit` | [답변 Q18] |
+| UI7 | [✕] | `rl-close` | [답변 Q18] |
 
 ## 6. 엣지 케이스·오류 처리
 
@@ -211,14 +217,15 @@ CLAUDE.md는 모든 입력 컨트롤에 고정 id를 요구한다. 테스트가 
 | KYB 미완료와 빈 표시 이름이 함께 걸림 | 대상 상태를 먼저 판정해 "KYB not completed"만 보인다(AC28) | [답변 Q4], [답변 Q2] |
 | 이미 승인 LP이거나, 같은 기관의 `lp_register` 요청이 검토 중이거나, 해제(Revoked)된 LP인 기관 | 막지 않는다. 같은 기관의 요청을 여러 번 만들 수 있고 승인자가 확인한다(AC29) | [답변 Q3] |
 | `ops`가 아닌 Admin 역할(`appr`, `co`)이 모달을 열거나 제출함 | 허용한다. `by`와 감사 기록은 그 역할로 남는다(AC36). 이 모달에는 권한으로 막는 경우가 없다 | [답변 Q4] |
-| 후보 목록이 비어 있음 | Institution 선택 상자 자리에 "No results"를 보이고 선택 상자와 KYB · Lending wallet · 표시 이름 칸을 숨긴다. [Submit for approval]은 비활성이고 버튼 옆 글자는 없다. [Cancel]은 요청 없이 모달을 닫는다(AC39, AC44) | [답변 Q1], [답변 Q14] |
+| 후보 목록이 비어 있음 | Institution 선택 상자 자리에 "No results"를 보이고 선택 상자와 KYB · Lending wallet · 표시 이름 칸을 숨긴다. 라벨 "Institution *", 도움말, R5 안내 문장은 보인다(AC45). [Submit for approval]은 비활성이고 버튼 옆 글자는 없다. [Cancel]은 요청 없이 모달을 닫는다(AC39, AC44) | [답변 Q1], [답변 Q14], [답변 Q15] |
 | 후보 데이터 · 요청 목록 · `seq.req` · 역할의 형식 이탈 | 입력 계약 밖(5.1). 이 스펙에서 다루지 않는다 | [답변 Q1] |
 | [Submit for approval]을 빠르게 두 번 누름(중복 요청) | 첫 누름에서 버튼을 비활성으로 두고 모달을 닫는다. 요청은 한 건만 생기고 `seq.req`는 1만 늘어난다(AC19) | [답변 Q12] |
-| 표시 이름을 비운 직후 버튼 상태가 다시 그려지기 전에 버튼을 누름 | 누르는 순간 현재 값으로 다시 판정해 요청을 만들지 않는다(AC31) | [답변 Q6] |
+| 표시 이름을 비운 직후 버튼 상태가 다시 그려지기 전에 버튼을 누름 | 누르는 순간 현재 값으로 다시 판정해 요청을 만들지 않는다(AC31). 모달은 열어 둔 채 버튼 줄만 다시 그리고, 비활성이 된 버튼에 있던 포커스는 Shown to borrowers as 칸으로 옮긴다(AC48) | [답변 Q6], [답변 Q16] |
+| 버튼 줄을 다시 그림(기관 변경, 입력 등) | 포커스가 버튼 줄 밖이면 그대로 두고, 버튼 줄 안이면 같은 버튼으로 돌린다. 그 버튼이 비활성이 되었으면 Shown to borrowers as 칸으로 옮긴다(AC46, AC47, AC48) | [답변 Q16] |
 | 표시 이름 칸에서 Enter를 누름(IME 조합 중 포함) | 아무 동작도 하지 않는다(AC32) | [답변 Q6] |
 | 표시 이름이 500자를 넘음 | `maxlength`로 더 입력하지 못한다(AC33) | [답변 Q7] |
 | 표시 이름이 제로폭 공백 · 제어 문자만 있음 | 허용 문자를 제한하지 않는다. JS `trim()`이 지우지 않는 문자만 있으면 활성이고 제출된다(AC34) | [답변 Q7] |
-| 표시 이름에 줄바꿈 · 앞뒤 공백이 있음 | 줄바꿈은 공백 하나로 바꾸고 앞뒤 공백을 지워 저장한다. 가운데 공백은 그대로다(AC35) | [답변 Q5], [답변 Q7] |
+| 표시 이름에 줄바꿈 · 앞뒤 공백이 있음 | 줄바꿈(`\r\n`, `\r` 단독, `\n` 단독)은 각각 공백 하나로 바꾸고(`\r\n`은 공백 하나) 앞뒤 공백을 지워 저장한다. 가운데 공백은 그대로다(AC35, AC49). 한 줄 입력 칸은 브라우저가 줄바꿈을 지우므로 화면 입력 밖의 경로로 들어온 값에만 해당한다 | [답변 Q5], [답변 Q7], [답변 Q17] |
 | 표시 이름이 기존 LP · 다른 후보의 이름과 같거나, 지갑이 기존 LP의 지갑과 같음 | 막지 않고 승인자가 "Display name checked"로 확인한다(AC29) | [답변 Q8] |
 | 모달이 열린 채 역할 변경 · 화면 주소 변경 | 모달을 닫고 요청을 만들지 않는다(AC37) | [답변 Q10] |
 | 새로 고침 | 열린 모달은 닫히고, 제출한 요청 · 감사 기록 · `seq.req`는 예시 데이터 초기값으로 돌아간다(AC38) | [답변 Q10] |
@@ -245,7 +252,7 @@ CLAUDE.md는 모든 입력 컨트롤에 고정 id를 요구한다. 테스트가 
 | Q12 | AC19와 6절 중복 요청 행의 `[추정]`(버튼을 빠르게 두 번 눌러도 요청은 한 건만 생긴다)을 그대로 확정하는가? 기획 문서에 중복 제출 규칙은 없고, 프로토타입은 제출 직후 모달을 닫을 뿐이다 | (a)+(b) 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 한 번만 반영한다. 요청은 한 건, seq.req는 1만 증가한다. (공통 결정 D13, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R7, AC19, 6장 중복 요청 행) |
 | Q13 | Q2 답 (b)에 따라 `kyb`는 "Completed"로 시작하지만 `wallet`이 "—"인 기관도 제출을 막는다(AC27). 이때 버튼 옆에 보일 비활성 이유 문구는 무엇인가("KYB not completed"는 지갑 없음과 맞지 않는다)? 또 KYB · 지갑 조건은 통과하고 표시 이름만 비어 비활성일 때 버튼 옆에 문구를 보이는가, 보인다면 문구는 무엇인가? D6은 "비활성 이유가 있으면 짧은 글자"라고만 적었고 프로토타입에는 두 문구가 없다. 예시 데이터에는 KYB 완료이면서 지갑이 없는 후보가 없다 | 지갑 없음(`wallet`이 "—")의 비활성 이유 문구는 "No lending wallet"으로 한다. KYB · 지갑 조건을 통과하고 표시 이름만 비어 비활성일 때도 D6대로 버튼 옆에 "Display name required"를 보인다. 판정 순서(KYB → 지갑 → 표시 이름)대로 첫 사유 하나만 보인다. (테스트 판단: Claude) (반영: R6, AC27, AC41, AC42, AC43, EX3, EX5, EX6, 5.1, 6장 빈 표시 이름 · 지갑 없음 행) |
 | Q14 | Q1 답(D37)으로 후보가 0개면 모달에 "No results"를 보인다(AC39). 이때 "No results"는 모달의 어디에 보이는가(Institution 선택 상자 자리, 선택 상자 아래 등)? Institution 선택 상자, KYB · Lending wallet · 표시 이름 칸은 숨기는가, 빈 값으로 두는가? [Submit for approval]은 비활성인가(그렇다면 버튼 옆 문구는)? 선택할 기관이 없을 때 표시 이름을 입력하면 버튼이 활성이 되는가? | "No results"는 Institution 선택 상자 자리에 보인다. 선택 상자와 KYB · Lending wallet · 표시 이름 칸은 숨긴다(입력할 칸이 없다). [Submit for approval]은 보이되 비활성(`disabled`)이고 버튼 옆 문구는 따로 두지 않는다("No results"가 이유를 대신한다). [Cancel]은 그대로 동작한다. (테스트 판단: Claude) (반영: R6, R14, AC39, AC44, 5.1, 6장 빈 목록 행) |
-| Q15 | 후보 기관이 0개일 때(R14 · AC39) "Institution *" 라벨(필수 표시 "*" 포함), 도움말 "Institutional investors onboarded in Investors", R5 안내 문장을 보이는가, 숨기는가? R14 · AC39는 선택 상자와 KYB · Lending wallet · Shown to borrowers as 칸만 숨기라고 했고 나머지 요소는 정하지 않았다. (현재 구현: 라벨 "Institution *", 도움말, R5 안내 문장을 모두 보이고 "No results"를 라벨과 도움말 사이(선택 상자 자리)에 둔다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q16 | 모달 안에서 버튼 줄([Submit for approval] · 비활성 이유 글자)을 다시 그린 뒤 키보드 포커스를 어디에 두는가? 그리고 누르는 순간 판정(AC31)에 걸려 제출이 막혔을 때 모달은 열린 채로 두는가? Q6(D5)는 열 때 · 닫을 때의 포커스와 Tab 가두기만 정했다. (현재 구현: 다시 그리기 전 포커스가 버튼 줄 밖이면 그대로 둔다(기관을 바꾸면 포커스는 Institution 선택 상자에 남는다). 버튼 줄 안에 있었으면 같은 버튼으로 돌리고, 그 버튼이 비활성이 되었으면 Shown to borrowers as 칸으로 옮긴다. AC31로 막히면 모달을 열어 두고 버튼 줄만 다시 그린다) | 현재 구현대로 (테스트 판단: Claude) |
-| Q17 | 저장 전 "줄바꿈을 공백 하나로 바꾼다"(R7 · AC35 · 5.2)에서 줄바꿈으로 보는 문자는 무엇인가? 특히 `\r\n`을 줄바꿈 하나(공백 하나)로 보는가, 둘(공백 둘)로 보는가, `\r` 단독도 줄바꿈인가? 한 줄 입력 칸은 브라우저가 줄바꿈을 지우므로 화면 입력으로는 생기지 않고, 값이 다른 경로로 들어올 때만 결과가 달라진다. (현재 구현: `\r\n`, `\r`, `\n`을 각각 공백 하나로 바꾼다. `\r\n`은 공백 하나) | 현재 구현대로 (테스트 판단: Claude) |
-| Q18 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? UI1 Institution 선택 상자 `rl-inst`, UI2 KYB 칸 `rl-kyb`, UI3 Lending wallet 칸 `rl-wallet`, UI4 Shown to borrowers as 칸 `rl-show`, UI5 [Cancel] `rl-cancel`, UI6 [Submit for approval] `rl-submit`, UI7 [✕] `rl-close`. (현재 구현: 7개 모두 스펙 5.3의 id 그대로다) | 현재 구현대로 (테스트 판단: Claude) |
+| Q15 | 후보 기관이 0개일 때(R14 · AC39) "Institution *" 라벨(필수 표시 "*" 포함), 도움말 "Institutional investors onboarded in Investors", R5 안내 문장을 보이는가, 숨기는가? R14 · AC39는 선택 상자와 KYB · Lending wallet · Shown to borrowers as 칸만 숨기라고 했고 나머지 요소는 정하지 않았다. (현재 구현: 라벨 "Institution *", 도움말, R5 안내 문장을 모두 보이고 "No results"를 라벨과 도움말 사이(선택 상자 자리)에 둔다) | 현재 구현대로 (테스트 판단: Claude) (반영: R14, AC45, 6장 빈 목록 행) |
+| Q16 | 모달 안에서 버튼 줄([Submit for approval] · 비활성 이유 글자)을 다시 그린 뒤 키보드 포커스를 어디에 두는가? 그리고 누르는 순간 판정(AC31)에 걸려 제출이 막혔을 때 모달은 열린 채로 두는가? Q6(D5)는 열 때 · 닫을 때의 포커스와 Tab 가두기만 정했다. (현재 구현: 다시 그리기 전 포커스가 버튼 줄 밖이면 그대로 둔다(기관을 바꾸면 포커스는 Institution 선택 상자에 남는다). 버튼 줄 안에 있었으면 같은 버튼으로 돌리고, 그 버튼이 비활성이 되었으면 Shown to borrowers as 칸으로 옮긴다. AC31로 막히면 모달을 열어 두고 버튼 줄만 다시 그린다) | 현재 구현대로 (테스트 판단: Claude) (반영: R15, AC46, AC47, AC48, 6장 누름 순간 · 버튼 줄 다시 그림 행) |
+| Q17 | 저장 전 "줄바꿈을 공백 하나로 바꾼다"(R7 · AC35 · 5.2)에서 줄바꿈으로 보는 문자는 무엇인가? 특히 `\r\n`을 줄바꿈 하나(공백 하나)로 보는가, 둘(공백 둘)로 보는가, `\r` 단독도 줄바꿈인가? 한 줄 입력 칸은 브라우저가 줄바꿈을 지우므로 화면 입력으로는 생기지 않고, 값이 다른 경로로 들어올 때만 결과가 달라진다. (현재 구현: `\r\n`, `\r`, `\n`을 각각 공백 하나로 바꾼다. `\r\n`은 공백 하나) | 현재 구현대로 (테스트 판단: Claude) (반영: R7, AC49, EX19, 5.2, 6장 줄바꿈 · 앞뒤 공백 행) |
+| Q18 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? UI1 Institution 선택 상자 `rl-inst`, UI2 KYB 칸 `rl-kyb`, UI3 Lending wallet 칸 `rl-wallet`, UI4 Shown to borrowers as 칸 `rl-show`, UI5 [Cancel] `rl-cancel`, UI6 [Submit for approval] `rl-submit`, UI7 [✕] `rl-close`. (현재 구현: 7개 모두 스펙 5.3의 id 그대로다) | 현재 구현대로 (테스트 판단: Claude) (반영: 5.3 UI1~UI7) |
