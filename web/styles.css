@@ -293,3 +293,12 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .rv-banner{overflow-wrap:anywhere}
 .rv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:start}
 .modal .mf .why{align-self:center;margin-left:0}
+/* MKT-006: Register gate 모달 */
+.rg-intro,.rg-basis,.rg-vault .banner{overflow-wrap:anywhere}
+.rg-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:start}
+.rg-fields .f,.rg-addr .f{min-width:0}
+.rg-fields input,.rg-fields select,.rg-addr input{width:100%;box-sizing:border-box}
+.rg-addr{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.rg-addr .f{flex:1 1 200px}
+.rg-addr > .btn{margin-top:20px}
+.rg-vault:empty{display:none}

@@ -113,23 +113,13 @@ test('AC25 B13: 비활성 [Retry sync]에는 Tab 포커스가 가지 않는다',
   });
 });
 
-// MKT-005 구현 뒤: [Retry sync] · [+ Add liquidator] · [Remove]는 MKT-005가 동작을 단다(e2e/mkt-005.test.ts). [+ Register gate]만 아직 무동작이다(MKT-006).
-test('AC34: [+ Register gate]를 눌러도 모달 · 주소 · 선택 · 명단 카드 · 토스트가 바뀌지 않는다. MKT-005 버튼도 선택 · 주소를 바꾸지 않는다', async () => {
+// MKT-005 · MKT-006 구현 뒤: [Retry sync] · [+ Add liquidator] · [Remove]는 MKT-005가, [+ Register gate]는 MKT-006이 동작을 단다
+// (e2e/mkt-005.test.ts, e2e/mkt-006.test.ts). 모달이 열려도 선택 게이트와 주소는 바뀌지 않는다.
+test('AC34: [+ Register gate] · MKT-005 버튼은 모달을 열어도 선택 · 주소를 바꾸지 않는다', async () => {
   await withApp({ hash: GATES }, async ({ page, errors }) => {
     const h0 = await hash(page);
-    const check = async (sel: string): Promise<void> => {
-      const before = await page.locator('#view').innerHTML();
-      await page.locator(sel).click();
-      await page.waitForTimeout(50);
-      assert.equal(await page.locator('#view').innerHTML(), before, sel);
-      assert.equal(await page.locator('.modal').count(), 0, sel);
-      assert.equal(await page.locator('#toast').count(), 0, sel);
-      assert.equal(await hash(page), h0, sel);
-    };
-    await check('#gate-register');
     await page.locator('#gate-select-LG-01').click();
-    await check('#gate-register');
-    for (const sel of ['#gate-add-liquidator', '#liq-remove-1']) {
+    for (const sel of ['#gate-register', '#gate-add-liquidator', '#liq-remove-1']) {
       await page.locator(sel).click();
       assert.equal(await page.locator('.modal').count(), 1, sel);
       await page.keyboard.press('Escape');
