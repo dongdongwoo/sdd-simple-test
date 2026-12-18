@@ -28,7 +28,7 @@ import { depositorFilterFromUi, pendingFor, plainNumber, submitVaultEdit } from 
 import { RV_TEXT, buildRegister, readChain } from './lib/registerVault.ts';
 import type { RvFields, RvRead } from './views/registerVault.ts';
 import { RV_ACTIONS, RV_IDS, rvBody, rvFootHtml, rvResultHtml } from './views/registerVault.ts';
-import { CHAIN, LIQ_INST } from './data/sample.ts';
+import { CHAIN, GATE_CAND, LIQ_INST } from './data/sample.ts';
 import { newReq as createRequestRecord, requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
 import type { RvRequest } from './lib/review.ts';
 import { AUTO_FAIL_TOAST, SHORT_REASON_TOAST, STALE_TOAST, approveRequest, approvedToast, checksOf, rejectRequest, rejectedToast } from './lib/review.ts';
@@ -48,6 +48,9 @@ import type { RemoveTarget } from './lib/gateActions.ts';
 import { GATE_ACT_TEXT, canRemoveLiq, liqGate, removeLiqTitle, retrySync, submitAddLiq, submitRemoveLiq } from './lib/gateActions.ts';
 import { GATE_ACT_ACTIONS, GATE_ACT_IDS, GATE_MODAL_TEXT, addLiqBody, removeLiqBody } from './views/gateActions.ts';
 import { LST_ACTIONS, settingsHtml } from './views/settings.ts';
+import type { GateKind, GateRead } from './lib/registerGate.ts';
+import { RG_TEXT, canRegisterGate, defaultGateName, isGateKind, nameAfterKind, readGate, submitBlock, submitGate } from './lib/registerGate.ts';
+import { RG_ACTIONS, RG_IDS, rgBody, rgFootHtml, rgVaultHtml } from './views/registerGate.ts';
 import type { ToggleKind } from './lib/vaultToggle.ts';
 import { TOGGLE_TEXT, applyToggleOff, offTitle, onTitle, submitToggleOn, toggleTarget, toggleValue } from './lib/vaultToggle.ts';
 import { TOGGLE_ACTIONS, TOGGLE_IDS, offModalBody, onModalBody } from './views/vaultToggle.ts';
@@ -515,6 +518,10 @@ function onChange(e: Event): void {
     return;
   }
   if (!(t instanceof HTMLSelectElement)) return;
+  if (t.id === RG_IDS.kind && t.closest('#modal-root')) {
+    onRgKind(t.value);
+    return;
+  }
   if (t.id === 'role') {
     if (isRoleKey(t.value)) setRole(t.value);
     return;
@@ -544,6 +551,12 @@ function onInput(e: Event): void {
     onRvAddrInput();
     return;
   }
+  if (t instanceof HTMLInputElement && t.closest('#modal-root') && (t.id === RG_IDS.addr || t.id === RG_IDS.name)) {
+    // 주소 칸은 값이 바뀌는 즉시 읽기 결과를 지운다(AC18). 이름 칸은 IME 조합 중에는 판정하지 않는다(AC34).
+    if (t.id === RG_IDS.addr) onRgAddrInput();
+    else if (!((e instanceof InputEvent && e.isComposing) || composing.has(t))) renderRgFoot();
+    return;
+  }
   if (!(t instanceof HTMLInputElement) || t.type === 'checkbox' || !t.closest('[data-filters]')) return;
   if ((e instanceof InputEvent && e.isComposing) || composing.has(t)) return;
   deliverText(t);
@@ -564,6 +577,10 @@ function onCompositionEnd(e: Event): void {
   const t = e.target;
   if (!t) return;
   composing.delete(t);
+  if (t instanceof HTMLInputElement && t.id === RG_IDS.name && t.closest('#modal-root')) {
+    renderRgFoot();
+    return;
+  }
   if (t instanceof HTMLInputElement && t.closest('[data-filters]')) deliverText(t);
 }
 
@@ -1149,6 +1166,101 @@ registerAction(GATE_ACT_ACTIONS.removeSubmit, () => {
   }
   liqRm = null;
   toast(r.kind === 'created' ? requestCreatedToast(r.id) : GATE_ACT_TEXT.stale);
+  render();
+  closeModalInternal(true);
+});
+// MKT-006: [+ Register gate] → Register gate 모달. MKT-004의 버튼은 `data-action` 없이 고정 id만 가지므로 id로 누름을 받는다.
+// 읽기 결과와 유형은 모달이 열린 동안만 메모리에 둔다(R13). 본문은 열 때 한 번 그리고, 유형 · 이름 · 주소 · 읽기가 바뀌면
+// 이름 칸 값, Vault 안내, 버튼 줄만 바꾼다. 활성 판정은 입력할 때마다 하고 누르는 순간 한 번 더 한다(AC34).
+interface RgState {
+  kind: GateKind;
+  read: GateRead | null;
+}
+let rg: RgState | null = null;
+
+/** Register gate 모달이 지금 열려 있는지. 다른 모달로 바뀌었거나 닫혔으면 rg를 비운다. */
+function rgOpen(): RgState | null {
+  if (rg && (!modal || !document.getElementById(RG_IDS.kind))) rg = null;
+  return rg;
+}
+
+function rgValue(id: string): string {
+  const x = document.getElementById(id);
+  return x instanceof HTMLInputElement ? x.value : '';
+}
+
+/** 버튼 줄(활성 여부와 사유 글자)을 지금 값으로 다시 그린다(AC40, AC47). 포커스가 버튼 줄에 있었으면 같은 id로 돌린다. */
+function renderRgFoot(): void {
+  const s = rgOpen();
+  const foot = document.getElementById(RG_IDS.foot);
+  if (!s || !foot) return;
+  const active = document.activeElement;
+  const focusId = active instanceof HTMLElement && foot.contains(active) ? active.id : '';
+  foot.innerHTML = rgFootHtml(submitBlock(s.read, rgValue(RG_IDS.name), rgValue(RG_IDS.addr)));
+  if (!focusId) return;
+  const again = document.getElementById(focusId);
+  (again instanceof HTMLButtonElement && !again.disabled ? again : document.getElementById(RG_IDS.addr))?.focus();
+}
+
+function onRgAddrInput(): void {
+  const s = rgOpen();
+  if (!s) return;
+  s.read = null;
+  renderRgFoot();
+}
+
+/** 유형 변경(R3, AC7, AC8, AC43, AC45, AC46): 읽기 결과를 지우고, 이름은 규칙대로, 주소 칸은 그대로 둔다. */
+function onRgKind(value: string): void {
+  const s = rgOpen();
+  const name = document.getElementById(RG_IDS.name);
+  if (!s || !isGateKind(value) || !(name instanceof HTMLInputElement)) return;
+  const next = nameAfterKind(s.kind, value, name.value, state.data.gates);
+  if (next !== name.value) name.value = next;
+  s.kind = value;
+  s.read = null;
+  el(RG_IDS.vault).innerHTML = rgVaultHtml(value);
+  renderRgFoot();
+}
+
+function onRegisterGate(): void {
+  if (!canRegisterGate(state.role)) return;
+  const kind: GateKind = 'Enter';
+  const name = defaultGateName(kind, state.data.gates);
+  rg = { kind, read: null };
+  openModal(RG_TEXT.title, rgBody({ kind, name, addr: '', block: submitBlock(null, name, '') }));
+  modalEl()?.querySelector<HTMLElement>('.mh [data-modal="close"]')?.setAttribute('id', RG_IDS.close);
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target instanceof Element ? e.target : null;
+  const btn = t?.closest<HTMLButtonElement>(`#view #${GATE_IDS.register}`);
+  if (btn && !btn.disabled) onRegisterGate();
+});
+
+registerAction(RG_ACTIONS.read, () => {
+  const s = rgOpen();
+  const box = document.getElementById(RG_IDS.addr);
+  if (!s || !(box instanceof HTMLInputElement)) return;
+  const r = readGate(box.value, GATE_CAND);
+  // 후보 주소로 바꾸는 것은 사용자의 고침이 아니다(AC18). 값만 바꾸고 input 이벤트는 일으키지 않는다.
+  box.value = r.addr;
+  s.read = r;
+  renderRgFoot();
+});
+registerAction(RG_ACTIONS.submit, (_value, target) => {
+  const s = rgOpen();
+  const sel = document.getElementById(RG_IDS.kind);
+  if (!s || !(sel instanceof HTMLSelectElement) || !isGateKind(sel.value)) return;
+  // 누르는 순간의 값으로 다시 판정한다(AC34). 맞지 않으면 요청을 만들지 않고 버튼 줄만 다시 그린다.
+  const r = submitGate(state, sel.value, rgValue(RG_IDS.name), rgValue(RG_IDS.addr), s.read, Date.now());
+  if (r.kind !== 'created') {
+    renderRgFoot();
+    return;
+  }
+  // 첫 누름에서 버튼을 비활성으로 두고 모달을 닫는다(AC24).
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  rg = null;
+  toast(requestCreatedToast(r.id));
   render();
   closeModalInternal(true);
 });
