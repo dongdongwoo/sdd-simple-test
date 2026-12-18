@@ -6,10 +6,11 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 40개, 예시 18행, 미결 질문 14개(답변 반영 12개, 미답 2개: Q13, Q14)
+- 크기: 요구사항 14개, AC 44개, 예시 18행, 미결 질문 14개(모두 답변 반영, 미답 없음)
 - 추정 항목
   - UI1, UI2, UI3, UI4, UI5, UI6, UI7 (5.3 화면 요소 id 값. 어느 값으로 정해도 사용자가 보는 결과는 같다)
-- 답변 반영: Q1~Q12 답을 본문에 옮겼다(각 답변 칸의 반영 표시). 답만으로 정할 수 없는 부분은 Q13(지갑 없음 · 빈 표시 이름의 비활성 문구), Q14(후보 0건일 때 나머지 칸과 버튼)로 올렸다
+- 답변 반영: Q1~Q14 답을 본문에 옮겼다(각 답변 칸의 반영 표시). Q13으로 비활성 이유 문구("No lending wallet", "Display name required")와 판정 순서(KYB → 지갑 → 표시 이름)를, Q14로 후보 0건일 때의 화면(AC39 수정, AC44 추가)을 정했다
+- 분할 제안(AC 40개 초과): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 (1) 모달 표시와 입력 칸: R1~R5, R9, R10, R14 (AC1~AC12, AC21, AC22, AC32, AC33, AC39, AC40, AC44) (2) 제출 활성 판정과 비활성 이유: R6 (AC13, AC14, AC26~AC31, AC34, AC41~AC43) (3) 요청 생성과 닫기: R7, R8, R12 (AC15~AC20, AC24, AC25, AC35, AC36) (4) 상태 유지와 이동: R13 (AC37, AC38) (5) 승인 반영 결과: R11 (AC23, APR-002 구현 뒤 판정)
 - 검토 반영(spec-review.md, spec-review-2.md)
   - 추가: R11 · AC23 · EX11(APR-002 승인 반영 뒤 `lpList` 행), AC24(제출만으로는 `lpList` 불변, 기존 AC19에서 분리), AC25(`at` 형식), 2절 "다른 스펙과의 경계"(`newReq`는 APR-002, `audit`는 FND-001, 진입은 LPS-001), Q6~Q12
   - 수정: AC19 · 6절 중복 요청 행 근거를 `[추정]`으로, EX10 값을 속성을 벗어나는 `a"><b>D</b>`로, EX7 · EX8에 `at`, Q1 · Q4 · Q5 질문 보강
@@ -68,7 +69,7 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 | R3 | KYB와 Lending wallet은 선택한 기관의 `kyb`, `wallet` 값을 읽기 전용 칸으로 보인다. Lending wallet 아래에 "The institution's BitGo wallet from its investor record"를 보인다 | [기획] 화면 설명 A "KYB · 대여 지갑(BitGo)은 투자자 기록에서 읽기 전용", 1단계 화면 |
 | R4 | Shown to borrowers as *는 편집 가능한 필수 입력이다. 아래에 "Display name borrowers see when they take an offer"를 보인다. Institution을 바꾸면 이 칸의 값을 새로 고른 기관의 `name`으로 바꾼다. 칸에는 500자(JS `length`)를 넘게 입력할 수 없다(`maxlength`). 허용 문자는 제한하지 않는다. 이 칸에서 Enter를 누르면 아무 동작도 하지 않는다 | [기획] 화면 설명 A, 프로토타입 select `onchange` (`UI.rl.show=LP_CAND[UI.rl.i].name`), [답변 Q7], [답변 Q6] |
 | R5 | 입력 칸 아래에 "LP Console login accounts for this institution are issued in the existing Admin account management, not here."를 보인다 | [기획] 1단계 화면, 프로토타입 `div.muted` |
-| R6 | [Submit for approval]은 다음 중 하나라도 해당하면 비활성(`disabled` 속성)이다: 선택한 기관의 `kyb`가 "Completed"로 시작하지 않음, 선택한 기관의 `wallet`이 "—"(지갑 없음), Shown to borrowers as 값의 앞뒤 공백(JS `trim()` 기준)을 뺀 길이가 0. 판정은 입력할 때마다 하고(IME 조합 중에는 미루고 조합이 끝난 뒤), 누르는 순간 현재 값으로 한 번 더 한다. 비활성 이유는 대상 상태(KYB · 지갑) → 입력 검사(표시 이름) 순서로 판정해 첫 사유 하나만 버튼 옆에 글자로 보인다. KYB 미완료의 문구는 "KYB not completed"다(지갑 없음 · 빈 표시 이름의 문구는 Q13). 이미 LP인 기관, 같은 기관의 검토 중 요청, 기존 LP와 같은 표시 이름 · 지갑, 계열사 여부로는 막지 않는다(승인자가 확인한다) | [기획] 프로토타입 `ok=(!AC()||…)&&d.show.trim()`, [답변 Q2], [답변 Q3], [답변 Q4], [답변 Q6], [답변 Q8], [답변 Q9], [답변 Q11] |
+| R6 | [Submit for approval]은 다음 중 하나라도 해당하면 비활성(`disabled` 속성)이다: 선택한 기관의 `kyb`가 "Completed"로 시작하지 않음, 선택한 기관의 `wallet`이 "—"(지갑 없음), Shown to borrowers as 값의 앞뒤 공백(JS `trim()` 기준)을 뺀 길이가 0. 판정은 입력할 때마다 하고(IME 조합 중에는 미루고 조합이 끝난 뒤), 누르는 순간 현재 값으로 한 번 더 한다. 비활성 이유는 KYB → 지갑 → 표시 이름 순서로 판정해 첫 사유 하나만 버튼 옆에 글자로 보인다. 문구는 KYB 미완료 "KYB not completed", 지갑 없음 "No lending wallet", 빈 표시 이름 "Display name required"다(후보가 없을 때는 R14). 이미 LP인 기관, 같은 기관의 검토 중 요청, 기존 LP와 같은 표시 이름 · 지갑, 계열사 여부로는 막지 않는다(승인자가 확인한다) | [기획] 프로토타입 `ok=(!AC()||…)&&d.show.trim()`, [답변 Q2], [답변 Q3], [답변 Q4], [답변 Q6], [답변 Q8], [답변 Q9], [답변 Q11], [답변 Q13] |
 | R7 | [Submit for approval]을 누르면 승인 요청 `lp_register` 한 건을 APR-002가 제공하는 `newReq`로 공통 문서 6장 형식과 8장 `newReq` 규칙대로 만들고(대상 · 요약 · payload는 5.2. 표시 이름은 줄바꿈을 공백 하나로 바꾸고 앞뒤 공백을 지워 저장한다), 모달을 닫는다. 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 요청은 한 번만 만든다 | [기획] 프로토타입 Submit `onclick`, 화면 설명 C, 공통 문서 6장 · 8장, apr-request-review.md 이번 범위, [답변 Q5], [답변 Q7], [답변 Q12] |
 | R8 | [Cancel]이나 [✕]를 누르면 요청을 만들지 않고 모달을 닫는다 | [기획] 프로토타입 `closeM()` |
 | R9 | 1단계에서는 자동 확인 표(Auto check · Result)를 그리지 않는다 | [기획] 공통 문서 2장, 프로토타입 `acT`(class `p2`) |
@@ -76,7 +77,7 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 | R11 | 이 스펙이 만든 `lp_register` 요청이 APR-002의 승인 반영 뒤에는 승인 LP 목록(`lpList`) 끝에 행 하나가 더해진다: `inv` = `payload.inv`, `name` = `payload.name`, `show` = `payload.show`, `kyb` = `payload.kyb`에서 "Completed · "를 뺀 값, `st` = "Approved", `wallet` = `payload.wallet`. 반영 동작은 APR-002가 구현한다 | [기획] 공통 문서 3장 "반영 결과로 자기 화면에 나타나야 하는 변화는 … 밝혀 적는다", apr-request-review.md `applyReq` (`lp_register`) |
 | R12 | 모든 Admin 역할(`ops`, `appr`, `co`)이 모달을 열고 제출할 수 있다. 역할에 따라 버튼을 숨기거나 비활성으로 두지 않는다 | [답변 Q4] |
 | R13 | 요청 목록 · 감사 기록 · `seq.req`는 메모리에만 두며 새로 고침하면 예시 데이터 초기값으로 돌아간다. 열린 모달은 새로 고침, 화면 주소 변경, 역할 변경 때 요청을 만들지 않고 닫힌다 | [답변 Q10] |
-| R14 | 후보 기관(`LP_CAND`)이 없으면 모달에 FND-001 표 부품의 빈 표시와 같은 문구 "No results"를 보인다. 첫 후보의 `name`이 빈 값이면 표시 이름 초기값이 빈 값이 되어 [Submit for approval]은 비활성이다 | [답변 Q1] |
+| R14 | 후보 기관(`LP_CAND`)이 없으면 모달의 Institution 선택 상자 자리에 FND-001 표 부품의 빈 표시와 같은 문구 "No results"를 보인다. 이때 Institution 선택 상자와 KYB · Lending wallet · Shown to borrowers as 칸은 숨긴다. [Submit for approval]은 보이되 비활성(`disabled`)이고 버튼 옆 비활성 이유 글자는 두지 않는다. [Cancel]은 그대로 동작한다. 첫 후보의 `name`이 빈 값이면 표시 이름 초기값이 빈 값이 되어 [Submit for approval]은 비활성이다 | [답변 Q1], [답변 Q14] |
 
 ## 4. 수용 기준 (AC)
 
@@ -108,7 +109,7 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 | AC24 | R7 | AC15와 같음 | [Submit for approval]을 누른다 | 승인 LP 목록(`lpList`)은 바뀌지 않는다(반영은 승인 뒤, R11) | [기획] 공통 문서 8장 `newReq`(요청 목록과 감사 기록만 바꾼다), 범위 제외 "승인 후 목록 반영" |
 | AC25 | R7 | AC15와 같음 | [Submit for approval]을 누른다 | 새 요청의 `at`과 새 감사 기록의 `at`은 "MM-DD HH:MM" 형식(UTC)이고, 기준 시각(`SAMPLE.today`) 이상 기준 시각 + 1시간 미만의 분이다 | [기획] 공통 문서 8장 `now()` (`TODAY` + `Date.now()%3600000`) |
 | AC26 | R6 | 모달이 열려 있음 | `kyb`가 "Completed"로 시작하지 않는 기관을 고른다 | 그 기관이 선택값이 되고(선택은 된다), [Submit for approval]에 `disabled` 속성이 있으며 버튼 옆에 "KYB not completed"가 보인다. 눌러도 요청이 생기지 않는다 | [답변 Q2], [답변 Q9] |
-| AC27 | R6 | 모달이 열려 있음 | `kyb`가 "Completed"로 시작하고 `wallet`이 "—"인 기관을 고른다 | [Submit for approval]에 `disabled` 속성이 있고, 눌러도 요청이 생기지 않는다(버튼 옆 문구는 Q13) | [답변 Q2] |
+| AC27 | R6 | 모달이 열려 있음 | `kyb`가 "Completed"로 시작하고 `wallet`이 "—"인 기관을 고른다 | [Submit for approval]에 `disabled` 속성이 있고 버튼 옆에 "No lending wallet"이 보인다. 눌러도 요청이 생기지 않는다 | [답변 Q2], [답변 Q13] |
 | AC28 | R6 | `kyb`가 "Completed"로 시작하지 않는 기관을 고름 | 표시 이름을 앞뒤 공백을 뺀 길이가 0이 되게 입력한다 | [Submit for approval]이 비활성이고, 버튼 옆 비활성 이유 글자는 "KYB not completed" 하나뿐이다 | [답변 Q4] (D10 판정 순서), [답변 Q2] |
 | AC29 | R6 | `kyb`가 "Completed"로 시작하고 `wallet`이 "—"가 아닌 기관을 고름, 그 기관에 대해 다음 중 하나 이상이 있음: `lpList`에 같은 `inv`의 행(Approved 또는 Revoked), 같은 `target`의 `lp_register` 요청이 In Review, 표시 이름이 `lpList`의 `show`나 다른 후보의 `name`과 같음, `wallet`이 `lpList`의 `wallet`과 같음 | 표시 이름이 빈 값이 아닌 상태로 [Submit for approval]을 누른다 | 버튼이 활성이고, AC15 규칙대로 요청 한 건이 새로 생긴다(기존 요청은 그대로) | [답변 Q3], [답변 Q8], [답변 Q11] |
 | AC30 | R6 | 표시 이름이 빈 값이고 버튼이 비활성 | IME 조합으로 글자를 입력하는 중이다 | 조합이 끝나기 전에는 버튼 상태가 바뀌지 않고, 조합이 끝나면(`compositionend`) 그때의 값으로 판정해 활성이 된다 | [답변 Q6] |
@@ -120,8 +121,12 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 | AC36 | R12 | 현재 역할 r이 `ops`, `appr`, `co` 중 하나 | 모달을 열고 [Submit for approval]을 누른다 | 모달이 열리고 버튼이 숨겨지거나 역할 때문에 비활성이 되지 않으며, 요청 한 건이 생긴다. 요청 `by`는 r이고 감사 기록 `who` · `role`은 r의 `name` · `label`이다 | [답변 Q4] |
 | AC37 | R13 | 모달이 열려 있고 값을 바꾼 상태 | 역할을 바꾸거나 화면 주소를 바꾼다 | 모달이 닫히고 요청 목록, 감사 기록, `seq.req`가 열기 전과 같다 | [답변 Q10] |
 | AC38 | R13 | 요청을 제출한 뒤, 또는 모달이 열린 상태 | 페이지를 새로 고친다 | 모달이 열려 있지 않고, 요청 목록 · 감사 기록 · `seq.req`가 예시 데이터 초기값이다 | [답변 Q10] |
-| AC39 | R14 | 후보 기관이 0개 | 모달을 연다 | 모달 안에 "No results"가 보인다(나머지 칸과 버튼은 Q14) | [답변 Q1] |
+| AC39 | R14 | 후보 기관이 0개 | 모달을 연다 | 모달 안 Institution 선택 상자 자리에 "No results"가 보인다. Institution 선택 상자와 KYB · Lending wallet · Shown to borrowers as 칸이 보이지 않는다. [Submit for approval]은 보이고 `disabled` 속성이 있으며, 버튼 옆에 비활성 이유 글자가 없다 | [답변 Q1], [답변 Q14] |
 | AC40 | R14 | 첫 후보의 `name`이 빈 값 | 모달을 연다 | 표시 이름 칸이 빈 값이고 [Submit for approval]이 비활성이다 | [답변 Q1] |
+| AC41 | R6 | `kyb`가 "Completed"로 시작하고 `wallet`이 "—"가 아닌 기관을 고름 | 표시 이름을 앞뒤 공백을 뺀 길이가 0이 되게 입력한다 | [Submit for approval]에 `disabled` 속성이 있고, 버튼 옆 비활성 이유 글자는 "Display name required" 하나뿐이다 | [답변 Q13] |
+| AC42 | R6 | `kyb`가 "Completed"로 시작하고 `wallet`이 "—"인 기관을 고름 | 표시 이름을 앞뒤 공백을 뺀 길이가 0이 되게 입력한다 | [Submit for approval]이 비활성이고, 버튼 옆 비활성 이유 글자는 "No lending wallet" 하나뿐이다 | [답변 Q13] |
+| AC43 | R6 | 모달이 열려 있음 | `kyb`가 "Completed"로 시작하지 않고 `wallet`이 "—"인 기관을 고른다 | [Submit for approval]이 비활성이고, 버튼 옆 비활성 이유 글자는 "KYB not completed" 하나뿐이다 | [답변 Q13] |
+| AC44 | R14 | 후보 기관이 0개, 모달이 열려 있음 | [Cancel]을 누른다 | 모달이 닫히고 요청 목록, 감사 기록, `seq.req`가 열기 전과 같다 | [답변 Q14] |
 
 ### 4.1 예시
 
@@ -131,10 +136,10 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 |---|---|---|---|
 | EX1 | 모달을 연다 | 선택지 3개 "INV-L004 · Institution D", "INV-L005 · Institution E", "INV-L006 · Institution F". 선택값 "INV-L004 · Institution D", KYB "Completed · 2026-11-20", Lending wallet "0x9ab1…3f20", 표시 이름 "Institution D", [Submit for approval] 활성 | AC2, AC4, AC6, AC14 |
 | EX2 | EX1에서 Institution을 "INV-L005 · Institution E"로 바꾼다 | KYB "Completed · 2026-11-25", Lending wallet "0x2c77…e810", 표시 이름 "Institution E", [Submit for approval] 활성 | AC6, AC10, AC14 |
-| EX3 | EX1에서 Institution을 "INV-L006 · Institution F"로 바꾼다 | 선택값 "INV-L006 · Institution F", KYB "In review", Lending wallet "—", 표시 이름 "Institution F". [Submit for approval] 비활성(`disabled`), 버튼 옆 "KYB not completed" | AC6, AC10, AC26 |
+| EX3 | EX1에서 Institution을 "INV-L006 · Institution F"로 바꾼다 | 선택값 "INV-L006 · Institution F", KYB "In review", Lending wallet "—", 표시 이름 "Institution F". [Submit for approval] 비활성(`disabled`), 버튼 옆 비활성 이유 글자는 "KYB not completed" 하나 | AC6, AC10, AC26, AC43 |
 | EX4 | EX1에서 표시 이름을 "Inst D Capital"로 고친 뒤 Institution을 "INV-L005 · Institution E"로 바꾼다 | 표시 이름 "Institution E" | AC10 |
-| EX5 | EX1에서 표시 이름을 빈 값으로 고친다 | [Submit for approval] 비활성 | AC13 |
-| EX6 | EX1에서 표시 이름을 공백 3칸으로 고친다 | [Submit for approval] 비활성 | AC13 |
+| EX5 | EX1에서 표시 이름을 빈 값으로 고친다 | [Submit for approval] 비활성, 버튼 옆 비활성 이유 글자는 "Display name required" 하나 | AC13, AC41 |
+| EX6 | EX1에서 표시 이름을 공백 3칸으로 고친다 | [Submit for approval] 비활성, 버튼 옆 비활성 이유 글자는 "Display name required" 하나 | AC13, AC41 |
 | EX7 | EX1에서 표시 이름을 "Inst D Capital"로 고치고 [Submit for approval]을 누른다 | 요청 목록 2건, 맨 앞 요청: `id` "REQ-L-0013", `type` "lp_register", `target` "INV-L004 · Institution D", `summary` "Register LP · shown as Inst D Capital", `payload` {`inv` "INV-L004", `name` "Institution D", `kyb` "Completed · 2026-11-20", `wallet` "0x9ab1…3f20", `show` "Inst D Capital"}, `by` "ops", `status` "In Review", `at`은 "11-17 08:"로 시작(분 00~59는 실행 시각에 따름). `seq.req` 14 | AC15, AC16, AC25 |
 | EX8 | EX7과 같음 | 감사 기록 1건: `who` "Ops Lee", `role` "Ops · requester", `action` "Request created · LP registration", `target` "INV-L004 · Institution D", `reason` "Register LP · shown as Inst D Capital", `at`은 "11-17 08:"로 시작. 알림 "REQ-L-0013 created — waiting in Approvals › Lending". 모달 닫힘. `lpList` 3건 그대로 | AC17, AC18, AC24, AC25 |
 | EX9 | EX1에서 Institution을 바꾸고 [Cancel]을 누른다 | 요청 목록 1건, 감사 기록 0건, `seq.req` 13 | AC20 |
@@ -156,9 +161,9 @@ Ops가 Investors에서 온보딩된 기관 투자자 하나를 골라 차입자�
 
 - 보장하는 곳: 앞단이 보장한다. 후보 기관 데이터(`LP_CAND`), 승인 LP 목록(`lpList`), 요청 목록(`requests`), `seq.req`, 역할의 형식(필드 누락, 다른 타입, 중복 `inv` 등)은 `web/data/` 모듈 경계(나중에 백엔드 응답 스키마 검증)가 검증하고, 이 화면은 형식이 맞는 입력만 받는다. 형식 이탈 처리는 이 스펙의 범위 밖이다(Q1 답변). 사용자 입력인 표시 이름은 이 기능이 처리한다(R4, R6, R7).
 - 형식은 맞지만 이 기능이 처리하는 값
-  - 후보 목록이 비어 있음(온보딩된 기관이 없음): "No results"(R14)
+  - 후보 목록이 비어 있음(온보딩된 기관이 없음): Institution 선택 상자 자리에 "No results", 입력 칸 숨김, [Submit for approval] 비활성(R14)
   - 첫 후보의 `name`이 빈 값: 표시 이름 초기값이 빈 값이고 버튼 비활성(R14)
-  - 지갑이 없는 기관: `wallet`이 "—"(예시 Institution F). 제출을 막는다(R6)
+  - 지갑이 없는 기관: `wallet`이 "—"(예시 Institution F). 제출을 막고, KYB가 완료된 기관이면 "No lending wallet"을 보인다(R6)
   - KYB가 완료되지 않은 기관: `kyb`가 "Completed"로 시작하지 않음(예시 "In review"). 제출을 막고 "KYB not completed"를 보인다(R6)
 
 ### 5.2 승인 요청 `lp_register`
@@ -198,15 +203,15 @@ CLAUDE.md는 모든 입력 컨트롤에 고정 id를 요구한다. 테스트가 
 
 | 상황 | 기대 동작 | 근거 |
 |---|---|---|
-| 표시 이름이 빈 값이거나 공백만 있음 | [Submit for approval] 비활성, 요청을 만들지 않는다 | [기획] 프로토타입 `d.show.trim()` |
+| 표시 이름이 빈 값이거나 공백만 있음 | [Submit for approval] 비활성, 요청을 만들지 않는다. KYB · 지갑 조건을 통과했으면 버튼 옆에 "Display name required"를 보인다(AC41) | [기획] 프로토타입 `d.show.trim()`, [답변 Q13] |
 | 표시 이름을 고친 뒤 Institution을 바꿈 | 표시 이름이 새 기관의 `name`으로 덮어써진다 | [기획] 프로토타입 select `onchange` |
 | KYB 심사 중(`kyb`가 "Completed"로 시작하지 않음)인 기관을 고름 | 선택은 되지만 [Submit for approval]이 비활성이고 버튼 옆에 "KYB not completed"를 보인다(AC26) | [답변 Q2] |
-| 지갑이 없는(`wallet` "—") 기관을 고름 | [Submit for approval] 비활성(AC27). 버튼 옆 문구는 Q13 | [답변 Q2] |
+| 지갑이 없는(`wallet` "—") 기관을 고름 | [Submit for approval] 비활성(AC27). KYB가 완료된 기관이면 버튼 옆에 "No lending wallet"을 보이고, KYB도 미완료면 "KYB not completed"만 보인다(AC42, AC43) | [답변 Q2], [답변 Q13] |
 | 4항목 중 미완료가 있는 기관을 고름 | 화면에 4항목 값이 없으므로 막지 않고 승인자가 확인한다 | [답변 Q2] |
 | KYB 미완료와 빈 표시 이름이 함께 걸림 | 대상 상태를 먼저 판정해 "KYB not completed"만 보인다(AC28) | [답변 Q4], [답변 Q2] |
 | 이미 승인 LP이거나, 같은 기관의 `lp_register` 요청이 검토 중이거나, 해제(Revoked)된 LP인 기관 | 막지 않는다. 같은 기관의 요청을 여러 번 만들 수 있고 승인자가 확인한다(AC29) | [답변 Q3] |
 | `ops`가 아닌 Admin 역할(`appr`, `co`)이 모달을 열거나 제출함 | 허용한다. `by`와 감사 기록은 그 역할로 남는다(AC36). 이 모달에는 권한으로 막는 경우가 없다 | [답변 Q4] |
-| 후보 목록이 비어 있음 | 모달에 "No results"를 보인다(AC39). 나머지 칸과 버튼은 Q14 | [답변 Q1] |
+| 후보 목록이 비어 있음 | Institution 선택 상자 자리에 "No results"를 보이고 선택 상자와 KYB · Lending wallet · 표시 이름 칸을 숨긴다. [Submit for approval]은 비활성이고 버튼 옆 글자는 없다. [Cancel]은 요청 없이 모달을 닫는다(AC39, AC44) | [답변 Q1], [답변 Q14] |
 | 후보 데이터 · 요청 목록 · `seq.req` · 역할의 형식 이탈 | 입력 계약 밖(5.1). 이 스펙에서 다루지 않는다 | [답변 Q1] |
 | [Submit for approval]을 빠르게 두 번 누름(중복 요청) | 첫 누름에서 버튼을 비활성으로 두고 모달을 닫는다. 요청은 한 건만 생기고 `seq.req`는 1만 늘어난다(AC19) | [답변 Q12] |
 | 표시 이름을 비운 직후 버튼 상태가 다시 그려지기 전에 버튼을 누름 | 누르는 순간 현재 값으로 다시 판정해 요청을 만들지 않는다(AC31) | [답변 Q6] |
@@ -238,5 +243,5 @@ CLAUDE.md는 모든 입력 컨트롤에 고정 id를 요구한다. 테스트가 
 | Q10 | 상태 유지: 제출한 요청 · 감사 기록 · `seq.req`가 새로 고침 뒤에도 남는가(메모리만, 또는 localStorage 등)? 모달이 열린 채 화면 이동 · 역할 변경 · 새로 고침을 하면 모달과 입력값은 어떻게 되는가? 공통 문서 7장은 백엔드 연동을 범위 밖으로 두었고, 상태 보관과 모달 공통 동작이 FND-001 범위인지도 기획 문서로 정할 수 없다 — D7에서 정한 부분(데이터 유지와 모달 처리 부분): (가) 메모리에만 둔다(새로 고침하면 예시 데이터 초기값). 열린 모달은 새로 고침·화면 주소 변경 때 닫는다. — D24에서 정한 부분(역할 변경 부분): (a) 모달을 닫는다. | 문서대로: D7(메모리에만 두고 새로 고침·화면 주소 변경 때 열린 모달을 닫음), D24(역할이 바뀌면 모달을 닫음). (테스트 판단: Claude) (반영: 2절 포함 · 경계, R13, AC37, AC38, EX17, 6장 역할 변경 · 새로 고침 행) |
 | Q11 | 공통 문서 9장 결정 대기 "계열사 LP"와 LPS-01 기획 "[결정 대기] DAP 계열사 LP 허용 — 결정 전 등록 불가"를 이 모달에 어떻게 적용하는가? (a) 결정 전에는 계열사 기관을 후보에서 빼거나 제출을 막는다(이유 문구 필요) (b) 이 모달에서는 막지 않고 승인자가 확인한다 (c) 결정이 날 때까지 이 스펙은 계열사 처리를 다루지 않는다. (a)이면 `LP_CAND`에 계열사 여부 필드가 없으므로 추가할 필드(5장)도 정해야 한다 — D3에서 정한 부분(계열사 LP): (가) 결정 전까지 현재 예시 데이터·프로토타입 값과 문구로 1단계를 개발한다. | (b) D3 (가)에 따라 계열사 LP 결정 전까지 이 모달에서는 막지 않고 승인자가 확인한다. `LP_CAND`에 계열사 필드를 더하지 않는다. (테스트 판단: Claude) (반영: R6, AC29, 6장 계열사 행) |
 | Q12 | AC19와 6절 중복 요청 행의 `[추정]`(버튼을 빠르게 두 번 눌러도 요청은 한 건만 생긴다)을 그대로 확정하는가? 기획 문서에 중복 제출 규칙은 없고, 프로토타입은 제출 직후 모달을 닫을 뿐이다 | (a)+(b) 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 한 번만 반영한다. 요청은 한 건, seq.req는 1만 증가한다. (공통 결정 D13, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R7, AC19, 6장 중복 요청 행) |
-| Q13 | Q2 답 (b)에 따라 `kyb`는 "Completed"로 시작하지만 `wallet`이 "—"인 기관도 제출을 막는다(AC27). 이때 버튼 옆에 보일 비활성 이유 문구는 무엇인가("KYB not completed"는 지갑 없음과 맞지 않는다)? 또 KYB · 지갑 조건은 통과하고 표시 이름만 비어 비활성일 때 버튼 옆에 문구를 보이는가, 보인다면 문구는 무엇인가? D6은 "비활성 이유가 있으면 짧은 글자"라고만 적었고 프로토타입에는 두 문구가 없다. 예시 데이터에는 KYB 완료이면서 지갑이 없는 후보가 없다 || 지갑 없음(`wallet`이 "—")의 비활성 이유 문구는 "No lending wallet"으로 한다. KYB · 지갑 조건을 통과하고 표시 이름만 비어 비활성일 때도 D6대로 버튼 옆에 "Display name required"를 보인다. 판정 순서(KYB → 지갑 → 표시 이름)대로 첫 사유 하나만 보인다. (테스트 판단: Claude) |
-| Q14 | Q1 답(D37)으로 후보가 0개면 모달에 "No results"를 보인다(AC39). 이때 "No results"는 모달의 어디에 보이는가(Institution 선택 상자 자리, 선택 상자 아래 등)? Institution 선택 상자, KYB · Lending wallet · 표시 이름 칸은 숨기는가, 빈 값으로 두는가? [Submit for approval]은 비활성인가(그렇다면 버튼 옆 문구는)? 선택할 기관이 없을 때 표시 이름을 입력하면 버튼이 활성이 되는가? || "No results"는 Institution 선택 상자 자리에 보인다. 선택 상자와 KYB · Lending wallet · 표시 이름 칸은 숨긴다(입력할 칸이 없다). [Submit for approval]은 보이되 비활성(`disabled`)이고 버튼 옆 문구는 따로 두지 않는다("No results"가 이유를 대신한다). [Cancel]은 그대로 동작한다. (테스트 판단: Claude) |
+| Q13 | Q2 답 (b)에 따라 `kyb`는 "Completed"로 시작하지만 `wallet`이 "—"인 기관도 제출을 막는다(AC27). 이때 버튼 옆에 보일 비활성 이유 문구는 무엇인가("KYB not completed"는 지갑 없음과 맞지 않는다)? 또 KYB · 지갑 조건은 통과하고 표시 이름만 비어 비활성일 때 버튼 옆에 문구를 보이는가, 보인다면 문구는 무엇인가? D6은 "비활성 이유가 있으면 짧은 글자"라고만 적었고 프로토타입에는 두 문구가 없다. 예시 데이터에는 KYB 완료이면서 지갑이 없는 후보가 없다 | 지갑 없음(`wallet`이 "—")의 비활성 이유 문구는 "No lending wallet"으로 한다. KYB · 지갑 조건을 통과하고 표시 이름만 비어 비활성일 때도 D6대로 버튼 옆에 "Display name required"를 보인다. 판정 순서(KYB → 지갑 → 표시 이름)대로 첫 사유 하나만 보인다. (테스트 판단: Claude) (반영: R6, AC27, AC41, AC42, AC43, EX3, EX5, EX6, 5.1, 6장 빈 표시 이름 · 지갑 없음 행) |
+| Q14 | Q1 답(D37)으로 후보가 0개면 모달에 "No results"를 보인다(AC39). 이때 "No results"는 모달의 어디에 보이는가(Institution 선택 상자 자리, 선택 상자 아래 등)? Institution 선택 상자, KYB · Lending wallet · 표시 이름 칸은 숨기는가, 빈 값으로 두는가? [Submit for approval]은 비활성인가(그렇다면 버튼 옆 문구는)? 선택할 기관이 없을 때 표시 이름을 입력하면 버튼이 활성이 되는가? | "No results"는 Institution 선택 상자 자리에 보인다. 선택 상자와 KYB · Lending wallet · 표시 이름 칸은 숨긴다(입력할 칸이 없다). [Submit for approval]은 보이되 비활성(`disabled`)이고 버튼 옆 문구는 따로 두지 않는다("No results"가 이유를 대신한다). [Cancel]은 그대로 동작한다. (테스트 판단: Claude) (반영: R6, R14, AC39, AC44, 5.1, 6장 빈 목록 행) |
