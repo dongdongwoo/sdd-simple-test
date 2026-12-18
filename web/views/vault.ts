@@ -15,6 +15,7 @@ import {
 import type { Tone } from './components.ts';
 import { badge, button, field, results, select, table, tabs } from './components.ts';
 import { notFoundHtml } from './shell.ts';
+import { TOGGLE_ACTIONS } from './vaultToggle.ts';
 
 /** 탭(AC12). History는 2단계라 두지 않는다. */
 export const VAULT_TABS: readonly string[] = ['Overview', 'Depositors'];
@@ -74,14 +75,14 @@ export interface VaultViewInput {
   filter: DepositorFilter;
 }
 
-/** 머리(AC1~AC9). 제목 아래 줄의 주소를 고정폭 글꼴로 보이려고 FND-001 pageHead와 같은 구조로 직접 그린다. */
+/** 머리(AC1~AC9). Exposed, New deposits 버튼은 EARN-002 토글 동작을 단다(EARN-002 R1, R2). 제목 아래 줄의 주소를 고정폭 글꼴로 보이려고 FND-001 pageHead와 같은 구조로 직접 그린다. */
 function headHtml(v: VaultDetail, locked: boolean): string {
   const lock = { disabled: locked, reason: VAULT_TEXT.pending };
   const acts =
     button('Export CSV', { id: VAULT_IDS.csv, action: VAULT_ACTIONS.csv }) +
     button('Edit', { id: VAULT_IDS.edit, action: VAULT_ACTIONS.edit, ...lock }) +
-    button(v.exposed ? 'Exposed OFF' : 'Exposed ON', { id: VAULT_IDS.exposed, ...lock }) +
-    button(v.newDep ? 'Close to new deposits' : 'Reopen', { id: VAULT_IDS.newDep, ...lock });
+    button(v.exposed ? 'Exposed OFF' : 'Exposed ON', { id: VAULT_IDS.exposed, action: TOGGLE_ACTIONS.detailVexp, ...lock }) +
+    button(v.newDep ? 'Close to new deposits' : 'Reopen', { id: VAULT_IDS.newDep, action: TOGGLE_ACTIONS.detailVdep, ...lock });
   const statusTone: Tone = v.status === 'Active' ? 'ok' : 'warn';
   const badges = badge(v.status, statusTone) + (v.exposed ? badge('Exposed', 'ok') : badge('Hidden', 'neu'));
   const sub = `${esc(`${v.id} · Curator ${v.curator} · `)}<span class="mono">${esc(v.addr)}</span>${esc(` · Min deposit ${fmt(v.min, 0)} USDC`)}`;

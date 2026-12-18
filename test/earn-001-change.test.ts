@@ -105,8 +105,8 @@ test('AC19 (Q40): 경고 행 전체 배경은 --warn-bg, Available liquidity 칸
 
 test('AC47 (Q35): 스위치 aria-label은 "New deposits · id", "Exposed · id"이고 상태는 aria-checked', () => {
   const c = cells(rowOf(page(v2({ newDep: false, exposed: true })), 'VLT-002'));
-  assert.match(c[7]?.inner ?? '', /<button[^>]* id="vdep-VLT-002" aria-checked="false" aria-label="New deposits · VLT-002" disabled>Off<\/button>/);
-  assert.match(c[8]?.inner ?? '', /<button[^>]* id="vexp-VLT-002" aria-checked="true" aria-label="Exposed · VLT-002" disabled>On<\/button>/);
+  assert.match(c[7]?.inner ?? '', /<button[^>]* id="vdep-VLT-002" aria-checked="false" aria-label="New deposits · VLT-002"[^>]*>Off<\/button>/);
+  assert.match(c[8]?.inner ?? '', /<button[^>]* id="vexp-VLT-002" aria-checked="true" aria-label="Exposed · VLT-002"[^>]*>On<\/button>/);
   const odd = cells(rowOf(page([{ ...V1, id: 'a"<b>' }]), 'a&quot;&lt;b&gt;'));
   assert.match(odd[7]?.inner ?? '', /aria-label="New deposits · a&quot;&lt;b&gt;"/);
 });

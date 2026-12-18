@@ -124,10 +124,10 @@ test('AC7 EX19: newDep 거짓이면 Reopen', () => {
   assert.equal(actButtons(vaultHtml(withVault({ newDep: false })))[3]?.label, 'Reopen');
 });
 
-test('AC52: Exposed, New deposits 버튼에는 동작이 붙어 있지 않다', () => {
+test('AC52: Exposed, New deposits 버튼에는 EARN-002 토글 동작만 붙는다(EARN-002 연결 뒤, EARN-004 AC8)', () => {
   const html = vaultHtml(input());
-  assert.match(html, /<button type="button" class="btn" id="vault-exposed">Exposed OFF<\/button>/);
-  assert.match(html, /<button type="button" class="btn" id="vault-newdep">Close to new deposits<\/button>/);
+  assert.match(html, /<button type="button" class="btn" id="vault-exposed" data-action="vault-vexp">Exposed OFF<\/button>/);
+  assert.match(html, /<button type="button" class="btn" id="vault-newdep" data-action="vault-vdep">Close to new deposits<\/button>/);
 });
 
 function pendingReq(target: string, id = 'REQ-X', summary = 'S', status = 'In Review'): VaultRequest {
