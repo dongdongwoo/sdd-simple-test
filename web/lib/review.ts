@@ -48,8 +48,8 @@ export interface RvVault {
   name: string;
   curator: string;
   addr: string;
-  /** 등록 승인으로 추가된 볼트의 Vault 게이트(5.4, AC27). */
-  vg?: string;
+  /** 등록 승인으로 추가된 볼트의 Vault 게이트(5.4, AC27). null이면 설정 없음(EARN-003 AC39). */
+  vg?: string | null;
   tvl: number;
   avail: number;
   apy: number;
@@ -567,7 +567,8 @@ export function applyRequest(req: RvRequest, data: ReviewData, at: string, nowMs
         name: s('name'),
         curator: s('curator'),
         addr: s('addr'),
-        vg: s('vg'),
+        // EARN-003 AC39(Q25): payload.vg가 null이면 새 볼트의 vg도 null로 둔다(문자열 "null"이 아니다).
+        vg: p['vg'] === null ? null : s('vg'),
         tvl: 0,
         avail: 0,
         apy: 0,

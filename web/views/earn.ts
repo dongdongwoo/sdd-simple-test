@@ -24,6 +24,8 @@ export const EARN_ACTIONS = {
   ex: 'earn-ex',
   open: 'earn-open',
   csv: 'earn-csv',
+  /** EARN-003 R14: Register vault 모달을 연다. */
+  register: 'earn-register',
 } as const;
 
 /** 검색어 최대 길이(AC37). */
@@ -134,7 +136,7 @@ export function earnResultsHtml(o: EarnInput): string {
 export function earnHtml(o: EarnInput): string {
   const acts =
     button('Export CSV', { id: EARN_IDS.csv, action: EARN_ACTIONS.csv, disabled: o.csvBusy === true }) +
-    button('+ Register vault', { id: EARN_IDS.register, primary: true });
+    button('+ Register vault', { id: EARN_IDS.register, action: EARN_ACTIONS.register, primary: true });
   return (
     pageHead({ title: 'Earn — Vaults', actions: acts }) +
     statsHtml(o.vaults) +
