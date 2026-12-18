@@ -155,11 +155,11 @@ function autoCardHtml(g: Gate, data: GateData): string {
   );
 }
 
-/** 청산자 한 행(AC32, AC33). */
-function liqRowHtml(l: Liquidator, n: number, data: GateData): string {
+/** 청산자 한 행(AC32, AC33). `canEdit`이 거짓이면(게이트가 Registered가 아님) [Remove]를 두지 않는다(MKT-005 R14, AC44). */
+function liqRowHtml(l: Liquidator, n: number, data: GateData, canEdit: boolean): string {
   const pd = liqRemovalPending(l, data.requests);
   const st = pd ? badge('Removal pending', 'warn') : badge(l.st, l.st === 'Member' ? 'ok' : 'neu');
-  const rm = !pd && l.st === 'Member' ? `<button type="button" class="btn sm" id="${esc(liqRemoveId(n))}">Remove</button>` : '';
+  const rm = canEdit && !pd && l.st === 'Member' ? `<button type="button" class="btn sm" id="${esc(liqRemoveId(n))}">Remove</button>` : '';
   return (
     '<tr>' +
     `<td class="b">${esc(l.n)}</td>` +
@@ -173,14 +173,15 @@ function liqRowHtml(l: Liquidator, n: number, data: GateData): string {
   );
 }
 
-/** Liquidator 명단 카드(AC32, AC33, AC38). */
+/** Liquidator 명단 카드(AC32, AC33, AC38). Registered가 아닌 게이트는 [+ Add liquidator]와 [Remove]를 두지 않는다(MKT-005 R14, AC44). */
 function liqCardHtml(g: Gate, data: GateData): string {
   const sync = gateSync(g, data.enter);
+  const canEdit = g.st === 'Registered';
   return (
     '<section class="card gate-members">' +
-    membersHead(g, sync, button('+ Add liquidator', { id: GATE_IDS.addLiq })) +
+    membersHead(g, sync, canEdit ? button('+ Add liquidator', { id: GATE_IDS.addLiq }) : '') +
     `<p class="muted">${esc(GATE_TEXT.liqDesc)}</p>` +
-    table(LIQ_COLUMNS, data.liqs.map((l, i) => liqRowHtml(l, i + 1, data)), GATE_TEXT.noLiqs) +
+    table(LIQ_COLUMNS, data.liqs.map((l, i) => liqRowHtml(l, i + 1, data, canEdit)), GATE_TEXT.noLiqs) +
     '</section>'
   );
 }

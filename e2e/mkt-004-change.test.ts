@@ -73,6 +73,8 @@ test('AC42: Gates 탭의 버튼 · 탭에서 Enter는 기본 동작이 막히지
     for (const sel of ['#gate-register', '#gate-add-liquidator', '#liq-remove-1']) {
       await page.locator(sel).focus();
       await page.keyboard.press('Enter');
+      // MKT-005 구현 뒤 [+ Add liquidator] · [Remove]는 모달을 연다. Esc로 닫고 다음 버튼으로 간다.
+      if ((await page.locator('#modal-root .modal').count()) > 0) await page.keyboard.press('Escape');
       assert.deepEqual(await selectedRows(page), ['LG-01'], sel);
       assert.equal(await membersTitle(page), 'Members · DAP Liquidator Gate 01', sel);
     }
