@@ -54,6 +54,8 @@ import { RG_ACTIONS, RG_IDS, rgBody, rgFootHtml, rgVaultHtml } from './views/reg
 import type { ToggleKind } from './lib/vaultToggle.ts';
 import { TOGGLE_TEXT, applyToggleOff, offTitle, onTitle, submitToggleOn, toggleTarget, toggleValue } from './lib/vaultToggle.ts';
 import { TOGGLE_ACTIONS, TOGGLE_IDS, offModalBody, onModalBody } from './views/vaultToggle.ts';
+import { LPS_TEXT, canRevoke, lpStat, revokeTitle, submitRevoke } from './lib/lps.ts';
+import { LPS_ACTIONS, LPS_IDS, lpsHtml, revokeBody } from './views/lps.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -1277,5 +1279,70 @@ registerAction(LST_ACTIONS.request, () => undefined);
 registerAction(LST_ACTIONS.addCollat, () => undefined);
 registerAction(LST_ACTIONS.remove, () => undefined);
 registerView('settings', { render: (c) => settingsHtml(c.data) });
+
+// LPS-001: Liquidity Providers › LP List. [Revoke] → Revoke 모달 → `lp_revoke` 요청(R6~R8). 결과는 메모리에만 둔다(AC38).
+// [+ Register LP]는 아무 일도 하지 않는다(AC28). LPS-002가 LPS_ACTIONS.register를 registerAction으로 다시 등록해 모달을 연다.
+/** Revoke 모달이 열린 LP의 `inv`. */
+let lpsRevoke: { inv: string } | null = null;
+
+/** Revoke 모달이 지금 열려 있는지. 다른 모달로 바뀌었거나 닫혔으면 비운다. */
+function lpsRevokeOpen(): { inv: string } | null {
+  if (lpsRevoke && (!modal || !document.getElementById(LPS_IDS.reason))) lpsRevoke = null;
+  return lpsRevoke;
+}
+
+/** 다시 그린 표에서 `inv`가 같은 행의 [Revoke]에 포커스, 없으면 document.body(AC42). */
+function focusAfterRevoke(inv: string): void {
+  const btn = Array.from(el('view').querySelectorAll<HTMLElement>(`[data-action="${LPS_ACTIONS.revoke}"]`)).find((b) => b.dataset['value'] === inv);
+  if (btn) {
+    btn.focus();
+    return;
+  }
+  const a = document.activeElement;
+  if (a instanceof HTMLElement && a !== document.body) a.blur();
+}
+
+registerAction(LPS_ACTIONS.csv, () => toast(LPS_TEXT.csvToast));
+registerAction(LPS_ACTIONS.register, () => undefined);
+registerAction(LPS_ACTIONS.revoke, (inv, target) => {
+  const x = state.data.lpList.find((z) => z.inv === inv);
+  // 화면을 그린 뒤 데이터가 바뀌어 [Revoke] 조건이 맞지 않으면 모달을 열지 않고 다시 그린다.
+  if (!x || !canRevoke(x, state.data.requests)) {
+    render();
+    focusAfterRevoke(inv);
+    return;
+  }
+  target.focus();
+  lpsRevoke = { inv };
+  const title = revokeTitle(x.name);
+  showModal(title, revokeBody(lpStat(state.data.lps, x)), {});
+  // 모달 제목은 한 줄 말줄임과 전체 값의 title(AC40).
+  const h = modalEl()?.querySelector<HTMLElement>('#modal-title');
+  if (h) {
+    h.title = title;
+    h.classList.add('clip-1');
+  }
+});
+registerAction(LPS_ACTIONS.submit, (_value, target) => {
+  const c = lpsRevokeOpen();
+  const box = document.getElementById(LPS_IDS.reason);
+  if (!c || !(box instanceof HTMLTextAreaElement)) return;
+  // 누르는 순간의 데이터와 입력 값으로 대상 상태 → 입력 순서로 판정한다(AC33).
+  const r = submitRevoke(state, c.inv, box.value, Date.now());
+  if (r.kind === 'invalid') {
+    // 모달은 열어 두고 버튼은 비활성으로 두지 않는다(AC19, AC41). 포커스는 사유 칸(AC43).
+    toast(LPS_TEXT.empty);
+    box.focus();
+    return;
+  }
+  // 첫 누름에서 버튼을 비활성으로 두고 모달을 닫는다(AC35).
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  lpsRevoke = null;
+  closeModalInternal(false);
+  toast(r.kind === 'created' ? requestCreatedToast(r.id) : LPS_TEXT.stale);
+  render();
+  focusAfterRevoke(c.inv);
+});
+registerView('lps', { render: (c) => lpsHtml(c.data) });
 
 init();
