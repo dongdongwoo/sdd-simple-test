@@ -302,3 +302,14 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .rg-addr .f{flex:1 1 200px}
 .rg-addr > .btn{margin-top:20px}
 .rg-vault:empty{display:none}
+
+/* Liquidity Providers(LPS-001): 표 말줄임 칸(칸에 title, 안쪽 .clip이 한 줄로 줄인다), 안내 문구, 모달 제목 한 줄 말줄임(AC40). */
+.lps-card{min-width:0}
+.lps-card .clip{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.lps-card .c-kyb .clip{max-width:120px}
+.lps-card .c-wallet .clip{max-width:160px}
+.lps-card .lps-note{margin:12px 0 0;overflow-wrap:anywhere}
+.lps-banner{overflow-wrap:anywhere}
+.modal .mh h2.clip-1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.lps-card th,.lps-card td{padding:8px 6px}
+.lps-card th{letter-spacing:0;white-space:normal}
