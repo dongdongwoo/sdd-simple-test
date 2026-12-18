@@ -9,6 +9,7 @@
 - 동작: `web/app.ts` MKT-005 절. MKT-004 버튼(`gate-retry-sync`, `gate-add-liquidator`, `liq-remove-<n>`)은 `data-action` 없이 id만 있어 id로 누름을 받는다
 
 단위 테스트: `test/mkt-005.test.ts`, E2E: `e2e/mkt-005.test.ts`
+스펙 변경(Q20~Q25) 자기 테스트: 단위 `test/mkt-005-change.test.ts`, E2E `e2e/mkt-005-change.test.ts`
 
 | AC | 구현 | 단위 테스트 (`test/mkt-005.test.ts`) | E2E (`e2e/mkt-005.test.ts`) |
 |---|---|---|---|
@@ -21,7 +22,7 @@
 | AC9 | lib `retrySync` 즉시 확정, `txHash` | AC1 AC2 AC9 EX1, AC9 | AC1 … EX5 |
 | AC10, AC11 | lib `retrySync` 확정 처리 | AC3 … EX2, AC3 AC4 | AC1 … EX5 |
 | AC12 | lib `retrySync`(`initial`만 끔) | AC12, EX4 | AC12 |
-| AC13 | views `addLiqBody`, `GATE_ACT_IDS`, app.ts `onAddLiq` | AC13 … EX6 | AC13 … EX6 |
+| AC13 | views `addLiqBody`, `GATE_ACT_IDS`, app.ts `onAddLiq` | AC13 … EX6, change "AC13 (Q25)" | AC13 … EX6 |
 | AC14 | views `addLiqBody`(게이트 선택 칸 · 표 없음) | AC13 … EX6 | |
 | AC15 | views `addLiqBody`(`select`, 첫 기관) | AC13 … EX6 | AC13 … EX6 |
 | AC16 | views `addLiqBody`(`field` req · help, `readonly`) | AC13 … EX6 | AC13 … EX6 |
@@ -36,17 +37,20 @@
 | AC28 | lib `submitRemoveLiq` | AC28 EX11 | AC28 AC41 EX11 EX18 |
 | AC29, AC30, AC31, AC35 | lib `submitRemoveLiq` → `newReq`, app.ts 토스트 · 닫기 | AC29 AC30 AC31 AC35 EX10 | AC27 AC29 … EX10 EX13 |
 | AC32 | lib `submitAddLiq`(`liqs` 안 바꿈) | AC21 AC22 AC32 EX8 | AC21 … EX8 |
-| AC33, AC34 | APR-002 `approveRequest` 반영 + MKT-004 명단 카드(이 스펙은 코드 변경 없음) | AC33 AC34 R13 | |
+| AC33, AC34 | APR-002 `approveRequest` 반영 + MKT-004 명단 카드(이 스펙은 코드 변경 없음) | AC33 AC34 R13(`approveRequest`로 실제 반영) | |
 | AC36 | 역할 검사 없음 | AC36(2개) | AC36 |
 | AC37 | lib `kybDone`, `submitAddLiq`(KYB 먼저) | AC37 5장, AC37 EX14 EX15 | AC19 AC20 AC37 … |
 | AC38 | views `addLiqBody`(`value=""`) | AC13 … EX6 | AC13 … EX6 |
 | AC39 | lib `submitAddLiq`(중복 검사 없음) | AC39 EX20 | |
-| AC40 | lib `submitRemoveLiq`(동시 변경 먼저), app.ts 모달 닫고 안내 | AC40 EX19, AC40 | AC40 EX19 |
+| AC40 | lib `submitRemoveLiq`(동시 변경 먼저, 주소 · 게이트 · Member로 대상 행), app.ts 모달 닫고 안내 | AC40 EX19, AC40, change "AC40 EX25" · "AC40 EX26 AC29" · "AC40 (Q20)" | AC40 EX19, change "AC40 EX25" · "AC47 AC40" |
 | AC41 | lib `cleanInput` | AC41 EX17, AC41 EX18 | AC28 AC41 EX11 EX18 |
 | AC42 | views `maxlength="500"` | AC13 … EX6, AC27 EX13 EX24 | AC42 |
 | AC43 | FND-001 모달 keydown(입력 칸 Enter 막음, Esc 닫음, 바깥 클릭 무시) | | AC43 |
 | AC44 | views/gates.ts `liqCardHtml` · `liqRowHtml`(`canEdit`) | AC44 EX21 | AC44 EX21 |
-| AC45 | lib `liqGate`, `submitRemoveLiq` | AC45 EX22 | AC27 AC45 EX22 EX24 |
+| AC45 | lib `liqGate`, `submitRemoveLiq`, app.ts `onRemoveLiq`(열 때 `liqRm` 기억) | AC45 EX22, change "AC45 (Q21)" | AC27 AC45 EX22 EX24, change "AC45 (Q21)" |
+| AC46 | app.ts `onRetrySync`(다시 그린 뒤 포커스) | | change "AC46 EX27", "AC46 (Q22)" |
+| AC47 | app.ts `liq-add-submit` · `liq-remove-submit`(`closeModalInternal(true)`), `onRemoveLiq`(`fallback` [+ Add liquidator]) | | change "AC47 EX28", "AC47 AC40" |
+| AC48 | lib `submitAddLiq`(게이트 상태 재확인 없음) | change "AC48 (Q24)" | change "AC48 (Q24)" |
 
 ## 실행한 명령과 결과
 
@@ -56,9 +60,31 @@
 - `npm run build`: 통과
 - `npm run e2e`: 633개 중 632개 통과, 1개 실패. 실패 1개는 검증 담당 파일의 테스트이며 아래 "테스트 이의"에 적었다. 새 `e2e/mkt-005.test.ts` 17개는 모두 통과한다
 - `npx stryker run --mutate web/lib/gateActions.ts,web/views/gateActions.ts,web/views/gates.ts:162-162,web/views/gates.ts:179-184`: 97.54%(203개 중 198개 잡힘, 기준 90 이상. lib 98.68, views/gateActions 93.33, views/gates 변경 줄 95.45). 살아남은 5개 중 2개(`gateActions.ts` 206줄 대상 Member 조건, `gates.ts` 182줄 빈 버튼 영역)를 잡는 단위 테스트를 더했다
-- 그 뒤 `npx stryker run --mutate web/lib/gateActions.ts:206-206,web/views/gates.ts:182-182`: 93.75%(16개 중 15개). 남은 것은 206줄 `liqGate(x) === target.gate`를 참으로 바꾸는 변이로, 아래 "구현에서 정한 사항"(같은 게이트 행으로 다시 찾음)이라 테스트로 고정하지 않았다
+- 그 뒤 `npx stryker run --mutate web/lib/gateActions.ts:206-206,web/views/gates.ts:182-182`: 93.75%(16개 중 15개). 남은 것은 206줄 `liqGate(x) === target.gate`를 참으로 바꾸는 변이로, 당시 "구현에서 정한 사항"이라 테스트로 고정하지 않았다(스펙 변경 Q20으로 AC40에 정해져 이번 회차 `test/mkt-005-change.test.ts` "AC40 EX25"가 잡는다)
 - 그 밖에 살아남은 3개: 확정 전 중간 값 `st: 'Submitted'`(같은 동작 안에서 Confirmed로 바뀌어 결과가 같음), `addLiqBody`의 없는 순번 예외 조건과 문구(조건을 없애도 `it.n` 접근에서 예외가 나 결과가 같음)
 - `app.ts`는 단위 테스트 대상이 아니라 변이 테스트에서 뺐다(E2E로 확인)
+
+### 스펙 변경(Q20~Q25 반영) 회차
+
+- `npm test`: 통과(1305개, 새 `test/mkt-005-change.test.ts` 6개 포함)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run build`: 통과
+- `npm run e2e`: 통과(650개, 새 `e2e/mkt-005-change.test.ts` 7개 포함). 최초 개발 때 이의를 적은 `e2e/mkt-004-verify.test.ts` B13은 검증 담당이 고쳐(c7a696f) 지금 통과한다
+- 변이 테스트: 소스 코드를 바꾸지 않아(테스트만 추가) 실행하지 않았다
+
+## 스펙 변경 조치 내역
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC13(Q25, `al-inst` · `al-kyb` 확정) | 변경 없음 + 테스트만 추가(`test/mkt-005-change.test.ts` "AC13 (Q25)") |
+| AC33 · AC34(Q25, `approveRequest`로 실제 반영) | 변경 없음. 기존 자기 테스트 `test/mkt-005.test.ts` "AC33 AC34 R13"이 이미 `approveRequest`로 반영한 뒤 본다 |
+| AC40, EX25, EX26, 6장 "같은 주소" 행(Q20) | 테스트만 추가(단위 "AC40 EX25", "AC40 EX26 AC29", "AC40 (Q20)", E2E "AC40 EX25") |
+| AC45, 6장 "`gate`가 바뀜" 행(Q21) | 테스트만 추가(단위 · E2E "AC45 (Q21)", E2E "AC47 AC40") |
+| AC46, EX27(Q22) | 테스트만 추가(E2E "AC46 EX27", "AC46 (Q22)") |
+| AC47, EX28(Q23) | 테스트만 추가(E2E "AC47 EX28", "AC47 AC40") |
+| AC48, 6장 "Registered가 아니게 됨" 행(Q24) | 테스트만 추가(단위 · E2E "AC48 (Q24)") |
+| 0장 검토 요약 | 해당 코드 없음 |
 
 ## 다른 스펙의 기존 테스트에서 고친 단언
 
@@ -70,25 +96,26 @@ MKT-004 개발 담당의 기존 E2E 테스트(검증 담당 파일 아님) 중 M
 
 ## 테스트 이의
 
+스펙 변경 회차: 없음
+
+최초 개발 회차(해소됨: 검증 담당이 c7a696f에서 테스트를 고쳐 지금 통과한다)
+
 | 테스트 | 실패 내용 | 스펙 근거 |
 |---|---|---|
 | `e2e/mkt-004-verify.test.ts` "B13 AC40 AC33: 키보드만으로 LG-01을 고르고 [+ Add liquidator] · [Remove]에 Tab으로 가며 눌러도 선택 · 주소가 그대로다" | [+ Add liquidator]에서 Enter를 누르면 Add liquidator 모달이 열려 `#modal-root .modal` 개수가 0이 아니다 | MKT-005 R5 · AC13([+ Add liquidator]를 누르면 모달이 열린다), R11 · AC27([Remove]는 Member 2명 이상이면 모달을 연다). 이 테스트가 고정하는 MKT-004 AC34는 "MKT-005 구현 전" 동작이다(MKT-004 R12 "대상 스펙이 구현되기 전에도… 눌러도 화면이 바뀌지 않는다") |
 
 ## 검증 담당에게 알릴 것
 
-- 위 "테스트 이의" 1건.
+- 최초 개발 회차의 "테스트 이의" 1건은 해소됐다.
+- 스펙 변경 회차: AC46은 다시 그린 [Retry sync]가 활성인 분기를 E2E로 보지 않았다. 재시도하면 그 게이트의 대기 행이 모두 확정되어 Synced가 되므로(EX4) 예시 데이터 흐름에서 활성으로 남는 경우가 없다.
 - MKT-004 버튼은 `data-action`이 없어 app.ts가 `#view .gate-members button[id]` 누름을 id로 받는다. [Remove]의 `liq-remove-<n>`은 `liqs` 순번(1부터)으로 청산자를 찾는다(MKT-004 AC35 id 규칙).
 - AC33 · AC34는 APR-002가 이미 구현되어 있어 단위 테스트에서 `approveRequest`(역할 co, 모든 확인 체크)로 실제 반영한 뒤 명단 카드 HTML을 본다.
 - 0장 "사람이 먼저 볼 것"의 Q18 · MKT-004 관련 표시(LG-02 카드에서 `payload.gate` LG-01 해제 요청이 Removal pending으로 보이는지)는 MKT-004 구현대로다. MKT-004 `liqRemovalPending`은 `payload.gate`를 대조하지 않으므로(MKT-004 Q15) LG-02 카드에서도 Removal pending으로 보이고 [Remove]가 없다.
 
 ## 구현에서 정한 사항
 
-- [Remove] 모달은 열 때의 청산자 주소와 그 행의 게이트(`gate`, 없으면 LG-01)를 기억한다. 제출 때 "그 청산자"는 `liqs`에서 같은 주소 · 같은 게이트이고 `st`가 Member인 행으로 다시 찾는다. 같은 주소의 Removed 행이 따로 있어도 Member 행이 있으면 대상이 남아 있는 것으로 본다(AC40).
 - `liq_remove` 대상 게이트 id가 `gates`에 없으면 `target` 이름을 정할 수 없어 AC40과 같이 요청을 만들지 않고 "Changed by another action. Try again."으로 처리한다. 요청을 만들지 않는 쪽이 보수적이다.
-- [Retry sync] 뒤 포커스: 다시 그린 [Retry sync]가 활성이면 그 버튼, 비활성이면(EX4처럼 Synced) 그 게이트의 Gate 칸 링크(`gate-select-<id>`)에 둔다. 포커스가 문서 처음으로 가지 않게 하기 위해서다.
-- [Remove] 제출 뒤 연 [Remove] 버튼이 사라졌으면(해제 검토 중이 되어 숨겨짐) 포커스를 [+ Add liquidator]에 둔다(FND-001 모달의 `fallback`).
 - 재시도 해시의 16진 4자리는 `Math.random()`으로 0~0xffff 값을 뽑아 4자리로 0 채움한다(프로토타입은 `toString(16).slice(2,6)`이라 4자리가 안 될 수 있다).
-- Add liquidator 제출 때 열린 게이트가 아직 Registered인지는 다시 확인하지 않는다(스펙이 AC40 같은 재확인을 Remove에만 둔다).
 
 ## 스펙과 다르게 구현한 부분
 
