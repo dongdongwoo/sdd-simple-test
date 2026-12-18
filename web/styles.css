@@ -283,3 +283,13 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .rv-checks .checks{display:flex;flex-direction:column;gap:2px}
 .rv-checks .chk span{overflow-wrap:anywhere}
 .rv-request .kv-row .v{text-align:left;overflow-wrap:anywhere}
+
+/* EARN-003: Register vault 모달 */
+.rv-addr{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.rv-addr .f{flex:1 1 200px}
+.rv-addr > .btn{margin-top:20px}
+.rv-result{display:flex;flex-direction:column;gap:12px}
+.rv-result:empty{display:none}
+.rv-banner{overflow-wrap:anywhere}
+.rv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:start}
+.modal .mf .why{align-self:center;margin-left:0}

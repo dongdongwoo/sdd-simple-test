@@ -82,7 +82,8 @@ test('AC1: 제목 "Earn — Vaults"와 머리 버튼 Export CSV, + Register vaul
   assert.deepEqual(labels, ['Export CSV', '+ Register vault']);
   assert.match(acts, /id="earn-csv"/);
   assert.match(acts, /<button type="button" class="btn" id="earn-csv"/);
-  assert.match(acts, /<button type="button" class="btn p" id="earn-register">/);
+  // EARN-003 Q24: 버튼에 Register vault 모달을 여는 동작(EARN-003 AC38)이 붙어 그 속성을 함께 본다.
+  assert.match(acts, /<button type="button" class="btn p" id="earn-register" data-action="earn-register">/);
 });
 
 test('AC32: 역할과 관계없이 화면이 같다(버튼 둘이 늘 있다)', () => {
@@ -92,11 +93,12 @@ test('AC32: 역할과 관계없이 화면이 같다(버튼 둘이 늘 있다)', 
   assert.ok(html.includes('>+ Register vault</button>'));
 });
 
-test('AC27: + Register vault 버튼은 disabled가 아니고 동작이 붙어 있지 않다', () => {
+// EARN-003 Q24: "아무 일도 없다" 단언을 Register vault 모달을 여는 동작(EARN-003 AC38)에 맞게 고쳤다.
+test('AC27: + Register vault 버튼은 disabled가 아니고 Register vault 모달을 여는 동작이 붙어 있다(EARN-003 AC38)', () => {
   const btn = /<button[^>]*id="earn-register"[^>]*>/.exec(page())?.[0] ?? '';
   assert.ok(btn);
   assert.doesNotMatch(btn, /disabled/);
-  assert.doesNotMatch(btn, /data-action/);
+  assert.match(btn, /data-action="earn-register"/);
 });
 
 test('AC38 AC39: Export CSV 버튼은 csvBusy일 때만 disabled이고 알림 문구는 프로토타입 문구다', () => {

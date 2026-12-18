@@ -24,7 +24,11 @@ import type { EarnFilter } from './lib/earn.ts';
 import { filterFromUi, toggleStatus } from './lib/earn.ts';
 import type { EarnInput } from './views/earn.ts';
 import { EARN_ACTIONS, EARN_CSV_TOAST, EARN_IDS, earnHtml, earnResultsHtml } from './views/earn.ts';
-import { depositorFilterFromUi, pendingFor, submitVaultEdit } from './lib/vault.ts';
+import { depositorFilterFromUi, pendingFor, plainNumber, submitVaultEdit } from './lib/vault.ts';
+import { RV_TEXT, buildRegister, readChain } from './lib/registerVault.ts';
+import type { RvFields, RvRead } from './views/registerVault.ts';
+import { RV_ACTIONS, RV_IDS, rvBody, rvFootHtml, rvResultHtml } from './views/registerVault.ts';
+import { CHAIN } from './data/sample.ts';
 import { newReq as createRequestRecord, requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
 import type { RvRequest } from './lib/review.ts';
 import { AUTO_FAIL_TOAST, SHORT_REASON_TOAST, STALE_TOAST, approveRequest, approvedToast, checksOf, rejectRequest, rejectedToast } from './lib/review.ts';
@@ -533,6 +537,10 @@ function onChange(e: Event): void {
 
 function onInput(e: Event): void {
   const t = e.target;
+  if (t instanceof HTMLInputElement && t.id === RV_IDS.addr && t.closest('#modal-root')) {
+    onRvAddrInput();
+    return;
+  }
   if (!(t instanceof HTMLInputElement) || t.type === 'checkbox' || !t.closest('[data-filters]')) return;
   if ((e instanceof InputEvent && e.isComposing) || composing.has(t)) return;
   deliverText(t);
@@ -711,6 +719,84 @@ registerAction(EARN_ACTIONS.csv, (_value, target) => {
     const btn = document.getElementById(EARN_IDS.csv);
     if (btn instanceof HTMLButtonElement) btn.disabled = false;
   }, 3200);
+});
+// EARN-003: [+ Register vault] → Register vault 모달(R14, AC38). 읽기 결과와 입력 칸 값은 모달이 열린 동안만 메모리에 둔다(R13).
+// 주소 칸은 열 때 한 번만 그리고, 읽기 · 주소 수정 때는 결과 영역과 버튼 줄만 다시 그린다(AC27, AC40).
+interface RvState {
+  read: RvRead;
+  fields: RvFields;
+}
+let rv: RvState | null = null;
+
+/** Register vault 모달이 지금 열려 있는지. 다른 모달로 바뀌었거나 닫혔으면 rv를 비운다. */
+function rvOpen(): RvState | null {
+  if (rv && (!modal || !document.getElementById(RV_IDS.addr))) rv = null;
+  return rv;
+}
+
+/** 지금 화면의 입력 칸 값을 기억한다(AC28). 칸이 없으면 기억한 값을 그대로 둔다. */
+function captureRvFields(s: RvState): void {
+  const name = document.getElementById(RV_IDS.name);
+  const min = document.getElementById(RV_IDS.min);
+  const expose = document.getElementById(RV_IDS.expose);
+  if (name instanceof HTMLInputElement) s.fields.name = name.value;
+  if (min instanceof HTMLInputElement) s.fields.min = min.value;
+  if (expose instanceof HTMLSelectElement) s.fields.expose = expose.value;
+}
+
+/** 결과 영역과 버튼 줄을 다시 그리고 포커스를 직전 컨트롤(같은 id)에 둔다. 없거나 비활성이면 주소 칸(AC40). */
+function renderRv(s: RvState): void {
+  const active = document.activeElement;
+  const focusId = active instanceof HTMLElement ? active.id : '';
+  el(RV_IDS.result).innerHTML = rvResultHtml({ read: s.read, fields: s.fields, gates: state.data.gates });
+  el(RV_IDS.foot).innerHTML = rvFootHtml(s.read);
+  const again = focusId ? document.getElementById(focusId) : null;
+  const usable = again && !(again instanceof HTMLButtonElement && again.disabled) && modalEl()?.contains(again);
+  (usable ? again : document.getElementById(RV_IDS.addr))?.focus();
+}
+
+/** 주소 칸을 고치면 읽기 결과(성공, 실패)를 바로 지우고 제출을 비활성으로 둔다(AC27). */
+function onRvAddrInput(): void {
+  const s = rvOpen();
+  if (!s || s.read === null) return;
+  captureRvFields(s);
+  s.read = null;
+  renderRv(s);
+}
+
+registerAction(EARN_ACTIONS.register, () => {
+  rv = { read: null, fields: { name: '', min: plainNumber(state.data.globals.minLend), expose: 'On' } };
+  openModal(RV_TEXT.title, rvBody({ addr: '', read: null, fields: rv.fields, gates: state.data.gates }));
+});
+registerAction(RV_ACTIONS.read, () => {
+  const s = rvOpen();
+  const box = document.getElementById(RV_IDS.addr);
+  if (!s || !(box instanceof HTMLInputElement)) return;
+  captureRvFields(s);
+  const r = readChain(box.value, CHAIN);
+  if (r.kind === 'ok') {
+    box.value = r.key;
+    s.read = { key: r.key, entry: r.entry };
+  } else {
+    box.value = r.addr;
+    s.read = 'none';
+  }
+  renderRv(s);
+});
+registerAction(RV_ACTIONS.submit, () => {
+  const s = rvOpen();
+  if (!s || s.read === null || s.read === 'none') return;
+  captureRvFields(s);
+  const r = buildRegister(s.read.key, s.read.entry, s.fields.name, s.fields.min, s.fields.expose);
+  if (r.kind === 'invalid') {
+    // 거절 토스트 뒤에도 포커스는 [Submit for approval]에 그대로 둔다(AC40).
+    toast(r.message);
+    return;
+  }
+  rv = null;
+  newReq(r.type, r.target, r.summary, r.payload);
+  render();
+  closeModalInternal(true);
 });
 registerView('earn', {
   render: (c) => earnHtml(earnInput(c)),

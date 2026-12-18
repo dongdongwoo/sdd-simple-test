@@ -371,19 +371,21 @@ test('AC26 AC38 AC39 EX18: Export CSV는 알림 한 번, 버튼 disabled, 3200ms
   });
 });
 
-test('AC27: + Register vault를 눌러도 주소, 모달, 토스트가 그대로다', async () => {
+// EARN-003 Q24: "모달이 없다" 단언을 Register vault 모달이 열리는 동작(EARN-003 AC38)에 맞게 고쳤다.
+test('AC27: + Register vault를 누르면 주소, 토스트는 그대로이고 Register vault 모달이 열린다(EARN-003 AC38)', async () => {
   await withApp({ hash: '/earn' }, async ({ page, errors }) => {
     const len = await histLen(page);
     for (let i = 0; i < 2; i += 1) {
       assert.equal(await page.locator('#earn-register').isDisabled(), false);
       await page.locator('#earn-register').click();
       assert.equal(await hash(page), '#/earn');
-      assert.equal(await page.locator('#modal-root').innerHTML(), '');
+      assert.equal(await page.locator('#modal-root #modal-title').innerText(), 'Register vault');
       assert.equal(await page.locator('#toast').count(), 0);
+      await page.keyboard.press('Escape');
     }
     await page.locator('#earn-register').focus();
     await page.keyboard.press('Enter');
-    assert.equal(await page.locator('#modal-root').innerHTML(), '');
+    assert.equal(await page.locator('#modal-root #modal-title').innerText(), 'Register vault');
     assert.equal(await histLen(page), len);
     assert.deepEqual(errors, []);
   });
