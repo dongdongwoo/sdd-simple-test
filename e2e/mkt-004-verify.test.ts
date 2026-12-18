@@ -107,7 +107,7 @@ test('6장 AC20: 이미 선택된 행을 다시 누르거나 행을 빠르게 �
   });
 });
 
-test('B13 AC40 AC33: 키보드만으로 LG-01을 고르고 [+ Add liquidator] · [Remove]에 Tab으로 가며 눌러도 선택 · 주소가 그대로다', async () => {
+test('B13 AC40 AC33: 키보드만으로 LG-01을 고르고 [+ Add liquidator] · [Remove]에 Tab으로 가며 눌러 모달을 열고 Esc로 닫아도 선택 · 주소가 그대로다', async () => {
   await withApp({ hash: GATES }, async ({ page, errors }) => {
     await page.locator('#gate-select-EG-01').focus();
     await page.keyboard.press('Tab');
@@ -121,7 +121,10 @@ test('B13 AC40 AC33: 키보드만으로 LG-01을 고르고 [+ Add liquidator] ·
       const id = await page.evaluate(() => document.activeElement?.id ?? '');
       if (['gate-add-liquidator', 'liq-remove-1', 'liq-remove-2'].includes(id) && !seen.includes(id)) {
         seen.push(id);
+        // MKT-005 구현 뒤: [+ Add liquidator](MKT-005 AC13) · [Remove](MKT-005 AC27, Member 2명)는 모달을 연다. Esc로 닫으면(MKT-005 AC43) 연 버튼으로 포커스가 돌아온다.
         await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#modal-root .modal').count(), 1, id);
+        await page.keyboard.press('Escape');
         assert.equal(await page.locator('#modal-root .modal').count(), 0, id);
         assert.equal(await page.evaluate(() => document.activeElement?.id ?? ''), id);
       }
