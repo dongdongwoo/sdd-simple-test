@@ -41,6 +41,9 @@ import { MKT_ACTIONS, MKT_TABS, marketsHtml, marketsResultsHtml } from './views/
 import { gateSelFromUi } from './lib/gates.ts';
 import { GATE_ACTIONS, gateSelectId } from './views/gates.ts';
 import { LST_ACTIONS, settingsHtml } from './views/settings.ts';
+import type { ToggleKind } from './lib/vaultToggle.ts';
+import { TOGGLE_TEXT, applyToggleOff, offTitle, onTitle, submitToggleOn, toggleTarget, toggleValue } from './lib/vaultToggle.ts';
+import { TOGGLE_ACTIONS, TOGGLE_IDS, offModalBody, onModalBody } from './views/vaultToggle.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -85,6 +88,8 @@ interface ModalState {
   openerIndex: number;
   openerCount: number;
   onApply?: (reason: string) => void;
+  /** 모달이 닫힐 때 연 버튼을 찾지 못했거나 그 버튼이 비활성이면 포커스를 둘 곳(EARN-002 AC37). */
+  fallback?: () => HTMLElement | null;
   applied: boolean;
 }
 let modal: ModalState | null = null;
@@ -228,7 +233,12 @@ function setInert(on: boolean): void {
   el('audit-root').inert = on;
 }
 
-function showModal(title: string, body: string, extra: { onApply?: (reason: string) => void }): void {
+interface ModalExtra {
+  onApply?: (reason: string) => void;
+  fallback?: () => HTMLElement | null;
+}
+
+function showModal(title: string, body: string, extra: ModalExtra): void {
   const active = document.activeElement;
   const opener = modal ? modal.opener : active instanceof HTMLElement && active !== document.body ? active : null;
   el('modal-root').innerHTML = modalFrame(title, body);
@@ -236,6 +246,7 @@ function showModal(title: string, body: string, extra: { onApply?: (reason: stri
   const place = kept ? { index: kept.openerIndex, count: kept.openerCount } : placeOf(opener);
   modal = { opener, openerIndex: place.index, openerCount: place.count, applied: false };
   if (extra.onApply) modal.onApply = extra.onApply;
+  if (extra.fallback) modal.fallback = extra.fallback;
   setInert(true);
   const m = modalEl();
   const first = m?.querySelector<HTMLElement>('input:not([disabled]), select:not([disabled]), textarea:not([disabled])') ?? m?.querySelector<HTMLElement>('button:not([disabled])');
@@ -247,12 +258,14 @@ function closeModalInternal(restoreFocus: boolean): void {
   const opener = modal.opener;
   const index = modal.openerIndex;
   const count = modal.openerCount;
+  const fallback = modal.fallback;
   modal = null;
   el('modal-root').innerHTML = '';
   setInert(false);
   if (!restoreFocus || !opener) return;
   const target = opener.isConnected ? opener : findAgain(opener, index, count);
-  target?.focus();
+  if (target && !(target instanceof HTMLButtonElement && target.disabled)) target.focus();
+  else fallback?.()?.focus();
 }
 
 /** 연 버튼과 같은 태그, 같은 `data-action`과 `data-value`를 가진 요소들(문서 순서). */
@@ -776,6 +789,68 @@ registerAction(VAULT_ACTIONS.submit, () => {
   render();
   focusAfterVaultEdit();
 });
+// EARN-002: Vault 토글. 목록 스위치와 상세 버튼이 같은 조작을 연다(R1). 끄기는 사유 모달 → 즉시 반영(R3, R4),
+// 켜기는 요청 모달 → `toggle_on` 요청(R5, R6). 실행 순간 다시 확인해 어긋나면 거절한다(R9). 결과는 메모리에만 둔다(R14).
+/** 켜기 모달이 열려 있는 볼트와 토글 종류. */
+let toggleOn: { id: string; kind: ToggleKind } | null = null;
+
+/** 모달을 연 토글·버튼이 비활성이거나 없을 때 포커스 둘 곳(AC37): 목록은 같은 행의 볼트 id 링크, 상세는 Export CSV. */
+function toggleFallback(vaultId: string, inList: boolean): () => HTMLElement | null {
+  if (!inList) return () => document.getElementById(VAULT_IDS.csv);
+  return () => el('view').querySelector<HTMLElement>(`tr[data-value="${CSS.escape(vaultId)}"] td.c-vault a`);
+}
+
+function openToggle(vaultId: string, kind: ToggleKind, opener: HTMLElement, inList: boolean): void {
+  const fallback = toggleFallback(vaultId, inList);
+  const v = toggleTarget(state, vaultId);
+  // 화면을 그린 뒤 데이터가 바뀌어 볼트가 없거나 잠겼으면 모달을 열지 않고 다시 그린다(R8).
+  if (!v) {
+    const openerId = opener.id;
+    render();
+    const again = document.getElementById(openerId);
+    if (again instanceof HTMLButtonElement && !again.disabled) again.focus();
+    else fallback()?.focus();
+    return;
+  }
+  opener.focus();
+  if (toggleValue(v, kind)) {
+    showModal(offTitle(kind), offModalBody(kind, v.name), {
+      fallback,
+      onApply: (reason) => {
+        const r = applyToggleOff(state, vaultId, kind, reason, Date.now());
+        toast(r.kind === 'applied' ? r.toast : TOGGLE_TEXT.stale);
+        render();
+      },
+    });
+    return;
+  }
+  toggleOn = { id: vaultId, kind };
+  showModal(onTitle(kind), onModalBody(), { fallback });
+}
+
+registerAction(TOGGLE_ACTIONS.listVdep, (id, target) => openToggle(id, 'vdep', target, true));
+registerAction(TOGGLE_ACTIONS.listVexp, (id, target) => openToggle(id, 'vexp', target, true));
+registerAction(TOGGLE_ACTIONS.detailVdep, (_value, target) => openToggle(route.id ?? '', 'vdep', target, false));
+registerAction(TOGGLE_ACTIONS.detailVexp, (_value, target) => openToggle(route.id ?? '', 'vexp', target, false));
+registerAction(TOGGLE_ACTIONS.submit, (_value, target) => {
+  const c = toggleOn;
+  const box = document.getElementById(TOGGLE_IDS.reason);
+  if (!modal || c === null || !(box instanceof HTMLTextAreaElement)) return;
+  // 누르는 순간의 값으로 동시 변경 → 입력 순서로 판정한다(R9, AC40).
+  const r = submitToggleOn(state, c.id, c.kind, box.value, Date.now());
+  if (r.kind === 'invalid') {
+    toast(TOGGLE_TEXT.empty);
+    box.focus();
+    return;
+  }
+  // 첫 누름에서 버튼을 비활성으로 두고 모달을 닫는다(AC39).
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  toggleOn = null;
+  toast(r.kind === 'created' ? requestCreatedToast(r.id) : TOGGLE_TEXT.stale);
+  render();
+  closeModalInternal(true);
+});
+
 registerView('vault', {
   tabs: VAULT_TABS,
   render: (c) => vaultHtml(vaultInput(c)),

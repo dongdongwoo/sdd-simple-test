@@ -397,9 +397,10 @@ test('AC15 AC16 AC17 AC18 AC20 AC21 AC22 AC30 AC31 EX3: VLT-001 행', () => {
   assert.equal(c[5]?.text, '10,000');
   assert.equal(c[6]?.text, '142');
   assert.equal(c[7]?.text, 'On');
-  assert.match(c[7]?.inner ?? '', /^<button type="button" class="sw on" role="switch" id="vdep-VLT-001" aria-checked="true"[^>]* disabled>On<\/button>$/);
+  // EARN-002 R1, R8: 잠기지 않은 스위치는 토글 동작을 달고 disabled가 아니다.
+  assert.match(c[7]?.inner ?? '', /^<button type="button" class="sw on" role="switch" id="vdep-VLT-001" aria-checked="true"[^>]* data-value="VLT-001">On<\/button>$/);
   assert.equal(c[8]?.text, 'On');
-  assert.match(c[8]?.inner ?? '', /id="vexp-VLT-001" aria-checked="true"[^>]* disabled>On</);
+  assert.match(c[8]?.inner ?? '', /id="vexp-VLT-001" aria-checked="true"[^>]* data-value="VLT-001">On</);
   assert.equal(c[9]?.inner, '<span class="badge ok">Active</span>');
   assert.doesNotMatch(row, /Pending|Curator changed|Low/);
 });
@@ -456,11 +457,11 @@ test('AC21 EX15: Status 배지 톤(Active ok, 그 밖 warn)', () => {
   assert.equal(cells(rowOf(page({ vaults: v2({ status: 'Deactivated' }) }), 'VLT-002'))[9]?.inner, '<span class="badge warn">Deactivated</span>');
 });
 
-test('AC22 AC30: false면 Off, aria-checked false, class on 없음, 늘 disabled', () => {
+test('AC22 AC30: false면 Off, aria-checked false, class on 없음(EARN-002 R8: 잠기지 않으면 disabled 아님)', () => {
   const row = rowOf(page({ vaults: v2({ newDep: false, exposed: false }) }), 'VLT-002');
   const c = cells(row);
-  assert.match(c[7]?.inner ?? '', /^<button type="button" class="sw" role="switch" id="vdep-VLT-002" aria-checked="false"[^>]* disabled>Off<\/button>$/);
-  assert.match(c[8]?.inner ?? '', /^<button type="button" class="sw" role="switch" id="vexp-VLT-002" aria-checked="false"[^>]* disabled>Off<\/button>$/);
+  assert.match(c[7]?.inner ?? '', /^<button type="button" class="sw" role="switch" id="vdep-VLT-002" aria-checked="false"[^>]* data-value="VLT-002">Off<\/button>$/);
+  assert.match(c[8]?.inner ?? '', /^<button type="button" class="sw" role="switch" id="vexp-VLT-002" aria-checked="false"[^>]* data-value="VLT-002">Off<\/button>$/);
   const mixed = cells(rowOf(page({ vaults: v2({ newDep: true, exposed: false }) }), 'VLT-002'));
   assert.equal(mixed[7]?.text, 'On');
   assert.equal(mixed[8]?.text, 'Off');

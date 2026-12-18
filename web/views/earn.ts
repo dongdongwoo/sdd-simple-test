@@ -5,6 +5,7 @@ import { dec, roundFixed } from '../lib/dashboard.ts';
 import type { EarnFilter, EarnRequest, EarnVault } from '../lib/earn.ts';
 import { EARN_STATUSES, EXPOSED_OPTIONS, curatorOptions, earnSummary, filterVaults, hasPending, isLiqWarn, pctText } from '../lib/earn.ts';
 import { badge, button, field, pageHead, results, select, table } from './components.ts';
+import { TOGGLE_ACTIONS } from './vaultToggle.ts';
 
 /** 컨트롤과 버튼의 고정 id(5.2). */
 export const EARN_IDS = {
@@ -83,12 +84,15 @@ function filtersHtml(vaults: readonly EarnVault[], f: EarnFilter): string {
   );
 }
 
-/** New deposits, Exposed 칸(AC22, AC23, AC30, AC31). 칸을 눌러도 행 이동이 일어나지 않게 칸에 빈 동작을 단다. */
-function switchCell(idPrefix: string, label: string, v: EarnVault, on: boolean, pending: boolean): string {
+/**
+ * New deposits, Exposed 칸(AC22, AC23, AC30, AC31). 칸을 눌러도 행 이동이 일어나지 않게 칸에 빈 동작을 단다.
+ * 스위치는 토글 동작(EARN-002 R1, AC1, AC2)을 달고, 승인 대기로 잠기면 disabled와 "Pending"을 보인다(EARN-002 R8, AC27, AC34).
+ */
+function switchCell(idPrefix: string, label: string, action: string, v: EarnVault, on: boolean, pending: boolean): string {
   const pend = pending ? ' <span class="pend">Pending</span>' : '';
   return (
     '<td class="c-sw" data-action="noop">' +
-    `<button type="button" class="sw${on ? ' on' : ''}" role="switch" id="${esc(idPrefix + v.id)}" aria-checked="${on}" aria-label="${esc(`${label} · ${v.id}`)}" disabled>${on ? 'On' : 'Off'}</button>` +
+    `<button type="button" class="sw${on ? ' on' : ''}" role="switch" id="${esc(idPrefix + v.id)}" aria-checked="${on}" aria-label="${esc(`${label} · ${v.id}`)}" data-action="${action}" data-value="${esc(v.id)}"${pending ? ' disabled' : ''}>${on ? 'On' : 'Off'}</button>` +
     `${pend}</td>`
   );
 }
@@ -108,8 +112,8 @@ function rowHtml(v: EarnVault, requests: readonly EarnRequest[]): string {
     `<td>${esc(`${fmt(v.apy, 2)}%`)}</td>` +
     `<td>${esc(fmt(v.min, 0))}</td>` +
     `<td>${esc(String(v.dapN))}</td>` +
-    switchCell('vdep-', 'New deposits', v, v.newDep, pending) +
-    switchCell('vexp-', 'Exposed', v, v.exposed, pending) +
+    switchCell('vdep-', 'New deposits', TOGGLE_ACTIONS.listVdep, v, v.newDep, pending) +
+    switchCell('vexp-', 'Exposed', TOGGLE_ACTIONS.listVexp, v, v.exposed, pending) +
     `<td>${badge(v.status, v.status === 'Active' ? 'ok' : 'warn')}</td>` +
     '</tr>'
   );

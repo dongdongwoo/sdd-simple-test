@@ -136,12 +136,13 @@ export function modalFrame(title: string, body: string): string {
   return `<div class="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="mh"><h2 id="modal-title">${esc(title)}</h2><button type="button" class="x" data-modal="close" aria-label="Close">✕</button></div><div class="mb">${body}</div></div></div>`;
 }
 
-/** 사유 입력 모달의 본문(R18). */
-export function reasonModalBody(desc: string): string {
+/** 사유 입력 모달의 본문(R18). `memoMax`를 주면 Memo 칸에 `maxlength`를 단다(EARN-002 R12, AC42). 주지 않으면 상한이 없다(AC46). */
+export function reasonModalBody(desc: string, memoMax?: number): string {
+  const max = memoMax !== undefined ? ` maxlength="${memoMax}"` : '';
   return (
     `<div class="banner warn">${esc(desc)}</div>` +
     field('Reason code', select('rcode', REASONS, REASONS[0] as string, 'noop'), { req: true, for: 'rcode' }) +
-    field('Memo', '<input type="text" id="rmemo" placeholder="Shown in the audit log">', { for: 'rmemo' }) +
+    field('Memo', `<input type="text" id="rmemo" placeholder="Shown in the audit log"${max}>`, { for: 'rmemo' }) +
     '<div class="mf"><button type="button" class="btn" data-modal="cancel">Cancel</button><button type="button" class="btn p" data-modal="apply">Apply now</button></div>'
   );
 }

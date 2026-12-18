@@ -239,7 +239,10 @@ test('AC23: New deposits, Exposed 칸(스위치 포함)을 눌러도 이동하�
     }, M);
     const len = await histLen(page);
     for (const id of ['vdep-VLT-001', 'vexp-VLT-001']) {
+      // EARN-002 연결 뒤: 스위치를 누르면 모달만 열린다(EARN-002 AC1, AC4). 닫으면 값은 그대로다.
       await page.locator(`#${id}`).click({ force: true });
+      assert.equal(await page.locator('#modal-root .modal').count(), 1);
+      await page.keyboard.press('Escape');
       const td = page.locator(`#${id}`).locator('xpath=..');
       await td.click({ position: { x: 2, y: 2 } });
     }
@@ -254,16 +257,19 @@ test('AC23: New deposits, Exposed 칸(스위치 포함)을 눌러도 이동하�
   });
 });
 
-test('AC22 AC30: 스위치는 role switch, disabled, aria-checked, 글자 On/Off이고 Tab 포커스를 받지 않는다', async () => {
+test('AC22 AC30: 스위치는 role switch, aria-checked, 글자 On/Off이고 잠기지 않으면 Tab 포커스를 받는다(EARN-002 R8)', async () => {
   await withApp({ hash: '/earn' }, async ({ page }) => {
     const sw = page.locator('#vdep-VLT-001');
     assert.equal(await sw.getAttribute('role'), 'switch');
-    assert.equal(await sw.isDisabled(), true);
+    assert.equal(await sw.isDisabled(), false);
     assert.equal(await sw.getAttribute('aria-checked'), 'true');
     assert.equal(await sw.innerText(), 'On');
     await page.locator('a[href="#/vault/VLT-001"]').focus();
     await page.keyboard.press('Tab');
-    assert.equal(await activeId(page), '');
+    assert.equal(await activeId(page), 'vdep-VLT-001');
+    await page.keyboard.press('Tab');
+    assert.equal(await activeId(page), 'vexp-VLT-001');
+    await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('href')), '#/vault/VLT-002');
   });
 });

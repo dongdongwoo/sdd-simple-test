@@ -201,12 +201,14 @@ test('AC35: Overview와 Depositors에서 Export CSV는 토스트만', async () =
   }
 });
 
-test('AC52 AC8: Exposed, New deposits 버튼을 눌러도 아무 일이 없다', async () => {
+test('AC52 AC8: Exposed, New deposits 버튼은 활성이고 누르면 EARN-002 모달만 열린다(EARN-002 연결 뒤)', async () => {
   await withApp({ hash: '/vault/VLT-001' }, async ({ page, errors }) => {
     const before = await hash(page);
     for (const id of ['#vault-exposed', '#vault-newdep']) {
       assert.equal(await page.locator(id).isEnabled(), true);
       await page.locator(id).click();
+      assert.equal(await modalOpen(page), true);
+      await page.keyboard.press('Escape');
       assert.equal(await modalOpen(page), false);
       assert.equal(await toastText(page), null);
       assert.equal(await hash(page), before);
