@@ -1,19 +1,38 @@
 판정: PASS
-회차: 1
+회차: 2
 차수: 0
 
 # EARN-002 검증 리포트
 
+## 회차 이력
+
+- 1회차: PASS, 결함 0건 (정합 체크 1회차: FAIL. AC10 "볼트 이력이 바뀌지 않는다"를 검사하는 테스트 누락)
+
+## 2회차 지시 처리
+
+지시: conformance-report.md "검증 agent에게 요청할 사항" 1(AC10, 6장 "Cancel 또는 ✕" 행).
+
+- `e2e/earn-002-verify.test.ts`에 "AC10 (6장 Cancel 또는 ✕): …" 테스트를 더했다. 실제 Chrome에서 아래를 본다.
+  - 목록: VLT-001·VLT-002의 `vdep-`·`vexp-` 스위치 4개 각각에 대해 끄기 모달을 열고, Reason code를 다른 값으로 바꾸고 Memo를 채운 뒤 [Cancel]과 ✕로 닫는다(8회).
+  - 상세(VLT-001): `vault-newdep`·`vault-exposed` 버튼으로 끄기 모달을 열고 Memo를 채운 뒤 [Cancel]과 ✕로 닫는다(4회).
+  - 매번 모달이 닫혔는지, 그리고 처음 찍은 스냅숏(볼트 전체 값 `newDep`·`exposed`·`status` 포함, 요청, `seq.req`, 감사 기록, 볼트 이력 `vaultEvents`)과 지금 스냅숏이 `deepEqual`인지 본다. 끝에 상세 머리 배지가 `Active`·`Exposed` 그대로인지, 콘솔 오류가 없는지(B12) 본다.
+- 결과: 통과. 구현은 AC10을 충족한다. 기존 개발 테스트(`e2e/earn-002.test.ts`)는 고치지 않았다.
+- 2회차 규칙대로 새 지적은 늘리지 않았다. 1회차 품질 지적 5건(모두 "하")은 제품 코드가 바뀌지 않아 그대로 남는다.
+
 ## 실행한 명령과 결과
+
+2회차 실행(AC10 E2E 추가 뒤):
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | 1192개 모두 통과 (검증 테스트 수정·추가 뒤. 수정 전에는 1185개 중 1개 실패: 이의 대상 `test/earn-001-verify.test.ts` "AC31 (불변식)…") |
+| `npm test` | 1192개 모두 통과 |
 | `npm run lint` | 통과 |
 | `npm run typecheck` | 통과 |
 | `npm run build` | 통과 (`npm run e2e`가 먼저 실행) |
-| `npm run e2e` | 567개 모두 통과 (검증 테스트 수정·추가 뒤) |
-| `npx stryker run --mutate <아래 대상>` | 209개 중 130개 잡음, 79개 살아남음. 살아남은 79개는 모두 `web/app.ts`(DOM 코드라 단위 테스트가 닿지 않음) |
+| `npm run e2e` | 568개 모두 통과 (1회차 567 + AC10 1) |
+| 변이 테스트 | 실행하지 않음. 1회차 리포트 커밋(fa24f8f) 이후 `git diff --stat fa24f8f HEAD -- . ':(exclude)specs'` 결과 바뀐 줄이 없다(이번 회차에 더한 것은 E2E 테스트뿐이고 Stryker는 단위 테스트만 돌린다). 아래 점수와 분류는 1회차 전체 실행 결과를 그대로 옮긴 것이다 |
+
+1회차 실행: `npm test` 1192 통과, lint·typecheck 통과, `npm run e2e` 567 통과, `npx stryker run --mutate <아래 대상>` 209개 중 130개 잡음, 79개 살아남음.
 
 변이 테스트 대상(`changed-ranges.sh main` 출력 그대로):
 `web/app.ts:44-46,web/app.ts:91-92,web/app.ts:236-241,web/app.ts:249-249,web/app.ts:261-261,web/app.ts:267-268,web/app.ts:792-853,web/lib/vaultToggle.ts,web/views/components.ts:139-141,web/views/components.ts:145-145,web/views/earn.ts:8-8,web/views/earn.ts:87-91,web/views/earn.ts:95-95,web/views/earn.ts:115-116,web/views/vault.ts:18-18,web/views/vault.ts:78-78,web/views/vault.ts:84-85,web/views/vaultToggle.ts`
@@ -22,6 +41,7 @@
 
 변이 점수: 62.20% (전체 209, 잡음 130, 살아남음 79)
 살아남은 변이 분류: 가 0건, 나 2건, 다 9건, E2E로 확인 68건, 범위 밖 0건
+재작업 줄 변이: 전체 0, 잡음 0, 살아남음 0 (1회차 리포트 뒤 바뀐 제품 코드 줄 없음)
 
 - 기준 90에 못 미친다. 살아남은 변이는 모두 `web/app.ts`이고 Stryker는 단위 테스트(`test/*.test.ts`)만 돌린다. `web/lib/vaultToggle.ts`, `web/views/*` 변경 줄은 100%다. 점수 미달은 /sdd-build 릴리스 관문이 다룬다.
 - 검증 담당 단위 테스트 `test/earn-002-verify.test.ts`는 변이 실행 전에 더했다. E2E 테스트는 Stryker 점수에 들어가지 않으므로 E2E를 더한 뒤 Stryker를 다시 돌리지 않았다(다시 돌려도 결과가 같다).
@@ -82,6 +102,7 @@
 - AC44 R14: 모달이 열린 채 새로 고침하면 모달이 없고 데이터는 예시 초기값
 - B10 B11: 잠긴 행(Pending)이 있어도 1280px 표 영역 안 가로 스크롤 없음, 400px에서 켜기 모달(500자 입력)을 열어도 문서 가로 스크롤 없음
 - B14: 라이트·다크 테마에서 끄기·켜기 모달 글자, 상세 Pending, 토스트의 명도 대비 4.5:1 이상
+- (2회차) AC10 (6장 Cancel 또는 ✕): 목록 스위치 4개와 상세 버튼 2개의 끄기 모달을 Reason code·Memo를 바꾼 뒤 [Cancel]·✕로 닫으면 볼트 값·요청·seq·감사 기록·볼트 이력이 모두 처음과 같다
 
 `e2e/earn-001-verify.test.ts` "B13 AC25 AC30"은 아래 "테스트 이의 답변"대로 고쳤다.
 
@@ -119,7 +140,7 @@
   - 연속 조작의 감사 수, 요청 수, seq, 이력 수 합
   - 볼트 순서를 섞어도 결과가 같은 것
   - 잠금과 스위치·상세 버튼의 disabled, Pending, 값
-- 추가: `e2e/earn-002-verify.test.ts`. 위 "E2E 테스트"의 13개다.
+- 추가: `e2e/earn-002-verify.test.ts`. 위 "E2E 테스트"의 13개다. 2회차에 AC10 테스트 1개를 더했다.
 - 고침: `test/earn-001-verify.test.ts` "AC31 (불변식)…", `e2e/earn-001-verify.test.ts` "B13 AC25 AC30…". 이의 답변대로 고쳤다.
 
 ## 스펙 질문

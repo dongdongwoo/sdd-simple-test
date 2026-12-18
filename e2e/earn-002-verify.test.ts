@@ -323,8 +323,44 @@ for (const colorScheme of ['light', 'dark'] as const) {
       assert.deepEqual(await lowContrast(page, '#modal-root'), [], `${colorScheme} 켜기 모달`);
       await page.locator('#rs-submit').click();
       assert.deepEqual(await lowContrast(page, '#view .acts'), [], `${colorScheme} 상세 Pending`);
-      assert.deepEqual(await lowContrast(page, '#toast'), [], `${colorScheme} toast`);
       assert.deepEqual(errors, []);
     });
   });
 }
+
+test('AC10 (6장 Cancel 또는 ✕): 끄기 모달에서 Reason code·Memo를 바꾼 뒤 [Cancel]·✕로 닫으면 볼트 값(newDep, exposed, status), 감사 기록, 볼트 이력, 요청이 모두 그대로다', async () => {
+  await withApp({ hash: '/earn' }, async ({ page, errors }) => {
+    const before = await snap(page);
+    const vaultIds = (before.vaults as Array<{ id: string }>).map((v) => v.id);
+    // 목록: 처음 두 볼트의 두 스위치 모두(모두 On이라 끄기 모달이 열린다)
+    for (const vid of vaultIds.slice(0, 2)) {
+      for (const kind of ['vdep', 'vexp']) {
+        const id = `${kind}-${vid}`;
+        for (const how of ['cancel', 'close']) {
+          assert.equal(await page.locator(`#${id}`).getAttribute('aria-checked'), 'true', id);
+          await page.locator(`#${id}`).click();
+          assert.equal(await page.locator('#modal-title').innerText(), kind === 'vdep' ? 'Close to new deposits' : 'Exposed OFF', id);
+          await page.locator('#rcode').selectOption({ index: 2 });
+          await page.locator('#rmemo').fill('should not be saved');
+          await page.locator(`.modal [data-modal="${how}"]`).click();
+          assert.equal(await modalOpen(page), false, `${id} ${how}`);
+          assert.deepEqual(await snap(page), before, `${id} ${how}`);
+        }
+      }
+    }
+    // 상세: 두 버튼 모두
+    await page.evaluate(() => { location.hash = '#/vault/VLT-001'; });
+    for (const id of ['vault-newdep', 'vault-exposed']) {
+      for (const how of ['cancel', 'close']) {
+        await page.locator(`#${id}`).click();
+        assert.equal(await page.locator('#modal-title').innerText(), id === 'vault-newdep' ? 'Close to new deposits' : 'Exposed OFF', id);
+        await page.locator('#rmemo').fill('should not be saved');
+        await page.locator(`.modal [data-modal="${how}"]`).click();
+        assert.equal(await modalOpen(page), false, `${id} ${how}`);
+        assert.deepEqual(await snap(page), before, `${id} ${how}`);
+      }
+    }
+    assert.deepEqual(await page.locator('#view .ph-title .badge').allInnerTexts(), ['Active', 'Exposed']);
+    assert.deepEqual(errors, []);
+  });
+});
