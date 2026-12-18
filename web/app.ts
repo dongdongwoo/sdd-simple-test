@@ -28,7 +28,7 @@ import { depositorFilterFromUi, pendingFor, plainNumber, submitVaultEdit } from 
 import { RV_TEXT, buildRegister, readChain } from './lib/registerVault.ts';
 import type { RvFields, RvRead } from './views/registerVault.ts';
 import { RV_ACTIONS, RV_IDS, rvBody, rvFootHtml, rvResultHtml } from './views/registerVault.ts';
-import { CHAIN, GATE_CAND, LIQ_INST } from './data/sample.ts';
+import { CHAIN, GATE_CAND, LIQ_INST, LP_CAND } from './data/sample.ts';
 import { newReq as createRequestRecord, requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
 import type { RvRequest } from './lib/review.ts';
 import { AUTO_FAIL_TOAST, SHORT_REASON_TOAST, STALE_TOAST, approveRequest, approvedToast, checksOf, rejectRequest, rejectedToast } from './lib/review.ts';
@@ -56,6 +56,9 @@ import { TOGGLE_TEXT, applyToggleOff, offTitle, onTitle, submitToggleOn, toggleT
 import { TOGGLE_ACTIONS, TOGGLE_IDS, offModalBody, onModalBody } from './views/vaultToggle.ts';
 import { LPS_TEXT, canRevoke, lpStat, revokeTitle, submitRevoke } from './lib/lps.ts';
 import { LPS_ACTIONS, LPS_IDS, lpsHtml, revokeBody } from './views/lps.ts';
+import type { LpCand } from './lib/registerLp.ts';
+import { RL_TEXT, candByLabel, rlBlock, submitLp } from './lib/registerLp.ts';
+import { RL_ACTIONS, RL_IDS, rlBody, rlFootHtml } from './views/registerLp.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -524,6 +527,10 @@ function onChange(e: Event): void {
     onRgKind(t.value);
     return;
   }
+  if (t.id === RL_IDS.inst && t.closest('#modal-root')) {
+    onRlInst(t.value);
+    return;
+  }
   if (t.id === 'role') {
     if (isRoleKey(t.value)) setRole(t.value);
     return;
@@ -559,6 +566,11 @@ function onInput(e: Event): void {
     else if (!((e instanceof InputEvent && e.isComposing) || composing.has(t))) renderRgFoot();
     return;
   }
+  if (t instanceof HTMLInputElement && t.id === RL_IDS.show && t.closest('#modal-root')) {
+    // 표시 이름은 입력할 때마다 판정하고 IME 조합 중에는 조합이 끝난 뒤 판정한다(LPS-002 R6, AC30).
+    if (!((e instanceof InputEvent && e.isComposing) || composing.has(t))) renderRlFoot();
+    return;
+  }
   if (!(t instanceof HTMLInputElement) || t.type === 'checkbox' || !t.closest('[data-filters]')) return;
   if ((e instanceof InputEvent && e.isComposing) || composing.has(t)) return;
   deliverText(t);
@@ -581,6 +593,10 @@ function onCompositionEnd(e: Event): void {
   composing.delete(t);
   if (t instanceof HTMLInputElement && t.id === RG_IDS.name && t.closest('#modal-root')) {
     renderRgFoot();
+    return;
+  }
+  if (t instanceof HTMLInputElement && t.id === RL_IDS.show && t.closest('#modal-root')) {
+    renderRlFoot();
     return;
   }
   if (t instanceof HTMLInputElement && t.closest('[data-filters]')) deliverText(t);
@@ -1303,7 +1319,7 @@ function focusAfterRevoke(inv: string): void {
 }
 
 registerAction(LPS_ACTIONS.csv, () => toast(LPS_TEXT.csvToast));
-registerAction(LPS_ACTIONS.register, () => undefined);
+registerAction(LPS_ACTIONS.register, () => onRegisterLp());
 registerAction(LPS_ACTIONS.revoke, (inv, target) => {
   const x = state.data.lpList.find((z) => z.inv === inv);
   // 화면을 그린 뒤 데이터가 바뀌어 [Revoke] 조건이 맞지 않으면 모달을 열지 않고 다시 그린다.
@@ -1344,5 +1360,73 @@ registerAction(LPS_ACTIONS.submit, (_value, target) => {
   focusAfterRevoke(c.inv);
 });
 registerView('lps', { render: (c) => lpsHtml(c.data) });
+
+// LPS-002: [+ Register LP] → Register LP 모달 → `lp_register` 요청. 본문은 열 때마다 처음 값으로 새로 그리고(AC3),
+// 기관을 바꾸면 KYB · Lending wallet · 표시 이름 칸 값과 버튼 줄만 바꾼다. 활성 판정은 입력할 때마다 하고 누르는 순간 한 번 더 한다(R6).
+// 모든 Admin 역할이 열고 제출한다(R12). 역할 변경 · 주소 변경 · 새로 고침 때는 FND-001 공통 처리가 모달을 닫는다(R13).
+const rlCands: readonly LpCand[] = LP_CAND;
+
+/** Register LP 모달이 지금 열려 있는지. */
+function rlOpen(): boolean {
+  return modal !== null && document.querySelector(`#modal-root #${RL_IDS.foot}`) !== null;
+}
+
+/** 지금 선택한 후보. 후보가 없으면 undefined. */
+function rlCand(): LpCand | undefined {
+  const sel = document.getElementById(RL_IDS.inst);
+  return sel instanceof HTMLSelectElement ? candByLabel(rlCands, sel.value) : undefined;
+}
+
+function rlShow(): string {
+  const x = document.getElementById(RL_IDS.show);
+  return x instanceof HTMLInputElement ? x.value : '';
+}
+
+/** 버튼 줄(활성 여부와 사유 글자)을 지금 값으로 다시 그린다. 포커스가 버튼 줄에 있었으면 같은 id로, 비활성이 되었으면 표시 이름 칸으로 돌린다. */
+function renderRlFoot(): void {
+  const foot = document.getElementById(RL_IDS.foot);
+  if (!rlOpen() || !foot) return;
+  const active = document.activeElement;
+  const focusId = active instanceof HTMLElement && foot.contains(active) ? active.id : '';
+  foot.innerHTML = rlFootHtml(rlBlock(rlCand(), rlShow()));
+  if (!focusId) return;
+  const again = document.getElementById(focusId);
+  (again instanceof HTMLButtonElement && !again.disabled ? again : document.getElementById(RL_IDS.show))?.focus();
+}
+
+/** Institution 변경(R4, AC10): KYB · Lending wallet은 새 기관 값으로, 표시 이름은 새 기관의 `name`으로 바꾼다. */
+function onRlInst(label: string): void {
+  const c = candByLabel(rlCands, label);
+  if (!rlOpen() || !c) return;
+  const kyb = document.getElementById(RL_IDS.kyb);
+  const wallet = document.getElementById(RL_IDS.wallet);
+  const show = document.getElementById(RL_IDS.show);
+  if (kyb instanceof HTMLInputElement) kyb.value = c.kyb;
+  if (wallet instanceof HTMLInputElement) wallet.value = c.wallet;
+  if (show instanceof HTMLInputElement) show.value = c.name;
+  renderRlFoot();
+}
+
+function onRegisterLp(): void {
+  const cand = rlCands[0];
+  const show = cand?.name ?? '';
+  openModal(RL_TEXT.title, rlBody({ cands: rlCands, cand, show, block: rlBlock(cand, show) }));
+  modalEl()?.querySelector<HTMLElement>('.mh [data-modal="close"]')?.setAttribute('id', RL_IDS.close);
+}
+
+registerAction(RL_ACTIONS.submit, (_value, target) => {
+  if (!rlOpen()) return;
+  // 누르는 순간의 선택과 표시 이름 값으로 다시 판정한다(AC31). 맞지 않으면 요청을 만들지 않고 버튼 줄만 다시 그린다.
+  const r = submitLp(state, rlCand(), rlShow(), Date.now());
+  if (r.kind !== 'created') {
+    renderRlFoot();
+    return;
+  }
+  // 첫 누름에서 버튼을 비활성으로 두고 모달을 닫는다(AC19).
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  toast(requestCreatedToast(r.id));
+  render();
+  closeModalInternal(true);
+});
 
 init();

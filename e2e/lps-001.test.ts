@@ -66,14 +66,15 @@ test('AC1 AC27 EX23: 머리 버튼, [Export CSV]는 토스트만', async () => {
   });
 });
 
-test('AC28 EX28: [+ Register LP]는 누를 수 있고 아무 일도 없다', async () => {
+// LPS-002 구현 뒤: [+ Register LP]는 LPS-002의 Register LP 모달을 연다(e2e/lps-002.test.ts). 주소는 바뀌지 않고 토스트도 없다.
+test('AC28: [+ Register LP]는 누를 수 있고 주소 · 토스트는 바뀌지 않는다(모달은 LPS-002)', async () => {
   await withApp({}, async ({ page, errors }) => {
     const before = await page.evaluate(() => location.hash);
     assert.equal(await page.locator('#lps-register').isDisabled(), false);
     await page.locator('#lps-register').click();
     await page.waitForTimeout(100);
     assert.equal(await page.evaluate(() => location.hash), before);
-    assert.equal(await modalCount(page), 0);
+    assert.equal(await modalCount(page), 1);
     assert.equal(await page.locator('#toast').count(), 0);
     assert.deepEqual(errors, []);
   });
