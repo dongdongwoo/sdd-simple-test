@@ -28,7 +28,7 @@ import { depositorFilterFromUi, pendingFor, plainNumber, submitVaultEdit } from 
 import { RV_TEXT, buildRegister, readChain } from './lib/registerVault.ts';
 import type { RvFields, RvRead } from './views/registerVault.ts';
 import { RV_ACTIONS, RV_IDS, rvBody, rvFootHtml, rvResultHtml } from './views/registerVault.ts';
-import { CHAIN } from './data/sample.ts';
+import { CHAIN, LIQ_INST } from './data/sample.ts';
 import { newReq as createRequestRecord, requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
 import type { RvRequest } from './lib/review.ts';
 import { AUTO_FAIL_TOAST, SHORT_REASON_TOAST, STALE_TOAST, approveRequest, approvedToast, checksOf, rejectRequest, rejectedToast } from './lib/review.ts';
@@ -42,8 +42,11 @@ import { POS_ACTIONS, POS_IDS, POS_TABS, POS_TEXT, positionHtml } from './views/
 import type { MktFilter } from './lib/markets.ts';
 import { mktFilterFromUi } from './lib/markets.ts';
 import { MKT_ACTIONS, MKT_TABS, marketsHtml, marketsResultsHtml } from './views/markets.ts';
-import { gateSelFromUi } from './lib/gates.ts';
-import { GATE_ACTIONS, gateSelectId } from './views/gates.ts';
+import { gateSelFromUi, isAutoGate, selectedGate } from './lib/gates.ts';
+import { GATE_ACTIONS, GATE_IDS, gateSelectId } from './views/gates.ts';
+import type { RemoveTarget } from './lib/gateActions.ts';
+import { GATE_ACT_TEXT, canRemoveLiq, liqGate, removeLiqTitle, retrySync, submitAddLiq, submitRemoveLiq } from './lib/gateActions.ts';
+import { GATE_ACT_ACTIONS, GATE_ACT_IDS, GATE_MODAL_TEXT, addLiqBody, removeLiqBody } from './views/gateActions.ts';
 import { LST_ACTIONS, settingsHtml } from './views/settings.ts';
 import type { ToggleKind } from './lib/vaultToggle.ts';
 import { TOGGLE_TEXT, applyToggleOff, offTitle, onTitle, submitToggleOn, toggleTarget, toggleValue } from './lib/vaultToggle.ts';
@@ -1040,7 +1043,7 @@ registerAction(MKT_ACTIONS.bl, (value) => setMktFilter({ bl: value }));
 registerAction(MKT_ACTIONS.open, (id) => navigate('market', id));
 // MKT-004: Gates 탭. 선택 게이트 id는 화면 조작 상태(ui)의 `gate`에 두고 주소에 담지 않는다. 메뉴를 누르거나 새로 고치면
 // Registered인 첫 게이트로 돌아간다(R9, AC37). 행이나 Gate 칸 링크를 누르면 선택을 바꾸고 다시 그린다(AC20, AC40).
-// 링크로 선택했으면 다시 그린 뒤 그 링크에 포커스를 둔다(AC40). 네 버튼에는 동작을 달지 않는다(AC34, MKT-005 · MKT-006).
+// 링크로 선택했으면 다시 그린 뒤 그 링크에 포커스를 둔다(AC40). [+ Register gate]에는 동작을 달지 않는다(MKT-006). 나머지 세 버튼은 아래 MKT-005 절이 받는다.
 const GATE_UI = 'gate';
 registerAction(GATE_ACTIONS.select, (id, target) => {
   const fromLink = target.tagName === 'A';
@@ -1055,6 +1058,99 @@ document.addEventListener('keydown', (e) => {
   if (!(t instanceof HTMLAnchorElement) || t.hasAttribute('href') || t.dataset['action'] !== GATE_ACTIONS.select) return;
   e.preventDefault();
   t.click();
+});
+// MKT-005: Gates 조작. MKT-004의 [Retry sync] · [+ Add liquidator] · [Remove] 버튼은 `data-action` 없이 고정 id만 가지므로
+// 이 절에서 id로 누름을 받는다. [Remove] id `liq-remove-<n>`의 n은 `liqs`의 순번(1부터)이다(MKT-004 AC35).
+/** Add liquidator 모달이 열린 게이트(명단 카드가 열린 게이트, AC17)와 고른 기관 순번. */
+let liqAdd: { gate: { id: string; name: string }; idx: number } | null = null;
+/** Remove liquidator 모달의 대상(청산자 주소와 그 행의 게이트, AC45). */
+let liqRm: RemoveTarget | null = null;
+
+function openGate(): ReturnType<typeof selectedGate> {
+  return selectedGate(state.data.gates, gateSelFromUi(ui[GATE_UI]));
+}
+
+function onRetrySync(): void {
+  const g = openGate();
+  if (!g || !isAutoGate(g)) return;
+  const r = retrySync(state, g.id, Date.now());
+  if (!r) return;
+  toast(r.toast);
+  render();
+  const again = document.getElementById(GATE_IDS.retry);
+  (again instanceof HTMLButtonElement && !again.disabled ? again : document.getElementById(gateSelectId(g.id)))?.focus();
+}
+
+function onAddLiq(): void {
+  const g = openGate();
+  if (!g || g.kind !== 'Liquidator' || g.st !== 'Registered') return;
+  liqAdd = { gate: { id: g.id, name: g.name }, idx: 0 };
+  openModal(GATE_MODAL_TEXT.addTitle, addLiqBody(LIQ_INST, 0));
+}
+
+function onRemoveLiq(n: number): void {
+  const l = state.data.liqs[n - 1];
+  const g = openGate();
+  if (!l || !g) return;
+  if (!canRemoveLiq(state.data.liqs)) {
+    toast(GATE_ACT_TEXT.lastOne);
+    return;
+  }
+  liqRm = { addr: l.addr, gate: liqGate(l) };
+  showModal(removeLiqTitle(g.name), removeLiqBody(), { fallback: () => document.getElementById(GATE_IDS.addLiq) });
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target instanceof Element ? e.target : null;
+  const btn = t?.closest<HTMLButtonElement>('#view .gate-members button[id]');
+  if (!btn || btn.disabled) return;
+  if (btn.id === GATE_IDS.retry) onRetrySync();
+  else if (btn.id === GATE_IDS.addLiq) onAddLiq();
+  else {
+    const m = /^liq-remove-(\d+)$/.exec(btn.id);
+    if (m) onRemoveLiq(Number(m[1]));
+  }
+});
+
+registerAction(GATE_ACT_ACTIONS.inst, (value) => {
+  const idx = LIQ_INST.findIndex((x) => x.n === value);
+  const kyb = document.getElementById(GATE_ACT_IDS.kyb);
+  const it = LIQ_INST[idx];
+  if (!liqAdd || !it || !(kyb instanceof HTMLInputElement)) return;
+  liqAdd.idx = idx;
+  kyb.value = it.kyb;
+});
+registerAction(GATE_ACT_ACTIONS.addSubmit, () => {
+  const c = liqAdd;
+  const addr = document.getElementById(GATE_ACT_IDS.addr);
+  const letter = document.getElementById(GATE_ACT_IDS.letter);
+  const it = c ? LIQ_INST[c.idx] : undefined;
+  if (!modal || !c || !it || !(addr instanceof HTMLInputElement) || !(letter instanceof HTMLInputElement)) return;
+  const r = submitAddLiq(state, c.gate, it, addr.value, letter.value, Date.now());
+  if (r.kind !== 'created') {
+    if (r.kind === 'invalid') toast(r.message);
+    return;
+  }
+  liqAdd = null;
+  toast(requestCreatedToast(r.id));
+  render();
+  closeModalInternal(true);
+});
+registerAction(GATE_ACT_ACTIONS.removeSubmit, () => {
+  const c = liqRm;
+  const box = document.getElementById(GATE_ACT_IDS.reason);
+  if (!modal || !c || !(box instanceof HTMLTextAreaElement)) return;
+  // 누르는 순간의 데이터로 동시 변경 → 입력 순서로 판정한다(AC40).
+  const r = submitRemoveLiq(state, c, box.value, Date.now());
+  if (r.kind === 'invalid') {
+    toast(r.message);
+    box.focus();
+    return;
+  }
+  liqRm = null;
+  toast(r.kind === 'created' ? requestCreatedToast(r.id) : GATE_ACT_TEXT.stale);
+  render();
+  closeModalInternal(true);
 });
 registerView('markets', {
   tabs: MKT_TABS,
