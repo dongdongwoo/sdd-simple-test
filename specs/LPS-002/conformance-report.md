@@ -1,14 +1,14 @@
-판정: FAIL
-회차: 1
+판정: PASS
+회차: 2
 차수: 0
 
 # LPS-002 정합 체크 리포트
 
 대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (web/app.ts, web/lib/registerLp.ts, web/views/registerLp.ts, web/styles.css, test/lps-002.test.ts, test/lps-002-verify.test.ts, e2e/lps-002.test.ts, e2e/lps-002-verify.test.ts, e2e/lps-001.test.ts)
 
-직접 실행한 결과: `npm test` 1465개 통과, `npm run typecheck` · `npm run lint` 통과, `npm run e2e` 792개 통과.
+직접 실행한 결과(2회차): `npm test` 1465개 통과, `npm run typecheck` · `npm run lint` 통과, `npm run e2e` 793개 통과.
 
-FAIL 사유는 하나다. 변이 분류 "다"에 들어간 `web/app.ts:1426`(제출 때 `target.disabled = true`) 변이 3건 중 2건은 AC19의 기대 결과 "첫 누름에서 버튼이 비활성이 되고"를 바꾸는데, 이 부분을 보는 테스트가 없다(아래 "변이 분류 이의"). 구현 자체는 스펙대로다. 개발 agent가 고칠 것은 없다.
+2회차 대조: 1회차 리포트(ccf07f7) 뒤 바뀐 것은 e2e/lps-002-verify.test.ts에 테스트 "verify AC19 Q12" 하나를 더한 것뿐이다. 제품 코드(`web/`)와 spec.md는 바뀌지 않았다. 1회차 FAIL 사유(AC19 "첫 누름에서 버튼이 비활성이 되고"를 보는 테스트가 없음, `web/app.ts:1426` 변이 2건의 "다" 분류)는 이 테스트로 해소되었다. 새 테스트는 `rl-submit` 요소를 잡아 두고 `click()` 한 번 직후 `disabled === true`를 본다. `web/app.ts:1426`의 `if (target instanceof HTMLButtonElement) target.disabled = true` 조건을 `false`로 바꾸거나 `true`를 `false`로 바꾸면 이 값이 `false`가 되어 테스트가 실패한다(코드로 확인). verify-report.md는 두 변이를 "E2E로 확인"으로 옮겼다.
 
 ## 대조표
 
@@ -36,7 +36,7 @@ FAIL 사유는 하나다. 변이 분류 "다"에 들어간 `web/app.ts:1426`(제
 | AC16 | 충족 | lib `buildLpRequest` | U "AC15 AC16 AC25 EX7", E 같은 테스트, UV "verify AC16 EX7" | target · summary · payload 전체 비교 |
 | AC17 | 충족 | lib `submitLp` → `newReq`(app.ts가 쓰는 공통 `requests.ts`) | U "AC17 EX8", E "AC15 … EX8" | 감사 기록 6개 필드 비교 |
 | AC18 | 충족 | app 제출 동작(`toast(requestCreatedToast)`, `closeModalInternal`) | E "AC15 … EX8", EV "verify B13 AC14 AC15 AC18" | 알림 글자와 모달 0개 확인 |
-| AC19 | 확인 불가 | app 제출 동작(`target.disabled = true` 뒤 `closeModalInternal`) | E "AC19", EV "verify AC19" | 요청 1건 · `seq.req` 14 · 모달 닫힘은 테스트가 본다. 기대 결과의 "첫 누름에서 버튼이 비활성이 되고"는 어느 테스트도 보지 않고, 이 줄을 지우는 변이가 살아남았다(변이 분류 이의) |
+| AC19 | 충족 | app 제출 동작(`target.disabled = true` 뒤 `closeModalInternal`) | E "AC19", EV "verify AC19", EV "verify AC19 Q12" | 요청 1건 · `seq.req` 14 · 감사 기록 1건 · 모달 닫힘, 그리고 첫 `click()` 직후 잡아 둔 버튼의 `disabled === true`, 같은 요소를 다시 눌러도 요청 1건(2회차 추가 테스트) |
 | AC20 | 충족 | 공통 모달 `data-modal="cancel"` · [✕], view `rlFootHtml` | E "AC20 EX9"(cancel · close 둘 다), EV "verify B13 AC20", "verify Q6(D5) A8 AC20" | 열기 전 스냅샷과 같음 |
 | AC21 | 충족 | view `rlBody`(자동 확인 표를 그리지 않음) | U "AC21 R9", E "AC5 … AC21" | 세 기관 모두 "Auto check|Pass|Fail" 글자, table · badge 0개 |
 | AC22 | 충족 | view `rlBody`(`esc(o.show)`), 공통 `esc` | U "AC22 EX10", E "AC22 EX10", UV "verify R10" | 값 그대로, `#modal-root b` 0개 |
@@ -100,7 +100,7 @@ FAIL 사유는 하나다. 변이 분류 "다"에 들어간 `web/app.ts:1426`(제
 | ops가 아닌 역할 | 충족 | app(역할 검사 없음) | E "AC36 EX16" | AC36과 같음 |
 | 후보 목록이 비어 있음 | 충족 | view `rlBody`, lib `rlBlock` | E "AC39 AC44" | AC39 · AC44와 같음 |
 | 형식 이탈 | 충족(범위 밖) | 해당 없음 | 해당 없음 | 5.1 입력 계약 밖. 처리 코드를 더하지 않았다 |
-| 빠르게 두 번 누름 | 확인 불가 | app 제출 동작 | E "AC19", EV "verify AC19" | AC19와 같음. "첫 누름에서 버튼을 비활성으로" 부분을 보는 테스트가 없다 |
+| 빠르게 두 번 누름 | 충족 | app 제출 동작 | E "AC19", EV "verify AC19", EV "verify AC19 Q12" | AC19와 같음 |
 | 다시 그려지기 전에 누름 | 충족 | app 제출 동작 | E "AC31" | AC31과 같음 |
 | 표시 이름 칸 Enter | 충족 | app `onKeydown` | E "AC32" | AC32와 같음 |
 | 500자 초과 | 충족 | view `maxlength` | E "AC11 AC33 EX15", EV "verify AC33" | AC33과 같음 |
@@ -129,7 +129,7 @@ FAIL 사유는 하나다. 변이 분류 "다"에 들어간 `web/app.ts:1426`(제
 | Q9 | 충족 | Submit `disabled` 속성(view `rlFootHtml`), KYB · wallet `readonly`(AC7) |
 | Q10 | 충족 | AC37 · AC38 |
 | Q11 | 충족 | `LP_CAND`에 필드 추가 없음, 막지 않음 |
-| Q12 | 확인 불가 | AC19와 같음 |
+| Q12 | 충족 | AC19와 같음(EV "verify AC19 Q12") |
 | Q13 | 충족 | AC27 · AC41 · AC42 · AC43 |
 | Q14 | 충족 | AC39 · AC44 |
 
@@ -144,7 +144,7 @@ FAIL 사유는 하나다. 변이 분류 "다"에 들어간 `web/app.ts:1426`(제
 
 | 항목 | 판정 | 근거 |
 |---|---|---|
-| B1 | 충족 | `npm test` 1465개, `npm run e2e` 792개 통과(직접 실행) |
+| B1 | 충족 | `npm test` 1465개, `npm run e2e` 793개 통과(2회차 직접 실행) |
 | B2 | 충족 | `npm run lint`, `npm run typecheck` 통과(직접 실행) |
 | B3 | 충족 | 바뀐 기존 동작은 [+ Register LP]가 모달을 여는 것 하나이고 이 스펙이 요구한다(2절 경계). 아래 "기존 코드 수정" |
 | B10 | 충족 | EV "verify B10 B11: 폭 1280px …" 두 개(D · F · 빈 이름, 후보 0건) |
@@ -187,17 +187,12 @@ FAIL 사유는 하나다. 변이 분류 "다"에 들어간 `web/app.ts:1426`(제
 
 ## 변이 분류 이의
 
-| 변이 위치 | 결과가 달라지는 입력 | 맞는 분류 |
-|---|---|---|
-| web/app.ts:1426:7 `if (target instanceof HTMLButtonElement) target.disabled = true` 조건 → `false` | 모달을 열고 [Submit for approval] 요소를 `const b = document.getElementById('rl-submit')`로 잡아 둔 뒤 `b.click()` 한 번. 원래 코드는 `b.disabled === true`, 변이는 `false` | 가. AC19 기대 결과 "첫 누름에서 버튼이 비활성이 되고"(R7 "첫 누름에서 버튼을 비활성으로 두고", Q12 답)를 바꾼다. 검증 리포트의 이유 "같은 동작 안에서 버튼을 지우므로"는 화면에 남지 않는다는 뜻일 뿐이고, 버튼 요소의 `disabled` 값은 달라진다 |
-| web/app.ts:1426:62 `true` → `false` | 같은 입력. 원래 `b.disabled === true`, 변이 `false` | 가. 위와 같다 |
-
-나머지 "다" 29건은 코드에서 확인했고 이의가 없다(`web/app.ts:1426:7` `target instanceof HTMLButtonElement` → `true`는 `data-action`이 `<button>`에만 달려 결과가 같다).
+없음. 1회차에 이의를 낸 `web/app.ts:1426:7` 조건 → `false`, `web/app.ts:1426:62` `true` → `false` 두 건은 verify-report.md 2회차에서 "다"를 벗어나 EV "verify AC19 Q12"가 잡는 "E2E로 확인"으로 옮겨졌다. 남은 "다" 29건은 1회차에 코드에서 확인했고, 그 뒤 제품 코드가 바뀌지 않아 이의가 없다.
 
 ## 검증 agent에게 요청할 사항
 
-1. AC19(Q12, 6장 "빠르게 두 번 누름"): 첫 누름 뒤 버튼이 비활성이 되는지를 보는 검사를 더한다. 예: e2e/lps-002.test.ts "AC19"처럼 `b`를 잡아 두고 첫 `b.click()` 직후 `b.disabled === true`를 확인한다(모달이 닫혀 요소가 문서에서 빠져도 잡아 둔 요소의 속성은 읽힌다). 이 검사로 `web/app.ts:1426` 변이 2건이 잡히는지 확인하고 verify-report.md의 변이 분류를 고친다.
+없음.
 
 ## 개발 agent에게 요청할 수정 사항
 
-없음. AC19 구현(`web/app.ts` 제출 동작에서 `target.disabled = true` 뒤 모달 닫기)은 스펙대로이고, 빠진 것은 이 부분을 보는 테스트다.
+없음.
