@@ -6,16 +6,16 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 45개, 예시 23행, 미결 질문 19개(답이 빈 것은 Q19 하나. Q12는 APR-002 기획 문서로 정해져 철회)
+- 크기: 요구사항 14개, AC 45개, 예시 24행, 미결 질문 19개(답이 빈 것 없음. Q12는 APR-002 기획 문서로 정해져 철회)
 - 추정 항목: AC13(입력 칸 id 이름), AC33 · AC34(APR-002 구현 전 검증 데이터를 넣는 방식)
 - 분할 제안(AC 40개 초과): 스펙은 그대로 두고, 따로 개발 · 검증할 수 있는 단위는 다음과 같다.
   - Retry sync(R1~R4): AC1~AC12, EX1~EX5
   - Add liquidator(R5~R9, R14): AC13~AC24, AC37~AC39, AC44, EX6~EX9, EX14~EX17, EX20, EX21, EX23
-  - Remove liquidator(R10~R12): AC24~AC31, AC35, AC40, AC45, EX10~EX13, EX18, EX19, EX22
+  - Remove liquidator(R10~R12): AC24~AC31, AC35, AC40, AC45, EX10~EX13, EX18, EX19, EX22, EX24
   - 승인 반영 뒤 표시(R13): AC33, AC34(APR-002 뒤)
   - 공통(역할, 입력 정리 · 길이 · 키보드): AC36, AC41~AC43은 각 단위에서 해당 컨트롤만 판정한다
 - 사람이 먼저 볼 것
-  - Q19: Q18 답(`liq_remove`는 청산자 행의 게이트 대상, 모달 제목 · 문구는 프로토타입 그대로)을 반영하면서 Remove 모달 제목의 게이트 이름이 명단 카드가 열린 게이트인지 요청 대상 게이트인지 정할 수 없어 새로 올렸다. Liquidator 게이트가 둘 이상일 때만 결과가 달라진다.
+  - Q19 답: Remove 모달 제목의 게이트 이름은 명단 카드가 열린 게이트다(AC27, EX24). Liquidator 게이트가 둘 이상이면 제목의 게이트(열린 카드)와 요청 `target`(청산자 행의 `gate`)이 다를 수 있다(EX24의 제목 LG-02, 요청 대상 LG-01).
   - Q18 답과 MKT-004: 프로토타입의 명단 카드는 해제 검토 중 표시와 [Remove] 숨김을 `payload.gate`(없으면 LG-01)가 열린 게이트와 같은 요청으로만 판정한다(mkt-gates-view.md `vGates`). Q18 답으로 LG-02 카드에서 올린 해제 요청은 `payload.gate`가 LG-01일 수 있으므로, LG-02 카드에서는 그 청산자가 Removal pending으로 보이지 않고 [Remove]가 남는다. 표시는 MKT-004 범위라 이 스펙 본문은 고치지 않았다. MKT-004에서 함께 확인해야 한다.
   - Q17 답은 Registered가 아닌 Liquidator 게이트의 명단 카드에서 [+ Add liquidator]와 [Remove]를 없앤다(R14, AC44). 버튼의 표시 조건은 MKT-004(승인됨) 범위이고 MKT-004 R11 · AC32 · AC33 · AC34는 게이트 `st`와 관계없이 버튼을 보이므로, MKT-004에도 같은 조건을 넣어야 한다.
 - 사람 답변 점검: Q17(위 MKT-004와의 차이). Q11 답의 "D12에 따라 한 번 더 판정"은 D12 내용대로 대상 청산자가 아직 Member인지도 함께 다시 확인하도록 옮겼다(AC40).
@@ -24,7 +24,7 @@
   - 본문은 1단계에서 "필수 입력"을 받는다고 하고 주소 칸도 필수(`req:1`)로 표시되지만, 프로토타입 제출 처리는 주소 지정 문서만 비었는지 확인하고 주소는 확인하지 않는다. 본문을 따라 주소가 비면 제출하지 않도록 했고, Q8 답으로 안내 "Enter the liquidator address", 형식 검사 없음, 주소 안내 먼저로 정했다(AC20).
   - 본문 B절은 Sync 상태를 Synced · Pending · Out of sync 세 가지로 적지만, 프로토타입은 Synced와 Out of sync만 쓴다. Q6 답으로 Pending을 두지 않고, Q3 답으로 재시도 Tx가 Submitted로 남는 때도 없다.
   - 본문 E절은 입력에 "대상 게이트"를 넣지만, 1단계 화면에서는 게이트 선택 칸이 `p2`·`T2`(2단계)다. 1단계는 선택 칸이 없다. Q18 답으로 `liq_add`는 명단 카드가 열린 게이트를 넣는다(AC17).
-  - 공통 문서 2장은 "게이트별 청산자 명단"을 2단계로 두지만, 본문 E절("게이트별로 추가 · 해제", "게이트마다 활성 청산자 최소 1명")과 프로토타입(`rmLiq(addr,gid)`, `lGate`), 공통 문서 9장 P1은 게이트별이다. Q13 답으로 1단계는 명단 하나(공통 문서 2장)로 정해 마지막 1명 판정을 `liqs` 전체로 센다(R10, AC25, AC26). Q18 답으로 `liq_add`는 열린 게이트, `liq_remove`는 청산자 행의 `gate`(없으면 LG-01)를 요청 대상으로 하고(AC17, AC45), Remove 모달 문구는 프로토타입 그대로 둔다(AC27). 제목의 게이트 이름은 Q19.
+  - 공통 문서 2장은 "게이트별 청산자 명단"을 2단계로 두지만, 본문 E절("게이트별로 추가 · 해제", "게이트마다 활성 청산자 최소 1명")과 프로토타입(`rmLiq(addr,gid)`, `lGate`), 공통 문서 9장 P1은 게이트별이다. Q13 답으로 1단계는 명단 하나(공통 문서 2장)로 정해 마지막 1명 판정을 `liqs` 전체로 센다(R10, AC25, AC26). Q18 답으로 `liq_add`는 열린 게이트, `liq_remove`는 청산자 행의 `gate`(없으면 LG-01)를 요청 대상으로 하고(AC17, AC45), Remove 모달 문구는 프로토타입 그대로 둔다(AC27). Q19 답으로 제목의 게이트 이름은 명단 카드가 열린 게이트다(AC27).
   - 예시 데이터의 기존 Tx(`txs`)는 대상이 "Enter Gate 01"이지만 프로토타입은 새 Tx의 대상에 게이트 이름("DAP Enter Gate 01")을 넣는다. 프로토타입을 따랐다.
 - 범위에서 뺀 것
   - Add liquidator의 자동 확인 표(`acT`): 2단계
@@ -108,7 +108,7 @@
 | AC24 | R9 | Add liquidator 모달 또는 Remove liquidator 모달이 열려 있다 | [Cancel] 또는 ✕를 누른다 | 모달이 닫히고 `requests`, `audit`, `seq`가 바뀌지 않는다 | [기획] 프로토타입 `alBody`·`rmLiq` |
 | AC25 | R10 | `liqs` 전체에서 `st`가 "Member"인 청산자가 1명 이하다 | 청산자 행의 [Remove]를 누른다 | 모달이 열리지 않고 안내가 뜬다(문구는 EX12). `requests`가 바뀌지 않는다 | [기획] 프로토타입 `rmLiq`, [답변 Q13] |
 | AC26 | R10 | 청산자 수 판정 | [Remove]를 누른다 | `liqs`의 모든 행을 `gate` 값과 관계없이 한 명단으로 보고 `st`가 "Member"인 행을 센다. 검토 중(In Review)인 `liq_remove` 요청은 세는 데 반영하지 않는다 | [기획] 프로토타입 `rmLiq`, [답변 Q13], [답변 Q11] |
-| AC27 | R11 | `liqs` 전체에 Member 청산자가 2명 이상이다 | 청산자 행의 [Remove]를 누른다 | 제목 "Remove liquidator · " + 게이트 이름인 모달이 열리고, 안내 "Removed from this gate only. Other gates are not changed."와 필수 칸 Reason(textarea, id `lr`), [Cancel], [Submit for approval]이 있다. 제목과 안내 문구는 프로토타입 그대로다. 제목의 게이트 이름이 명단 카드가 열린 게이트의 이름인지 청산자 행의 `gate` 게이트의 이름인지는 Q19 | [기획] 프로토타입 `rmLiq`, [답변 Q18] |
+| AC27 | R11 | `liqs` 전체에 Member 청산자가 2명 이상이다 | 청산자 행의 [Remove]를 누른다 | 제목 "Remove liquidator · " + 게이트 이름인 모달이 열리고, 안내 "Removed from this gate only. Other gates are not changed."와 필수 칸 Reason(textarea, id `lr`), [Cancel], [Submit for approval]이 있다. 제목과 안내 문구는 프로토타입 그대로다. 제목의 게이트 이름은 명단 카드가 열린 게이트의 `name`이고, 청산자 행의 `gate`로 정해지는 요청 대상 게이트(AC45)와 다를 수 있다(EX13, EX24) | [기획] 프로토타입 `rmLiq`, [답변 Q18], [답변 Q19] |
 | AC28 | R11 | AC40의 조건에 해당하지 않고, Reason이 비었거나 공백만 있다 | [Submit for approval]을 누른다 | 요청이 만들어지지 않고 모달이 열린 채로 안내가 뜬다(문구는 EX11) | [기획] 프로토타입 `rmLiq`, 판정 순서는 [답변 Q8] |
 | AC29 | R12 | AC40의 조건에 해당하지 않고, Reason이 채워져 있다 | [Submit for approval]을 누른다 | `requests` 맨 앞에 `type` "liq_remove", `target` 대상 게이트 이름(AC45), `summary` "Remove " + 청산자 `n` + " · " + Reason, `payload` {`addr`: 청산자 주소, `gate`: 대상 게이트 `id`(AC45)}, `by` 현재 역할 키, `status` "In Review"인 요청 한 건이 더해진다. Reason은 AC41대로 정리한 값이다 | [기획] 프로토타입 `rmLiq`, 공통 문서 8장 `newReq`, [답변 Q15] |
 | AC30 | R12 | AC29와 같다 | [Submit for approval]을 누른다 | 감사 기록 action "Request created · Liquidator remove", target 요청의 `target`(AC45의 대상 게이트 이름), reason summary가 더해지고 요청 생성 안내가 뜬 뒤 모달이 닫힌다 | [기획] 공통 문서 8장 `newReq`, 프로토타입 `rmLiq` |
@@ -157,6 +157,7 @@
 | EX21 | `gates` 끝에 {`id` "LG-02", `kind` "Liquidator", `name` "DAP Liquidator Gate 02", `addr` "0x2e2e…0b02", `st` "Pending"}을 더하고 LG-02 명단 카드를 엶 | [+ Add liquidator] 버튼 없음. Liquidator A · B 행에 [Remove] 버튼 없음 | AC44 |
 | EX22 | `gates` 끝에 {`id` "LG-02", `kind` "Liquidator", `name` "DAP Liquidator Gate 02", `addr` "0x2e2e…0b02", `st` "Registered"}을 더하고 LG-02 명단 카드에서 Liquidator B 행(`gate` 없음) [Remove], Reason "Agreement ended"로 [Submit for approval] | `requests[0]` = {`id` "REQ-L-0013", `type` "liq_remove", `target` "DAP Liquidator Gate 01", `summary` "Remove Liquidator B · Agreement ended", `payload` {`addr` "0x77ab…e012", `gate` "LG-01"}, `status` "In Review"}. `audit[0].target` "DAP Liquidator Gate 01" | AC45, AC30 |
 | EX23 | EX22와 같은 `gates`에서 LG-02 명단 카드의 [+ Add liquidator], Institution D, 주소 "0x3b9e…77c2", 문서 "letter-D.pdf"로 [Submit for approval] | `requests[0]` = {`id` "REQ-L-0013", `type` "liq_add", `target` "DAP Liquidator Gate 02", `summary` "Add Institution D · Liquidation desk · 0x3b9e…77c2", `payload` {`n` "Institution D · Liquidation desk", `addr` "0x3b9e…77c2", `gate` "LG-02"}, `status` "In Review"}. `audit[0].target` "DAP Liquidator Gate 02" | AC17, AC21, AC22 |
+| EX24 | EX22와 같은 `gates`에서 LG-02 명단 카드의 Liquidator B 행(`gate` 없음) [Remove] | 모달 제목 "Remove liquidator · DAP Liquidator Gate 02", 안내 "Removed from this gate only. Other gates are not changed.". 이 모달에서 제출한 요청의 `target`은 EX22대로 "DAP Liquidator Gate 01" | AC27, AC45 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -206,7 +207,7 @@
 | 마지막 Member 청산자(`liqs` 전체에서 1명)에 [Remove] | 모달을 열지 않고 "At least one active liquidator must remain in this gate" 안내. [기획] 프로토타입 `rmLiq`, [답변 Q13] |
 | Member 2명 중 1명이 이미 해제 검토 중일 때 나머지 1명에 [Remove] | 검토 중 요청을 세지 않으므로 모달이 열리고 요청을 만들 수 있다. 승인자가 "At least one active liquidator remains"로 확인한다(AC26). [답변 Q11] |
 | Remove liquidator 모달이 열린 뒤 그 청산자가 Member가 아니게 되거나 Member가 1명 이하가 됨 | 제출 때 다시 판정해 요청을 만들지 않고 모달을 닫은 뒤 "Changed by another action. Try again." 안내(AC40). [답변 Q11] |
-| Liquidator 게이트가 둘 이상 | 모든 Liquidator 게이트가 같은 청산자 명단을 쓴다. 활성 청산자 수는 `liqs` 전체로 센다(AC26). `liq_add` 요청은 명단 카드가 열린 게이트(AC17), `liq_remove` 요청은 청산자 행의 `gate`(없으면 LG-01) 게이트를 대상으로 한다(AC45, EX22, EX23). Remove 모달 제목의 게이트 이름은 Q19. [답변 Q13], [답변 Q18] |
+| Liquidator 게이트가 둘 이상 | 모든 Liquidator 게이트가 같은 청산자 명단을 쓴다. 활성 청산자 수는 `liqs` 전체로 센다(AC26). `liq_add` 요청은 명단 카드가 열린 게이트(AC17), `liq_remove` 요청은 청산자 행의 `gate`(없으면 LG-01) 게이트를 대상으로 한다(AC45, EX22, EX23). Remove 모달 제목의 게이트 이름은 명단 카드가 열린 게이트다(AC27, EX24). [답변 Q13], [답변 Q18], [답변 Q19] |
 | 이미 해제 검토 중인 청산자 | [Remove] 버튼이 없다(MKT-004 표시 조건). 이 기능은 요청을 만들지 않는다. [기획] 프로토타입 `vGates` |
 | [Submit for approval]을 빠르게 두 번 누름 | 첫 번째 제출에서 모달이 닫히므로 요청은 한 건만 생긴다. [기획] 프로토타입 `alBody`·`rmLiq`(제출 후 `closeM`) |
 | 요청이 APR-002에서 반려됨 | `liqs`는 바뀌지 않고, 요청이 In Review가 아니므로 Removal pending 표시와 Pending 집계에서 빠진다(MKT-004 표시 규칙). [기획] 공통 문서 6장 |
@@ -233,4 +234,4 @@
 | Q16 | 주소, 주소 지정 문서, Reason에 길이 상한이 있는가(있으면 상한과 넘을 때 안내)? 또 입력 칸에서 Enter를 누르면 제출하는가, 무시하는가(Reason textarea는 줄바꿈)? — D5에서 정한 부분(Enter 부분): FND-001 공통 모달 부품을 따른다. Esc로 닫고(Cancel과 같은 결과) 바깥 클릭으로는 닫지 않는다. 열 때 첫 입력 칸(없으면 첫 버튼)에 포커스, Tab 포커스는 모달 안에 가두고, 닫으면 연 버튼으로 포커스를 돌린다. 입력 칸 Enter는 아무 동작 없음, IME 조합 중 Enter는 무시한다. — D9에서 정한 부분(길이 부분): 상한 500자(JS length), 입력 칸 maxlength로 더 입력하지 못하게 막는다. 줄바꿈은 공백 하나로 바꿔 저장한다. | 남은 부분 없음: 길이는 D9(500자 maxlength, 넘는 입력을 막아 별도 안내 없음), Enter는 D5(입력 칸 Enter는 아무 동작 없음, Reason textarea는 줄바꿈)로 정해졌다. (테스트 판단: Claude) (반영: AC41, AC42, AC43, EX18, 5.1, 6장 "500자" · "Enter, Esc" · "줄바꿈" 행) |
 | Q17 | 명단 카드가 열린 Liquidator 게이트의 `st`가 Registered가 아닐 때 [+ Add liquidator]와 [Remove]를 허용하는가? 프로토타입은 Registered가 아닌 게이트도 목록에서 고를 수 있고, Add liquidator는 그 게이트 대신 첫 번째 Registered Liquidator 게이트로 요청을 만든다(사용자가 본 게이트와 다른 게이트). (a) 버튼을 두지 않음(MKT-004와 함께), (b) 열린 게이트 그대로, (c) 프로토타입처럼 첫 번째 Registered 게이트 | (a) Registered가 아닌 Liquidator 게이트의 명단 카드에는 [+ Add liquidator]와 [Remove]를 두지 않는다. 게이트 조작은 Registered 게이트에서만 한다(MKT-004에서 Registered가 아니면 [Retry sync]가 비활성인 것과 같은 규칙). (테스트 판단: Claude) (반영: 0장, R14, AC44, EX21, 6장 "Registered가 아님" 행) |
 | Q18 | (Q13 답변 반영 중 생김) 모든 Liquidator 게이트가 같은 청산자 명단을 쓸 때 (1) `liq_add` · `liq_remove` 요청의 `target`과 `payload.gate`에 무엇을 넣는가? (가) 명단 카드가 열린 게이트의 `name` · `id`(프로토타입) (나) `liq_remove`는 청산자 행의 `gate`(없으면 LG-01)와 그 게이트 이름, `liq_add`는 열린 게이트 (다) `payload.gate`를 넣지 않는다(`target`은 무엇으로?). APR-002 AC37은 `liq_remove` 승인 때 `payload.gate`(없으면 LG-01)와 행의 `gate`(없으면 LG-01)가 같은 행을 찾고 없으면 승인을 막으므로, (가)에서 LG-02 카드로 LG-01 행의 청산자를 해제 요청하면 승인할 수 없다. APR-002 AC36은 `liq_add` 행의 `gate`에 `payload.gate`를 넣는다. (2) Remove liquidator 모달의 제목 "Remove liquidator · <게이트 이름>"과 안내 "Removed from this gate only. Other gates are not changed."를 그대로 두는가, 바꾸는가(바꾼다면 문구는)? MKT-004 Q15는 명단 카드 설명 문구를 프로토타입 그대로 두었다. 예시 데이터는 Liquidator 게이트가 LG-01 하나라 결과가 같고, 게이트가 둘 이상이면 달라진다 | (1) (나) `liq_remove`는 청산자 행의 `gate`(없으면 LG-01)와 그 게이트 이름을 `payload.gate` · `target`에 넣고, `liq_add`는 명단 카드가 열린 게이트를 넣는다. APR-002 AC36 · AC37을 바꾸지 않고 승인이 막히지 않는다. (2) 제목과 안내 문구는 프로토타입 그대로 둔다(MKT-004 Q15와 같게, 예시 데이터는 Liquidator 게이트가 하나라 문구가 맞다). (테스트 판단: Claude) (반영: 0장, AC17, AC27, AC29, AC30, AC45, EX22, EX23, 5장 `requests` · `liqs`, 5.1, 6장 "Liquidator 게이트가 둘 이상" 행. 제목의 게이트 이름은 Q19) |
-| Q19 | (Q18 답변 반영 중 생김) Q18 답으로 `liq_remove` 요청은 청산자 행의 `gate`(없으면 LG-01) 게이트를 대상으로 하고, Remove liquidator 모달 제목 "Remove liquidator · <게이트 이름>"은 프로토타입 그대로 둔다. 프로토타입은 제목과 요청 대상이 같은 게이트(명단 카드가 열린 게이트)였지만 이제 둘이 다를 수 있다. 예: LG-02 카드에서 `gate`가 없는(LG-01) 청산자를 해제하면 제목에 (가) 명단 카드가 열린 게이트 이름 "DAP Liquidator Gate 02"(프로토타입 `rmLiq(addr, sel.id)`의 글자 그대로), (나) 요청 대상 게이트 이름 "DAP Liquidator Gate 01"(요청 `target`과 같음) 중 무엇을 보이는가? 예시 데이터는 Liquidator 게이트가 하나라 결과가 같다 | (가) 명단 카드가 열린 게이트 이름(프로토타입 글자 그대로). 사용자가 보고 있는 카드와 제목이 맞고, 예시 데이터는 Liquidator 게이트가 하나라 결과가 같다. (테스트 판단: Claude) |
+| Q19 | (Q18 답변 반영 중 생김) Q18 답으로 `liq_remove` 요청은 청산자 행의 `gate`(없으면 LG-01) 게이트를 대상으로 하고, Remove liquidator 모달 제목 "Remove liquidator · <게이트 이름>"은 프로토타입 그대로 둔다. 프로토타입은 제목과 요청 대상이 같은 게이트(명단 카드가 열린 게이트)였지만 이제 둘이 다를 수 있다. 예: LG-02 카드에서 `gate`가 없는(LG-01) 청산자를 해제하면 제목에 (가) 명단 카드가 열린 게이트 이름 "DAP Liquidator Gate 02"(프로토타입 `rmLiq(addr, sel.id)`의 글자 그대로), (나) 요청 대상 게이트 이름 "DAP Liquidator Gate 01"(요청 `target`과 같음) 중 무엇을 보이는가? 예시 데이터는 Liquidator 게이트가 하나라 결과가 같다 | (가) 명단 카드가 열린 게이트 이름(프로토타입 글자 그대로). 사용자가 보고 있는 카드와 제목이 맞고, 예시 데이터는 Liquidator 게이트가 하나라 결과가 같다. (테스트 판단: Claude) (반영: 0장, AC27, EX24, 6장 "Liquidator 게이트가 둘 이상" 행) |
