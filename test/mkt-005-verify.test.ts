@@ -315,3 +315,65 @@ test('AC34 AC45: gate LG-02 청산자의 liq_remove(대상 LG-02)가 승인 반�
     assert.ok(!h.includes('id="liq-remove-1"'), g);
   }
 });
+
+// ---- 보강 차수 1: Q20 · Q21로 정해진 대상 행 판정(AC40, AC45, EX25, EX26, 6장 "같은 주소" · "`gate`가 바뀜" 행) ----
+
+test('AC40 AC45 EX25 EX26 불변식(Q20, Q21): 같은 주소의 행이 gate만 다르게 여럿이고 모달을 연 뒤 st · gate가 바뀌어도, 대상 행은 기억한 주소 · 게이트(없으면 LG-01) · Member인 행이고 요청 대상 게이트는 연 때 정한 값이다', () => {
+  const r = rng(2026);
+  const ADDRS = ['0xA', '0xB'];
+  const GS: Array<string | undefined> = ['LG-01', 'LG-02', undefined];
+  const gname = (id: string): string => (id === 'LG-02' ? 'DAP Liquidator Gate 02' : 'DAP Liquidator Gate 01');
+  const effGate = (l: ActLiq): string => l.gate || 'LG-01';
+  let created = 0;
+  let stale = 0;
+  for (let k = 0; k < 400; k++) {
+    const s = st();
+    gates(s).push({ id: 'LG-02', kind: 'Liquidator', name: 'DAP Liquidator Gate 02', st: 'Registered' });
+    const ls = liqs(s);
+    ls.length = 0;
+    const n = 2 + Math.floor(r() * 4);
+    for (let i = 0; i < n; i++) {
+      const addr = pick(r, ADDRS);
+      const l: ActLiq = { n: `Liq ${addr}`, addr, st: pick(r, ['Member', 'Member', 'Removed']) };
+      const g = pick(r, GS);
+      if (g !== undefined) l.gate = g;
+      ls.push(l);
+    }
+    // 모달을 연다: [Remove]는 Member 행에만 있고(MKT-004), 열 때 Member가 2명 이상이어야 한다(AC25)
+    const openable = ls.filter((l) => l.st === 'Member');
+    if (openable.length < 2) continue;
+    const opened = pick(r, openable);
+    const target = { addr: opened.addr, gate: liqGate(opened) };
+    // 모달이 열린 사이 데이터가 바뀐다(AC40 "테스트는 데이터를 직접 바꿔 재현")
+    const changes = Math.floor(r() * 3);
+    for (let c = 0; c < changes; c++) {
+      const x = pick(r, ls);
+      if (r() < 0.5) x.st = pick(r, ['Member', 'Removed']);
+      else {
+        const g = pick(r, GS);
+        if (g === undefined) delete x.gate;
+        else x.gate = g;
+      }
+    }
+    const before = structuredClone(s.data);
+    const res = submitRemoveLiq(s, target, 'Agreement ended', NOW);
+    const input = JSON.stringify({ liqsAtSubmit: before.liqs, target });
+    const row = before.liqs.find((l: ActLiq) => l.addr === target.addr && effGate(l) === target.gate && l.st === 'Member');
+    const members = before.liqs.filter((l: ActLiq) => l.st === 'Member').length;
+    assert.deepEqual(s.data.liqs, before.liqs, input);
+    if (!row || members < 2) {
+      stale++;
+      assert.deepEqual(res, { kind: 'stale' }, input);
+      assert.deepEqual(s.data, before, input);
+      continue;
+    }
+    created++;
+    assert.equal(res.kind, 'created', input);
+    const q = s.data.requests[0];
+    assert.deepEqual([q?.type, q?.target, q?.summary], ['liq_remove', gname(target.gate), `Remove Liq ${target.addr} · Agreement ended`], input);
+    assert.deepEqual(q?.payload, { addr: target.addr, gate: target.gate }, input);
+    assert.equal(s.data.audit[0]?.target, gname(target.gate), input);
+  }
+  // 두 갈래가 모두 충분히 나왔는지
+  assert.ok(created > 30 && stale > 30, `created ${created}, stale ${stale}`);
+});
