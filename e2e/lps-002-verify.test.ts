@@ -222,6 +222,33 @@ test('verify AC19: 마우스로 [Submit for approval]을 두 번 눌러도(dblcl
   });
 });
 
+test('verify AC19 Q12: 첫 누름 직후 잡아 둔 [Submit for approval] 요소가 비활성이고, 다시 눌러도 요청은 한 건', async () => {
+  await withApp({}, async ({ page, errors }) => {
+    await open(page);
+    const r = await page.evaluate(() => {
+      const b = document.getElementById('rl-submit');
+      if (!(b instanceof HTMLButtonElement)) return { ok: false, before: false, after: false, connected: true };
+      const before = b.disabled;
+      b.click();
+      const after = b.disabled;
+      const connected = b.isConnected;
+      // 같은 요소를 한 번 더 누른다(빠른 두 번째 누름).
+      b.click();
+      return { ok: true, before, after, connected };
+    });
+    assert.equal(r.ok, true);
+    assert.equal(r.before, false, '누르기 전에는 활성');
+    assert.equal(r.after, true, '첫 누름에서 버튼이 비활성이 된다(AC19)');
+    assert.equal(r.connected, false, '모달이 닫혀 버튼이 문서에서 빠진다');
+    const d = await snap(page);
+    assert.equal(d.requests.length, 2);
+    assert.equal(d.seq.req, 14);
+    assert.equal(d.audit.length, 1);
+    assert.equal(await modalCount(page), 0);
+    assert.deepEqual(errors, []);
+  });
+});
+
 // ---- B10 · B11: 넘침 ----
 
 const overflowIn = (page: Page): Promise<string[]> =>

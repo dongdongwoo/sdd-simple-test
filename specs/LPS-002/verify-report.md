@@ -1,19 +1,32 @@
 판정: PASS
-회차: 1
+회차: 2
 차수: 0
 
 # LPS-002 검증 리포트
+
+## 회차 이력
+
+- 1회차: PASS, 결함 0건(품질 지적 하 1건). 정합 체크 1회차 FAIL: 변이 `web/app.ts:1426` 2건을 "다"로 잘못 분류했고 AC19 "첫 누름에서 버튼이 비활성"을 보는 테스트가 없었다.
+
+## 2회차 처리 (지시: conformance-report.md "검증 agent에게 요청할 사항")
+
+- 요청 1(AC19 · Q12 · 6장 "빠르게 두 번 누름"): e2e/lps-002-verify.test.ts에 "verify AC19 Q12: 첫 누름 직후 잡아 둔 [Submit for approval] 요소가 비활성이고, 다시 눌러도 요청은 한 건"을 더했다. `document.getElementById('rl-submit')`로 요소를 잡아 두고 `click()` 한 번 뒤 `disabled === true`, `isConnected === false`(모달 닫힘)를 보고, 같은 요소를 한 번 더 눌러도 요청 2건(초기 1 + 1) · `seq.req` 14 · 감사 기록 1건 · 모달 0개 · 콘솔 오류 없음을 본다.
+- 변이 확인: 작업 폴더 안 임시 사본 `web/app.mut.ts`에 변이를 하나씩 넣어 `web/dist/app.js`로 빌드하고 AC19 E2E를 돌렸다(확인 뒤 사본 삭제, 원래 번들 다시 빌드).
+  - `web/app.ts:1426:7` 조건 → `false`: 새 테스트 실패(잡음)
+  - `web/app.ts:1426:62` `true` → `false`: 새 테스트 실패(잡음)
+  - 두 건을 "다"에서 "E2E로 확인"으로 옮겼다. 정합 체크 리포트의 분류 이의("가")는 이 테스트로 해소되었다.
+- 1회차 리포트 커밋(f73fc37) 뒤 제품 코드(`web/`)는 바뀌지 않았다(`git diff --stat f73fc37 HEAD -- web` 비어 있음). 고칠 결함 · 품질 지적("하" 1건)은 그대로다.
 
 ## 실행한 명령과 결과
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | 통과(1465개. 검증 추가 `test/lps-002-verify.test.ts` 11개 포함) |
-| `npm run lint` | 통과 |
-| `npm run typecheck` | 통과 |
+| `npm test` | 통과(1465개. 검증 추가 `test/lps-002-verify.test.ts` 11개 포함) (2회차 재실행) |
+| `npm run lint` | 통과 (2회차 재실행) |
+| `npm run typecheck` | 통과 (2회차 재실행) |
 | `npm run build` | 통과(`npm run e2e`가 먼저 실행) |
-| `npm run e2e` | 통과(792개. 검증 추가 `e2e/lps-002-verify.test.ts` 18개 포함) |
-| `npx stryker run --mutate web/app.ts:31-31,web/app.ts:59-61,web/app.ts:530-533,web/app.ts:569-573,web/app.ts:598-601,web/app.ts:1322-1322,web/app.ts:1364-1431,web/lib/registerLp.ts,web/views/registerLp.ts` | 아래 변이 테스트 |
+| `npm run e2e` | 통과(2회차 793개. 검증 추가 `e2e/lps-002-verify.test.ts` 19개 포함) |
+| (1회차) `npx stryker run --mutate web/app.ts:31-31,web/app.ts:59-61,web/app.ts:530-533,web/app.ts:569-573,web/app.ts:598-601,web/app.ts:1322-1322,web/app.ts:1364-1431,web/lib/registerLp.ts,web/views/registerLp.ts` | 아래 변이 테스트 |
 
 dev-notes.md의 실행 결과(단위 1454개 통과, E2E 774개 통과)는 직접 실행해 맞음을 확인했다(검증 테스트를 더하기 전 `npm test` 1454개 통과).
 
@@ -21,10 +34,13 @@ dev-notes.md의 실행 결과(단위 1454개 통과, E2E 774개 통과)는 직�
 
 대상은 `changed-ranges.sh main`의 출력을 그대로 넣었다(위 명령). 변이 테스트 명령은 단위 테스트(`npm test`)만 돌리므로 `web/app.ts`(DOM 연결, 단위 테스트 대상 아님) 변이 98건은 모두 살아남았다. 이 98건은 작업 폴더 안 임시 사본(`.stryker-tmp/e2emut*`, 확인 뒤 지움)에 변이를 하나씩 넣어 빌드하고 E2E로 다시 돌려 분류했다(먼저 `e2e/lps-002.test.ts` · `e2e/lps-002-verify.test.ts` · `e2e/lps-001.test.ts`, 거기서 살아남은 입력 처리 분기 변이 12건은 `e2e/*.test.ts` 전체).
 
-변이 점수: 42.70% (전체 178, 잡음 76, 살아남음 102)
-살아남은 변이 분류: 가 0건, 나 12건, 다 31건, E2E로 확인 59건, 범위 밖 0건
+2회차: 1회차 리포트 커밋(f73fc37) 뒤 제품 코드의 바뀐 줄이 없어 변이 테스트를 다시 돌리지 않았다. 아래 점수는 1회차 전체 실행 결과를 옮긴 것이고, 분류는 `web/app.ts:1426` 2건을 "다"에서 "E2E로 확인"으로 옮겼다(위 "2회차 처리").
+재작업 줄 변이: 전체 0, 잡음 0, 살아남음 0
 
-- 파일별: `web/lib/registerLp.ts` 97.78%(45 중 44), `web/views/registerLp.ts` 91.43%(35 중 32), `web/app.ts` 0%(98 중 0, 단위 테스트가 닿지 않음). 점수는 CLAUDE.md 기준 90에 못 미친다. "가"가 0건이라 판정에는 넣지 않았다(릴리스 관문이 다룬다). E2E로 잡히는 59건을 잡음으로 치면 135/178 = 75.8%이고, 나머지는 "나" 12건 · "다" 31건이다.
+변이 점수: 42.70% (전체 178, 잡음 76, 살아남음 102)
+살아남은 변이 분류: 가 0건, 나 12건, 다 29건, E2E로 확인 61건, 범위 밖 0건
+
+- 파일별: `web/lib/registerLp.ts` 97.78%(45 중 44), `web/views/registerLp.ts` 91.43%(35 중 32), `web/app.ts` 0%(98 중 0, 단위 테스트가 닿지 않음). 점수는 CLAUDE.md 기준 90에 못 미친다. "가"가 0건이라 판정에는 넣지 않았다(릴리스 관문이 다룬다). E2E로 잡히는 61건을 잡음으로 치면 137/178 = 77.0%이고, 나머지는 "나" 12건 · "다" 29건이다.
 - 검증 단위 테스트를 더한 뒤 변이 테스트를 다시 돌리지 않았다. "가"가 처음부터 0건이었고, 단위 테스트로 남은 lib · views 생존 4건은 "나" 2건 · "다" 2건이라 더한 테스트가 잡을 대상이 아니다.
 
 ### 나 (스펙이 정하지 않은 동작, 12건)
@@ -44,7 +60,7 @@ dev-notes.md의 실행 결과(단위 1454개 통과, E2E 774개 통과)는 직�
 | web/app.ts:1394:4 | `&&` → `\|\|` | 같은 결과. 스펙 질문 2 |
 | web/app.ts:1394:42 | `!again.disabled` → `again.disabled` | 같은 결과. 스펙 질문 2 |
 
-### 다 (어떤 입력에서도 결과와 화면이 같은 변이, 31건)
+### 다 (어떤 입력에서도 결과와 화면이 같은 변이, 29건)
 
 | 위치 | 변이 | 같은 이유 |
 |---|---|---|
@@ -77,10 +93,8 @@ dev-notes.md의 실행 결과(단위 1454개 통과, E2E 774개 통과)는 직�
 | web/app.ts:1414:3 | `?.setAttribute` → `.setAttribute` | 공통 모달 틀에는 늘 `.mh [data-modal="close"]`가 있다 |
 | web/app.ts:1418:7 | `!rlOpen()` → `false` | `rl-submit` 동작은 Register LP 모달 안의 버튼에서만 일어난다. 빠른 두 번째 누름은 첫 누름이 같은 동작 안에서 모달을 지운 뒤라 버튼에 닿지 않는다(`verify AC19` dblclick) |
 | web/app.ts:1426:7 | `target instanceof HTMLButtonElement` → `true` | `data-action`이 달린 요소는 늘 `<button>`이다 |
-| web/app.ts:1426:7 | 조건 → `false` | 비활성으로 바꾼 직후 같은 동작 안에서 `closeModalInternal`이 버튼을 지우므로, 그 사이에 브라우저 이벤트나 화면 그리기가 끼지 않는다 |
-| web/app.ts:1426:62 | `true` → `false` | 위와 같다 |
 
-### E2E로 확인 (59건)
+### E2E로 확인 (61건)
 
 | 위치(변이 id) | 잡는 E2E 테스트 |
 |---|---|
@@ -96,11 +110,12 @@ dev-notes.md의 실행 결과(단위 1454개 통과, E2E 774개 통과)는 직�
 | app.ts:1412 (77) | e2e/lps-002-verify.test.ts "verify AC19" |
 | app.ts:1412 (78) | e2e/lps-002-verify.test.ts "verify R14 A8 AC44 Q6(D5)" |
 | app.ts:1421 (90, 93) | e2e/lps-002.test.ts "AC31" |
+| app.ts:1426:7 조건 → `false`, 1426:62 `true` → `false` (2회차에 "다"에서 옮김) | e2e/lps-002-verify.test.ts "verify AC19 Q12: 첫 누름 직후 잡아 둔 [Submit for approval] 요소가 비활성이고 …" |
 | app.ts:1429 (97) | e2e/lps-002.test.ts "AC15 AC16 AC17 AC18 AC24 AC25 EX7 EX8" |
 
 ## E2E 테스트
 
-추가한 흐름(e2e/lps-002-verify.test.ts, 18개)
+추가한 흐름(e2e/lps-002-verify.test.ts, 19개)
 - B13 · AC14 · AC15 · AC18: Tab과 Enter만으로 [+ Register LP] 열기 → 표시 이름 고치기 → [Submit for approval] → 알림 · 요청 확인
 - B13 · AC20 · D5: 키보드로 [Cancel] → 요청 없음, 포커스가 [+ Register LP]로 돌아옴
 - Q6(D5) · 부록 A8 · AC20: Esc로 닫기 → 요청 · 감사 기록 · `seq.req` 그대로, 포커스 복귀
@@ -110,6 +125,7 @@ dev-notes.md의 실행 결과(단위 1454개 통과, E2E 774개 통과)는 직�
 - AC13: 공백만 넣어 비활성이 된 버튼을 눌러도 요청 없음, 모달 열림
 - AC33: 600자를 한 번에 붙여 넣으면(insertText) 500자, 제출된 `payload.show`도 500자
 - AC19: 실제 마우스 dblclick → 요청 1건, `seq.req` 14, 감사 기록 1건
+- AC19 · Q12(2회차): 잡아 둔 [Submit for approval] 요소를 click → 바로 `disabled` 참 · 문서에서 빠짐, 같은 요소를 다시 click해도 요청 1건 · `seq.req` 14
 - B10 · B11: 1280px · 400px에서 D · F · 빈 표시 이름 상태와 후보 0건 모달 안 요소가 모달 밖으로 나가거나 영역 안 가로 스크롤이 생기지 않고, 문서 가로 스크롤 없음(4개)
 - B14: 라이트 · 다크에서 모달 글자(라벨, 도움말, 읽기 전용 칸 값, 안내 문장, "Display name required" · "KYB not completed" · "No lending wallet", "No results"), 알림의 명도 대비 4.5:1 이상(4개)
 - AC31 · D5: 키보드로 누른 제출이 누르는 순간 판정에 막혀도 사유 글자가 보이고 Tab 포커스가 모달 안
@@ -133,7 +149,7 @@ B12(콘솔 오류 없음)는 개발 담당과 검증 테스트의 `errors` 검�
 ## 추가하거나 고친 테스트 파일
 
 - 추가: test/lps-002-verify.test.ts (11개. 불변식 5개: 사유 판정 순서 2000건, 앞뒤 공백 덧붙임 불변 1000건, 저장 값 정리 2000건, 제출 결과와 5.2 값 · 상태 불변 500건, k번 제출의 채번. 씨앗 고정, 실패 시 입력 출력. 고정 입력: 부록 A2 · B1 · B2 · B3 경계, 버튼 줄 사유 하나, R10 데이터 값 이스케이프, buildLpRequest 결정성)
-- 추가: e2e/lps-002-verify.test.ts (18개, 위 E2E 목록)
+- 추가: e2e/lps-002-verify.test.ts (19개, 위 E2E 목록. 2회차에 "verify AC19 Q12" 1개 추가)
 - 개발 담당 테스트 파일은 고치지 않았다.
 
 ## 스펙 질문
@@ -143,4 +159,4 @@ B12(콘솔 오류 없음)는 개발 담당과 검증 테스트의 `errors` 검�
 3. (dev-notes "구현에서 정한 사항") 선택지 `option`의 `value`를 선택지 글자(`<inv> · <name>`)와 같게 둔다. 같은 글자의 후보가 둘이면 첫 후보가 골라진다(중복 `inv`는 입력 계약 5.1 밖이지만, `inv`가 다르고 글자가 같은 경우는 없다).
 4. (dev-notes "구현에서 정한 사항") 줄바꿈 바꾸기에서 `\r\n`을 줄바꿈 하나(공백 하나)로 본다. 스펙은 "줄바꿈을 공백 하나로"만 적었다. 한 줄 입력 칸(`input type=text`)은 브라우저가 줄바꿈을 지우므로 화면에서는 생기지 않는다.
 5. (dev-notes "구현에서 정한 사항") 제출 뒤 포커스가 [+ Register LP]로 돌아가는 것은 Q6 답(D5 "닫으면 연 버튼으로 포커스")과 같아 질문이 아니다. 기록만 남긴다.
-6. (AC19) "첫 누름에서 버튼이 비활성이 된다"는 같은 동작 안에서 모달이 닫혀 사용자에게도 테스트에도 보이지 않는다(변이 app.ts:1426 "다"). 판정할 수 있는 것은 요청 1건 · 모달 닫힘뿐이다. AC19 기대 결과에서 이 문장을 빼도 되는가?
+(1회차 스펙 질문 6(AC19 "첫 누름에서 버튼이 비활성"을 볼 수 없다)은 전제가 없어져 옮기지 않는다. 잡아 둔 버튼 요소의 `disabled`로 판정할 수 있다.)
