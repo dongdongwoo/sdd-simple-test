@@ -1496,3 +1496,6 @@ export const DEF_LG = "0x1d0c…a4e2";
 export const DEF_VG = "0x5a7e…c310";
 /** 유동성 경고선(퍼센트). 가용 유동성 × 100 이 TVL × 이 값보다 작으면 경고다(EARN-001 Q3 답). 1단계에는 바꾸는 화면이 없다. */
 export const LIQ_WARN_PCT = 10;
+/** 모든 마켓 공통 상수(MKT-003 Q9): 대출 토큰과 만기 처리 규칙 문구. 마켓 조건 표에서 읽는다. */
+export const MKT_LOAN_TOKEN = "USDC";
+export const MKT_AT_MATURITY = "unpaid debt can be liquidated in full, regardless of LTV";

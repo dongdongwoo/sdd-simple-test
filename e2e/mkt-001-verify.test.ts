@@ -160,12 +160,14 @@ test('AC47 B13: Pending 행이 있어도 Tab은 Pending이 아닌 행의 이름 
   });
 });
 
-test('B13 AC2 AC3 AC4: 키보드만으로 [+ Register market]을 누르고(변화 없음) 탭을 Gates · Markets로 바꾼다', async () => {
+test('B13 AC2 AC3 AC4: 키보드만으로 [+ Register market]을 누르고(MKT-003 Q21: 모달이 열리고 Escape로 닫는다) 탭을 Gates · Markets로 바꾼다', async () => {
   await withApp({ hash: '/markets' }, async ({ page, errors }) => {
     await page.locator('#mkt-register').focus();
     await page.keyboard.press('Space');
     await page.waitForTimeout(50);
     assert.equal(await hash(page), '#/markets');
+    assert.equal(await page.locator('#modal-root #modal-title').innerText(), 'Register market');
+    await page.keyboard.press('Escape');
     assert.equal(await page.locator('#modal-root .modal').count(), 0);
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset['tab'] ?? ''), 'Markets');

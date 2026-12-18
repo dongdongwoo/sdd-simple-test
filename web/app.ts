@@ -44,6 +44,9 @@ import { mktFilterFromUi } from './lib/markets.ts';
 import { MKT_ACTIONS, MKT_TABS, marketsHtml, marketsResultsHtml } from './views/markets.ts';
 import { gateSelFromUi } from './lib/gates.ts';
 import { GATE_ACTIONS, gateSelectId } from './views/gates.ts';
+import { RM_TEXT, marketRegisterRequest, readMarket } from './lib/registerMarket.ts';
+import type { RmRead } from './views/registerMarket.ts';
+import { RM_ACTIONS, RM_IDS, rmBody, rmFootHtml, rmResultHtml } from './views/registerMarket.ts';
 import { LST_ACTIONS, settingsHtml } from './views/settings.ts';
 import type { ToggleKind } from './lib/vaultToggle.ts';
 import { TOGGLE_TEXT, applyToggleOff, offTitle, onTitle, submitToggleOn, toggleTarget, toggleValue } from './lib/vaultToggle.ts';
@@ -541,6 +544,10 @@ function onInput(e: Event): void {
     onRvAddrInput();
     return;
   }
+  if (t instanceof HTMLInputElement && t.id === RM_IDS.addr && t.closest('#modal-root')) {
+    onRmAddrInput();
+    return;
+  }
   if (!(t instanceof HTMLInputElement) || t.type === 'checkbox' || !t.closest('[data-filters]')) return;
   if ((e instanceof InputEvent && e.isComposing) || composing.has(t)) return;
   deliverText(t);
@@ -1027,7 +1034,7 @@ registerView('position', {
 
 // MKT-001: Markets › Market List. 필터 값은 화면 조작 상태(ui)의 `mkt`에 두어 탭을 오가는 동안만 유지하고,
 // 메뉴 · 다른 화면 · 뒤로 가기 · 새로 고침이면 처음 상태로 돌아간다(R11, AC21, AC42).
-// [+ Register market]에는 동작을 달지 않는다(AC2). 모달 연결은 MKT-003이 한다.
+// [+ Register market]은 MKT-003이 Register market 모달을 여는 동작을 단다.
 const MKT_UI = 'mkt';
 function setMktFilter(patch: Partial<MktFilter>): void {
   ui[MKT_UI] = { ...mktFilterFromUi(ui[MKT_UI]), ...patch };
@@ -1038,6 +1045,60 @@ registerAction(MKT_ACTIONS.st, (value) => setMktFilter({ st: value }));
 registerAction(MKT_ACTIONS.ex, (value) => setMktFilter({ ex: value }));
 registerAction(MKT_ACTIONS.bl, (value) => setMktFilter({ bl: value }));
 registerAction(MKT_ACTIONS.open, (id) => navigate('market', id));
+// MKT-003: [+ Register market](Markets · Gates 탭) → Register market 모달(R1, R17). 읽기 결과는 모달이 열린 동안만 메모리에 둔다(R13).
+// 입력 칸과 [Read from chain]은 열 때 한 번만 그리고, 읽기 · 입력 수정 때는 결과 영역과 버튼 줄만 다시 그려 포커스가 그대로 남는다(AC37).
+let rm: { read: RmRead } | null = null;
+
+/** Register market 모달이 지금 열려 있는지. 다른 모달로 바뀌었거나 닫혔으면 rm을 비운다. */
+function rmOpen(): { read: RmRead } | null {
+  if (rm && (!modal || !document.getElementById(RM_IDS.addr))) rm = null;
+  return rm;
+}
+
+/** 결과 영역과 버튼 줄을 다시 그린다. 포커스가 다시 그린 영역에 있었으면 입력 칸으로 옮긴다. */
+function renderRm(s: { read: RmRead }): void {
+  el(RM_IDS.result).innerHTML = rmResultHtml(s.read, state.data);
+  el(RM_IDS.foot).innerHTML = rmFootHtml(s.read);
+  const a = document.activeElement;
+  if (!a || a === document.body || !a.isConnected) document.getElementById(RM_IDS.addr)?.focus();
+}
+
+/** 입력 칸을 고치면 읽기 결과(성공, 실패)를 바로 지우고 제출을 비활성으로 둔다(R14, AC29, AC39). */
+function onRmAddrInput(): void {
+  const s = rmOpen();
+  if (!s || s.read === null) return;
+  s.read = null;
+  renderRm(s);
+}
+
+registerAction(MKT_ACTIONS.register, () => {
+  rm = { read: null };
+  openModal(RM_TEXT.title, rmBody({ addr: '', read: null, data: state.data }));
+});
+registerAction(RM_ACTIONS.read, () => {
+  const s = rmOpen();
+  const box = document.getElementById(RM_IDS.addr);
+  if (!s || !(box instanceof HTMLInputElement)) return;
+  const r = readMarket(box.value, state.data.markets);
+  if (r.kind === 'ok') {
+    box.value = r.market.addr;
+    s.read = r.market;
+  } else {
+    box.value = r.addr;
+    s.read = 'none';
+  }
+  renderRm(s);
+});
+registerAction(RM_ACTIONS.submit, () => {
+  const s = rmOpen();
+  if (!s || s.read === null || s.read === 'none') return;
+  const r = marketRegisterRequest(s.read);
+  // 첫 누름에서 상태를 비우고 모달을 닫아 요청은 한 건만 생긴다(R18, AC44).
+  rm = null;
+  newReq(r.type, r.target, r.summary, r.payload);
+  render();
+  closeModalInternal(true);
+});
 // MKT-004: Gates 탭. 선택 게이트 id는 화면 조작 상태(ui)의 `gate`에 두고 주소에 담지 않는다. 메뉴를 누르거나 새로 고치면
 // Registered인 첫 게이트로 돌아간다(R9, AC37). 행이나 Gate 칸 링크를 누르면 선택을 바꾸고 다시 그린다(AC20, AC40).
 // 링크로 선택했으면 다시 그린 뒤 그 링크에 포커스를 둔다(AC40). 네 버튼에는 동작을 달지 않는다(AC34, MKT-005 · MKT-006).

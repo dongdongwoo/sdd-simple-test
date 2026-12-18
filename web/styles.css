@@ -293,3 +293,12 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .rv-banner{overflow-wrap:anywhere}
 .rv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:start}
 .modal .mf .why{align-self:center;margin-left:0}
+
+/* MKT-003: Register market 모달 */
+.rm-banner{overflow-wrap:anywhere}
+.rm-addr{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.rm-addr .f{flex:1 1 200px}
+.rm-addr > .btn{margin-top:20px}
+.rm-result{display:flex;flex-direction:column;gap:12px}
+.rm-result:empty{display:none}
+.rm-result td{overflow-wrap:anywhere}

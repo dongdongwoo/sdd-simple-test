@@ -42,6 +42,8 @@ export const MKT_ACTIONS = {
   ex: 'mkt-ex',
   bl: 'mkt-bl',
   open: 'mkt-open',
+  /** [+ Register market] → Register market 모달(MKT-003 R1, R17). */
+  register: 'mkt-register',
 } as const;
 
 /** 표 머리(AC22). */
@@ -128,7 +130,7 @@ function gateData(d: MarketsData): GateData {
 /** Markets 화면(R1~R17). 머리(H1, [+ Register market], 탭 줄)는 탭과 무관하게 그린다(AC3). */
 export function marketsHtml(o: MarketsInput): string {
   const tab = MKT_TABS.includes(o.tab) ? o.tab : (MKT_TABS[0] as string);
-  const head = pageHead({ title: 'Markets', actions: button('+ Register market', { id: MKT_IDS.register, primary: true }) }) + tabs(MKT_TABS, tab);
+  const head = pageHead({ title: 'Markets', actions: button('+ Register market', { id: MKT_IDS.register, primary: true, action: MKT_ACTIONS.register }) }) + tabs(MKT_TABS, tab);
   if (tab === 'Gates') return head + gatesHtml(gateData(o.data), o.gate);
   return (
     head +

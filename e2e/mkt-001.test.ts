@@ -64,18 +64,20 @@ test('AC1 AC20 EX1: 머리, 탭, 처음 필터와 목록', async () => {
   });
 });
 
-test('AC2: [+ Register market]을 눌러도 주소, 모달, 토스트가 바뀌지 않는다', async () => {
+test('AC2: [+ Register market]을 누르면 Register market 모달이 열리고(MKT-003 Q21) 주소, 토스트는 바뀌지 않는다', async () => {
   await withApp({ hash: '/markets' }, async ({ page, errors }) => {
     const btn = page.locator('#mkt-register');
     assert.equal(await btn.isDisabled(), false);
     const len = await histLen(page);
     await btn.click();
+    assert.equal(await page.locator('#modal-root #modal-title').innerText(), 'Register market');
+    await page.keyboard.press('Escape');
     await btn.focus();
     await page.keyboard.press('Enter');
     await page.waitForTimeout(100);
     assert.equal(await hash(page), '#/markets');
     assert.equal(await histLen(page), len);
-    assert.equal(await page.locator('#modal-root .modal').count(), 0);
+    assert.equal(await page.locator('#modal-root #modal-title').innerText(), 'Register market');
     assert.equal(await page.locator('#toast').count(), 0);
     assert.deepEqual(errors, []);
   });

@@ -103,18 +103,19 @@ function selected(html: string, id: string): string {
 test('AC1: H1 Markets, 주 버튼 + Register market, 탭 Markets · Gates 순서, Markets 탭 선택', () => {
   const h = marketsHtml({ data: data(), tab: 'Markets', filter: f() });
   assert.match(h, /<h1 title="Markets">Markets<\/h1>/);
-  assert.match(h, /<button type="button" class="btn p" id="mkt-register">\+ Register market<\/button>/);
+  // MKT-003 Q21: 버튼이 Register market 모달을 여는 동작을 단다.
+  assert.match(h, /<button type="button" class="btn p" id="mkt-register" data-action="mkt-register">\+ Register market<\/button>/);
   const tabs = [...h.matchAll(/data-tab="([^"]+)" aria-selected="(true|false)"/g)].map((x) => [x[1], x[2]]);
   assert.deepEqual(tabs, [['Markets', 'true'], ['Gates', 'false']]);
   assert.ok(h.indexOf('<h1') < h.indexOf('mkt-register') && h.indexOf('mkt-register') < h.indexOf('role="tablist"'));
 });
 
-test('AC2: [+ Register market]은 disabled가 아니고 동작이 붙어 있지 않다', () => {
+test('AC2: [+ Register market]은 disabled가 아니고 Register market 모달을 여는 동작이 붙어 있다(MKT-003 Q21)', () => {
   const h = marketsHtml({ data: data(), tab: 'Markets', filter: f() });
   const btn = /<button[^>]*id="mkt-register"[^>]*>/.exec(h)?.[0] ?? '';
   assert.ok(btn);
   assert.ok(!btn.includes('disabled'));
-  assert.ok(!btn.includes('data-action'));
+  assert.ok(btn.includes('data-action="mkt-register"'));
   assert.ok(!btn.includes('data-modal'));
 });
 
