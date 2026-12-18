@@ -1,13 +1,16 @@
-판정: FAIL
-회차: 1
+판정: PASS
+회차: 2
 차수: 0
 
 # EARN-002 정합 체크 리포트
 
 대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (소스 6개, 테스트 11개 파일)
-직접 실행: `npm test` 1192/1192 통과, `npm run typecheck`·`npm run lint` 통과, `npm run e2e` 567/567 통과.
+직접 실행(2회차): `npm test` 1192/1192 통과, `npm run typecheck` 통과, `npm run e2e` 568/568 통과.
 
-FAIL 사유는 하나다. AC10의 기대 결과 중 "볼트 이력이 바뀌지 않는다"를 검사하는 테스트가 없다. 코드를 읽어 보면 구현은 맞고, 검증 테스트만 빠져 있다(아래 "검증 agent에게 요청할 사항" 1).
+2회차 확인 범위: 1회차 리포트 커밋(060b5d3) 뒤 `web/`, `test/` 변경은 없다(`git diff 060b5d3..HEAD --stat -- web test` 결과 비어 있음). 바뀐 파일은 `e2e/earn-002-verify.test.ts` 하나다. 그래서 1회차에 코드를 읽어 내린 판정은 그대로 두고, 1회차 FAIL 사유(AC10 검증 테스트 누락)와 이번에 바뀐 테스트 파일을 다시 확인했다.
+
+- AC10: `e2e/earn-002-verify.test.ts` "AC10 (6장 Cancel 또는 ✕) …"가 목록 스위치 4개(VLT-001·VLT-002의 vdep·vexp)와 상세 버튼 2개(`vault-newdep`, `vault-exposed`)로 끄기 모달을 열고, Reason code·Memo를 바꾼 뒤 [Cancel]과 ✕로 닫는다. 매번 모달이 닫혔는지와 `snap()`(볼트 전체 `vaults`, `requests`, `seq.req`, `audit`, `vaultEvents`)이 처음과 `deepEqual`인지 본다. AC10 기대 결과(모달 닫힘, 볼트 값·감사 기록·볼트 이력 불변)를 모두 검사한다. 충족으로 바꾼다.
+- 같은 커밋에서 B14 테스트("B14: {테마} 테마에서 끄기·켜기 모달 글자와 상세 Pending 글자…")의 `#toast` 명도 대비 단언 한 줄이 빠졌다. verify-report.md에는 이 삭제에 대한 설명이 없고 E2E 목록에는 여전히 "토스트"가 적혀 있다. 토스트는 FND-001의 공통 부품(`.toast`, styles.css 95행, 애니메이션 없음)이고 이 스펙은 글자만 넘긴다. 같은 부품의 라이트·다크 대비는 e2e/fnd-001-verify.test.ts 214행, e2e/earn-004-verify.test.ts 221행, e2e/earn-001-verify.test.ts 344행이 검사한다. 그래서 B14 판정은 바꾸지 않고 "검증 agent에게 요청할 사항"에 기록 정정만 적는다(판정에 영향 없음).
 
 ## 대조표
 
@@ -24,7 +27,7 @@ FAIL 사유는 하나다. AC10의 기대 결과 중 "볼트 이력이 바뀌지 
 | AC7 | 충족 | web/lib/vaultToggle.ts `offTitle` | test "AC7 AC8 EX2 EX3", e2e "AC1 …", "AC7 AC8 EX3" | 제목 일치 |
 | AC8 | 충족 | vaultToggle.ts `offBanner`, views/vaultToggle.ts `offModalBody` | 같은 테스트 | 배너 문구 일치 |
 | AC9 | 충족 | components.ts `reasonModalBody`(rcode = REASONS, 기본 첫 항목, req 표시, rmemo placeholder) | test "AC9 AC42 EX2", e2e "AC1 …" | 6개 순서, 기본값, 필수 표시, placeholder, 빈 값 확인 |
-| AC10 | 미충족(검증 누락) | app.ts `onClick` data-modal cancel/close → `closeModalInternal`(상태 변경 없음) | e2e "AC10 AC21 AC37 AC38"(끄기 모달 Cancel·✕·Esc 반복) | 이 테스트는 끄기 모달을 닫은 뒤 스위치 표시(aria-checked)와 `audit`만 비교한다. 찍어 둔 `before` 스냅숏 중 `events`(볼트 이력)와 볼트 `status`는 비교하지 않는다. 끄기 모달을 Cancel·✕로 닫은 뒤 볼트 이력을 확인하는 테스트는 다른 파일에도 없다. 코드상 취소 경로는 데이터를 만지지 않아 구현은 맞는 것으로 보이지만, 기대 결과 "볼트 이력이 바뀌지 않는다"를 검사하는 테스트가 없다 |
+| AC10 | 충족 | app.ts `onClick` data-modal cancel/close → `closeModalInternal`(상태 변경 없음) | e2e/earn-002-verify "AC10 (6장 Cancel 또는 ✕)"(2회차 추가), e2e "AC10 AC21 AC37 AC38" | 2회차: 추가된 테스트가 목록 4개·상세 2개 끄기 모달을 [Cancel]·✕로 닫은 뒤 볼트 값·요청·seq·감사·볼트 이력 전체 스냅숏을 비교한다. 1회차 기록: | 이 테스트는 끄기 모달을 닫은 뒤 스위치 표시(aria-checked)와 `audit`만 비교한다. 찍어 둔 `before` 스냅숏 중 `events`(볼트 이력)와 볼트 `status`는 비교하지 않는다. 끄기 모달을 Cancel·✕로 닫은 뒤 볼트 이력을 확인하는 테스트는 다른 파일에도 없다. 코드상 취소 경로는 데이터를 만지지 않아 구현은 맞는 것으로 보이지만, 기대 결과 "볼트 이력이 바뀌지 않는다"를 검사하는 테스트가 없다 |
 | AC11 | 충족 | vaultToggle.ts `applyToggleOff`(vdep: newDep=false, status="Closed to New Deposits") | test "AC11 AC13 … EX4"(볼트 전체 deepEqual), e2e "AC11 … EX4" | 다른 필드와 VLT-002가 그대로다 |
 | AC12 | 충족 | `applyToggleOff`(vexp: exposed=false) | test "AC12 AC14 … EX5"(deepEqual), e2e "AC12 AC14 EX5 EX14" | |
 | AC13 | 충족 | state.ts `reasonText`(app.ts `applyReason`에서 사용) | test "AC13 AC14 EX14 EX15 R12"(빈 값, 공백, U+3000·NBSP), e2e EX4 | Reason code 그대로 |
@@ -89,7 +92,7 @@ FAIL 사유는 하나다. AC10의 기대 결과 중 "볼트 이력이 바뀌지 
 
 | 행 | 판정 | 근거 |
 |---|---|---|
-| Cancel 또는 ✕ | 미충족(검증 누락) | AC10과 같은 이유. 켜기 모달 쪽(AC21)은 충족 |
+| Cancel 또는 ✕ | 충족 | AC10(2회차 추가 테스트), AC21 |
 | 켜기 사유 비었거나 공백뿐 | 충족 | AC20 |
 | Memo 공백뿐 | 충족 | AC13 |
 | 승인 대기 중 조작 | 충족 | AC27, AC34 |
@@ -112,14 +115,14 @@ FAIL 사유는 하나다. AC10의 기대 결과 중 "볼트 이력이 바뀌지 
 
 | 항목 | 판정 | 근거 |
 |---|---|---|
-| B1 | 충족 | npm test 1192 통과, e2e 567 통과 |
+| B1 | 충족 | npm test 1192 통과, e2e 568 통과(2회차) |
 | B2 | 충족 | lint, typecheck 통과 |
 | B3 | 충족 | 바뀐 기존 동작은 이 스펙이 요구한 것뿐이다(스위치 활성화, 상세 버튼 동작). 아래 "기존 코드 수정" 참고 |
 | B10 | 충족 | e2e-verify "B10 B11"(1280px 표 영역) |
 | B11 | 충족 | e2e "B11 B13", e2e-verify "B10 B11" |
 | B12 | 충족 | 모든 earn-002 E2E가 `errors`를 빈 배열로 확인 |
 | B13 | 충족 | e2e "B11 B13", e2e-verify "AC27 AC34 B13"(Tab, Space, Enter) |
-| B14 | 충족 | e2e-verify "B14"(라이트·다크 모달 글자, Pending 글자 대비) |
+| B14 | 충족 | e2e-verify "B14"(라이트·다크 끄기·켜기 모달 글자, 상세 Pending 글자 대비). 토스트는 FND-001 공통 부품이라 fnd-001-verify "B14"가 두 테마를 검사한다. 2회차에 이 스펙 테스트의 `#toast` 단언이 빠진 것은 아래 "검증 agent에게 요청할 사항" 참고 |
 | B20~B22 | 해당 없음 | API 없음, 금액 계산 없음 |
 
 ### 미결 질문 답
@@ -167,8 +170,8 @@ Q1~Q23 답은 모두 위 R·AC·EX·6장에 반영돼 있고 각각 위 표에�
 
 ## 검증 agent에게 요청할 사항
 
-1. AC10(6장 "Cancel 또는 ✕" 행): 끄기 모달을 [Cancel]과 ✕로 닫은 뒤 볼트 값(`newDep`, `exposed`, `status`), 감사 기록, 볼트 이력(`vaultEvents`)이 모두 그대로인지 검사하는 테스트를 더해 달라. e2e/earn-002.test.ts "AC10 AC21 AC37 AC38"은 `before` 스냅숏을 찍지만 `audit`만 비교하고 `events`와 `status`는 비교하지 않는다. 기존 테스트는 고치지 말고 검증 테스트 파일(e2e/earn-002-verify.test.ts 등)에 두면 된다.
+1. (판정에 영향 없음) 2회차 커밋 33b6c28에서 e2e/earn-002-verify.test.ts B14 테스트의 `assert.deepEqual(await lowContrast(page, '#toast'), [], ...)` 줄이 빠졌는데 verify-report.md에 이유가 없고, "E2E 테스트" 목록의 B14 줄은 아직 "토스트의 명도 대비 4.5:1 이상"이라고 적혀 있다. 뺀 이유를 리포트에 적거나 목록 문구를 실제 검사 범위에 맞게 고쳐 달라. 토스트 대비는 fnd-001-verify "B14"가 검사하므로 이번 판정은 PASS로 둔다.
 
 ## 개발 agent에게 요청할 수정 사항
 
-없음. 코드에서 스펙과 어긋난 곳을 찾지 못했다. 위 FAIL은 검증 테스트가 빠져서 생긴 것이다.
+없음. 코드에서 스펙과 어긋난 곳을 찾지 못했다. 1회차 FAIL 사유(AC10 검증 테스트 누락)는 2회차 검증 테스트 추가로 해소됐다.
