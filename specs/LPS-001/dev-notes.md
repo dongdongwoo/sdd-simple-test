@@ -8,7 +8,7 @@
 - 연결: `web/app.ts` "LPS-001" 절(`registerView('lps')`, Export CSV, Register LP, Revoke 열기, 제출, `focusAfterRevoke`)
 - 스타일: `web/styles.css` "Liquidity Providers(LPS-001)" 절
 
-테스트 파일: 단위 `test/lps-001.test.ts`, E2E `e2e/lps-001.test.ts`
+테스트 파일: 단위 `test/lps-001.test.ts`, `test/lps-001-change.test.ts`(스펙 변경), E2E `e2e/lps-001.test.ts`, `e2e/lps-001-change.test.ts`(스펙 변경)
 
 | AC | 구현 위치 | 테스트 |
 |---|---|---|
@@ -44,8 +44,14 @@
 | AC40 | views `clipCell`; app.ts Revoke 열기(제목 `title`, `clip-1`); styles.css | 단위 "AC40", E2E "AC40 B11" |
 | AC41, AC43 | app.ts 제출 동작(invalid면 버튼 유지, 사유 칸 포커스) | E2E "AC19 AC41 AC43 EX9 EX25" |
 | AC42 | app.ts `focusAfterRevoke` | E2E "AC20 … AC42 …", "AC33 AC42 EX19", "AC33 AC42: …사라지면…" |
+| AC45 | app.ts Revoke 열기(`LPS_ACTIONS.revoke`의 조건 재확인, `focusAfterRevoke`) | E2E `e2e/lps-001-change.test.ts` "AC45 EX29", "AC45: …lpList에 없으면…", "AC45: …해제 대기…", "AC45: …#role…" |
+| AC46 | lib `toMicro`, `lpStat`, `lpsSummary` | 단위 `test/lps-001-change.test.ts` "AC46 EX30", "AC46: Matured…", "AC46: 소수 6자리까지는…" |
+| AC47 | views `statsHtml`; styles.css `.stats` | 단위 `test/lps-001-change.test.ts` "AC47", E2E `e2e/lps-001-change.test.ts` "AC47" |
+| AC48 | styles.css "Liquidity Providers(LPS-001)" 절(`.lps-card .clip`, `.c-kyb`, `.c-wallet`) | E2E `e2e/lps-001-change.test.ts` "AC48" |
 
 ## 실행한 명령과 결과
+
+### 최초 개발
 
 - `npm test`: 통과(1406 tests, fail 0)
 - `npm run lint`: 통과
@@ -54,6 +60,25 @@
 - `npm run e2e`: 통과(720 tests, fail 0)
 - `npx stryker run --mutate web/lib/lps.ts,web/views/lps.ts`: 변이 점수 96.68(기준 90 이상). 211개 중 204 killed, 7 survived(`toMicro`의 형식 이탈 예외 2건(구현에서 정한 사항이라 테스트로 고정하지 않음), 요약 묶음 `stats` 감싸기 글자 2건, 표 칸 class 이름 3건)
 
+### 스펙 변경(c71fd96 → HEAD)
+
+- `npm test`: 통과(1421 tests, fail 0)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run build`: 통과
+- `npm run e2e`: 통과(739 tests, fail 0)
+- 변이 테스트: 실행하지 않음(이번 회차는 소스 파일을 바꾸지 않고 테스트만 더했다)
+
+## 스펙 변경 조치 내역
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC45, EX29, 6장 [Revoke] 누를 때 대상 변경 행(Q18) | 테스트만 추가(현재 구현과 같다) |
+| AC46, EX30, 5.1, 6장 `sup` 자릿수 행(Q19) | 테스트만 추가(현재 구현과 같다) |
+| AC47(Q20) | 테스트만 추가(현재 구현과 같다) |
+| AC48(Q21) | 테스트만 추가(현재 구현과 같다) |
+| 0장 검토 요약(크기, 분할 제안, Q19 메모) | 변경 없음(구현 대상 아님) |
+
 ## 테스트 이의
 
 없음
@@ -61,14 +86,12 @@
 ## 검증 담당에게 알릴 것
 
 - AC42의 "다시 그린 표에 같은 `inv`의 [Revoke]가 있으면 그 버튼에 포커스" 분기는 제출(AC20)이나 대상 변경(AC33)으로 닫힌 직후에는 실제로 생기지 않는다(제출 뒤에는 해제 대기, 대상 변경 뒤에는 Approved가 아니거나 lpList에 없음). 구현(`focusAfterRevoke`)은 분기를 갖고 있지만 E2E는 `document.body` 쪽만 확인한다.
-- [Revoke]를 누를 때 데이터가 이미 바뀌어 조건이 맞지 않는 경우(아래 "구현에서 정한 사항")는 테스트로 고정하지 않았다.
+- AC45의 "같은 `inv`의 [Revoke]가 있으면 그 버튼에 포커스" 분기는 누르는 순간 조건을 잃은 LP라 다시 그린 표에 그 버튼이 생기지 않는다. 자기 E2E는 `document.body` 쪽만 확인한다.
 
 ## 구현에서 정한 사항
 
-- 화면을 그린 뒤 데이터가 바뀌어 [Revoke]를 누르는 순간 그 LP가 없거나 [Revoke] 조건(AC14)이 맞지 않으면 모달을 열지 않고 목록을 다시 그린다. 포커스는 AC42와 같은 규칙(같은 `inv`의 [Revoke], 없으면 body)을 쓴다. 스펙은 모달을 연 뒤의 변경만 정했다. 다른 화면(EARN-002, BRW-002)의 같은 경우 처리와 맞췄고, 요청을 만들 수 없는 모달을 보이지 않는 쪽이 보수적이다.
-- `sup`을 USDC 최소 단위 정수로 바꿀 때 소수 6자리를 넘는 값은 예외를 던진다(`toMicro`). 5.1에 따라 형식 이탈은 앞단이 보장하므로 이 화면에서 반올림하거나 버리지 않는다.
-- 표 칸 말줄임 폭(LP · Shown 200px, KYB 120px, Wallet 160px)과 칸 안쪽 여백은 1280px에서 초기 데이터가 잘리지 않고 표가 `.table-wrap` 안에 맞게 정했다.
 - [Revoke] 버튼은 고정 id 없이 `data-action="lps-revoke"`, `data-value="{inv}"`로 구분한다(입력 컨트롤이 아니라 고정 id 규칙 대상이 아니고, `inv`가 id 문자 제약을 넘을 수 있다). 모달 닫힘 뒤 포커스 복귀는 FND-001 공통 모달이 이 값으로 다시 찾는다.
+- KYB, Wallet 등 칸 안쪽 여백은 1280px에서 초기 데이터가 잘리지 않고 표가 `.table-wrap` 안에 맞게 정했다(말줄임 폭 자체는 이제 AC48이 정한다).
 
 ## 스펙과 다르게 구현한 부분
 
