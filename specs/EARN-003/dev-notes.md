@@ -43,13 +43,48 @@
 | AC37 | views 주소 칸 도움말 | AC37 | AC38 AC1 … AC37 |
 | AC38 | views/earn `data-action="earn-register"`, app 동작 | AC38 | AC38 …, e2e/earn-001 AC27 |
 | AC40 | app `renderRv`(직전 id로 포커스, 없거나 비활성이면 `va`), 거절 때는 다시 그리지 않아 포커스 유지 | | AC7 AC9 AC40, AC27 AC40, AC14 AC15 AC40 |
+| AC41 | lib `buildRegister`(`parseMinDeposit`: 형식만 보고 `Number`로 바꾼다, `fmt`의 ∞) | change: AC41 EX28, AC41 | change: AC41 EX28 |
+| AC42 | app `rv-submit`(거절 때 토스트만, 다시 그리지 않음) | | change: AC42 |
+| AC43 | views `rvBody`(주소 칸은 열 때만), app `renderRv`·`onRvAddrInput`(결과 없으면 그리지 않음) | | change: AC43 |
+| AC44 | app 열 때 `plainNumber(globals.minLend)`, lib `parseMinDeposit` | change: AC44 EX29 | change: AC44 EX29 |
+| AC45 | app `earn-register`(주소·기록을 바꾸지 않는 `openModal`) | | change: AC45 |
+| AC46 | views `RV_IDS` | change: AC46 | |
+| AC47 | views `select(..., 'noop')` | | change: AC47 |
+| AC48 | views `rvBody`, `rvResultHtml`, styles `.rv-addr`, `.rv-fields` | change: AC48 | change: AC48 |
+| AC49 | lib `allocPayload`(정규식 `\s*\([^()]*\)\s*$`) | change: AC49 EX30 | |
+
+"change"는 `test/earn-003-change.test.ts`, `e2e/earn-003-change.test.ts`다.
 
 ## 실행한 명령과 결과
 
+최초 개발
 - `npm run typecheck`: 통과
 - `npm run lint`: 통과
 - `npm test`: 1231개 통과, 실패 0
 - `npm run e2e`(빌드 포함): 594개 통과, 실패 0
+
+스펙 변경(Q27~Q35 반영, bc77b4b..HEAD)
+- `npm run typecheck`: 통과
+- `npm run lint`: 통과
+- `npm test`: 1254개 통과, 실패 0
+- `npm run e2e`(빌드 포함): 616개 통과, 실패 0
+
+## 스펙 변경 조치 내역
+
+Q27~Q35 답이 모두 "현재 구현대로"라 코드는 고치지 않았다. 항목마다 자기 테스트만 더했다.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| AC41, EX28, 5장 `payload.min` 행, 5.1, 6장 정밀도 행 (Q27) | 테스트만 추가 (단위 2개, E2E 1개) |
+| AC42, AC40 조건, 6장 거절 토스트 행 (Q28) | 테스트만 추가 (E2E 1개) |
+| AC43, 6장 주소 칸 입력 행 (Q29) | 테스트만 추가 (E2E 1개: 요소 유지, 커서·선택 유지, 결과 없을 때 버튼 줄 유지) |
+| AC44, EX29, 5.1, 6장 minLend 행 (Q30) | 테스트만 추가 (단위 1개, E2E 1개) |
+| AC45 (Q31) | 테스트만 추가 (E2E 1개) |
+| AC46, 5장 화면 컨트롤 id (Q32) | 테스트만 추가 (단위 1개) |
+| AC47 (Q33) | 테스트만 추가 (E2E 1개) |
+| AC48 (Q34) | 테스트만 추가 (단위 1개, E2E 1개) |
+| AC49, EX30, 5장 `payload.alloc` 행, 5.1, 6장 alloc 꼬리 행 (Q35) | 테스트만 추가 (단위 1개) |
+| 0장 크기·분할 제안, 검토 반영 문구 | 변경 없음 (문서 내용) |
 
 ## 테스트 이의
 
@@ -65,11 +100,8 @@
 
 ## 구현에서 정한 사항
 
-- [Read from chain] 버튼 id는 `rv-read`, [Submit for approval] 버튼 id는 `rv-submit`로 두었다. 스펙은 입력 컨트롤 id(`va`, `vn`, `vm`, `vx`)만 정했다.
-- 주소 칸은 모달을 열 때 한 번만 그리고, 읽기·주소 수정 때는 결과 영역(`#rv-result`)과 버튼 줄(`#rv-foot`)만 다시 그린다. 주소 칸 요소가 바뀌지 않아 입력 중(한글 조합 중 포함) 포커스와 조합이 끊기지 않는다.
-- 주소 칸 수정(AC27)은 `input` 이벤트마다 본다. 읽기 결과가 이미 없으면 아무것도 다시 그리지 않는다.
-- 거절 토스트(AC14, AC15) 때는 모달 안을 다시 그리지 않으므로 포커스는 [Submit for approval]에 그대로 남는다(AC40의 "직전 컨트롤").
-- Expose on approval 선택 상자는 공통 `select`에 빈 동작(`noop`)을 달았다(FND-001 사유 모달의 `rcode`와 같은 방식).
+(스펙 변경으로 AC46, AC43, AC42, AC47이 정한 id, 주소 칸 다시 그리기, 거절 토스트 포커스, Expose 선택 상자 항목은 지웠다.)
+
 - "Read from chain first" 글자는 [Cancel]과 [Submit for approval] 사이(Submit 바로 왼쪽)에 둔다.
 
 ## 스펙과 다르게 구현한 부분
