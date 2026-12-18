@@ -205,18 +205,18 @@ test('B13 AC26 AC38: Export CSV를 키보드(Tab, Enter)로 누르면 알림 하
   });
 });
 
-test('B13 AC25 AC30: Tab만으로 머리 버튼, 필터 컨트롤 전부, 볼트 id 링크에 갈 수 있고 스위치는 건너뛴다', async () => {
+// EARN-002 R8, AC1, AC2, B13: 잠기지 않은 스위치는 조작 대상이라 Tab 순서에 든다(EARN-002 이전의 "스위치는 건너뛴다"는 D47의 임시 상태).
+test('B13 AC25 AC30: Tab만으로 머리 버튼, 필터 컨트롤 전부, 볼트 id 링크, 잠기지 않은 스위치에 갈 수 있다', async () => {
   await withApp({ hash: '/earn' }, async ({ page }) => {
     await page.locator('#earn-csv').focus();
     const seen: string[] = [await activeKey(page)];
-    for (let i = 0; i < 12; i += 1) {
+    for (let i = 0; i < 16; i += 1) {
       await page.keyboard.press('Tab');
       seen.push(await activeKey(page));
     }
-    for (const k of ['earn-csv', 'earn-register', 'eq', 'ecur', 'est-active', 'est-closed', 'est-deactivated', 'eex', '#/vault/VLT-001', '#/vault/VLT-002']) {
+    for (const k of ['earn-csv', 'earn-register', 'eq', 'ecur', 'est-active', 'est-closed', 'est-deactivated', 'eex', '#/vault/VLT-001', '#/vault/VLT-002', 'vdep-VLT-001', 'vexp-VLT-001', 'vdep-VLT-002', 'vexp-VLT-002']) {
       assert.ok(seen.includes(k), `${k} 없음: ${seen.join(', ')}`);
     }
-    assert.ok(!seen.some((k) => k.startsWith('vdep-') || k.startsWith('vexp-')), seen.join(', '));
   });
 });
 

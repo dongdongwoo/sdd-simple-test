@@ -268,8 +268,9 @@ test('AC31 (불변식): Pending은 In Review이고 target이 볼트 id인 요청
       assert.equal(c[7], `${v.newDep ? 'On' : 'Off'}${pend ? ' Pending' : ''}`, ctx);
       assert.equal(c[8], `${v.exposed ? 'On' : 'Off'}${pend ? ' Pending' : ''}`, ctx);
       assert.equal([...(rs[i] ?? '').matchAll(/Pending/g)].length, pend ? 2 : 0, ctx);
-      // AC30: 스위치는 늘 disabled
-      assert.equal([...(rs[i] ?? '').matchAll(/role="switch"[^>]* disabled>/g)].length, 2, ctx);
+      // AC30 + EARN-002 R8, AC1, AC2, AC27: 스위치는 승인 대기로 잠긴 볼트에서만 disabled(EARN-002 이전의 "늘 disabled"는 D47의 임시 상태)
+      assert.equal([...(rs[i] ?? '').matchAll(/role="switch"[^>]* disabled>/g)].length, pend ? 2 : 0, ctx);
+      assert.equal([...(rs[i] ?? '').matchAll(/role="switch"/g)].length, 2, ctx);
     });
   }
 });
