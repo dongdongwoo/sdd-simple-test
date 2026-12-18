@@ -323,6 +323,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       assert.deepEqual(await lowContrast(page, '#modal-root'), [], `${colorScheme} 켜기 모달`);
       await page.locator('#rs-submit').click();
       assert.deepEqual(await lowContrast(page, '#view .acts'), [], `${colorScheme} 상세 Pending`);
+      // 2회차(33b6c28)에 설명 없이 빠졌던 단언을 되살린다(정합 체크 2회차 요청 1).
+      assert.deepEqual(await lowContrast(page, '#toast'), [], `${colorScheme} toast`);
       assert.deepEqual(errors, []);
     });
   });
