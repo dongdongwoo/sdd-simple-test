@@ -6,18 +6,22 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 10개, AC 29개, 예시 15행, 미결 질문 18개
-- 추정 항목: R10(id 이름), AC24(중복 클릭 시 한 건, Q18), AC28
-- 답변을 기다리는 AC: AC9(Q5), AC10(Q6, 예시 데이터에서는 판정 가능), AC18(Q4). AC4의 초기값도 AC9, AC10을 따른다.
-- 사람 답변 점검: 없음(답변이 적힌 질문이 없다)
+- 크기: 요구사항 13개, AC 44개, 예시 19행, 미결 질문 21개(답을 기다리는 것 3개: Q19, Q20, Q21)
+- 추정 항목: R10(id 이름), AC28, AC18(주소를 바꾸는 즉시 읽기 결과를 지우는 시점)
+- 답변을 기다리는 AC: AC9(유형 변경 때 주소 칸 처리, Q20), AC43(직접 고친 이름의 판정 경계, Q19), AC40(비활성 사유 글자, Q21)
+- 사람 답변 점검: 없음
+- 분할 제안(AC 44개): 아래 세 단위로 따로 개발·검증할 수 있다.
+  - 단위 1 모달 표시와 입력: R1~R4, R8~R10 (AC1~AC10, AC26~AC29, AC43)
+  - 단위 2 읽기·제출과 요청 생성: R5~R7, R12, R13 (AC11~AC25, AC30~AC34, AC41, AC42, AC44)
+  - 단위 3 키보드·포커스: R11 (AC35~AC40)
 - 기획 문서 안에서 서로 다른 곳
-  - 이 화면의 단계: 플로우 지도는 1단계, 화면별 단계 표(PHASE)는 2단계. 기획 문서 지시대로 1단계로 다뤘다(Q1).
-  - 주소 입력 안내 문구 "0xe62b… passes · 0x7f00… fails"는 1단계 화면에 보이지만, 1단계에서는 Pass·Fail 결과를 보이지 않고 실패 주소도 제출할 수 있다(프로토타입 `ok`에서 `!AC()`). 프로토타입대로 적고 Q2로 올렸다.
-  - 빈 주소: 본문은 Contract address를 필수(*)로 적었고, 프로토타입은 빈 주소로 [Read from chain]을 누르면 제출할 수 있다. 기획 문서 규칙대로 본문을 따랐다(AC17, Q3).
-  - 초기 이름: `registerGate`는 "DAP Enter Gate 02"를 고정값으로 넣고, `rgKind`는 유형별 게이트 수 + 1로 계산한다. 예시 데이터에서는 결과가 같다(Q6).
-  - 기본 주소: 프로토타입이 예시 주소를 입력 칸에 미리 넣고, Liquidator 유형의 기본 주소가 Enter 유형 예시 주소(0xe62b…91d0)다(Q5).
+  - 이 화면의 단계: 플로우 지도는 1단계, 화면별 단계 표(PHASE)는 2단계. Q1 답변대로 1단계로 다뤘다.
+  - 주소 입력 안내 문구 "0xe62b… passes · 0x7f00… fails"는 1단계 화면에 보이지만, 1단계에서는 Pass·Fail 결과를 보이지 않고 실패 주소도 제출할 수 있다(프로토타입 `ok`에서 `!AC()`). Q2 답변대로 이 안내 문구는 1단계에서 없앴다(R2, AC5, EX1).
+  - 빈 주소: 본문은 Contract address를 필수(*)로 적었고, 프로토타입은 빈 주소로 [Read from chain]을 누르면 제출할 수 있다. Q3 답변대로 본문을 따랐다(AC17).
+  - 초기 이름: `registerGate`는 "DAP Enter Gate 02"를 고정값으로 넣고, `rgKind`는 유형별 게이트 수 + 1로 계산한다. Q6 답변대로 열 때도 계산 규칙을 쓴다(AC10).
+  - 기본 주소: 프로토타입이 예시 주소를 입력 칸에 미리 넣고, Liquidator 유형의 기본 주소가 Enter 유형 예시 주소(0xe62b…91d0)다. Q5 답변대로 빈 칸으로 연다(AC9). 유형 변경 때 주소 칸 처리는 Q20.
 - 다른 스펙의 기획 문서와 서로 다른 곳
-  - 1단계 등록의 자동 확인: MKT-004 기획 문서(docs/planning/mkt-gates-view.md) A절은 "등록(1단계) = 게이트 계약 주소 입력 → 체인 값 읽기 → 자동 확인 → 승인"이라고 적었고, 공통 문서 9장 P0도 게이트 등록에 자동 확인을 적었다. 이 스펙의 기획 문서, MKT-004 기획 문서의 정책 · 확인 필요, 공통 문서 2장은 자동 확인을 2단계로 적었다. 이 스펙은 자기 기획 문서대로 자동 확인을 뺐다(Q10).
+  - 1단계 등록의 자동 확인: MKT-004 기획 문서(docs/planning/mkt-gates-view.md) A절은 "등록(1단계) = 게이트 계약 주소 입력 → 체인 값 읽기 → 자동 확인 → 승인"이라고 적었고, 공통 문서 9장 P0도 게이트 등록에 자동 확인을 적었다. 이 스펙의 기획 문서, MKT-004 기획 문서의 정책 · 확인 필요, 공통 문서 2장은 자동 확인을 2단계로 적었다. Q10 답변대로 자동 확인을 넣지 않는다.
 - 경계(다른 스펙이 정하는 것)
   - 요청 생성 함수 `newReq`는 APR-002가 제공하고(APR-002 기획 문서 "이번 범위"), 감사 기록 함수와 모달·토스트 같은 공통 부품은 FND-001이 제공한다(공통 문서 3장). 이 스펙은 호출할 때 넘기는 값만 정한다(R7).
   - APR-002의 승인 반영(APR-002 기획 문서 프로토타입 `applyReq`) 뒤 `gates`에 행이 하나 추가된다. `id`는 유형별 접두어(Enter "EG-", Liquidator "LG-", Vault "VG-") + (`gates` 중 같은 유형 행 수 + 1, 두 자리 0 채움), `kind`·`name`·`addr`는 payload 값, `st` "Registered", `since`는 `now()`다. Enter·Vault 게이트는 초기 적재 행도 함께 생긴다. 이 값과 동작은 APR-002가 정하고 이 스펙은 다시 정하지 않는다.
@@ -27,7 +31,7 @@
   - 승인·반려와 승인 후 반영: APR-002 범위
   - [+ Register gate] 버튼의 위치: MKT-004(Gates 탭) 범위. 이 스펙은 버튼을 누른 뒤 열리는 모달만 정한다.
   - 승인 뒤 STK가 볼트에 게이트를 설정하는 일: Admin 밖(기획 문서 C절).
-  - 승인 뒤 Vault 게이트 주소·인터페이스를 STK에 전달하는 일: 기획 문서는 전달 주체와 방법을 적지 않았고, APR-002의 승인 반영(`applyReq`)에도 없다. 이 스펙은 모달에 안내 문구만 두고, Admin 기능으로 만들어야 하는지는 Q11로 올렸다.
+  - 승인 뒤 Vault 게이트 주소·인터페이스를 STK에 전달하는 일: Q11 답변대로 Admin 밖이다. 운영자가 직접 전달하고, 이 스펙은 모달에 안내 문구만 둔다.
   - 게이트 계약 배포: Admin 밖(개발)
   - 실제 체인 조회: 공통 문서 7장에 따라 `GATE_CAND` 모의 데이터 조회로 대신한다.
 
@@ -52,7 +56,7 @@ DAP가 운영하는 게이트 계약(Enter, Liquidator, Vault)을 Admin에 등�
 - 승인 처리(APR-002)
 - [+ Register gate] 버튼 배치(MKT-004)
 - STK의 볼트 설정, 게이트 계약 배포(Admin 밖)
-- STK에 주소·인터페이스 전달(주체 미정, Q11)
+- STK에 주소·인터페이스 전달(Admin 밖, 운영자가 직접 전달, Q11)
 - 실제 체인 조회와 백엔드 연동(공통 문서 7장)
 
 ## 3. 요구사항
@@ -60,15 +64,18 @@ DAP가 운영하는 게이트 계약(Enter, Liquidator, Vault)을 Admin에 등�
 | ID | 요구사항 | 근거 |
 |---|---|---|
 | R1 | Gates 탭의 [+ Register gate]를 누르면 제목 "Register gate"의 모달이 열린다. [✕]와 [Cancel]은 요청을 만들지 않고 모달을 닫는다. 다시 열면 입력값과 읽기 결과는 초기값으로 돌아간다. | [기획] 1단계 화면 `<mh>`, `<mf>`, 프로토타입 `registerGate` |
-| R2 | 모달은 상단 안내 배너, Gate type 설명, 주소 예시 안내, 명단 기준 안내를 고정 문구로 표시한다. 세 입력 칸의 라벨은 "Gate type *", "Name *", "Gate contract address *"다. | [기획] 1단계 화면 `LABEL:`, 프로토타입 `rgBody` |
-| R3 | Gate type은 Enter, Liquidator, Vault 셋 중 하나를 고르는 필수 선택 상자다. 유형을 바꾸면 읽기 결과를 지우고, 이름과 주소를 그 유형의 기본값으로 바꾼다. | [기획] A. 게이트 등록 모달, 프로토타입 `rgKind` |
-| R4 | Name은 필수 입력이다. 유형을 고르면 "DAP {유형} Gate {nn}"을 기본값으로 넣는다. nn은 `gates` 중 `kind`가 그 유형인 행 수(`st`와 관계없이) + 1을 두 자리 0 채움한 값이다. | [기획] 범위 "Name(유형별 기본 이름)", 프로토타입 `rgKind` |
+| R2 | 모달은 상단 안내 배너, Gate type 설명, 명단 기준 안내를 고정 문구로 표시한다. 주소 예시 안내("0xe62b… passes · 0x7f00… fails …")는 표시하지 않는다. 세 입력 칸의 라벨은 "Gate type *", "Name *", "Gate contract address *"다. | [기획] 1단계 화면 `LABEL:`, 프로토타입 `rgBody`, [답변 Q2] (b) |
+| R3 | Gate type은 Enter, Liquidator, Vault 셋 중 하나를 고르는 필수 선택 상자다. 유형을 바꾸면 읽기 결과를 지운다. 이름은 직접 고치지 않았으면 그 유형의 기본 이름으로 바꾸고, 직접 고쳤으면 입력값을 유지한다. 주소 칸 처리는 Q20 답변으로 확정한다. | [기획] A. 게이트 등록 모달, 프로토타입 `rgKind`, [답변 Q6] D36, [답변 Q5] |
+| R4 | Name은 필수 입력이다. 모달을 열 때와 유형을 고를 때 "DAP {유형} Gate {nn}"을 기본값으로 넣는다(유형을 고를 때는 R3대로 직접 고치지 않은 경우만). nn은 `gates` 중 `kind`가 그 유형인 행 수(`st`와 관계없이) + 1을 두 자리 0 채움한 값이다. 검토 중인 `gate_register` 요청은 세지 않는다. | [기획] 범위 "Name(유형별 기본 이름)", 프로토타입 `rgKind`, [답변 Q6] |
 | R5 | [Read from chain]은 주소 입력값의 앞뒤 공백을 지우고 `GATE_CAND`에서 공통 `AMATCH` 규칙으로 후보를 찾는다. 찾으면 주소를 후보의 주소로 바꾸고 후보 값을 읽기 결과로 둔다. 못 찾으면 입력 주소와 "유형 —, 인터페이스 아님, 관리자 아님"을 읽기 결과로 둔다. 1단계에서는 읽기 결과(자동 확인 표, Pass·Fail)를 화면에 보이지 않는다. | [기획] 프로토타입 Read from chain 버튼, 정책 · 확인 필요 "1단계는 체인 값 읽기 + 필수 입력만", 00-common §7 `GATE_CAND`, §8 `AMATCH` |
-| R6 | [Submit for approval]은 읽기 결과가 있고, 이름이 공백만이 아니고, 주소가 비어 있지 않을 때만 활성이다. 1단계에서는 읽기 결과의 값(인터페이스, 관리자, 유형 일치, 미등록)이 활성 여부에 영향을 주지 않는다. | [기획] A. "Gate type * · Name * · Contract address *", 정책 · 확인 필요 1단계, 프로토타입 `ok` |
-| R7 | 제출하면 승인 요청 한 건(유형 `gate_register`, 대상 = 이름, 요약 "Register {유형} gate · {주소}", payload `{kind, addr, name}`)을 APR-002가 제공하는 요청 생성 함수(`newReq`)로 만들고 모달을 닫는다. 게이트 목록(`gates`)은 바꾸지 않는다. | [기획] C. 제출, 프로토타입 Submit 버튼 `newReq`, 00-common §3, §6, §8 `newReq`, APR-002 기획 문서 "이번 범위" |
+| R6 | [Submit for approval]은 읽기 결과가 있고, 이름이 공백만이 아니고, 주소가 비어 있지 않을 때만 활성이다. 읽은 뒤 주소 칸을 고치면 읽기 결과를 지운다. 1단계에서는 읽기 결과의 값(인터페이스, 관리자, 유형 일치, 미등록)과 이름·주소 중복이 활성 여부에 영향을 주지 않는다. 이름 입력은 입력할 때마다 활성 판정에 반영한다. | [기획] A. "Gate type * · Name * · Contract address *", 정책 · 확인 필요 1단계, 프로토타입 `ok`, [답변 Q2], [답변 Q4], [답변 Q7], [답변 Q12], [답변 Q14] |
+| R7 | 제출하면 승인 요청 한 건(유형 `gate_register`, 대상 = 앞뒤 공백을 지운 이름, 요약 "Register {유형} gate · {주소}", payload `{kind, addr, name}`)을 APR-002가 제공하는 요청 생성 함수(`newReq`)로 만들고 모달을 닫는다. 중복 클릭에도 한 건만 만든다. 게이트 목록(`gates`)은 바꾸지 않는다. | [기획] C. 제출, 프로토타입 Submit 버튼 `newReq`, 00-common §3, §6, §8 `newReq`, APR-002 기획 문서 "이번 범위", [답변 Q13], [답변 Q18] |
 | R8 | Gate type이 Vault일 때만 승인 뒤 STK 전달 안내 배너를 표시한다. | [기획] C. "Vault 유형 — 승인 뒤", 프로토타입 `d.kind==="Vault"` |
 | R9 | 사용자 입력(이름, 주소)은 HTML로 해석되지 않고 글자 그대로 표시된다. | [코드] CLAUDE.md 화면 규칙 `esc()` |
 | R10 | 모달의 입력 컨트롤과 버튼은 5.2의 고정 id를 가진다. | [코드] CLAUDE.md "모든 입력 컨트롤에 고정 id", id 이름은 [추정] |
+| R11 | 모달의 키보드·포커스 동작은 FND-001 공통 모달 부품을 따른다. Esc로 닫고(Cancel과 같은 결과) 바깥 클릭으로는 닫지 않는다. 열 때 첫 입력 컨트롤에 포커스를 두고, Tab 포커스는 모달 안에 가두며, 닫으면 [+ Register gate]로 포커스를 돌린다. 이름·주소 칸의 Enter는 아무 동작도 하지 않는다. 비활성 [Submit for approval]은 `disabled` 속성으로 둔다. | [답변 Q15], [답변 Q16] |
+| R12 | ops, appr, co 세 역할 모두 모달을 열고 제출할 수 있다. 모달이 열린 채 역할이 바뀌면 모달을 닫는다. | [답변 Q8] |
+| R13 | 모달 입력값과 제출로 생긴 요청·감사 기록·`seq.req`는 메모리에만 둔다. 새로 고침하면 예시 데이터 초기값으로 돌아가고, 열린 모달은 새로 고침·화면 주소 변경 때 닫힌다. | [답변 Q17] |
 
 ## 4. 수용 기준 (AC)
 
@@ -77,32 +84,47 @@ DAP가 운영하는 게이트 계약(Enter, Liquidator, Vault)을 Admin에 등�
 | AC1 | R1 | Gates 탭(MKT-004 제공) | [+ Register gate]를 누른다 | 제목 "Register gate", [✕], [Cancel], [Submit for approval]이 있는 모달이 열린다 | [기획] 1단계 화면 |
 | AC2 | R1 | 모달이 열려 있다 | [✕]를 누른다 | 모달이 닫히고 `requests`, `audit`, `seq.req`가 바뀌지 않는다 | [기획] 프로토타입 `closeM` |
 | AC3 | R1 | 모달이 열려 있고 [Read from chain]을 눌렀다 | [Cancel]을 누른다 | 모달이 닫히고 `requests`, `audit`, `seq.req`가 바뀌지 않는다 | [기획] 프로토타입 `closeM` |
-| AC4 | R1 | 유형, 이름, 주소를 바꾸고 [Read from chain]을 누른 뒤 모달을 닫았다 | 모달을 다시 연다 | Gate type은 Enter, 이름과 주소는 초기값(AC10, AC9), 읽기 결과는 없음([Submit for approval] 비활성)이다 | [기획] 프로토타입 `registerGate` |
-| AC5 | R2 | 모달이 열려 있다 | 화면을 본다 | EX1의 안내 문구 네 개가 그대로 표시된다. 유형을 바꿔도 이 네 문구는 바뀌지 않는다 | [기획] 1단계 화면 |
+| AC4 | R1 | 유형, 이름, 주소를 바꾸고 [Read from chain]을 누른 뒤 모달을 닫았다 | 모달을 다시 연다 | Gate type은 Enter, 이름은 AC10의 초기값, 주소는 빈 칸(AC9), 읽기 결과는 없음([Submit for approval] 비활성)이다 | [기획] 프로토타입 `registerGate`, [답변 Q5], [답변 Q6] |
+| AC5 | R2 | 모달이 열려 있다 | 화면을 본다 | EX1의 안내 문구 1, 2, 4가 그대로 표시되고, "passes", "fails"가 든 주소 예시 안내 문구는 없다. 유형을 바꿔도 이 문구들은 바뀌지 않는다 | [기획] 1단계 화면, [답변 Q2] (b) |
 | AC6 | R3 | 모달이 열려 있다 | Gate type 선택 상자를 연다 | 선택지는 Enter, Liquidator, Vault 순서의 세 개이고 초기 선택은 Enter다. 라벨에 필수 표시(*)가 있다 | [기획] 1단계 화면 `SELECT: *Enter / Liquidator / Vault` |
 | AC7 | R3 | [Read from chain]을 눌러 읽기 결과가 있다 | Gate type을 다른 값으로 바꾼다 | 읽기 결과가 지워져 [Submit for approval]이 비활성이 된다 | [기획] 프로토타입 `rgKind` `read=null` |
-| AC8 | R3, R4 | 모달이 열려 있다(이름을 직접 고쳤어도 같다) | Gate type을 바꾼다 | 이름이 "DAP " + 유형 + " Gate " + (`gates` 중 `kind`가 그 유형인 행 수(`st`와 관계없이) + 1을 두 자리 0 채움, 두 자리를 넘으면 자르지 않고 그대로)으로 바뀐다 | [기획] 프로토타입 `rgKind` `padStart(2,"0")` |
-| AC9 | R3 | 모달이 열려 있다 | 모달을 열거나 Gate type을 바꾼다 | 주소 입력 칸의 값은 Q5 답변으로 확정한다 | [기획] 프로토타입 `registerGate`, `rgKind` |
-| AC10 | R4 | 모달이 열려 있지 않다 | 모달을 연다 | 이름 초기값은 Q6 답변으로 확정한다. 예시 데이터에서는 어느 방식이든 EX2와 같다 | [기획] 프로토타입 `registerGate` |
+| AC8 | R3, R4 | 모달이 열려 있고 이름을 직접 고치지 않았다 | Gate type을 바꾼다 | 이름이 "DAP " + 유형 + " Gate " + (`gates` 중 `kind`가 그 유형인 행 수(`st`와 관계없이) + 1을 두 자리 0 채움, 두 자리를 넘으면 자르지 않고 그대로)으로 바뀐다 | [기획] 프로토타입 `rgKind` `padStart(2,"0")`, [답변 Q6] D36 |
+| AC9 | R3 | 모달이 열려 있지 않다 | 모달을 연다 | 주소 입력 칸이 빈 칸이다. Gate type을 바꿀 때 주소 칸의 값은 Q20 답변으로 확정한다 | [답변 Q5] |
+| AC10 | R4 | 모달이 열려 있지 않다 | 모달을 연다 | 이름이 "DAP Enter Gate " + (`gates` 중 `kind`가 Enter인 행 수 + 1을 두 자리 0 채움)이다. 검토 중인 `gate_register` 요청은 세지 않는다 | [답변 Q6] |
 | AC11 | R5 | 주소 입력값의 앞뒤 공백을 지운 값과 `GATE_CAND`의 한 후보가 `AMATCH`(앞 6글자, 대소문자 무시)로 맞는다 | [Read from chain]을 누른다 | 주소 입력 칸이 그 후보의 `addr`로 바뀌고, 읽기 결과는 그 후보의 `kind`, `gate`, `admin`이다 | [기획] 프로토타입 Read from chain, 00-common §8 `AMATCH` |
 | AC12 | R5 | 앞뒤 공백을 지운 주소가 `GATE_CAND`의 어느 후보와도 맞지 않는다 | [Read from chain]을 누른다 | 주소 입력 칸은 공백을 지운 입력값이 되고, 읽기 결과는 `kind` "—", `gate` false, `admin` false다 | [기획] 프로토타입 Read from chain |
 | AC13 | R5 | 아무 주소 | [Read from chain]을 누른다 | 자동 확인 표("Auto check" 열)와 Pass, Fail 배지가 화면에 없다 | [기획] 이번 범위에서 빼는 것 "자동 확인 표(2단계)", 프로토타입 `acT` class `p2` |
 | AC14 | R6 | 모달을 연 뒤 [Read from chain]을 누르지 않았다 | 화면을 본다 | [Submit for approval]이 비활성이다 | [기획] 1단계 화면 `(disabled)`, 프로토타입 `ok` |
-| AC15 | R6 | [Read from chain]을 눌렀고, 이름에 공백 아닌 글자가 있고, 주소가 비어 있지 않다 | 화면을 본다 | 읽기 결과의 `gate`, `admin`, `kind`, 등록 여부와 관계없이 [Submit for approval]이 활성이다 | [기획] 정책 · 확인 필요 1단계, 프로토타입 `ok`의 `!AC()` |
+| AC15 | R6 | [Read from chain]을 눌렀고, 이름에 공백 아닌 글자가 있고, 주소가 비어 있지 않다 | 화면을 본다 | 읽기 결과의 `gate`, `admin`, `kind`, 등록 여부와 관계없이 [Submit for approval]이 활성이다 | [기획] 정책 · 확인 필요 1단계, 프로토타입 `ok`의 `!AC()`, [답변 Q2] (c) |
 | AC16 | R6 | 읽기 결과가 있다 | 이름을 비우거나 공백만 남긴다 | [Submit for approval]이 비활성이다 | [기획] 프로토타입 `d.name.trim()` |
-| AC17 | R6 | 주소 입력 칸이 비었거나 공백만 있다 | [Read from chain]을 누른다 | [Submit for approval]이 비활성이다 | [기획] A. "Contract address *"(본문 우선, Q3) |
-| AC18 | R6 | 읽기 결과가 있다 | 주소 입력 칸을 고치고 [Read from chain]을 다시 누르지 않는다 | 읽기 결과의 유지 여부, [Submit for approval] 활성 여부, 요청에 들어갈 주소는 Q4 답변으로 확정한다 | [기획] 프로토타입 Read from chain |
-| AC19 | R7 | [Submit for approval]이 활성이다 | 누른다 | `requests` 맨 앞에 한 건이 추가된다. `type` "gate_register", `target` = 이름 입력값, `summary` = "Register " + 유형 + " gate · " + 주소 입력 칸 값, `payload` = `{kind: 유형, addr: 주소 입력 칸 값, name: 이름 입력값}`, `by` = 현재 역할 키, `status` "In Review" | [기획] 프로토타입 Submit, 00-common §6 요청 형식 |
+| AC17 | R6 | 주소 입력 칸이 비었거나 공백만 있다 | [Read from chain]을 누른다 | [Submit for approval]이 비활성이다 | [기획] A. "Contract address *", [답변 Q3] |
+| AC18 | R6 | 읽기 결과가 있다 | 주소 입력 칸의 값을 바꾸고 [Read from chain]을 다시 누르지 않는다 | 값이 바뀌는 즉시(포커스를 옮기지 않아도) 읽기 결과가 지워지고 [Submit for approval]이 비활성이 된다. 다시 [Read from chain]을 누르기 전에는 요청을 만들 수 없다. ([Read from chain]이 주소 칸을 후보 주소로 바꾸는 것은 사용자의 고침이 아니다) | [답변 Q4], 즉시 판정 시점은 [추정] |
+| AC19 | R7 | [Submit for approval]이 활성이다 | 누른다 | `requests` 맨 앞에 한 건이 추가된다. `type` "gate_register", `target` = 이름 입력값의 앞뒤 공백을 지운 값, `summary` = "Register " + 유형 + " gate · " + 주소 입력 칸 값, `payload` = `{kind: 유형, addr: 주소 입력 칸 값, name: target과 같은 값}`, `by` = 현재 역할 키, `status` "In Review" | [기획] 프로토타입 Submit, 00-common §6 요청 형식, [답변 Q13] |
 | AC20 | R7 | AC19와 같다 | 누른다 | 새 요청 `id`는 "REQ-L-" + 제출 전 `seq.req`를 네 자리 0 채움한 값이고, `seq.req`는 1 늘어난다 | [기획] 00-common §8 `newReq` |
 | AC21 | R7 | AC19와 같다 | 누른다 | `audit` 맨 앞에 한 건이 추가된다. `action` "Request created · Gate registration", `target` = 요청의 `target`, `reason` = 요청의 `summary`, `who`와 `role`은 현재 역할의 `ROLES` 이름과 라벨 | [기획] 00-common §8 `newReq`, `audit`, `RT.gate_register.label` |
 | AC22 | R7 | AC19와 같다 | 누른다 | 토스트 "{새 요청 id} created — waiting in Approvals › Lending"가 표시된다 | [기획] 00-common §8 `newReq` |
 | AC23 | R7 | AC19와 같다 | 누른다 | 모달이 닫힌다 | [기획] 프로토타입 Submit `closeM()` |
-| AC24 | R7 | AC19와 같다 | [Submit for approval]을 빠르게 두 번 누른다 | 요청은 한 건만 생기고 `seq.req`는 1만 늘어난다 | [추정] 프로토타입은 제출 뒤 모달을 닫을 뿐 중복 클릭을 정하지 않는다(Q18) |
+| AC24 | R7 | AC19와 같다 | [Submit for approval]을 빠르게 두 번 누른다 | 첫 누름에서 버튼이 비활성이 되고 모달이 닫힌다. 요청은 한 건만 생기고 `seq.req`는 1만 늘어난다 | [답변 Q18] |
 | AC25 | R7 | AC19와 같다 | 누른다 | `gates`의 행 수와 내용이 바뀌지 않는다(게이트 행은 APR-002의 승인 반영 뒤에 생기고, 그 값은 0절 "경계"대로 APR-002가 정한다) | [기획] 00-common §3 스펙 사이의 경계, 이번 범위에서 빼는 것 "승인 처리(APR-002)", APR-002 기획 문서 `applyReq` |
 | AC26 | R8 | 모달이 열려 있다 | Gate type을 Vault로 바꾼다. 다시 Enter나 Liquidator로 바꾼다 | Vault일 때만 EX1-5 문구의 배너가 보이고, 다른 유형에서는 없다 | [기획] 프로토타입 `d.kind==="Vault"` |
 | AC27 | R9 | 이름 또는 주소에 `<`, `>`, `&`, `"`, `'`가 들어 있다 | 화면을 그린다 | 입력값이 글자 그대로 보이고 새 HTML 요소가 생기지 않는다 | [코드] CLAUDE.md 화면 규칙 |
 | AC28 | R10 | 모달이 열려 있다 | DOM을 조회한다 | 5.2의 id마다 해당 컨트롤이 정확히 하나 있다 | [추정] |
 | AC29 | R2 | 모달이 열려 있다 | 화면을 본다 | 세 입력 칸의 라벨이 "Gate type", "Name", "Gate contract address"이고 셋 모두 필수 표시(*)가 있다. 유형을 바꿔도 라벨은 바뀌지 않는다 | [기획] 1단계 화면 `LABEL: Gate type *`, `LABEL: Name *`, `LABEL: Gate contract address *` |
+| AC30 | R6 | 주소가 이미 등록된 게이트(`gates`)의 주소이거나, 같은 주소의 검토 중 `gate_register` 요청이 있다 | [Read from chain]을 누른다 | 이름이 비어 있지 않으면 [Submit for approval]이 활성이고, 제출하면 요청이 만들어진다 | [답변 Q7] |
+| AC31 | R12 | 역할이 ops, appr, co 중 하나다 | 모달을 열고 [Read from chain] 뒤 제출한다 | 모달이 열리고 요청이 만들어진다. `by`는 그 역할 키, 감사 기록 `who`·`role`은 그 역할의 `ROLES` 이름과 라벨이다 | [답변 Q8] D8 |
+| AC32 | R12 | 모달이 열려 있다 | 역할을 다른 역할로 바꾼다 | 모달이 닫히고 `requests`, `audit`, `seq.req`가 바뀌지 않는다 | [답변 Q8] D24 |
+| AC33 | R6 | 직접 입력한 이름이 등록된 게이트의 `name`이나 검토 중 `gate_register` 요청의 `target`과 같고, 주소가 비어 있지 않다 | [Read from chain] 뒤 화면을 본다 | [Submit for approval]이 활성이고, 제출하면 요청이 만들어진다 | [답변 Q12], [답변 Q6] |
+| AC34 | R6 | 읽기 결과가 있고 주소가 비어 있지 않다 | 이름 칸에 글자를 입력하거나 지운다(포커스를 옮기지 않는다) | 입력할 때마다 [Submit for approval]의 활성 여부가 R6 규칙대로 바뀐다. IME 조합 중에는 판정하지 않고 조합이 끝난(compositionend) 뒤 판정한다. 누르는 순간 현재 값으로 다시 판정해 조건에 맞지 않으면 요청을 만들지 않는다 | [답변 Q14] |
+| AC35 | R11 | 모달이 열려 있다 | Esc를 누른다 | 모달이 닫히고 `requests`, `audit`, `seq.req`가 바뀌지 않는다 | [답변 Q15] |
+| AC36 | R11 | 모달이 열려 있다 | 모달 바깥(배경)을 클릭한다 | 모달이 닫히지 않고 입력값이 그대로다 | [답변 Q15] |
+| AC37 | R11 | 모달이 열려 있지 않다 | [+ Register gate]로 모달을 연다. 이어서 [✕], [Cancel], Esc, 제출 중 하나로 닫는다 | 열리면 포커스가 Gate type 선택 상자(`rg-kind`)에 있다. 닫히면 포커스가 [+ Register gate]로 돌아간다 | [답변 Q15] |
+| AC38 | R11 | 모달이 열려 있다 | Tab과 Shift+Tab을 반복해 누른다 | 포커스가 모달 안의 컨트롤 사이에서만 돈다 | [답변 Q15] |
+| AC39 | R11 | 포커스가 이름 칸(`rg-name`) 또는 주소 칸(`rg-addr`)에 있다 | Enter를 누른다(IME 조합 중 Enter 포함) | 읽기도 제출도 일어나지 않고, 모달과 입력값, 읽기 결과가 그대로다 | [답변 Q15] |
+| AC40 | R11 | [Submit for approval]이 비활성이다 | DOM을 조회하고 Tab으로 포커스를 옮긴다 | 버튼에 `disabled` 속성이 있고 Tab 포커스가 가지 않는다. 버튼 옆에 보일 비활성 사유 글자는 Q21 답변으로 확정한다 | [답변 Q16] |
+| AC41 | R13 | 제출로 요청이 하나 생겼다 | 새로 고침한다 | `requests`, `audit`, `seq.req`가 예시 데이터 초기값으로 돌아가고 모달은 닫혀 있다 | [답변 Q17] |
+| AC42 | R13 | 모달이 열려 있다 | 메뉴를 눌러 화면 주소를 바꾼다 | 모달이 닫히고 `requests`, `audit`, `seq.req`가 바뀌지 않는다 | [답변 Q17] |
+| AC43 | R3 | 모달이 열려 있고 이름 칸을 기본 이름과 다른 값으로 직접 고쳤다 | Gate type을 바꾼다 | 이름 칸이 고친 값 그대로다. 읽기 결과는 지워진다(AC7). 고친 값을 기본 이름과 같게 되돌렸거나 비운 경우의 판정은 Q19 답변으로 확정한다 | [답변 Q6] D36 |
+| AC44 | R7 | 이름 입력값 앞뒤에 공백이 있다 | 제출한다 | 요청의 `target`, `payload.name`, 감사 기록 `target`은 JS `trim()`으로 앞뒤 공백을 지운 값이고, 가운데 공백은 그대로다 | [답변 Q13] |
 
 ### 4.1 예시
 
@@ -110,10 +132,10 @@ DAP가 운영하는 게이트 계약(Enter, Liquidator, Vault)을 Admin에 등�
 
 | ID | 입력 | 기대 결과 | 관련 AC |
 |---|---|---|---|
-| EX1 | 모달을 연다(Enter). 이어서 Vault로 바꾼다 | 1: "DAP runs the gate contracts and their lists. STK applies them: Enter and Liquidator gates are fixed into a market when STK creates it, and a Vault gate is set on an Earn vault by STK. Register a gate here first so market and vault registration can check it." 2: "Enter = who can borrow and lend · Liquidator = who can liquidate · Vault = who can deposit into an Earn vault and hold its shares" 3: "Examples: 0xe62b… passes · 0x7f00… fails (DAP is not the gate admin) · Vault type: 0x5b80… passes" 4: "List basis follows the type: Enter and Vault = auto-sync from the 4 KYC items · Liquidator = approval per liquidator." 5(Vault일 때만): "After approval, send the contract address and the gate interface to STK. STK sets the gate on the vault — outside the Admin, and timelocked on the vault side." | AC5, AC26 |
-| EX2 | 모달을 연다 | Gate type "Enter", 이름 "DAP Enter Gate 02", [Submit for approval] 비활성 | AC6, AC10, AC14 |
+| EX1 | 모달을 연다(Enter). 이어서 Vault로 바꾼다 | 1: "DAP runs the gate contracts and their lists. STK applies them: Enter and Liquidator gates are fixed into a market when STK creates it, and a Vault gate is set on an Earn vault by STK. Register a gate here first so market and vault registration can check it." 2: "Enter = who can borrow and lend · Liquidator = who can liquidate · Vault = who can deposit into an Earn vault and hold its shares" 3(표시하지 않음): "Examples: 0xe62b… passes · 0x7f00… fails (DAP is not the gate admin) · Vault type: 0x5b80… passes" 4: "List basis follows the type: Enter and Vault = auto-sync from the 4 KYC items · Liquidator = approval per liquidator." 5(Vault일 때만): "After approval, send the contract address and the gate interface to STK. STK sets the gate on the vault — outside the Admin, and timelocked on the vault side." | AC5, AC26 |
+| EX2 | 모달을 연다 | Gate type "Enter", 이름 "DAP Enter Gate 02", 주소 칸 "", [Submit for approval] 비활성 | AC6, AC9, AC10, AC14 |
 | EX3 | Gate type을 Liquidator로 바꾼다 | 이름 "DAP Liquidator Gate 02" | AC8 |
-| EX4 | 이름을 "My gate"로 고친 뒤 Gate type을 Vault로 바꾼다 | 이름 "DAP Vault Gate 02" | AC8 |
+| EX4 | 이름을 "My gate"로 고친 뒤 Gate type을 Vault로 바꾼다 | 이름 "My gate" | AC43 |
 | EX5 | 주소 "0xE62B"로 [Read from chain] | 주소 칸 "0xe62b…91d0", 읽기 결과 `kind` Enter, `gate` true, `admin` true, [Submit for approval] 활성 | AC11, AC15 |
 | EX6 | 주소 "  0x5b80…d2f4  "로 [Read from chain] | 주소 칸 "0x5b80…d2f4", 읽기 결과 `kind` Vault, `gate` true, `admin` true | AC11 |
 | EX7 | Gate type Enter, 주소 "0x7f00"으로 [Read from chain] | 주소 칸 "0x7f00…beef", 읽기 결과 `admin` false, [Submit for approval] 활성, Fail 배지 없음 | AC11, AC13, AC15 |
@@ -125,6 +147,10 @@ DAP가 운영하는 게이트 계약(Enter, Liquidator, Vault)을 Admin에 등�
 | EX13 | EX12와 같다 | `audit[0]`: `who` "Ops Lee", `role` "Ops · requester", `action` "Request created · Gate registration", `target` "DAP Enter Gate 02", `reason` "Register Enter gate · 0xe62b…91d0". 토스트 "REQ-L-0013 created — waiting in Approvals › Lending" | AC21, AC22 |
 | EX14 | 역할 ops, Gate type Vault, 주소 "0x5b80"으로 [Read from chain] 뒤 제출 | `target` "DAP Vault Gate 02", `summary` "Register Vault gate · 0x5b80…d2f4", `payload` `{kind: "Vault", addr: "0x5b80…d2f4", name: "DAP Vault Gate 02"}` | AC19 |
 | EX15 | 이름 `<b>x</b>` | 이름 칸에 `<b>x</b>`가 글자 그대로 보이고 굵은 글씨 요소가 없다 | AC27 |
+| EX16 | 역할 ops, Gate type Enter, 이름 "  DAP  Gate A  ", 주소 "0xE62B"로 [Read from chain] 뒤 제출 | `requests[0].target` "DAP  Gate A", `payload.name` "DAP  Gate A", `audit[0].target` "DAP  Gate A" | AC44 |
+| EX17 | EX12 제출 뒤 모달을 다시 연다 | 이름 "DAP Enter Gate 02"(검토 중 요청은 세지 않음). 이 이름 그대로 주소 "0xE62B"로 [Read from chain] 하면 [Submit for approval] 활성 | AC10, AC30, AC33 |
+| EX18 | 역할 co, Gate type Enter, 이름 "DAP Enter Gate 02", 주소 "0xE62B"로 [Read from chain] 뒤 제출 | `requests[0].by` "co", `audit[0]`의 `who` "Dana Park", `role` "Compliance Officer" | AC31 |
+| EX19 | EX12 제출 뒤 새로 고침 | `requests` 1건, `seq.req` 13, 모달 닫힘 | AC41 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -154,11 +180,11 @@ DAP가 운영하는 게이트 계약(Enter, Liquidator, Vault)을 Admin에 등�
 | 필드 | 값 |
 |---|---|
 | `type` | "gate_register" |
-| `target` | 이름 입력값 |
+| `target` | 이름 입력값의 앞뒤 공백을 지운 값(JS `trim()`, 가운데 공백 유지) |
 | `summary` | "Register " + 유형 + " gate · " + 주소 |
 | `payload.kind` | "Enter", "Liquidator", "Vault" 중 하나 |
-| `payload.addr` | 읽기 뒤 주소 입력 칸 값(후보와 맞으면 후보의 `addr`) |
-| `payload.name` | 이름 입력값 |
+| `payload.addr` | 읽기 뒤 주소 입력 칸 값(후보와 맞으면 후보의 `addr`). 읽은 뒤 주소를 고치면 다시 읽어야 제출할 수 있으므로 항상 마지막으로 읽은 주소다 |
+| `payload.name` | `target`과 같은 값 |
 
 예시 데이터에 추가하는 필드는 없다.
 
@@ -167,22 +193,24 @@ DAP가 운영하는 게이트 계약(Enter, Liquidator, Vault)을 Admin에 등�
 | 상황 | 기대 동작 |
 |---|---|
 | 빈 주소 또는 공백만 있는 주소로 [Read from chain] | 예외 없이 처리하고 [Submit for approval]은 비활성(AC17) |
-| `GATE_CAND`에 없는 주소 | 읽기 결과 `kind` "—", `gate` false, `admin` false. 1단계에서는 제출 가능(AC12, AC15, Q2) |
-| 선택한 유형과 읽기 결과의 유형이 다름 | 1단계에서는 제출 가능. 승인자가 승인 확인 항목 "Gate type and list basis checked"로 확인(AC15, Q2) |
-| DAP 운영 지갑이 관리자가 아닌 주소(0x7f00…beef) | 1단계에서는 제출 가능. 승인자가 "DAP operations wallet is the gate admin"으로 확인(AC15, Q2) |
-| 이미 등록된 게이트 주소, 또는 같은 주소의 검토 중인 `gate_register` 요청이 있음 | 1단계 프로토타입은 막지 않는다. 막을지는 Q7 |
-| 읽기 뒤 주소를 고치고 다시 읽지 않음 | Q4 |
-| 읽기 뒤 유형 변경 | 읽기 결과가 지워지고 제출 비활성(AC7) |
+| `GATE_CAND`에 없는 주소 | 읽기 결과 `kind` "—", `gate` false, `admin` false. 1단계에서는 제출 가능하고 승인자가 확인(AC12, AC15, [답변 Q2]) |
+| 선택한 유형과 읽기 결과의 유형이 다름 | 1단계에서는 제출 가능. 승인자가 승인 확인 항목 "Gate type and list basis checked"로 확인(AC15, [답변 Q2]) |
+| DAP 운영 지갑이 관리자가 아닌 주소(0x7f00…beef) | 1단계에서는 제출 가능. 승인자가 "DAP operations wallet is the gate admin"으로 확인(AC15, [답변 Q2], 확인 항목 문구는 [답변 Q9]대로 유지) |
+| 이미 등록된 게이트 주소, 또는 같은 주소의 검토 중인 `gate_register` 요청이 있음 | 막지 않고 승인자가 확인(AC30, [답변 Q7]) |
+| 읽기 뒤 주소를 고치고 다시 읽지 않음 | 읽기 결과가 지워지고 제출 비활성(AC18, [답변 Q4]) |
+| 읽기 뒤 유형 변경 | 읽기 결과가 지워지고 제출 비활성(AC7). 직접 고친 이름은 유지(AC43, [답변 Q6]). 주소 칸 처리는 Q20 |
 | 이름이 비었거나 공백만 있음 | 제출 비활성(AC16) |
-| 이름을 고친 직후 포커스를 옮기지 않고 제출 | 활성 판정에 반영되는 시점은 Q14 |
-| 이름의 앞뒤 공백 | 요청에 그대로 넣을지 지우고 넣을지는 Q13 |
-| 직접 입력한 이름이 등록 게이트나 검토 중 `gate_register` 요청의 이름과 같음 | Q12 |
-| [Submit for approval] 중복 클릭 | 요청 한 건만 생성(AC24, [추정], Q18) |
-| 비활성 [Submit for approval]의 속성과 키보드 포커스 | Q16 |
-| Esc, 배경 클릭, 입력 칸에서 Enter, 초기 포커스, 닫은 뒤 포커스 | Q15 |
-| 모달이 열린 채 새로 고침이나 화면 이동, 제출한 요청의 유지 | Q17 |
+| 이름을 고친 직후 포커스를 옮기지 않고 제출 | 입력할 때마다 판정하고 누르는 순간 다시 판정(AC34, [답변 Q14]) |
+| 이름 입력 중 IME 조합 | 조합이 끝난 뒤 판정. 조합 중 Enter는 무시(AC34, AC39, [답변 Q14], [답변 Q15]) |
+| 이름의 앞뒤 공백 | 지우고 저장, 가운데 공백 유지(AC44, [답변 Q13]) |
+| 직접 입력한 이름이 등록 게이트나 검토 중 `gate_register` 요청의 이름과 같음 | 막지 않고 승인자가 확인(AC33, [답변 Q12]) |
+| 기본 이름이 검토 중 `gate_register` 요청의 이름과 같음 | 검토 중 요청은 세지 않으므로 같은 기본 이름이 나올 수 있고 막지 않는다(AC10, EX17, [답변 Q6]) |
+| [Submit for approval] 중복 클릭 | 첫 누름에서 버튼 비활성, 모달 닫힘, 요청 한 건만 생성(AC24, [답변 Q18]) |
+| 비활성 [Submit for approval]의 속성과 키보드 포커스 | `disabled` 속성, Tab 포커스 없음(AC40, [답변 Q16]). 사유 글자는 Q21 |
+| Esc, 배경 클릭, 입력 칸에서 Enter, 초기 포커스, 닫은 뒤 포커스 | Esc는 Cancel과 같음, 배경 클릭은 닫지 않음, Enter는 동작 없음, 열 때 `rg-kind`, 닫으면 [+ Register gate](AC35~AC39, [답변 Q15]) |
+| 모달이 열린 채 새로 고침이나 화면 이동, 제출한 요청의 유지 | 메모리에만 둔다. 새로 고침하면 초기값, 열린 모달은 닫힘(AC41, AC42, [답변 Q17]) |
 | HTML 특수문자 입력 | 글자 그대로 표시(AC27) |
-| 권한 없는 역할이 모달을 열거나 제출, 모달이 열린 채 역할 변경 | Q8 |
+| 권한 없는 역할이 모달을 열거나 제출, 모달이 열린 채 역할 변경 | ops, appr, co 모두 허용. 권한 검사는 제출 활성 판정보다 먼저 한다. 모달이 열린 채 역할이 바뀌면 모달을 닫는다(AC31, AC32, [답변 Q8]). co가 올린 요청은 공통 문서 4장대로 다른 사람이 승인한다 |
 | 체인 조회 실패 | 이 레포는 모의 데이터 조회라 실패가 없다. 실제 체인 조회는 범위 밖(공통 문서 7장) |
 | 모달을 닫고 다시 염 | 입력과 읽기 결과 초기화(AC4) |
 
@@ -190,21 +218,24 @@ DAP가 운영하는 게이트 계약(Enter, Liquidator, Vault)을 Admin에 등�
 
 | 번호 | 질문 | 답변 |
 |---|---|---|
-| Q1 | 이 화면의 단계가 기획서 안에서 다르다. 플로우 지도는 1단계, 화면별 단계 표(PHASE)는 2단계다. 기획 문서 지시대로 1단계로 썼다. 1단계 개발이 맞는가? | 그렇다. 공통 문서 3장 스펙 표에 MKT-006이 있으므로 1단계로 개발한다. (테스트 판단: Claude) |
-| Q2 | 1단계에서 [Read from chain]은 읽은 값을 화면에 보이지 않고(자동 확인 표는 2단계), 실패 주소(0x7f00…, `GATE_CAND`에 없는 주소, 유형 불일치)도 제출할 수 있다(프로토타입 `!AC()`). 그런데 1단계 화면의 안내 문구는 "0xe62b… passes · 0x7f00… fails"라고 적혀 있다. (a) 1단계에서 읽은 값(유형, 인터페이스, 관리자)을 보여 줄지, (b) 안내 문구를 그대로 둘지, (c) 실패 주소 제출을 허용할지 정해 달라. — D38에서 정한 부분((b)): (c) 2단계 검증 결과를 설명하는 도움말은 1단계에서 없앤다. — D39에서 정한 부분((a)(c)): 넣지 않는다(공통 문서 2장, 6장 MANCK). "Auto checks re-run now" 카드도 두지 않는다. 저장 검사(settingsCheck) 실패 때 승인을 막는 것은 둔다. | 남은 부분 없음: (a) 읽은 값은 보이지 않고 (b) 안내 문구는 없애며 (c) 실패 주소도 제출을 허용하고 승인자가 확인한다(D38, D39). (테스트 판단: Claude) |
-| Q3 | 본문은 Contract address를 필수로 적었고, 프로토타입은 빈 주소로 읽기를 누르면 제출할 수 있다. 본문을 따라 빈 주소는 제출 불가로 적었다(AC17). 맞는가? | 범위(그 요소가 1단계에 있는지)는 공통 문서 2장(1단계 화면에 없는 요소는 2단계)을 따른다. 1단계에 있는 요소의 동작·값이 본문과 프로토타입에서 다르면 본문을 따른다. (공통 결정 D1, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q4 | 읽기 뒤 주소 칸을 고치고 다시 읽지 않으면 어떻게 하는가? 프로토타입은 읽기 결과를 유지하고 제출 시 마지막으로 읽은 주소를 쓰며, 다시 그리면 고친 값이 사라진다. 읽기 결과를 지우고 제출을 막을지, 다른 동작으로 할지 정해 달라. | (나) 입력을 고치면 읽은 결과를 지우고 제출을 비활성으로 돌린다. (공통 결정 D51, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q5 | 주소 칸 기본값: 프로토타입은 예시 주소를 미리 넣는다(Enter·Liquidator "0xe62b…91d0", Vault "0x5b80…d2f4"). Liquidator 기본 주소가 Enter 유형 후보다. 실제 화면에서 빈 칸으로 둘지, 예시 주소를 넣을지(넣는다면 유형별 값) 정해 달라. | (가) 빈 칸으로 연다. 데이터에 기본값이 있는 칸은 (다) 데이터 값을 넣는다(예: Min Deposit은 globals.minLend). (공통 결정 D22, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q6 | 이름 기본값: 모달을 열 때 프로토타입은 "DAP Enter Gate 02"를 고정으로 넣고, 유형 변경 시에는 등록 게이트 수 + 1로 계산한다. 열 때도 계산 규칙을 쓰는가? 또 검토 중인 `gate_register` 요청은 세지 않아 같은 기본 이름이 두 번 나올 수 있고, 유형을 바꾸면 직접 고친 이름이 덮어써진다. 이대로 두는가? — D36에서 정한 부분(유형을 바꾸면 직접 고친 이름을 덮어쓰는 부분): (가) 입력값을 유지한다. | 열 때도 유형별 계산 규칙(같은 유형 `gates` 행 수 + 1)을 쓴다(예시 데이터에서는 "DAP Enter Gate 02"로 같다). 검토 중인 `gate_register` 요청은 세지 않고 이름 중복은 막지 않으며 승인자가 확인한다. (테스트 판단: Claude) |
-| Q7 | 이미 등록된 게이트 주소나 같은 주소로 검토 중인 `gate_register` 요청이 있을 때 1단계에서 제출을 막는가? 프로토타입은 1단계에서 막지 않는다("Not registered yet"는 2단계 자동 확인). | (a) 막지 않고 승인자가 확인한다(프로토타입). (공통 결정 D20, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q8 | Register gate 모달을 열고 제출할 수 있는 역할은? 1단계 화면은 `ops` 기준이고 프로토타입은 역할을 제한하지 않는다. `appr`, `co`도 허용하는가? (`co`가 올리면 자기 요청을 승인할 수 없다.) 모달이 열린 채 역할이 허용되지 않는 역할로 바뀌면 어떻게 하는지, 권한 검사를 제출 활성 판정보다 먼저 하는지도 함께 정해 달라. — D8에서 정한 부분(허용 역할 부분): (가) 모든 Admin 역할(ops, appr, co)에 허용한다(프로토타입). — D10에서 정한 부분(권한 검사와 제출 활성 판정의 순서): 한 순서로 판정하고 첫 사유만 보인다: 권한 → 대상 상태 → 잠금 → 동시 변경 → 입력 검사. — D24에서 정한 부분(모달이 열린 채 역할 변경 부분): (a) 모달을 닫는다. | 남은 부분 없음: D8(세 역할 모두 허용), D10(권한 검사를 제출 활성 판정보다 먼저), D24(역할이 바뀌면 모달을 닫음)로 정해졌다. co가 올린 요청은 공통 문서 4장대로 다른 사람이 승인한다. (테스트 판단: Claude) |
-| Q9 | [결정 대기] 게이트 명단을 온체인에 반영하는 주체와 서명 지갑(운영 지갑 vs 게이트 운영자). 이 결정이 등록 모달의 입력이나 안내 문구, 승인 확인 항목 "DAP operations wallet is the gate admin"에 영향을 주는가? — D3에서 정한 부분(게이트 명단 반영 주체 및 서명 지갑): (가) 결정 전까지 현재 예시 데이터·프로토타입 값과 문구로 1단계를 개발한다. | 영향을 주지 않는다. 결정 전까지 등록 모달의 입력과 안내 문구, 승인 확인 항목 "DAP operations wallet is the gate admin"을 프로토타입 그대로 둔다. (테스트 판단: Claude) |
-| Q10 | 1단계 등록에 자동 확인을 넣는가? 이 스펙의 기획 문서, 공통 문서 2장, MKT-004 기획 문서의 정책 · 확인 필요는 자동 확인을 2단계로 적었는데, MKT-004 기획 문서 A절은 "등록(1단계) = … 체인 값 읽기 → 자동 확인 → 승인"이라고 적었고 공통 문서 9장 P0도 게이트 등록에 자동 확인을 적었다. 이 스펙은 자기 기획 문서대로 뺐다. 넣는다면 Q2의 (a), (c)도 함께 바뀐다. | 넣지 않는다(공통 문서 2장, 6장 MANCK). "Auto checks re-run now" 카드도 두지 않는다. 저장 검사(settingsCheck) 실패 때 승인을 막는 것은 둔다. (공통 결정 D39, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q11 | Vault 게이트 승인 뒤 주소·인터페이스를 STK에 전달하는 일은 Admin 기능인가? 기획 문서는 "Admin 밖"을 STK의 볼트 설정에만 붙였고, 전달 주체와 방법은 적지 않았다. APR-002 승인 반영(`applyReq`)에도 전달 동작이 없다. 이 스펙은 모달 안내 문구만 둔다. Admin 밖(운영자가 직접 전달)이 맞는가, 아니면 어느 스펙이 전달 기능을 맡는가? | Admin 밖이다. 운영자가 주소와 인터페이스를 STK에 직접 전달하고, 전달 기능은 어느 스펙에도 두지 않는다(본문 "DAP가 게이트 등록 → 주소 · 인터페이스를 STK에 전달 → STK가 볼트에 설정(Admin 밖)"). (테스트 판단: Claude) |
-| Q12 | 직접 입력한 이름이 등록된 게이트(예: "DAP Enter Gate 01")나 검토 중인 `gate_register` 요청의 이름과 같아도 제출할 수 있는가? 프로토타입은 막지 않는다. 막는다면 비교 대상(등록 게이트만인지 검토 중 요청도인지), 대소문자·공백 무시 여부, 사용자에게 보일 문구를 정해 달라. (Q6은 기본 이름의 중복만 다룬다.) | (a) 허용하고 승인자가 확인한다(프로토타입). (공통 결정 D41, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q13 | 요청의 `target`, `payload.name`(그리고 감사 기록 `target`)에 이름을 입력값 그대로 넣는가, 앞뒤 공백을 지우고 넣는가? 프로토타입은 활성 판정에만 `trim()`을 쓰고 저장은 입력값 그대로다. | (나) 앞뒤 공백을 지우고 저장하며 공백만이면 빈 값으로 본다. 공백 범위는 JS trim() 기준, 가운데 공백은 그대로 둔다. (공통 결정 D11, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q14 | 이름 입력이 [Submit for approval] 활성 판정(AC16)에 반영되는 시점은? (a) 입력할 때마다, (b) 포커스가 빠질 때(프로토타입 `onchange`). (b)이면 이름을 지운 직후 버튼을 누를 때의 결과가 구현마다 달라진다. 한글 조합 입력(IME) 중 판정 여부도 정해 달라. | (a) 입력할 때마다 반영한다. IME 조합 중에는 판정을 미루고 compositionend 뒤 판정한다. 누르는 순간 현재 값으로 한 번 더 판정한다. (공통 결정 D23, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q15 | 모달의 키보드·공통 동작: 열 때 초기 포커스, Esc와 배경 클릭으로 닫히는지(닫히면 AC2처럼 요청을 만들지 않는지), Tab이 모달 안에 갇히는지, 닫은 뒤 [+ Register gate]로 포커스가 돌아가는지, 주소 칸이나 이름 칸에서 Enter가 무엇을 하는지(읽기, 제출, 아무 동작 없음). FND-001 공통 모달 부품을 따른다고 적으면 되는가, 이 스펙에서 정하는가? | FND-001 공통 모달 부품을 따른다. Esc로 닫고(Cancel과 같은 결과) 바깥 클릭으로는 닫지 않는다. 열 때 첫 입력 칸(없으면 첫 버튼)에 포커스, Tab 포커스는 모달 안에 가두고, 닫으면 연 버튼으로 포커스를 돌린다. 입력 칸 Enter는 아무 동작 없음, IME 조합 중 Enter는 무시한다. (공통 결정 D5, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q16 | 비활성 [Submit for approval]을 `disabled` 속성으로 두는가(Tab 포커스가 가지 않음), `aria-disabled="true"`로 두고 클릭을 무시하는가(포커스는 감)? 프로토타입은 `disabled`다. | (가) disabled 속성. 비활성 이유가 있으면 옆에 짧은 글자(예: Pending)를 함께 보여 색만으로 구분하지 않는다. (공통 결정 D6, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q17 | 새로 고침, 화면 이동, 메뉴 이동 뒤 열린 모달과 입력값, 새로 생긴 요청·감사 기록·`seq.req`가 남는가? FND-001이 정한다고 적으면 되는가, 이 스펙에서 정하는가? | (가) 메모리에만 둔다(새로 고침하면 예시 데이터 초기값). 열린 모달은 새로 고침·화면 주소 변경 때 닫는다. (공통 결정 D7, 테스트 판단: Claude, 루피 위임 2026-12-16) |
-| Q18 | 다음 `[추정]` 항목을 확정하는가? AC24: [Submit for approval]을 빠르게 두 번 눌러도 요청은 한 건만 생기고 `seq.req`는 1만 늘어난다. 프로토타입은 제출 뒤 모달을 닫을 뿐 중복 클릭 처리를 정하지 않는다. | (a)+(b) 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 한 번만 반영한다. 요청은 한 건, seq.req는 1만 증가한다. (공통 결정 D13, 테스트 판단: Claude, 루피 위임 2026-12-16) |
+| Q1 | 이 화면의 단계가 기획서 안에서 다르다. 플로우 지도는 1단계, 화면별 단계 표(PHASE)는 2단계다. 기획 문서 지시대로 1단계로 썼다. 1단계 개발이 맞는가? | 그렇다. 공통 문서 3장 스펙 표에 MKT-006이 있으므로 1단계로 개발한다. (테스트 판단: Claude) (반영: 0절) |
+| Q2 | 1단계에서 [Read from chain]은 읽은 값을 화면에 보이지 않고(자동 확인 표는 2단계), 실패 주소(0x7f00…, `GATE_CAND`에 없는 주소, 유형 불일치)도 제출할 수 있다(프로토타입 `!AC()`). 그런데 1단계 화면의 안내 문구는 "0xe62b… passes · 0x7f00… fails"라고 적혀 있다. (a) 1단계에서 읽은 값(유형, 인터페이스, 관리자)을 보여 줄지, (b) 안내 문구를 그대로 둘지, (c) 실패 주소 제출을 허용할지 정해 달라. — D38에서 정한 부분((b)): (c) 2단계 검증 결과를 설명하는 도움말은 1단계에서 없앤다. — D39에서 정한 부분((a)(c)): 넣지 않는다(공통 문서 2장, 6장 MANCK). "Auto checks re-run now" 카드도 두지 않는다. 저장 검사(settingsCheck) 실패 때 승인을 막는 것은 둔다. | 남은 부분 없음: (a) 읽은 값은 보이지 않고 (b) 안내 문구는 없애며 (c) 실패 주소도 제출을 허용하고 승인자가 확인한다(D38, D39). (테스트 판단: Claude) (반영: 0절, R2, R6, AC5, AC15, EX1, 6장) |
+| Q3 | 본문은 Contract address를 필수로 적었고, 프로토타입은 빈 주소로 읽기를 누르면 제출할 수 있다. 본문을 따라 빈 주소는 제출 불가로 적었다(AC17). 맞는가? | 범위(그 요소가 1단계에 있는지)는 공통 문서 2장(1단계 화면에 없는 요소는 2단계)을 따른다. 1단계에 있는 요소의 동작·값이 본문과 프로토타입에서 다르면 본문을 따른다. (공통 결정 D1, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: 0절, AC17) |
+| Q4 | 읽기 뒤 주소 칸을 고치고 다시 읽지 않으면 어떻게 하는가? 프로토타입은 읽기 결과를 유지하고 제출 시 마지막으로 읽은 주소를 쓰며, 다시 그리면 고친 값이 사라진다. 읽기 결과를 지우고 제출을 막을지, 다른 동작으로 할지 정해 달라. | (나) 입력을 고치면 읽은 결과를 지우고 제출을 비활성으로 돌린다. (공통 결정 D51, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R6, AC18, 5.3, 6장) |
+| Q5 | 주소 칸 기본값: 프로토타입은 예시 주소를 미리 넣는다(Enter·Liquidator "0xe62b…91d0", Vault "0x5b80…d2f4"). Liquidator 기본 주소가 Enter 유형 후보다. 실제 화면에서 빈 칸으로 둘지, 예시 주소를 넣을지(넣는다면 유형별 값) 정해 달라. | (가) 빈 칸으로 연다. 데이터에 기본값이 있는 칸은 (다) 데이터 값을 넣는다(예: Min Deposit은 globals.minLend). (공통 결정 D22, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: 0절, R3, AC4, AC9, EX2. 유형 변경 때 주소 칸 처리는 Q20) |
+| Q6 | 이름 기본값: 모달을 열 때 프로토타입은 "DAP Enter Gate 02"를 고정으로 넣고, 유형 변경 시에는 등록 게이트 수 + 1로 계산한다. 열 때도 계산 규칙을 쓰는가? 또 검토 중인 `gate_register` 요청은 세지 않아 같은 기본 이름이 두 번 나올 수 있고, 유형을 바꾸면 직접 고친 이름이 덮어써진다. 이대로 두는가? — D36에서 정한 부분(유형을 바꾸면 직접 고친 이름을 덮어쓰는 부분): (가) 입력값을 유지한다. | 열 때도 유형별 계산 규칙(같은 유형 `gates` 행 수 + 1)을 쓴다(예시 데이터에서는 "DAP Enter Gate 02"로 같다). 검토 중인 `gate_register` 요청은 세지 않고 이름 중복은 막지 않으며 승인자가 확인한다. (테스트 판단: Claude) (반영: 0절, R3, R4, AC4, AC8, AC10, AC43, EX4, EX17, 6장. 직접 고친 이름의 판정 경계는 Q19) |
+| Q7 | 이미 등록된 게이트 주소나 같은 주소로 검토 중인 `gate_register` 요청이 있을 때 1단계에서 제출을 막는가? 프로토타입은 1단계에서 막지 않는다("Not registered yet"는 2단계 자동 확인). | (a) 막지 않고 승인자가 확인한다(프로토타입). (공통 결정 D20, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R6, AC30, EX17, 6장) |
+| Q8 | Register gate 모달을 열고 제출할 수 있는 역할은? 1단계 화면은 `ops` 기준이고 프로토타입은 역할을 제한하지 않는다. `appr`, `co`도 허용하는가? (`co`가 올리면 자기 요청을 승인할 수 없다.) 모달이 열린 채 역할이 허용되지 않는 역할로 바뀌면 어떻게 하는지, 권한 검사를 제출 활성 판정보다 먼저 하는지도 함께 정해 달라. — D8에서 정한 부분(허용 역할 부분): (가) 모든 Admin 역할(ops, appr, co)에 허용한다(프로토타입). — D10에서 정한 부분(권한 검사와 제출 활성 판정의 순서): 한 순서로 판정하고 첫 사유만 보인다: 권한 → 대상 상태 → 잠금 → 동시 변경 → 입력 검사. — D24에서 정한 부분(모달이 열린 채 역할 변경 부분): (a) 모달을 닫는다. | 남은 부분 없음: D8(세 역할 모두 허용), D10(권한 검사를 제출 활성 판정보다 먼저), D24(역할이 바뀌면 모달을 닫음)로 정해졌다. co가 올린 요청은 공통 문서 4장대로 다른 사람이 승인한다. (테스트 판단: Claude) (반영: R12, AC31, AC32, EX18, 6장) |
+| Q9 | [결정 대기] 게이트 명단을 온체인에 반영하는 주체와 서명 지갑(운영 지갑 vs 게이트 운영자). 이 결정이 등록 모달의 입력이나 안내 문구, 승인 확인 항목 "DAP operations wallet is the gate admin"에 영향을 주는가? — D3에서 정한 부분(게이트 명단 반영 주체 및 서명 지갑): (가) 결정 전까지 현재 예시 데이터·프로토타입 값과 문구로 1단계를 개발한다. | 영향을 주지 않는다. 결정 전까지 등록 모달의 입력과 안내 문구, 승인 확인 항목 "DAP operations wallet is the gate admin"을 프로토타입 그대로 둔다. (테스트 판단: Claude) (반영: 6장. 입력과 EX1 문구는 변경 없음) |
+| Q10 | 1단계 등록에 자동 확인을 넣는가? 이 스펙의 기획 문서, 공통 문서 2장, MKT-004 기획 문서의 정책 · 확인 필요는 자동 확인을 2단계로 적었는데, MKT-004 기획 문서 A절은 "등록(1단계) = … 체인 값 읽기 → 자동 확인 → 승인"이라고 적었고 공통 문서 9장 P0도 게이트 등록에 자동 확인을 적었다. 이 스펙은 자기 기획 문서대로 뺐다. 넣는다면 Q2의 (a), (c)도 함께 바뀐다. | 넣지 않는다(공통 문서 2장, 6장 MANCK). "Auto checks re-run now" 카드도 두지 않는다. 저장 검사(settingsCheck) 실패 때 승인을 막는 것은 둔다. (공통 결정 D39, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: 0절, AC13 유지) |
+| Q11 | Vault 게이트 승인 뒤 주소·인터페이스를 STK에 전달하는 일은 Admin 기능인가? 기획 문서는 "Admin 밖"을 STK의 볼트 설정에만 붙였고, 전달 주체와 방법은 적지 않았다. APR-002 승인 반영(`applyReq`)에도 전달 동작이 없다. 이 스펙은 모달 안내 문구만 둔다. Admin 밖(운영자가 직접 전달)이 맞는가, 아니면 어느 스펙이 전달 기능을 맡는가? | Admin 밖이다. 운영자가 주소와 인터페이스를 STK에 직접 전달하고, 전달 기능은 어느 스펙에도 두지 않는다(본문 "DAP가 게이트 등록 → 주소 · 인터페이스를 STK에 전달 → STK가 볼트에 설정(Admin 밖)"). (테스트 판단: Claude) (반영: 0절, 2장 제외) |
+| Q12 | 직접 입력한 이름이 등록된 게이트(예: "DAP Enter Gate 01")나 검토 중인 `gate_register` 요청의 이름과 같아도 제출할 수 있는가? 프로토타입은 막지 않는다. 막는다면 비교 대상(등록 게이트만인지 검토 중 요청도인지), 대소문자·공백 무시 여부, 사용자에게 보일 문구를 정해 달라. (Q6은 기본 이름의 중복만 다룬다.) | (a) 허용하고 승인자가 확인한다(프로토타입). (공통 결정 D41, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R6, AC33, EX17, 6장) |
+| Q13 | 요청의 `target`, `payload.name`(그리고 감사 기록 `target`)에 이름을 입력값 그대로 넣는가, 앞뒤 공백을 지우고 넣는가? 프로토타입은 활성 판정에만 `trim()`을 쓰고 저장은 입력값 그대로다. | (나) 앞뒤 공백을 지우고 저장하며 공백만이면 빈 값으로 본다. 공백 범위는 JS trim() 기준, 가운데 공백은 그대로 둔다. (공통 결정 D11, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R7, AC19, AC44, EX16, 5.3, 6장) |
+| Q14 | 이름 입력이 [Submit for approval] 활성 판정(AC16)에 반영되는 시점은? (a) 입력할 때마다, (b) 포커스가 빠질 때(프로토타입 `onchange`). (b)이면 이름을 지운 직후 버튼을 누를 때의 결과가 구현마다 달라진다. 한글 조합 입력(IME) 중 판정 여부도 정해 달라. | (a) 입력할 때마다 반영한다. IME 조합 중에는 판정을 미루고 compositionend 뒤 판정한다. 누르는 순간 현재 값으로 한 번 더 판정한다. (공통 결정 D23, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R6, AC34, 6장) |
+| Q15 | 모달의 키보드·공통 동작: 열 때 초기 포커스, Esc와 배경 클릭으로 닫히는지(닫히면 AC2처럼 요청을 만들지 않는지), Tab이 모달 안에 갇히는지, 닫은 뒤 [+ Register gate]로 포커스가 돌아가는지, 주소 칸이나 이름 칸에서 Enter가 무엇을 하는지(읽기, 제출, 아무 동작 없음). FND-001 공통 모달 부품을 따른다고 적으면 되는가, 이 스펙에서 정하는가? | FND-001 공통 모달 부품을 따른다. Esc로 닫고(Cancel과 같은 결과) 바깥 클릭으로는 닫지 않는다. 열 때 첫 입력 칸(없으면 첫 버튼)에 포커스, Tab 포커스는 모달 안에 가두고, 닫으면 연 버튼으로 포커스를 돌린다. 입력 칸 Enter는 아무 동작 없음, IME 조합 중 Enter는 무시한다. (공통 결정 D5, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R11, AC35, AC36, AC37, AC38, AC39, 6장) |
+| Q16 | 비활성 [Submit for approval]을 `disabled` 속성으로 두는가(Tab 포커스가 가지 않음), `aria-disabled="true"`로 두고 클릭을 무시하는가(포커스는 감)? 프로토타입은 `disabled`다. | (가) disabled 속성. 비활성 이유가 있으면 옆에 짧은 글자(예: Pending)를 함께 보여 색만으로 구분하지 않는다. (공통 결정 D6, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R11, AC40, 6장. 사유 글자는 Q21) |
+| Q17 | 새로 고침, 화면 이동, 메뉴 이동 뒤 열린 모달과 입력값, 새로 생긴 요청·감사 기록·`seq.req`가 남는가? FND-001이 정한다고 적으면 되는가, 이 스펙에서 정하는가? | (가) 메모리에만 둔다(새로 고침하면 예시 데이터 초기값). 열린 모달은 새로 고침·화면 주소 변경 때 닫는다. (공통 결정 D7, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R13, AC41, AC42, EX19, 6장) |
+| Q18 | 다음 `[추정]` 항목을 확정하는가? AC24: [Submit for approval]을 빠르게 두 번 눌러도 요청은 한 건만 생기고 `seq.req`는 1만 늘어난다. 프로토타입은 제출 뒤 모달을 닫을 뿐 중복 클릭 처리를 정하지 않는다. | (a)+(b) 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 한 번만 반영한다. 요청은 한 건, seq.req는 1만 증가한다. (공통 결정 D13, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R7, AC24, 0절, 6장) |
+| Q19 | (Q6 D36 반영 중 생김) 유형을 바꿀 때 "직접 고친 이름"은 유지한다. 다음 경우를 직접 고친 것으로 보는가? (a) 이름을 고쳤다가 현재 기본 이름과 같은 값으로 되돌림, (b) 이름을 비우거나 공백만 남김, (c) 한 번 유지된 이름을 그대로 두고 유형을 다시 바꿈. 판정 기준을 "사용자가 이름 칸에 입력한 적이 있음"으로 할지 "현재 값이 바꾸기 전 유형의 기본 이름과 다름"으로 할지 정해 달라. | |
+| Q20 | (Q5 반영 중 생김) 주소 칸은 빈 칸으로 연다(D22). 모달이 열린 뒤 Gate type을 바꾸면 주소 칸은 어떻게 하는가? (a) 입력값을 유지, (b) 빈 칸으로 비움. 프로토타입은 유형별 예시 주소로 바꾸지만 예시 주소 기본값은 D22로 없어졌다. | |
+| Q21 | (Q16·Q8 D10 반영 중 생김) 비활성 [Submit for approval] 옆에 사유 글자를 보이는가? 보인다면 사유별 문구(읽기 전, 이름 비어 있음, 주소 비어 있음)와, 여러 사유가 겹칠 때 입력 검사 안에서의 순서를 정해 달라. D10은 "권한 → 대상 상태 → 잠금 → 동시 변경 → 입력 검사" 순서로 첫 사유만 보인다고 정했고, D6은 예로 "Pending"만 들었다. | |
