@@ -3,19 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin Starter</title>
+<title>DAP</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="shell">
+<div id="audit-root"></div>
+<div id="shell" class="shell">
   <aside class="side" aria-label="Menu">
-    <div class="brand">Admin Starter</div>
-    <nav id="nav" class="nav"></nav>
+    <div id="brand" class="brand"></div>
+    <nav id="nav" class="nav" aria-label="Main"></nav>
+    <div id="signed"></div>
     <p class="sample-note">Sample data</p>
   </aside>
-  <main id="view" class="main"></main>
+  <div class="main-col">
+    <header class="top">
+      <div class="crumbbar"><span id="console-tag"></span><span id="crumb" class="crumb"></span></div>
+      <div class="who"><select id="role" aria-label="Role"></select><span id="audit-slot"></span></div>
+    </header>
+    <main id="view" class="main"></main>
+  </div>
 </div>
+<div id="modal-root"></div>
 <script type="module" src="dist/app.js"></script>
 </body>
 </html>
