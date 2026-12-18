@@ -329,3 +329,34 @@ test('AC13 AC31: 읽기 성공 뒤 버튼 줄에 보이는 글자는 Cancel과 S
   const foot = /<div class="mf" id="rv-foot">(.*)<\/div>$/.exec(h)?.[1] ?? '';
   assert.equal(visible(foot), 'Cancel | Submit for approval');
 });
+
+// ---- AC49, EX30: payload.alloc 끝 괄호 꼬리 불변식(보강 차수 1) ----
+
+test('AC49 EX30 불변식: 이름 뒤에 끝 괄호 꼬리를 앞뒤 공백 0~3칸으로 붙여도 마켓 이름은 이름의 앞뒤 공백을 지운 값이고, 꼬리가 없으면 항목을 trim한 값이다', () => {
+  const r = rng(4903);
+  const nameChars = 'ABCDXYZ ·-0123456789';
+  const sp = (): string => ' '.repeat(int(r, 0, 3));
+  for (let i = 0; i < 300; i += 1) {
+    const n = int(r, 1, 4);
+    const parts: string[] = [];
+    const want: string[] = [];
+    for (let j = 0; j < n; j += 1) {
+      let name = Array.from({ length: int(r, 1, 12) }, () => pick(r, [...nameChars])).join('');
+      if (name.trim() === '') name = 'M' + name;
+      // 가운데 괄호(끝이 아닌 곳)는 이름에 남는다
+      if (r() < 0.3) name = `${name} (mid) Q`;
+      const tail = r() < 0.8 ? `${sp()}(${pick(r, ['registered', 'not registered', 'x', ''])})${sp()}` : '';
+      parts.push(`${sp()}${name}${tail}`);
+      want.push(name.trim());
+    }
+    const input = parts.join(',');
+    assert.deepEqual(allocPayload(input), want.map((w) => [w, 0, '—']), show(input));
+  }
+});
+
+test('AC49: 안에 괄호가 든 끝 꼬리는 떼지 않고, 꼬리를 뗀 이름의 남은 앞뒤 공백은 지운다', () => {
+  assert.deepEqual(allocPayload('Z (a(b))'), [['Z (a(b))', 0, '—']]);
+  assert.deepEqual(allocPayload('  Z (a(b))  '), [['Z (a(b))', 0, '—']]);
+  assert.deepEqual(allocPayload('X(registered)'), [['X', 0, '—']]);
+  assert.deepEqual(allocPayload('X\t(registered)\t'), [['X', 0, '—']]);
+});
