@@ -9,7 +9,7 @@
 - 스타일: `web/styles.css` "LST-003" 절(`.ca-fields`, `.ca-issuer-in`, `.cr-banner`)
 - 승인 · 반려 반영(AC21~AC26, AC49)은 APR-002 구현(`web/lib/review.ts` `approveRequest` · `targetStale` · `applyRequest` · `histRow`), 표 표시(AC25, AC27, AC48)는 LST-001 구현(`web/views/settings.ts` `collatRow`, `web/lib/settings.ts` `removalPending`)을 바꾸지 않고 쓴다. 이 스펙의 테스트로 그 결과를 확인한다
 
-테스트 파일: 단위 `test/lst-003.test.ts`, E2E `e2e/lst-003.test.ts`
+테스트 파일: 단위 `test/lst-003.test.ts`, E2E `e2e/lst-003.test.ts`. 스펙 변경(Q20~Q24) 분은 단위 `test/lst-003-change.test.ts`, E2E `e2e/lst-003-change.test.ts`(표에서 "(변경)")
 
 | AC | 구현 위치 | 테스트 |
 |---|---|---|
@@ -62,6 +62,11 @@
 | AC47 | views `issuerFieldHtml`(`issuerRequired`) | 단위 "AC33 AC46 AC47", E2E "AC33 AC46 AC47 EX34" |
 | AC48 | LST-001 `removalPending` · `collatRow` | 단위 "AC48 AC49 EX38 EX39" |
 | AC49 | APR-002 `approveRequest` · `targetStale` · `applyRequest` | 단위 "AC48 AC49 EX38 EX39" |
+| AC50 | app.ts `onCaType`(칸 글자를 그대로 넘겨 다시 그림); views `issuerFieldHtml` | 단위(변경) "AC50: ...", "AC50 EX40: ...", E2E(변경) "AC50 EX40: ...", "AC50: DAP-issued → Select…..." |
+| AC51 | FND-001 `onKeydown`가 textarea의 Enter를 막지 않음 | E2E(변경) "AC51: ..." |
+| AC52 | lib `submitRemove`(담보 상태를 보지 않음); 승인 때 APR-002 `targetStale` | 단위(변경) "AC52: ..." 2개, E2E(변경) "AC52: ..." |
+| AC53 | app.ts 두 제출 동작(검사에 걸리면 토스트만, 포커스 이동 없음) | E2E(변경) "AC53 EX41: ..." |
+| AC54 | views `issuerFieldHtml`(`.why`); styles `.why` | 단위(변경) "AC54: ...", E2E(변경) "AC54: ...(light)", "(dark)" |
 
 기존 테스트 수정: `e2e/lst-001.test.ts`의 "AC1 AC2 AC7 AC13: 세 버튼은 키보드로 누를 수 있고 대상 스펙 구현 전에는 아무 동작이 없다"(개발 담당이 LST-001 때 쓴 것)는 [+ Add collateral] · [Remove]를 눌러도 모달이 열리지 않는 것을 고정하고 있었다. LST-001 AC7 · AC13이 "LST-003이 구현되기 전에는"이라고 정했고 이 스펙이 그 버튼으로 모달을 열게 한다. LST-002가 [Request change]를 반복 목록에서 뺐으므로 남은 버튼이 없어져, 그 테스트를 지우고 자리에 이유를 주석으로 남겼다(쓰지 않게 된 import도 지움). 검증 담당의 테스트는 바꾸지 않았다.
 
@@ -74,6 +79,31 @@
 - `npm run e2e`: 통과(874개, 새 `e2e/lst-003.test.ts` 22개 포함)
 - `npx stryker run --mutate web/lib/collateral.ts,web/views/collateral.ts`: 1회차 95.40(166 killed, 8 survived). 살아남은 변이를 잡는 단언(공백뿐인 Max · Alert 2 · Issuer type, 본문 틀 HTML)을 단위 테스트에 더해 다시 실행: 99.43(173 killed, 1 survived, 기준 90 통과). 남은 1개(`addBody`의 `issuerFieldHtml('', '')` 인자를 다른 글자로 바꿈)는 DAP-issued · External이 아닌 값이면 같은 HTML이 나오는 등가 변이다
 
+### 스펙 변경(Q20~Q24 반영) 회차
+
+- `npm test`: 통과(1584개, 새 `test/lst-003-change.test.ts` 5개 포함)
+- `npm run lint`: 통과
+- `npm run typecheck`: 통과
+- `npm run build`: 통과(`npm run e2e`가 먼저 실행)
+- `npm run e2e`: 통과(892개, 새 `e2e/lst-003-change.test.ts` 7개 포함)
+- 변이 테스트: 소스 파일을 바꾸지 않아 실행하지 않았다
+
+## 스펙 변경 조치 내역
+
+스펙 변경 `git diff 6413489 HEAD -- specs/LST-003/spec.md`(Q20~Q24, 모두 "현재 구현대로"). 소스 코드는 바꾸지 않았다.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| R11(Select… 재선택 시 Issuer 글자 유지, 검사에 걸려도 포커스 이동 없음) | 테스트만 추가(AC50, AC53) |
+| R12(Reason의 IME 조합 확정 Enter도 막지 않음) | 테스트만 추가(AC51) |
+| AC50 · EX40 | 테스트만 추가: 단위 "AC50: ...", "AC50 EX40: ...", E2E "AC50 EX40: ...", "AC50: DAP-issued → Select…..." |
+| AC51 | 테스트만 추가: E2E "AC51: ..." |
+| AC52 | 테스트만 추가: 단위 "AC52: ..." 2개, E2E "AC52: ..." |
+| AC53 · EX41 | 테스트만 추가: E2E "AC53 EX41: ..." |
+| AC54 | 테스트만 추가: 단위 "AC54: ...", E2E "AC54: ...(light / dark)" |
+| 6장 새 행 3개, Enter 키 행 | 위 AC 테스트로 확인. 변경 없음 |
+| 0절 | 변경 없음(구현 대상 아님) |
+
 ## 테스트 이의
 
 없음
@@ -85,10 +115,7 @@
 
 ## 구현에서 정한 사항
 
-- Remove 모달이 열린 사이 그 담보의 상태가 바뀐 경우(예: 다른 경로로 Removed가 됨)의 제출 처리는 스펙이 정하지 않았다. 모달이 열린 동안 역할 변경 · 주소 변경 · 새로 고침은 모달을 닫으므로 이 화면에서는 생기지 않는다. 따로 막지 않고 AC17 규칙대로 요청을 만든다(승인 때 APR-002 대상 확인이 걸러 낸다). 테스트로 고정하지 않았다.
 - 제출 버튼은 요청을 만든 첫 누름에서 `disabled`로 두고 바로 모달을 닫는다(6장 "연달아 누름"). 다른 요청 모달(LPS-001, LPS-002)과 같은 방식이다.
-- 검사에 걸려 토스트를 보일 때 포커스는 옮기지 않는다(누른 Submit for approval에 남는다).
-- Issuer 칸 옆 "DAP-issued" 글자는 공통 비활성 사유 글자 스타일(`.why`)로 보인다.
 
 ## 스펙과 다르게 구현한 부분
 
