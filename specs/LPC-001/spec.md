@@ -6,16 +6,16 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 12개, AC 25개, 예시 17행, 미결 질문 11개(답이 없는 질문 0개)
+- 크기: 요구사항 12개, AC 28개, 예시 17행, 미결 질문 12개(답이 없는 질문 0개)
 - 추정 항목: IF1, IF2, IF3, IF4, IF5 (5.2의 모듈·함수 이름, 인자, CSS 선택자, 컨트롤 id. 어느 쪽으로 정해도 화면 결과가 같은 내부 이름). IF1, IF2, IF5의 소유 스펙은 Q6, Q11 답으로 확정했고 이름과 위치만 추정이다
 - 기획 문서 안에서 서로 다른 곳:
   - Open offers 칸의 큰 값: 화면 설명 B는 "열린 오퍼 = 아직 받아가지 않은 잔량 합계", 1단계 화면과 프로토타입 `lpStats`는 큰 값이 건수(`1`)이고 잔량 합계는 보조 줄이다. Q2 답(D1 본문 우선)에 따라 큰 값은 잔량 합계, 보조 줄은 `USDC not yet taken · <N> open offer(s)`로 확정했다(AC7).
   - 수령 안내 배너의 조건: 화면 설명 C는 "받을 수 있는 금액이 있으면", 프로토타입 `vLpHome`은 Matured 자기 행 수(`cl.length`)다. Q4 답(D1 본문 우선)에 따라 금액 기준으로 확정했다(R7, AC13, AC14, EX13). 경고 색조(AC12)와 마켓 수 N(AC11)은 Q4 답에 따라 프로토타입대로 행 기준이다.
   - 승인 해제(Revoked) 배너: 프로토타입 `vLpHome`에는 `AC()`, `p2`, `T2` 표시 없이 있지만 1단계 화면과 화면 설명 A~C에는 없다. Q5 답에 따라 2단계로 확정해 만들지 않는다(R8, AC16).
   - 부제의 "approved LP"는 기관 상태와 관계없이 고정 문구다(Q3 답, AC3).
-- 기획 문서로 정해지지 않은 경계: `myLp`, `lpOpen`, `lpUnf`는 LPC-001이 제공하고 `lpUnf`는 USDC 단위 Number를 돌려준다(Q6, Q11 답, IF1, AC25). 요약 칸·버튼이 든 배너·값 강조 부품과 스타일은 이 스펙이 새 함수와 새 CSS 규칙으로 더하고 기존 부품은 바꾸지 않는다(Q11 답이 Q7 답의 소유 부분을 철회, R12, AC24, IF5). 색은 기존 토큰에 대응시킨다(Q7 답, D27).
-- Claimable 칸의 글자: Q9 답(D35)과 Q10 답으로 Matured 자기 행이 있으면 보조 줄 끝에 ` · ready to claim`을 더한다(AC23). 1단계 화면과 프로토타입에 없는 요소다.
-- AC22 판정 예시: EX14는 부동소수 합계와 행마다 반올림한 구현을 가려내지 못해(검토 5-1, 5-2), 부동소수 합계를 가려내는 EX15와 행마다 반올림을 가려내는 EX16을 더했다.
+- 기획 문서로 정해지지 않은 경계: `myLp`, `lpOpen`, `lpUnf`는 LPC-001이 제공하고 `lpUnf`는 USDC 단위 Number를 돌려준다(Q6, Q11 답, IF1, AC25). 요약 칸·버튼이 든 배너·값 강조 부품은 이 스펙이 새 함수로 더하고, 스타일은 이미 있는 규칙을 그대로 쓰며 없는 규칙만 새로 더한다. 기존 함수와 규칙은 바꾸거나 지우지 않는다(Q11 답이 Q7 답의 소유 부분을 철회, Q12 답 (2), R12, AC24, IF5). `stat`의 `sub`는 HTML이고 데이터 글자는 부르는 쪽이 `esc()`를 거치며, `bannerWithAction`의 `tone`은 `banner()`와 같은 범위다(Q12 답 (3), AC27, AC28). 색은 기존 토큰에 대응시킨다(Q7 답, D27).
+- Claimable 칸의 글자: Q9 답(D35)과 Q10 답으로 Matured 자기 행이 있으면 보조 줄 끝에 ` · ready to claim`을 더한다(AC23). 글자 색은 보조 줄 기본색이다(Q12 답 (4), AC26). 1단계 화면과 프로토타입에 없는 요소다.
+- AC22 판정 예시: EX14는 부동소수 합계와 행마다 반올림한 구현을 가려내지 못해(검토 5-1, 5-2), 부동소수 합계를 가려내는 EX15와 행마다 반올림을 가려내는 EX16을 더했다. EX15의 이전 값 0.7, 0.1, 0.7은 부동소수로도 1.5가 되어 가려내지 못해 Q12 답 (1)에 따라 0.6, 0.7, 0.2로 바꿨다(부동소수 1.4999999999999998). EX17은 Q12 답 (1)의 "같은 방식"에 따라 값을 바꿨다. 0.6, 0.7, 0.2는 ORD-2207 잔량 300,000 뒤에 더하면 부동소수로도 정확히 300001.5가 되어 가려내지 못하므로, 같은 합계 1.5를 내는 0.6, 0.6, 0.3(부동소수 300001.49999999994)을 썼다.
 - 사람 답변 점검: 없음.
 - 범위에서 뺀 것:
   - 승인 해제 배너: 1단계 화면에 없어 2단계다(Q5 답).
@@ -62,13 +62,13 @@
 | R3 | USDC in wallet 칸은 로그인 기관 지갑의 USDC 잔액(`lpBal`)과 지갑 주소, 안내 문구, Wallet 화면으로 가는 "Deposit / Withdraw" 링크를 보인다 | [기획] 화면 설명 B "지갑 USDC", 프로토타입 `lpStats` |
 | R4 | Open offers 칸은 열린 오퍼(상태 Open 또는 Partially Filled)의 건수와 아직 받아가지 않은 잔량(총액 − 체결액)의 합계를 보인다 | [기획] 화면 설명 B "열린 오퍼 = 아직 받아가지 않은 잔량 합계", 프로토타입 `lpOpen`, `lpStats` |
 | R5 | Positions (active) 칸은 상태 Active인 공급 행의 원금 합계와 만기 수령 예정액 합계를 보인다 | [기획] 화면 설명 B "대여 중 = 원금 · 만기 수령 예정", 프로토타입 `lpStats` |
-| R6 | Claimable 칸은 상태 Matured인 공급 행의 수령액 합계와 그 행들이 속한 마켓 수를 보이고, Matured 행이 있으면 값을 경고 색조로 강조하고 색조와 함께 보조 줄 끝에 글자 ` · ready to claim`을 보인다 | [기획] 화면 설명 B "받을 수 있는 금액", 프로토타입 `lpStats`(`t-warn`). 글자를 더하는 것은 [답변 Q9], 글자 내용과 위치는 [답변 Q10] |
+| R6 | Claimable 칸은 상태 Matured인 공급 행의 수령액 합계와 그 행들이 속한 마켓 수를 보이고, Matured 행이 있으면 값을 경고 색조로 강조하고 색조와 함께 보조 줄 끝에 글자 ` · ready to claim`을 보인다. 이 글자는 보조 줄 기본색으로 보인다 | [기획] 화면 설명 B "받을 수 있는 금액", 프로토타입 `lpStats`(`t-warn`). 글자를 더하는 것은 [답변 Q9], 글자 내용과 위치는 [답변 Q10], 글자 색은 [답변 Q12](4) |
 | R7 | Claimable 합계(받을 수 있는 금액)가 0보다 크면 수령 안내 배너와 그 안의 [Go to Positions] 버튼을 보이고, 버튼은 Positions 화면(`lp_lending`)으로 이동한다(프로토타입의 행 수 기준과 다르며 본문을 따른다) | [기획] 화면 설명 C "받을 수 있는 금액이 있으면 배너 → Positions", 1단계 화면 `<banner> BUTTON: [Go to Positions] .btn.sm`, 프로토타입 `vLpHome`. 금액 기준은 [답변 Q4](1)(D1 본문 우선) |
 | R8 | 승인 해제 안내 배너는 1단계 화면에 없으므로 2단계로 보고 Home에 그리지 않는다 | [기획] 화면 설명 머리 "1단계 화면에 없는 요소는 2단계다", 공통 문서 2장, [답변 Q5] |
 | R9 | Shortcuts 카드에 버튼 3개([Post or manage offers], [Positions and claims], [Deposit or withdraw])와 안내 문구를 보이고, 버튼은 각각 Offers, Positions, Wallet 화면으로 이동한다 | [기획] 화면 설명 C, 1단계 화면 `<card> H2: Shortcuts` |
 | R10 | 요약 4칸은 Home과 분리된 하나의 화면 부품으로 제공하여 Offers(LPC-002), Positions(LPC-005) 화면이 같은 내용으로 다시 쓸 수 있게 한다 | [기획] 이번 범위 "이 4칸은 Offers, Positions 화면에서도 같은 내용으로 쓴다" |
 | R11 | 요약 4칸의 금액은 소수 없이 en-US 천 단위 구분 기호로 표시한다. 금액 합계는 USDC 최소 단위(소수 6자리) 정수로 계산하고 반올림은 표시할 때 한 번만 한다 | [기획] 프로토타입 `fmt(…,0)`, [코드] web/lib/format.js `fmt`. 정수 계산은 [답변 Q8](D4), 정수 타입은 [답변 Q11](3) |
-| R12 | 요약 칸, 요약 값의 경고 강조, 버튼이 든 경고 배너는 이 스펙이 새 함수와 새 CSS 규칙으로 더하고, 뒤의 LPC 화면이 같이 쓴다. 이미 있는 공통 부품(`web/views/components.ts`의 `banner()` 등)과 그 동작, 이미 있는 CSS 규칙은 바꾸지 않는다 | [답변 Q11](1) |
+| R12 | 요약 칸, 요약 값의 경고 강조, 버튼이 든 경고 배너는 이 스펙이 새 함수로 더하고, 뒤의 LPC 화면이 같이 쓴다. 이미 있는 CSS 규칙(`.stats`, `.stat`, `.stat .v`, `.stat .x`, `.banner.warn`, `.btn.sm` 등)은 그대로 쓰고, 없는 규칙(요약 값 경고 강조 등)만 새 CSS 규칙으로 더한다. 이미 있는 공통 부품(`web/views/components.ts`의 `banner()` 등)과 그 동작, 이미 있는 CSS 규칙은 바꾸거나 지우지 않는다 | [답변 Q11](1), 기존 규칙을 그대로 쓰는 것은 [답변 Q12](2), 규칙 목록은 [코드] web/styles.css |
 
 ## 4. 수용 기준 (AC)
 
@@ -99,8 +99,11 @@
 | AC21 | R11 | 4칸의 금액 값(값과 보조 줄의 금액) | 표시한다 | 소수점 없이 en-US 천 단위 쉼표로 표시한다. 소수가 있으면 정확한 합계 값을 소수 첫째 자리에서 반올림하고 .5는 0에서 먼 쪽으로 올린다. 건수와 마켓 수는 정수 그대로 표시한다 | [기획] 프로토타입 `fmt(…,0)`, [코드] web/lib/format.js. 정확한 합계에 한 번 반올림은 [답변 Q8](D4) |
 | AC22 | R11 | 합계에 들어가는 금액(`sup`, `recv`, `order.tot`, `order.fill`)에 소수가 있다(소수 6자리 이내) | 4칸의 합계를 계산한다 | 합계는 USDC 최소 단위(소수 6자리) 정수(JavaScript Number)로 계산한 정확한 값이며, 더하는 순서나 행의 배치 순서를 바꿔도 표시 결과가 같다. 반올림은 표시할 때 한 번만 한다(행마다 반올림한 뒤 더하지 않는다). 부동소수로 USDC 값을 그대로 더한 결과나 행마다 반올림한 결과와 다를 때는 정확한 합계를 따른다 | [답변 Q8](D4), Number는 [답변 Q11](3) |
 | AC23 | R6 | Matured 자기 행이 1건 이상 / 0건 | Home을 그린다 | 1건 이상이면 Claimable 칸 보조 줄이 `USDC · <N> market(s) · ready to claim`이다(AC11 문구 끝에 ` · ready to claim`을 더함). 0건이면 보조 줄은 `USDC · <N> market(s)`이고 ` · ready to claim`이 없다. `recv` 합계가 0이어도 행 수로 판정한다(AC12와 같은 조건) | [답변 Q9](D35), 내용·위치·조건은 [답변 Q10] |
-| AC24 | R12 | 이 스펙의 변경 전후 | `web/views/components.ts`에 이미 있던 함수(`banner()` 등)를 같은 인자로 호출하고, `web/styles.css`에 이미 있던 규칙을 비교한다 | 이미 있던 함수의 반환 문자열이 변경 전과 같고, 이미 있던 CSS 규칙의 선택자와 선언이 지워지거나 바뀌지 않았다. 요약 칸, 요약 값 경고 강조, 버튼이 든 배너는 새 함수와 새 CSS 규칙으로만 더해져 있다 | [답변 Q11](1) |
+| AC24 | R12 | 이 스펙의 변경 전후 | `web/views/components.ts`에 이미 있던 함수(`banner()` 등)를 같은 인자로 호출하고, `web/styles.css`에 이미 있던 규칙을 비교한다 | 기존 함수와 기존 규칙을 바꾸거나 지우지 않는다. 이미 있던 함수의 반환 문자열이 변경 전과 같고, 이미 있던 CSS 규칙의 선택자와 선언이 모두 남아 있으며 바뀌지 않았다. 새 부품이 이미 있던 규칙(`.stats`, `.stat`, `.stat .v`, `.stat .x`, `.banner.warn`, `.btn.sm` 등)의 class를 쓰는 것은 이 AC에 어긋나지 않는다 | [답변 Q11](1), 뜻은 [답변 Q12](2) |
 | AC25 | R4 | 자기 행의 열린 오퍼가 0건 이상 | IF1 `lpUnf(data, lpa)`를 호출한다 | 반환값은 USDC 단위의 Number다. 값은 AC7 잔량 합계를 최소 단위 정수로 구한 뒤 1e6으로 나눈 값이다(최소 단위 정수를 그대로 돌려주지 않는다) | [답변 Q11](3) |
+| AC26 | R6 | Matured 자기 행이 1건 이상 | Home을 그린다 | Claimable 보조 줄 끝의 ` · ready to claim` 글자는 보조 줄의 다른 글자와 같은 색(보조 줄 기본색)이다. 이 글자에 경고 색조(`--warn`)나 다른 색을 따로 적용하지 않는다 | [답변 Q12](4) |
+| AC27 | R3, R12 | 요약 칸 부품(IF5 `stat`)에 보조 줄을 넘긴다 | 요약 4칸을 그린다 | `stat`의 `sub`는 HTML로 받아 그대로 넣는다("Deposit / Withdraw" 링크가 링크로 그려진다). `sub` 안의 데이터 글자(`LPA.wallet` 등)는 부르는 쪽(`lpStats`)이 `esc()`를 거쳐 넣으므로, `LPA.wallet`에 HTML 특수 문자가 있으면 글자 그대로 보이고 HTML로 해석되지 않는다 | [답변 Q12](3) |
+| AC28 | R12 | 버튼이 든 배너 부품(IF5 `bannerWithAction`)을 부른다 | 배너를 그린다 | `tone`은 기존 `banner()`와 같은 범위(`ok`, `neu`, `warn`, `bad`)의 값을 받는다 | [답변 Q12](3), 범위는 [코드] web/views/components.ts `banner(text, tone: Exclude<Tone, 'info'>)` |
 
 ### 4.1 예시
 
@@ -122,9 +125,9 @@
 | EX12 | 예시 데이터 + `lpBal` 1234.5 / 1234.4 | USDC in wallet 값 "1,235" / "1,234" | AC21 |
 | EX13 | 예시 데이터 + `st`가 "Matured"인 자기 행의 `recv`를 모두 0으로 바꿈 | Claimable 값 "0", 보조 줄 "USDC · 1 market(s) · ready to claim", 경고 색조 적용(Matured 행 1건 이상), 수령 안내 배너와 [Go to Positions] 없음 | AC11, AC12, AC14, AC23 |
 | EX14 | 예시 데이터 + MKT-1120에 자기 행 3건 추가(`st` "Matured", `recv` 0.7, 0.1, 0.7, `order` null) | 정확한 합계 302,451.5를 표시할 때 한 번 반올림해 Claimable "302,452", 보조 줄 "USDC · 2 market(s) · ready to claim". 세 행의 순서를 바꿔도 같다 | AC21, AC22, AC23 |
-| EX15 | 예시 데이터 + MKT-1031의 Matured 자기 행 `recv`를 0으로 바꾸고, MKT-1120에 자기 행 3건을 이 순서로 추가(`st` "Matured", `recv` 0.7, 0.1, 0.7, `order` null) / 같은 3건을 0.7, 0.7, 0.1 순서로 추가 | 두 경우 모두 정확한 합계 1.5를 한 번 반올림해 Claimable "2", 보조 줄 "USDC · 2 market(s) · ready to claim", 배너 "Repayment is ready to claim in 2 market(s). It is not paid out automatically."가 보인다. (부동소수로 0.7 + 0.1 + 0.7 순서로 더하면 1.4999999999999998이 되어 "1"로 보이므로 그런 구현은 이 예시를 통과하지 못한다) | AC13, AC21, AC22 |
+| EX15 | 예시 데이터 + MKT-1031의 Matured 자기 행 `recv`를 0으로 바꾸고, MKT-1120에 자기 행 3건을 이 순서로 추가(`st` "Matured", `recv` 0.6, 0.7, 0.2, `order` null) / 같은 3건을 0.2, 0.6, 0.7 순서로 추가 | 두 경우 모두 정확한 합계 1.5를 한 번 반올림해 Claimable "2", 보조 줄 "USDC · 2 market(s) · ready to claim", 배너 "Repayment is ready to claim in 2 market(s). It is not paid out automatically."가 보인다. (부동소수로 0 + 0.6 + 0.7 + 0.2 순서로 더하면 1.4999999999999998이 되어 "1"로 보이므로 그런 구현은 이 예시를 통과하지 못한다) | AC13, AC21, AC22 |
 | EX16 | 예시 데이터 + MKT-1031의 Matured 자기 행 `recv`를 0으로 바꾸고, MKT-1120에 자기 행 2건 추가(`st` "Matured", `recv` 0.3, 0.3, `order` null) | 정확한 합계 0.6을 한 번 반올림해 Claimable "1", 보조 줄 "USDC · 2 market(s) · ready to claim", 합계가 0보다 크므로 배너 "Repayment is ready to claim in 2 market(s). It is not paid out automatically."가 보인다. (행마다 반올림한 뒤 더하면 0 + 0 = "0"이 되므로 그런 구현은 이 예시를 통과하지 못한다) | AC13, AC21, AC22 |
-| EX17 | 예시 데이터 / 예시 데이터 + MKT-T1231에 자기 행 3건 추가(`order` {st "Open", tot 0.7 · 0.1 · 0.7, fill 0}, `sup` 0, `recv` 0, `st` null) | `lpUnf` 반환값 300000 / 300001.5(USDC 단위 Number). 뒤의 경우 Open offers 값 "300,002", 보조 줄 "USDC not yet taken · 4 open offer(s)" | AC7, AC22, AC25 |
+| EX17 | 예시 데이터 / 예시 데이터 + MKT-T1231의 기존 행 뒤에 자기 행 3건을 이 순서로 추가(`order` {st "Open", tot 0.6 · 0.6 · 0.3, fill 0}, `sup` 0, `recv` 0, `st` null) | `lpUnf` 반환값 300000 / 300001.5(USDC 단위 Number). 뒤의 경우 Open offers 값 "300,002", 보조 줄 "USDC not yet taken · 4 open offer(s)". (데이터 순서대로 ORD-2207 잔량 300,000에 0.6, 0.6, 0.3을 부동소수로 더하면 300001.49999999994가 되어 `lpUnf`가 300001.5가 아니고 Open offers가 "300,001"로 보이므로 그런 구현은 이 예시를 통과하지 못한다) | AC7, AC22, AC25 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -154,17 +157,17 @@ API, DB 스키마, 이벤트, 컨트랙트 함수 변경은 없다. 예시 데�
 
 화면 키 `lp_home`, `lp_offers`, `lp_lending`, `lp_wallet`과 그 주소, 이동 방법은 FND-001이 제공한다.
 
-요약 칸, 요약 값의 경고 강조, 버튼이 든 경고 배너의 화면 부품과 스타일은 이 스펙이 새 함수와 새 CSS 규칙으로 더한다(IF5). 이미 있는 `web/views/components.ts`의 함수(`banner()` 등)와 `web/styles.css`의 규칙은 바꾸지 않는다 [답변 Q11](1). 색은 기존 토큰(`--warn`, `--warn-bg`)에 대응시키고, 대응시킬 수 없는 색이 생기면 새 토큰을 라이트·다크 둘 다 더한다 [답변 Q7](D27).
+요약 칸, 요약 값의 경고 강조, 버튼이 든 경고 배너의 화면 부품은 이 스펙이 새 함수로 더하고, 스타일은 이미 있는 규칙(`.stats`, `.stat`, `.stat .v`, `.stat .x`, `.banner.warn`, `.btn.sm` 등)을 그대로 쓰며 없는 규칙(요약 값 경고 강조 등)만 새 CSS 규칙으로 더한다(IF5) [답변 Q12](2). 이미 있는 `web/views/components.ts`의 함수(`banner()` 등)와 `web/styles.css`의 규칙은 바꾸거나 지우지 않는다 [답변 Q11](1). 색은 기존 토큰(`--warn`, `--warn-bg`)에 대응시키고, 대응시킬 수 없는 색이 생기면 새 토큰을 라이트·다크 둘 다 더한다 [답변 Q7](D27).
 
 제공하는 부품(다른 스펙이 쓴다)
 
 | ID | 항목 | 내용 | 근거 |
 |---|---|---|---|
 | IF1 | 자기 행 계산 모듈 | `web/lib/lp.js`에 `myLp(data, lpa)`(자기 행 목록, 각 행에 마켓 ID `mid` 포함), `lpOpen(order)`(열린 오퍼 판정), `lpUnf(data, lpa)`(열린 오퍼 잔량 합계. USDC 단위 Number로, 최소 단위 정수 합계를 1e6으로 나눈 값, AC25)를 둔다. DOM에 의존하지 않는다. 이 모듈은 LPC-001이 제공한다. `lpUnf`는 LPC-006의 잔액 부족 표시와 LPC-007의 출금 경고도 쓴다. FND-001의 Positions 메뉴 배지는 자기 AC15 계산을 그대로 두며, 규칙이 같아 결과도 같다 | [추정] 이름과 위치. 제공 스펙은 [답변 Q6]. 계산 규칙은 [기획] 공통 문서 8장 `myLp`, `lpOpen`, `lpUnf`. `lpUnf` 반환 단위와 타입은 [답변 Q11](3) |
-| IF2 | 요약 4칸 부품 | `web/views/lp-stats.js`의 `lpStats(data, lpa)`가 4칸 HTML 문자열을 돌려준다(R10). 요약 칸, 값 강조의 화면 부품과 스타일은 IF5를 쓴다 | [추정] 이름과 위치. 부품 소유는 [답변 Q11](1) |
+| IF2 | 요약 4칸 부품 | `web/views/lp-stats.js`의 `lpStats(data, lpa)`가 4칸 HTML 문자열을 돌려준다(R10). 요약 칸, 값 강조의 화면 부품과 스타일은 IF5를 쓴다. 보조 줄 HTML 안의 데이터 글자(`LPA.wallet` 등)는 `esc()`를 거쳐 넣는다(AC27) | [추정] 이름과 위치. 부품 소유는 [답변 Q11](1), 보조 줄 글자 처리는 [답변 Q12](3) |
 | IF3 | Home 화면 함수 | `web/views/lp-home.js`의 `lpHome(data, lpa)`가 Home HTML 문자열을 돌려준다. FND-001의 화면 등록 방식에 `lp_home`으로 연결한다 | [추정] 이름과 위치 |
 | IF4 | 컨트롤 id | "Deposit / Withdraw" 링크 `lp-stat-wallet-link`, [Go to Positions] `lp-home-go-positions`, Shortcuts 버튼 `lp-home-sc-offers`, `lp-home-sc-positions`, `lp-home-sc-wallet` | [추정] |
-| IF5 | 공통 화면 부품(새로 더함) | `web/views/components.js`에 새 함수로 요약 칸 `stat(label, value, sub, o)`(값 경고 강조 여부를 받음)과 버튼이 든 배너 `bannerWithAction(text, tone, actionHtml)`을 더하고, `web/styles.css`에 요약 값 경고 강조 규칙(`.stat .v.t-warn`)을 새로 더한다. 글자 인자는 `esc()`를 거친다. 이미 있는 함수와 규칙은 바꾸지 않는다(AC24). 뒤의 LPC 화면(LPC-002, LPC-005 등)이 같이 쓴다 | [추정] 함수 이름, 인자, 선택자, 위치. 이 스펙이 새로 더하고 기존 것을 바꾸지 않는 것은 [답변 Q11](1) |
+| IF5 | 공통 화면 부품(새로 더함) | `web/views/components.js`에 새 함수로 요약 칸 `stat(label, value, sub, o)`(값 경고 강조 여부를 받음)과 버튼이 든 배너 `bannerWithAction(text, tone, actionHtml)`을 더하고, `web/styles.css`에 요약 값 경고 강조 규칙(`.stat .v.t-warn`)을 새로 더한다. 이미 있는 규칙(`.stats`, `.stat`, `.stat .v`, `.stat .x`, `.banner.warn`, `.btn.sm` 등)은 그대로 쓴다. `stat`의 `label`, `value`와 `bannerWithAction`의 `text`는 글자 인자로 `esc()`를 거친다. `stat`의 `sub`와 `bannerWithAction`의 `actionHtml`은 HTML 인자이고, 그 안의 데이터 글자는 부르는 쪽이 `esc()`를 거쳐 넣는다(AC27). `bannerWithAction`의 `tone`은 기존 `banner()`와 같은 범위다(AC28). 이미 있는 함수와 규칙은 바꾸거나 지우지 않는다(AC24). 뒤의 LPC 화면(LPC-002, LPC-005 등)이 같이 쓴다 | [추정] 함수 이름, 인자, 선택자, 위치. 이 스펙이 새로 더하고 기존 것을 바꾸지 않는 것은 [답변 Q11](1). 기존 규칙을 그대로 쓰는 것은 [답변 Q12](2), `sub`가 HTML이고 `tone`이 `banner()`와 같은 범위인 것은 [답변 Q12](3) |
 
 ## 6. 엣지 케이스·오류 처리
 
@@ -177,7 +180,7 @@ API, DB 스키마, 이벤트, 컨트랙트 함수 변경은 없다. 예시 데�
 | Matured 자기 행이 있지만 `recv` 합계가 0이다 | Claimable "0"에 경고 색조와 보조 줄 끝 글자 ` · ready to claim`(AC23)은 적용하고, 보조 줄의 마켓 수는 그 행의 마켓을 세며, 수령 안내 배너는 보이지 않는다(AC12, AC14, EX13). [기획] 화면 설명 C, 프로토타입 `lpStats`, [답변 Q4](2)(3), [답변 Q9], [답변 Q10] |
 | 형식 이탈 입력(필드 누락, 숫자가 아닌 금액, 소수 6자리 초과 등) | 앞단(`web/data/` 모듈 경계)이 검증하므로 이 스펙의 범위 밖이다. [답변 Q1](D2) |
 | 값 범위 밖 입력(음수 금액, `order.fill > order.tot`, 최소 단위 합계가 `Number.MAX_SAFE_INTEGER` 초과) | 입력 계약 밖이다(5.1). `web/data/`가 보장하며, 그때의 표시는 이 스펙이 정하지 않는다. [답변 Q11](2)(3) |
-| `LPA.name`, `LPA.wallet`에 HTML 특수 문자가 있다 | `esc()`를 거쳐 글자 그대로 보이고 HTML로 해석되지 않는다. [코드] CLAUDE.md 화면 규칙 |
+| `LPA.name`, `LPA.wallet`에 HTML 특수 문자가 있다 | `esc()`를 거쳐 글자 그대로 보이고 HTML로 해석되지 않는다. 보조 줄(`sub`)은 HTML 인자이므로 `LPA.wallet`은 `lpStats`가 `esc()`를 거쳐 넣는다(AC27). [코드] CLAUDE.md 화면 규칙, [답변 Q12](3) |
 | `lp` 역할이 아닌 사용자가 `lp_home`에 들어온다 | FND-001이 정한 역할별 접근 규칙을 따른다. 이 스펙은 정하지 않는다 |
 | 이동할 화면(`lp_offers`, `lp_lending`, `lp_wallet`)이 아직 구현되지 않았다 | FND-001이 정한 미구현 화면 처리를 따른다. 버튼과 링크는 그대로 해당 화면 키로 이동한다 |
 | 같은 바로가기 버튼을 여러 번 누른다 | Home은 조회 전용이라 데이터가 바뀌지 않는다. 매번 같은 화면으로 이동할 뿐이다 |
@@ -198,4 +201,4 @@ API, DB 스키마, 이벤트, 컨트랙트 함수 변경은 없다. 예시 데�
 | Q9 | Claimable 값의 경고 색조(AC12)는 색만으로 상태를 나타낸다. CLAUDE.md의 "색만으로 상태를 구분하지 않고 글자나 배지를 함께 쓴다"를 수령 안내 배너 문구로 충족한 것으로 보는가(그대로), 칸 안에 글자나 배지를 더하는가(1단계 화면에 없는 요소가 생김)? Q4에서 배너가 금액 기준이면 `recv` 0인 Matured 행만 있을 때는 배너 없이 색조만 남는다 | (a) 글자나 배지를 더한다. 선택 행은 막대+배경과 aria-selected로 보인다. (공통 결정 D35, 테스트 판단: Claude, 루피 위임 2026-12-16) (반영: R6, AC23, 6장, 0장. 글자 내용은 Q10. 둘째 문장은 이 화면에 선택 행이 없어 반영할 곳 없음) |
 | Q10 | Q9 답(D35)에 따라 Claimable 칸에 경고 색조와 함께 글자나 배지를 더한다(AC23). 무엇을 어디에 보이는가? 예: (가) 값 옆에 warn 톤 배지 "Ready to claim" (나) 보조 줄 끝에 글자 " · ready to claim" 추가 (다) 다른 문구·위치. 1단계 화면과 프로토타입에는 이 요소가 없다. 같은 4칸을 Offers, Positions 화면도 쓴다(R10)  | (나) Claimable 칸 보조 줄 끝에 " · ready to claim" 글자를 더한다. 경고 색조가 붙는 조건(AC12, Matured 자기 행 1건 이상)과 같은 조건에서만 보인다. (테스트 판단: Claude) (반영: R6, AC11, AC23, EX4, EX6, EX7, EX8, EX13, EX14, 6장, 0장) |
 | Q11 | (검토 spec-review.md 4-2 · 4-3, spec-review-2.md 4-2 · 4-3 · 4-4 · 4-5에서 생김) (1) AC12 · AC13 · IF2가 기대는 요약 칸, 경고 강조, 버튼이 든 배너 부품이 FND-001 스펙과 코드에 없다. 누가 만드는가? (2) 음수 금액과 fill > tot는 입력 계약 안인가? (3) AC22 최소 단위 정수 계산은 Number인가 BigInt인가, IF1 `lpUnf`는 어떤 단위 · 타입을 돌려주는가? | (1) 이 스펙이 만든다. 완료된 FND-001의 기존 부품(`banner()` 등)과 동작은 바꾸지 않고, 요약 칸 · 경고 강조 · 버튼이 든 배너는 새 함수와 새 CSS 규칙으로 더한다(뒤의 LPC 화면이 같이 쓴다). (2) 계약 밖이다. 금액은 0 이상이고 fill ≤ tot는 `web/data/`가 보장한다(5.1에 적는다). 계약 밖 입력의 표시는 정하지 않는다. (3) Number로 한다. 계약 안의 합계는 Number.MAX_SAFE_INTEGER 최소 단위를 넘지 않는다고 본다. `lpUnf`는 USDC 단위 Number(최소 단위 정수 합계를 1e6으로 나눈 값)를 돌려준다. (테스트 판단: Claude) (반영: R11, R12, AC12, AC13, AC22, AC24, AC25, EX17, 2장, 5.1, 5.2, IF1, IF2, IF5, 6장, 0장) |
-| Q12 | (검토 spec-review.md 5-1 · 4-1 · 4-2 · 4-3, spec-review-2.md 5-1 · 5-2 · 4-1 · 4-2 · 4-3에서 생김) (1) EX15의 0.7 + 0.1 + 0.7은 부동소수로도 1.5라 AC22 위반을 가려내지 못한다. 어떤 값을 쓰는가? (2) R12 · AC24 · IF5의 "새 CSS 규칙"은 이미 있는 `.stats` · `.stat` · `.stat .v` · `.stat .x` · `.banner.warn` · `.btn.sm`을 쓰지 말라는 뜻인가? (3) IF5 `stat`의 `sub`는 글자인가 HTML인가, `bannerWithAction`의 `tone` 범위는? (4) 보조 줄 끝 " · ready to claim"의 색은? | (1) EX15는 `recv` 0.6, 0.7, 0.2를 이 순서로 더한다. 부동소수로는 1.4999999999999998이라 "1", 정확한 값은 "2"다. EX17도 같은 방식으로 부동소수 구현을 가려내는 값으로 바꾼다. (2) 아니다. 이미 있는 규칙은 그대로 쓰고 바꾸지 않는다. 없는 규칙(값 경고 강조 등)만 새로 더한다. AC24는 "기존 함수와 기존 규칙을 바꾸거나 지우지 않는다"는 뜻으로 고친다. (3) `sub`는 HTML이고, 그 안의 데이터 글자는 부르는 쪽이 `esc()`를 거쳐 넣는다. `bannerWithAction`의 `tone`은 기존 `banner()`와 같은 범위다. (4) 보조 줄 기본색과 같다. 색만으로 구분하지 않는다는 규칙은 글자로 충족한다. (테스트 판단: Claude) |
+| Q12 | (검토 spec-review.md 5-1 · 4-1 · 4-2 · 4-3, spec-review-2.md 5-1 · 5-2 · 4-1 · 4-2 · 4-3에서 생김) (1) EX15의 0.7 + 0.1 + 0.7은 부동소수로도 1.5라 AC22 위반을 가려내지 못한다. 어떤 값을 쓰는가? (2) R12 · AC24 · IF5의 "새 CSS 규칙"은 이미 있는 `.stats` · `.stat` · `.stat .v` · `.stat .x` · `.banner.warn` · `.btn.sm`을 쓰지 말라는 뜻인가? (3) IF5 `stat`의 `sub`는 글자인가 HTML인가, `bannerWithAction`의 `tone` 범위는? (4) 보조 줄 끝 " · ready to claim"의 색은? | (1) EX15는 `recv` 0.6, 0.7, 0.2를 이 순서로 더한다. 부동소수로는 1.4999999999999998이라 "1", 정확한 값은 "2"다. EX17도 같은 방식으로 부동소수 구현을 가려내는 값으로 바꾼다. (2) 아니다. 이미 있는 규칙은 그대로 쓰고 바꾸지 않는다. 없는 규칙(값 경고 강조 등)만 새로 더한다. AC24는 "기존 함수와 기존 규칙을 바꾸거나 지우지 않는다"는 뜻으로 고친다. (3) `sub`는 HTML이고, 그 안의 데이터 글자는 부르는 쪽이 `esc()`를 거쳐 넣는다. `bannerWithAction`의 `tone`은 기존 `banner()`와 같은 범위다. (4) 보조 줄 기본색과 같다. 색만으로 구분하지 않는다는 규칙은 글자로 충족한다. (테스트 판단: Claude) (반영: R6, R12, AC24, AC26, AC27, AC28, EX15, EX17, 5.2, IF2, IF5, 6장, 0장) |
