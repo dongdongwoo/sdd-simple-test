@@ -1,47 +1,58 @@
 판정: PASS
 회차: 1
-차수: 0
+차수: 1
 
-# LST-002 검증 리포트
+# LST-002 검증 리포트 (보강 차수 1)
+
+이전 차수(차수 0) 검증 1회차는 PASS, 결함 0건이었다. 이번 리포트는 보강된 스펙(Q21~Q31 반영, AC47~AC56, EX30~EX39) 전체를 기준으로 새로 썼다.
+
+## 이전 차수 이후 바뀐 것
+
+- 이전 차수 리포트 커밋 4920157 이후 제품 코드는 `web/lib/requestChange.ts`만 바뀌었다(`decimalCount`의 지수 표기, `valueDecimals`, `isBlankNum`, `num` 주석, 판정 함수의 빈 칸 조건). `web/app.ts`, `web/views/requestChange.ts`, `web/styles.css`는 그대로다.
+- 이전 차수 검증 테스트(`test/lst-002-verify.test.ts`, `e2e/lst-002-verify.test.ts`)를 새 스펙과 대조했다. 어긋나는 것은 없다. Minimums 자릿수 불변식이 지수 표기(AC50)와 읽을 수 없는 입력(AC49)을 다루지 않아 새 스펙보다 좁으므로, 고치지 않고 새 파일에 그 범위를 넓힌 불변식을 더했다.
+- dev-notes.md "검증 담당에게 알릴 것"을 확인했다. AC34 · AC39 E2E는 이전 차수 검증 E2E에 있다. AC28 선택 상자 화살표 키도 이전 차수 검증 E2E에 있다. AC49의 "1.2.3" · "abc"는 Chrome 숫자 칸에 칠 수 없어 단위 테스트로만 보는 것이 맞다(브라우저가 값을 정하므로 5.1의 사용자 입력 경로에서 생기지 않는다).
 
 ## 실행한 명령과 결과
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | 통과(1527개, 검증 테스트 `test/lst-002-verify.test.ts` 18개 포함) |
+| `npm test` | 통과(1542개, 이번에 추가한 `test/lst-002-verify-change.test.ts` 8개 포함) |
 | `npm run lint` | 통과 |
 | `npm run typecheck` | 통과 |
-| `npm run e2e` (빌드 포함) | 통과(840개, 검증 테스트 `e2e/lst-002-verify.test.ts` 14개 포함) |
-| `npx stryker run --mutate "web/app.ts:62-64,web/app.ts:528-531,web/app.ts:533-536,web/app.ts:585-589,web/app.ts:618-621,web/app.ts:1314-1314,web/app.ts:1452-1544,web/lib/requestChange.ts,web/views/requestChange.ts"` (검증 테스트 추가 전, 기본 설정 = 전체 단위 테스트) | 423개 중 잡음 278, 살아남음 145, 44분 |
-| `npx stryker run --mutate "web/lib/requestChange.ts:130-130"` (검증 테스트 추가 후) | 3개 모두 잡음 |
+| `npm run e2e` (빌드 포함) | 통과(853개, 이번에 추가한 `e2e/lst-002-verify-change.test.ts` 5개 포함) |
+| `npx stryker run --mutate "web/app.ts:62-64,web/app.ts:528-531,web/app.ts:533-536,web/app.ts:585-589,web/app.ts:618-621,web/app.ts:1314-1314,web/app.ts:1452-1544,web/lib/requestChange.ts,web/views/requestChange.ts"` (검증 테스트 추가 전, 기본 설정) | 437개 중 잡음 291, 타임아웃 68, 살아남음 78, 51분. 타임아웃 68개는 모두 app.ts였고 같은 시간에 `npm run e2e`를 돌려 기계가 느려진 탓이었다(아래 재실행 참고) |
+| `npx stryker run --mutate "web/app.ts:62-64,web/app.ts:528-531,web/app.ts:533-536,web/app.ts:585-589,web/app.ts:618-621,web/app.ts:1314-1314,web/app.ts:1452-1544"` (다른 작업 없이 다시 실행) | 137개 모두 살아남음, 타임아웃 0. 단위 테스트는 app.ts를 읽지 않으므로 이것이 맞는 결과다. 점수는 이 결과로 고쳐 적는다 |
 
-대상 목록은 `.claude/skills/sdd-build/changed-ranges.sh main`의 출력 그대로다.
+대상 목록은 `.claude/skills/sdd-build/changed-ranges.sh main`의 출력 그대로다. 제품 코드가 바뀌어(lib) 보강 차수 1회차의 "테스트만 늘었다" 경우가 아니므로 전체 대상으로 돌렸다.
 
 ## 변이 테스트
 
-변이 점수: 65.96% (전체 423, 잡음 279, 살아남음 144)
-살아남은 변이 분류: 가 0건, 나 0건, 다 44건, E2E로 확인 100건, 범위 밖 0건
+변이 점수: 66.59% (전체 437, 잡음 291, 살아남음 146)
+살아남은 변이 분류: 가 0건, 나 0건, 다 46건, E2E로 확인 100건, 범위 밖 0건
 
-- 점수는 첫 전체 실행(잡음 278)에 두 번째 실행에서 새로 잡힌 1개(lib 130줄)를 더한 값이다. 기준 90에 못 미치는 것은 `web/app.ts`의 변이 137개가 단위 테스트로 닿지 않는 DOM 연결 코드라서다(lib 96.67%, views 98.68%). "가"는 0건이므로 판정에는 넣지 않는다.
-- 첫 실행에서 "가"였던 1건: `web/lib/requestChange.ts:130` `v === 0 ? 0 : v` → `false ? 0 : v`. Borrower Fee Rate에 `-0`을 넣으면 요약이 "0.50% → -0.00%"가 된다. Q2 질문에 적힌 D14("음수 0은 0으로 보인다")가 정한 표시라서 `test/lst-002-verify.test.ts` "AC21 AC33 Q2(D14 …)"를 더했고 두 번째 실행에서 잡혔다.
-- 첫 실행에서 E2E에 잡는 테스트가 없던 1건: `web/app.ts:1541` `closeModalInternal(true)` → `false`(제출 뒤 포커스를 [Request change]로 돌리지 않음). Q16 답 "닫으면 연 버튼으로 포커스를 돌린다"가 정한 동작이라 `e2e/lst-002-verify.test.ts` "AC42 Q16 …"을 더했다. 변이를 작업 폴더의 app.ts에 잠시 넣고 빌드해 이 테스트가 실패하는 것을 확인한 뒤 되돌렸다(`git checkout web/app.ts`).
+- 파일별: lib/requestChange.ts 224개 중 216 잡음(96.43%), views/requestChange.ts 76개 중 75 잡음(98.68%), app.ts 137개 중 0 잡음. 기준 90에 못 미치는 것은 app.ts의 DOM 연결 코드가 단위 테스트로 닿지 않아서다(모두 "다" 또는 "E2E로 확인"). "가"는 0건이므로 판정에는 넣지 않는다.
+- 이전 차수의 "가"였던 lib `num`의 `v === 0 ? 0 : v`(지금 147줄)는 이번 실행에서 잡혔다.
+- 이번 차수에서 바뀐 lib 줄(126, 133~136, 141, 191, 209)의 변이 중 살아남은 것은 135 · 141 · 191 · 209의 4개이고 모두 "다"다(아래 표).
+- app.ts는 이전 차수 리포트 이후 바뀌지 않아 살아남은 137개가 이전 차수와 같은 변이다. 분류도 이전 차수와 같고 아래에 그대로 옮겼다. "E2E로 확인" 100건을 잡는 E2E는 이번 `npm run e2e`에서 모두 통과했다.
 
 ### 나
 
 없음
 
-### 다 (44건)
+### 다 (46건)
 
-lib · views (7건)
+lib · views (9건)
 
 | 위치 | 변이 | 이유 |
 |---|---|---|
-| lib/requestChange.ts:84 | `a ?? ''` → `a ?? 'Stryker was here!'` | `a`가 undefined일 때의 대상 글자는 `evalCollat`에서만 만들어지는데, 그때는 담보 `c`를 찾지 못해 잠금도 찾지 않고 요청도 null이다. 글자가 어디에도 쓰이지 않는다 |
-| lib/requestChange.ts:173 | `changed: false` → `true`(담보 없음) | `changed`는 app.ts와 views가 읽지 않는다. Submit 상태는 `request`(null)만 본다 |
-| lib/requestChange.ts:174 | `changed: false` → `true`(빈 칸) | 같은 이유. `request`는 null |
-| lib/requestChange.ts:192 | `changed: false` → `true`(빈 칸) | 같은 이유 |
-| lib/requestChange.ts:194 | `changed: false` → `true`(자릿수 초과) | 같은 이유 |
-| lib/requestChange.ts:207 | `gl[k]?.[0]` → `gl[k][0]` | `k`는 `g`의 키이고 `g`는 `G_KEYS`(fee, lenderFee, feeTo, minBorrow, minLend)에서만 만든다. 다섯 키 모두 `GL`에 있어(sample.ts 1466~1482줄) `gl[k]`가 undefined인 경우가 없다 |
+| lib/requestChange.ts:84 | `a ?? ''` → `a ?? 'Stryker was here!'` | `a`가 undefined일 때의 대상 글자는 `evalCollat`에서만 만들어지는데, 그때는 담보 `c`를 찾지 못해 잠금을 찾지 않고(189줄 `c ? … : undefined`) 요청도 null이다. 글자가 어디에도 쓰이지 않는다 |
+| lib/requestChange.ts:135 | `dot < 0` → `dot <= 0` | `dot`은 `String(v)`의 가수에서 "."의 위치다. JS의 숫자 글자는 "."으로 시작하지 않고(0.5는 "0.5", -0.5는 "-0.5") 앞에 숫자나 "-"가 반드시 있어 `dot`이 0인 경우가 없다 |
+| lib/requestChange.ts:141 | `raw.trim() === ''` → `raw === ''` | 공백만 있는 글자를 빈 칸으로 볼지의 차이다. 숫자 칸은 `type="number"`라 브라우저가 값을 빈 글자이거나 공백 없는 유효한 숫자 글자로만 준다(HTML 값 정리 규칙). 화면 흐름에서 공백만 있는 값이 `rcEval`에 닿지 않아 어떤 사용자 입력에서도 결과가 같다. 직접 호출 기준 동작은 dev-notes "구현에서 정한 사항"이라 스펙 질문 1로 옮겼다 |
+| lib/requestChange.ts:190 | `changed: false` → `true`(담보 없음) | `RcEval.changed`는 app.ts와 views가 읽지 않는다(`grep changed web/app.ts web/views/requestChange.ts` 결과 없음). Submit 상태와 제출은 `request`(여기서 null)만 본다 |
+| lib/requestChange.ts:191 | `changed: false` → `true`(빈 칸) | 같은 이유. `request`는 null |
+| lib/requestChange.ts:209 | `changed: false` → `true`(빈 칸) | 같은 이유 |
+| lib/requestChange.ts:211 | `changed: false` → `true`(자릿수 초과) | 같은 이유 |
+| lib/requestChange.ts:224 | `gl[k]?.[0]` → `gl[k][0]` | `k`는 `g`의 키이고 `g`는 `G_KEYS`(fee, lenderFee, feeTo, minBorrow, minLend)에서만 만든다. 다섯 키 모두 `GL`에 있어 `gl[k]`가 undefined인 경우가 없다 |
 | views/requestChange.ts:70 | `select(…, 'noop')` → `select(…, '')` | `data-on` 값만 바뀐다. `rca`의 change는 `onChange`가 id로 먼저 받아 `onRcCollat`으로 처리하고 돌아가므로 `runOn`이 `data-on`을 읽지 않는다 |
 
 app.ts (37건). 아래 "닿지 않음"은 그 함수가 Request change 모달이 열려 있고 해당 요소가 있을 때만 불린다는 뜻이다. `rc`는 열 때마다 새로 정해지고(1502줄) 제출 때 비워지며, `RC_INPUTS` 칸 · 탭 버튼 · `rca` · Submit 버튼은 이 모달 안에만 있다.
@@ -109,24 +120,19 @@ app.ts (37건). 아래 "닿지 않음"은 그 함수가 Request change 모달이
 | 1519~1521 | 5 | 블록 비움, true, `=== 'collat'`, `''`, `initialForm('')` | L "AC6 AC16 EX2 EX3" |
 | 1526~1529 | 6 | 블록 비움, true, `=== 'fees'`, `''`, 1529 false, `v === box.value` | L "AC9 AC30 AC46 EX13" |
 | 1533~1535 | 3 | 블록 비움, `if (s)`, true | L "AC18 …" |
-| 1541 | 1 | `closeModalInternal(false)` | V "AC42 Q16 …"(이번 회차에 추가, 변이를 넣어 실패 확인) |
+| 1541 | 1 | `closeModalInternal(false)` | V "AC42 Q16 …"(이전 차수 검증에서 추가, 변이를 넣어 실패 확인) |
 | 1542 | 4 | 토스트 조건 true · false · `!==` · `''` | L "AC18 …"(생성 토스트), L "AC23"(거절 토스트) |
 
 ## E2E 테스트
 
-추가한 흐름(`e2e/lst-002-verify.test.ts`, 14개)
-- AC34 EX6 EX25: BUIDL · tAAPL을 차례로 제출한 뒤 다시 열면 ACRED와 잠금 배너, 탭을 오가도 같은 기본 담보(AC26)
-- AC39: BUIDL의 Active 마켓을 모두 Paused로 바꾸면 lowest LLTV 100, Alert 2 99 통과
-- AC23: (다) 검사 실패(LLTV 47 마켓 추가), (가) Fees 잠금, (다) Minimums 변경 없음 — 누르는 순간 거절 · 토스트 · 요청 없음
-- AC28 AC6 B13: Collateral 선택 상자를 화살표 키로 바꾸고, Tab으로 Submit에 가서 Enter로 제출
-- AC29: 5.3 표의 id 전부, `rc-feeTo`의 maxlength 500, 요율 칸이 숫자 칸
-- AC37: Fees 탭에 Examples 도움말 없음
-- AC41 AC9: 줄바꿈이 든 값을 실제 클립보드로 붙여 넣으면 공백으로 바뀌고 정한 값으로 판정 · 다시 채움
-- AC43: IME 조합 중 Enter와 각 입력 칸의 Enter로 요청이 생기지 않음
-- AC40: 기본이 아닌 담보 + 값 변경 뒤 선택된 탭을 키보드로 다시 눌러도 그대로
-- B14(라이트 · 다크): 모달 배너(info · ok · bad) · 라벨 · 탭 · 버튼 · 제목 · "No approved collateral" 대비 4.5:1 이상
-- B10 B11 AC27(1280 · 400): 500자 Fee recipient와 400자 잠금 요약이 있어도 모달 안 요소가 넘치지 않고 문서 가로 스크롤 없음
-- AC42 Q16: 제출(생성 · 거절) · Cancel · ✕로 닫으면 포커스가 [Request change]로 돌아옴
+이번에 추가한 흐름(`e2e/lst-002-verify-change.test.ts`, 5개)
+- AC52 AC40: 선택된 탭 버튼에 포커스를 두고 Enter · Space를 눌러도 고른 담보(tAAPL) · 입력 · 배너 · Submit 상태가 그대로다(Collateral LTV steps, Fees 탭)
+- AC53 AC55 (나) AC26: 연 뒤 ACRED를 `collat`에서 뺀 상태에서 ACRED를 고르면 빈 상태(선택 상자 · 잠금 배너 · 검사 배너 없음, 칸 빈 값 · 비활성, Submit 비활성). 이어서 탭 버튼으로 Fees · Minimums로 옮길 수 있고, Collateral 탭으로 돌아오면 기본 담보 BUIDL 35/40/46으로 열린다
+- AC53 AC6 AC51: 연 뒤 tAAPL의 현재 값을 바꾸고 tAAPL을 고르면 바뀐 값(41/45/51)과 그 기준 배너로 채우고 `rca`에 포커스
+- AC50 AC32: Min Lend에 키보드로 "1.234567891E2" · "100e-9"(거절), "0.0000001e1" · "1.23456789e2" · "2.5E4"(받음)를 치고, 마지막 값을 제출하면 요약 "Min Lend Amount 10,000 USDC → 25,000 USDC", payload `{kind:"mins", g:{minLend:25000}}`
+- AC42 AC55 (가) B13: 승인 담보가 없을 때 Tab · Shift+Tab을 12번씩 눌러도 포커스가 모달 안에 있고, Esc로 닫으면 요청 없이 [Request change]로 포커스가 돌아온다
+
+이전 차수 검증 E2E(`e2e/lst-002-verify.test.ts`, 14개)는 그대로 쓰고, 모두 통과했다. 각 E2E는 콘솔 오류가 없음(B12)도 확인한다.
 
 ## 결함 목록
 
@@ -136,30 +142,34 @@ app.ts (37건). 아래 "닿지 않음"은 그 함수가 Request change 모달이
 
 | 번호 | 심각도 | 위치 | 내용 |
 |---|---|---|---|
-| 1 | 하 | web/app.ts:1460, 1466, 1482, 1492, 1504, 1510, 1515, 1520, 1522, 1527, 1535 | 값이 없을 때를 막는 방어 분기(`rcOpen`의 비우기 조건, `rcValue`의 `''`, 요소 없음 검사, `?.`)가 실제 흐름에서 실행되지 않는다(위 "다" 목록) |
-| 2 | 하 | web/lib/requestChange.ts:163~194 | `RcEval.changed`는 화면 코드가 읽지 않고, 빈 칸 · 자릿수 초과 · 담보 없음일 때는 실제 변경 여부와 관계없이 false로 둔다. 테스트에서만 쓰이는 필드라 이름과 뜻이 어긋날 여지가 있다 |
+| 1 | 하 | web/app.ts:1460, 1466, 1482, 1492, 1504, 1510, 1515, 1520, 1522, 1527, 1535 | 값이 없을 때를 막는 방어 분기(`rcOpen`의 비우기 조건, `rcValue`의 `''`, 요소 없음 검사, `?.`)가 실제 흐름에서 실행되지 않는다(위 "다" 목록). 이전 차수에서 옮김 |
+| 2 | 하 | web/lib/requestChange.ts:180, 190~211 | `RcEval.changed`는 화면 코드가 읽지 않고, 빈 칸 · 자릿수 초과 · 담보 없음일 때는 실제 변경 여부와 관계없이 false로 둔다. 테스트에서만 쓰이는 필드라 이름과 뜻이 어긋날 여지가 있다. 이전 차수에서 옮김 |
+| 3 | 하 | web/lib/requestChange.ts:141 | `isBlankNum`의 `trim()`은 화면 흐름에서 닿지 않는 경우(숫자 칸에 공백만 있는 값)를 막는 방어 코드라 변이 테스트에서 살아남는다(위 "다" 141줄) |
 
 ## 테스트 이의 답변
 
-없음(dev-notes.md에 테스트 이의가 없다)
+없음(dev-notes.md "테스트 이의"가 없음)
 
 ## 추가하거나 고친 테스트 파일
 
-- `test/lst-002-verify.test.ts`(새 파일, 18개): 고정 입력(AC3 AC4 승인 아닌 담보가 섞인 경우, AC34 승인 아닌 담보가 맨 앞, AC16 AC17 Rejected · Approved · 다른 type · 빈 requests, AC21 Fees 세 항목 순서, AC23 Fees 잠금 · 변경 없음 · 누른 시점 id와 at, AC32 글자 기준 자릿수, AC31 AC32 판정 순서, AC38 경계값, AC39 Paused 제외, AC41 AC9 줄바꿈, Q2 D14 음수 0 표시)와 불변식 6개(Collateral 판정 공식, Fees · Minimums g · 요약 · 제출 가능, Minimums 자릿수, Fee recipient 정규화, checkBanner, 반복 제출). 난수 씨앗 고정, 실패하면 입력을 메시지로 낸다
-- `e2e/lst-002-verify.test.ts`(새 파일, 14개): 위 "E2E 테스트" 목록
-- 개발 담당 테스트 파일은 고치지 않았다
+- `test/lst-002-verify-change.test.ts`(새 파일, 8개)
+  - 고정 입력: AC50 지수 표기는 입력 글자가 아니라 값으로 센다("0.0000001e1"은 글자로는 7자리지만 값 0.000001이라 받음, "100e-8" 받음 · "100e-9" 거절, "1.23456789e2" 받음 · "1.234567891E2" 거절, "2.5E4" 제출 시 payload · 요약, 현재 값과 같은 "1E3" · "1.0e4"는 변경 없음), AC50 AC48 "-1e-400", AC56 AC33 Fees · Collateral에는 자릿수 단계가 없음, AC54 AC56 "1e400"과 빈 Fee recipient, AC53 AC6 바뀐 현재 값과 그 대상의 잠금으로 다시 채움
+  - 불변식(씨앗 고정, 실패하면 입력을 메시지로 낸다): Minimums 판정이 빈 칸 → 스펙 자릿수(지수 표기는 값의 자릿수를 글자 계산으로 구한 기준값) > 6 → Minimums are positive 순서이고 payload가 숫자 값인지(504개, 고정 입력 4개 포함). 세 탭 어느 숫자 칸이든 음수 0 입력 8가지가 "0"과 판정 · payload · 요약이 같은지(AC48, 500개). 세 탭 어느 숫자 칸이든 읽을 수 없거나 유한하지 않은 입력 11가지가 빈 칸과 같고 "Enter a value"만 보이며 제출이 거절되는지(AC49 AC31 AC56, 500개)
+- `e2e/lst-002-verify-change.test.ts`(새 파일, 5개): 위 "E2E 테스트" 목록
+- 이전 차수 검증 테스트와 개발 담당 테스트 파일은 고치지 않았다
 
 ## 스펙 질문
 
 dev-notes.md "구현에서 정한 사항"에서 옮긴 것
-1. 승인 담보가 없을 때(AC35) Collateral LTV steps 탭에는 검사 배너가 없다. 스펙은 배너를 정하지 않았다.
-2. 숫자 칸 "-0"은 0으로 읽는다. 요약 표시는 Q2(D14)대로 0이지만, payload에 `0`을 담을지 입력 그대로 `-0`을 담을지(AC33 "payload에는 입력 값 그대로")는 스펙이 정하지 않았다. 예: Borrower Fee Rate `-0` 제출 → 지금 payload `{kind:"fees", g:{fee:0}}`.
-3. 숫자 칸은 `type="number" step="any"`이고, 브라우저가 숫자로 읽지 못하는 글자는 빈 값이 되어 "Enter a value"로 판정된다.
-4. 소수 자릿수(AC32)는 첫 "." 뒤의 숫자 개수로 센다. 지수 표기는 "."이 없으면 0자리다. 예: Min Borrow `1e-7` → 값은 소수 7자리지만 "Save check passes · Minimums are positive", Submit 활성. 이 입력을 받을지 정해 달라.
-5. 제출 순간 거절(AC23) 뒤에도 포커스를 [Request change]로 돌린다(Q16 답과 같아 이번 회차에 E2E로 고정했다).
-6. 탭을 바꾸면 포커스를 새 탭 버튼에, 담보를 바꾸면 Collateral 선택 상자에 둔다.
-7. 모달 안 탭은 FND-001 `tabs` 부품 대신 같은 class의 버튼으로 그렸다.
-8. 모달을 연 뒤 고른 담보가 데이터에서 사라진 상태에서 다른 담보를 고르면 그 담보로 채우고, 승인 담보가 아니면 AC35와 같은 빈 상태로 그린다.
+1. 숫자 칸 글자가 공백뿐이면 빈 칸과 같이 본다(`isBlankNum`의 `trim()`). 브라우저 숫자 칸은 이런 값을 주지 않아 화면에서는 생기지 않는다. `rcEval`을 직접 부르는 경우(예: 나중에 다른 입력 경로가 생길 때) `minBorrow: "  "`를 "Enter a value"로 볼지, `Number("  ")`대로 0으로 볼지 스펙이 정하지 않았다.
 
-검증 중 생긴 것
-9. Fee recipient 칸을 비우면(숫자 칸이 아니라 AC31 밖) "Save check fails · Fee recipient is not a registered DAP fee wallet"이 나오고 Submit이 비활성이다. 빈 Fee recipient에 "Enter a value"를 보일지 스펙이 정하지 않았다.
+이전 차수 스펙 질문 중 이번 스펙 보강으로 답이 생겨 옮기지 않은 것
+- 승인 담보 없음일 때 배너 → AC47(Q21)
+- "-0" payload → AC48(Q22, Q31)
+- 숫자로 읽을 수 없는 입력 → AC49(Q23, Q31)
+- 지수 표기 자릿수 → AC50(Q24, Q30)
+- 제출 거절 뒤 포커스 복귀 → Q16 답("닫으면 연 버튼으로 포커스를 돌린다")이 정하고 이전 차수 검증 E2E가 고정
+- 탭 · 담보 변경 뒤 포커스 → AC51(Q25)
+- 모달 탭 버튼 → AC52(Q26)
+- 사라진 담보를 고름 → AC53(Q27)
+- 빈 Fee recipient → AC54(Q28)
