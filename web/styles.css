@@ -328,3 +328,12 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .rc-fields input,.rc-pane select{width:100%;box-sizing:border-box}
 .rc-banner,.rc-empty{overflow-wrap:anywhere}
 #rc-foot{flex-wrap:wrap}
+
+/* LST-003: Add collateral · Remove 모달. 배너는 말줄임 없이 감싸고 긴 이름은 단어 중간에서도 줄을 바꾼다(AC44). 제목 말줄임은 .clip-1(AC39). */
+.ca-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:start}
+.ca-fields .f,#ca-issuer{min-width:0}
+.ca-fields input,.ca-fields select{width:100%;box-sizing:border-box;min-width:0}
+.ca-issuer-in{display:flex;align-items:center;gap:4px;min-width:0}
+.ca-issuer-in input{flex:1 1 auto}
+.ca-issuer-in .why{flex:none;margin-left:0}
+.cr-banner{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
