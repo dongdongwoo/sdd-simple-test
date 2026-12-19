@@ -6,9 +6,9 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 49개, 예시 39행, 미결 질문 22개(Q1~Q8, Q11~Q24. Q9 · Q10은 다른 스펙의 기획 문서로 정해져 지웠다). 답이 없는 질문은 5개(Q20~Q24)다
+- 크기: 요구사항 14개, AC 54개, 예시 41행, 미결 질문 22개(Q1~Q8, Q11~Q24. Q9 · Q10은 다른 스펙의 기획 문서로 정해져 지웠다). 답이 없는 질문은 없다
 - 추정 항목: 없음
-- 분할 제안(AC 40개 초과): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 (1) Add collateral 모달: R1~R4, R11, AC1~AC12, AC28~AC33, AC37, AC46, AC47 (2) Remove 모달: R5~R8, R10, R14(표시), AC13~AC19, AC27, AC34, AC48 (3) 두 모달의 공통 동작(역할, 키보드 · 포커스, 긴 값, 새로 고침): R12, R13, AC20, AC35, AC36, AC38~AC45 (4) 승인 반영 뒤 이 화면의 변화: R9, R14(반영), AC21~AC26, AC49로 나눈다. (4)는 APR-002 반영 동작에 기대므로 (1) · (2) 뒤에 검증한다.
+- 분할 제안(AC 40개 초과): 스펙은 나누지 않는다. 따로 개발 · 검증한다면 (1) Add collateral 모달: R1~R4, R11, AC1~AC12, AC28~AC33, AC37, AC46, AC47, AC50, AC54 (2) Remove 모달: R5~R8, R10, R14(표시), AC13~AC19, AC27, AC34, AC48, AC52 (3) 두 모달의 공통 동작(역할, 키보드 · 포커스, 긴 값, 새로 고침): R12, R13, AC20, AC35, AC36, AC38~AC45, AC51, AC53 (4) 승인 반영 뒤 이 화면의 변화: R9, R14(반영), AC21~AC26, AC49로 나눈다. (4)는 APR-002 반영 동작에 기대므로 (1) · (2) 뒤에 검증한다.
 - 기획 문서 안에서 서로 다른 곳:
   - 영향 마켓 범위: 화면 설명 §7.2는 "제외 시 그 담보 마켓 New Borrow Blocked ON"으로 그 담보의 모든 마켓을 가리키고, 범위 목록("영향받는 Active 마켓 표시"), 프로토타입 `rmCollat`, APR-002 기획 문서의 `applyReq`는 저장 상태가 `Active`인 마켓만 다룬다. Q8 답변으로 저장 상태가 Active인 마켓만 세고 막는 것으로 정해 AC14 · AC22 · EX7을 고쳤다.
   - 범위 목록은 "영향받는 Active 마켓 표시"라고 하는데 프로토타입은 마켓 수만 보인다. Q8 답변으로 수만 보인다(AC14).
@@ -40,6 +40,10 @@
   - 더한 것: EX39.
   - 구현 기준: Removal pending은 `web/lib/settings.ts` `removalPending`(요청 `payload.a`와 이름만 비교)과 `web/views/settings.ts` `collatRow`(그 행의 `status`와 상관없이 표시). 제거 승인은 `web/lib/review.ts` `approveRequest`가 `targetStale`(이름이 같은 첫 원소가 없거나 Removed이면 대상 변경으로 보고 아무것도 바꾸지 않음)을 먼저 확인한 뒤 `applyRequest`(이름이 같은 첫 원소를 Removed로, 그 담보의 Active 마켓을 막음)를 부른다.
   - 답변 글과 구현의 차이: Q19 답의 설명 "이름이 같은 첫 원소(상태와 상관없이)를 Removed로 바꾸고 그 담보의 Active 마켓을 막는다"는 첫 원소가 이미 Removed인 경우를 따로 말하지 않는다. 구현은 이 경우 APR-002 AC46의 대상 확인에 걸려 아무것도 바꾸지 않으므로 본문(AC49, EX39)은 구현을 따랐다. 그 결과 뒤쪽의 같은 이름 Approved 원소는 이 기능으로 제거할 수 없고, 그 제거 요청은 반려될 때까지 그 이름의 모든 행을 Removal pending으로 둔다. 사람이 다시 볼 질문: Q19.
+- 답변 반영(Q20~Q24, 모두 "현재 구현대로"):
+  - 고친 것: R11, R12, 6장(Enter 키 행), 0절.
+  - 더한 것: AC50~AC54, EX40 · EX41, 6장 행 3개.
+  - 각 질문의 `(현재 구현: ...)` 동작을 그대로 옮겼다. 새 미결 질문 없음.
 
 ## 1. 목적
 
@@ -77,8 +81,8 @@ Ops가 Lending Settings 화면에서 승인 담보를 추가하거나 제거하�
 | R8 | Remove 모달의 Cancel과 ✕는 요청 없이 모달을 닫는다 | [기획] 프로토타입 `rmCollat` `closeM()` |
 | R9 | APR-002의 승인 반영 뒤, 추가 요청은 승인 담보 행을 하나 늘리고, 제거 요청은 그 담보를 Removed 상태로 남기고 그 담보의 영향 마켓을 New Borrow Blocked로 바꾸되 기존 포지션은 그대로 둔다. 두 요청 모두 Change history에 행을 남긴다. 반려된 요청은 아무것도 바꾸지 않는다 | [기획] 화면 설명 §7.2 "제외 시 그 담보 마켓 New Borrow Blocked ON · 기존 포지션 유지" · 공통 문서 3장 "반영 결과로 자기 화면에 나타나야 하는 변화" · APR-002 기획 문서 `applyReq` · `approveReq` |
 | R10 | 검토 중인 `collat_remove`가 있는 담보 행과 Removed 담보 행에는 [Remove]가 없어 그 담보의 Remove 모달을 열 수 없다. 표시 조건은 LST-001이 정한다 | [기획] LST-001 기획 문서 `vSettings` `c.status==="Approved"&&!rp` · 화면 설명 §7.1 "대기 중인 항목만 잠금" |
-| R11 | Add collateral 제출 시 필수 칸이 비었거나 LTV 값이 0 초과 100 미만이 아니면 요청을 만들지 않고 안내한다. 검사는 필수 칸 → 범위 → 순서(R2) 차례이고 첫 사유만 보인다. 글자 칸은 앞뒤 공백을 지워 저장한다. Issuer 칸은 Issuer type이 DAP-issued이면 글자를 지우고 비활성으로 두고, 그 밖에는 활성이며, External일 때만 필수 표시를 한다 | [답변 Q1] · [답변 Q3] · [답변 Q17] |
-| R12 | Add · Remove 모달은 FND-001 공통 모달 동작(Esc, 포커스, Enter)을 따르고, 열려 있는 동안 역할이 바뀌거나 새로 고침 · 화면 주소 변경이 일어나면 닫힌다. 다만 Reason(여러 줄 입력)의 Enter는 줄바꿈을 넣고, Remove 제출로 닫히면 포커스는 [+ Add collateral]로 간다. 만든 요청 · 감사 기록 · `seq.req`는 메모리에만 둔다 | [답변 Q7] · [답변 Q14] · [답변 Q15] · [답변 Q18] · [답변 Q19] |
+| R11 | Add collateral 제출 시 필수 칸이 비었거나 LTV 값이 0 초과 100 미만이 아니면 요청을 만들지 않고 안내한다. 검사는 필수 칸 → 범위 → 순서(R2) 차례이고 첫 사유만 보인다. 글자 칸은 앞뒤 공백을 지워 저장한다. Issuer 칸은 Issuer type이 DAP-issued이면 글자를 지우고 비활성으로 두고, 그 밖에는 활성이며, External일 때만 필수 표시를 한다. Issuer type은 다시 "Select…"로 고를 수 있고, 이때 Issuer 글자는 지우지 않는다. 검사에 걸려도 포커스를 옮기지 않는다 | [답변 Q1] · [답변 Q3] · [답변 Q17] · [답변 Q20] · [답변 Q23] |
+| R12 | Add · Remove 모달은 FND-001 공통 모달 동작(Esc, 포커스, Enter)을 따르고, 열려 있는 동안 역할이 바뀌거나 새로 고침 · 화면 주소 변경이 일어나면 닫힌다. 다만 Reason(여러 줄 입력)의 Enter(IME 조합 확정 Enter 포함)는 막지 않고 브라우저 기본 동작에 맡기며, Remove 제출로 닫히면 포커스는 [+ Add collateral]로 간다. 만든 요청 · 감사 기록 · `seq.req`는 메모리에만 둔다 | [답변 Q7] · [답변 Q14] · [답변 Q15] · [답변 Q18] · [답변 Q19] · [답변 Q21] |
 | R13 | 글자 입력 칸은 500자를 넘게 입력할 수 없고, 모달 제목의 긴 글자는 한 줄 말줄임과 `title` 속성으로 보이며, 경고 배너는 말줄임 없이 여러 줄로 감싸 문장 전체를 보인다 | [답변 Q13] · [답변 Q19] |
 | R14 | 승인 담보에 이름이 같은 원소가 여럿이면, 완료된 LST-001 · APR-002 구현대로 동작한다. 검토 중인 제거 요청의 Removal pending 표시는 그 이름의 모든 행에 적용한다(LST-001). 제거 승인은 그 이름의 첫 원소(배열 순서, `status`와 상관없이 고름)만 대상으로 삼는다. 첫 원소가 Removed가 아니면 그 원소만 Removed로 바꾸고 마켓을 막는다. 첫 원소가 이미 Removed이면 APR-002의 대상 확인에 걸려 아무것도 바꾸지 않는다(APR-002) | [답변 Q19] · [코드] web/lib/settings.ts `removalPending` · web/views/settings.ts `collatRow` · web/lib/review.ts `targetStale` · `applyRequest` |
 
@@ -135,6 +139,11 @@ Ops가 Lending Settings 화면에서 승인 담보를 추가하거나 제거하�
 | AC47 | R1, R11 | Add collateral 모달이 열려 있다 | Issuer type을 바꾸며 Issuer 라벨을 확인한다 | Issuer type이 External이면 Issuer 라벨에 다른 필수 칸과 같은 필수 표시가 있다. DAP-issued이거나 "Select…"(선택 없음)이면 Issuer 라벨에 필수 표시가 없다 | [답변 Q17] |
 | AC48 | R14, R10 | `collat`에 `a`가 같은 원소가 둘 이상 있고, 그 이름의 `collat_remove` 요청이 "In Review"다 | 승인 담보 표를 본다 | 그 이름의 모든 행(`status`가 "Removed"인 행 포함)의 Status 칸이 "Removal pending"이고 [Remove]가 없다. 그 요청이 승인 · 반려되어 "In Review"가 아니게 되면 각 행은 자기 `status`대로 보이고, LST-001의 표 정의에 따라 `status`가 "Approved"인 행에는 [Remove]가 있다 | [답변 Q19] · [코드] web/lib/settings.ts `removalPending` · web/views/settings.ts `collatRow` · [기획] LST-001 기획 문서 `vSettings` `c.status==="Approved"&&!rp` |
 | AC49 | R14, R9 | `collat_remove` 요청(`payload.a` = 이름)이 있다 | APR-002에서 승인 처리를 실행한다 | 승인 처리 시점에 `collat`에서 `a`가 그 이름인 첫 원소(배열 순서, `status`와 상관없이 고른다)를 본다. 그 원소의 `status`가 "Removed"가 아니면 그 원소만 `status`가 "Removed"가 되고, 같은 이름의 다른 원소는 바뀌지 않으며, 마켓은 AC22대로 바뀐다. 그 원소가 이미 "Removed"이면(뒤에 같은 이름의 Approved 원소가 있어도) APR-002 AC46대로 아무것도 바꾸지 않는다: `collat`, `markets`, 요청 상태("In Review" 그대로), `setHist`, 감사 기록이 그대로이고 토스트 "Changed by another action. Try again."이 뜬다 | [답변 Q19] · [코드] web/lib/review.ts `targetStale` · `applyRequest` · `approveRequest` · APR-002 스펙 AC46 |
+| AC50 | R11 | Add collateral 모달에서 Issuer type이 External 또는 DAP-issued다 | Issuer type을 다시 "Select…"로 고른다 | "Select…"를 고를 수 있다. External에서 바꾼 경우 Issuer 칸의 글자는 그대로 남고, 이어서 External로 다시 고르면 그 글자가 칸에 그대로 있다. DAP-issued에서 바꾼 경우 Issuer 칸은 이미 지운 빈 칸 그대로다. 어느 경우든 "Select…"에서는 Issuer 칸에 `disabled` 속성이 없고 필수 표시와 옆 글자 "DAP-issued"가 없다(AC33 · AC47) | [답변 Q20] |
+| AC51 | R12 | Remove 모달의 Reason(`cr`)에 포커스가 있고 글자 조합(IME) 중이다 | 조합을 확정하는 Enter를 누른다 | 이 기능은 그 Enter를 막지 않는다(입력 칸의 글자는 브라우저 기본 동작대로 된다). 제출되지 않고 모달도 닫히지 않으며 요청 목록 · 감사 기록 · 요청 번호가 바뀌지 않는다 | [답변 Q21] |
+| AC52 | R7 | Remove 모달이 열린 뒤 그 담보의 `collat` 원소 `status`가 "Removed"가 되었거나 그 담보의 `collat_remove` 요청이 "In Review"가 되었다 | Reason에 공백 아닌 글자를 넣고 Submit for approval을 누른다 | 제출을 막지 않는다. AC17 · AC18 규칙대로 `collat_remove` 요청이 만들어진다. 이 요청의 승인 처리는 APR-002의 대상 확인을 따른다 | [답변 Q22] |
+| AC53 | R2, R6, R11 | Add collateral 또는 Remove 모달이 열려 있다 | 입력 검사(AC4 · AC16 · AC28 · AC29)에 걸리는 입력으로 Submit for approval을 누른다 | 토스트가 보인 뒤 포커스는 누른 Submit for approval 버튼에 그대로 있다. 처음 걸린 입력 칸으로 옮기지 않는다 | [답변 Q23] |
+| AC54 | R11 | Issuer type이 DAP-issued라 Issuer 칸 옆에 "DAP-issued" 글자가 보인다(AC33) | 글자의 모양을 확인한다 | 다른 화면의 비활성 사유 글자와 같은 공통 스타일(`web/styles.css`의 `.why`)로 보이고, 라이트 · 다크 두 테마에서 배경과의 명도 대비가 4.5:1 이상이다 | [답변 Q24] |
 
 ### 4.1 예시
 
@@ -181,6 +190,8 @@ Ops가 Lending Settings 화면에서 승인 담보를 추가하거나 제거하�
 | EX37 | BUIDL Remove, Reason에 "a" 입력 → Enter → "b" 입력, 그 뒤 Submit | Enter 뒤 모달 열림, 요청 목록 1건 그대로, `seq.req` = 13, Reason 값 "a\nb". Submit 뒤 요청 REQ-L-0013, `summary` "Remove BUIDL · a b" | AC18, AC45 |
 | EX38 | EX25 제출 뒤 `co`(Dana Park)가 REQ-L-0013을 승인. 이어서 `ops`가 넷째 행(새 ACRED)의 [Remove]를 누르고 Reason "Duplicate" → Submit. 그 뒤 `co`가 REQ-L-0014를 승인 | 승인 뒤 `collat`은 4건이고 첫째와 넷째가 "ACRED"(둘 다 Approved). 넷째 행 Remove 모달의 배너 n은 4(EX7과 같다). 요청 REQ-L-0014, `summary` "Remove ACRED · Duplicate", `payload` `{a:"ACRED"}`. 승인 전 표: 첫째 · 넷째 ACRED 행 모두 Status "Removal pending", [Remove] 없음. REQ-L-0014 승인 뒤: 첫째 ACRED `status` "Removed"(표 Status "Removed", [Remove] 없음), 넷째 ACRED `status` "Approved" 그대로(표 Status "Approved", [Remove] 있음). MKT-1031 · MKT-1120 · MKT-1209 · MKT-0309A `blocked` = true | AC27, AC48, AC49 |
 | EX39 | EX38에 이어 `ops`가 넷째 ACRED 행의 [Remove]를 누르고 Reason "Duplicate 2" → Submit. 그 뒤 `co`가 확인 항목을 모두 체크하고 REQ-L-0015의 [Approve]를 누른다 | 요청 REQ-L-0015, `summary` "Remove ACRED · Duplicate 2". 승인 전 표: 첫째 ACRED 행(`status` Removed)과 넷째 ACRED 행 모두 Status "Removal pending", [Remove] 없음. 승인 처리: 첫째 ACRED가 이미 Removed라 토스트 "Changed by another action. Try again.". 넷째 ACRED `status` "Approved" 그대로, REQ-L-0015 `status` "In Review" 그대로, `setHist` · 감사 기록 · `markets`는 승인 처리 전과 같다 | AC48, AC49 |
+| EX40 | Add: EX1 값을 넣은 뒤(Issuer "Ondo") Issuer type을 "Select…"로 바꿔 Submit, 이어서 Issuer type을 External로 바꿔 Submit | "Select…"일 때 Issuer 칸 "Ondo" · 활성, 필수 표시 없음. 첫 Submit: 토스트 "Fill in all required fields", 요청 목록 1건 그대로, `seq.req` = 13. External로 되돌리면 Issuer 칸 "Ondo" 그대로. 둘째 Submit: EX1과 같은 요청 REQ-L-0013(`payload.issuer` "Ondo") | AC28, AC50 |
+| EX41 | EX3 | 토스트 "Steps must increase: Max < Alert 1 < Alert 2" 뒤 포커스는 Submit for approval 버튼에 있다 | AC53 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -227,6 +238,9 @@ Ops가 Lending Settings 화면에서 승인 담보를 추가하거나 제거하�
 | 검사 여러 개가 겹침 | AC30. 필수 칸 → 범위 → 순서 차례로 첫 사유 하나만 보인다 | [답변 Q1] |
 | Issuer type이 DAP-issued | AC33. Issuer 글자를 지우고 칸 `disabled`, 옆에 "DAP-issued" 글자, `payload.issuer`는 빈 문자열 | [답변 Q3] · [답변 Q17] |
 | Issuer type을 External → DAP-issued → External로 바꿈, 또는 선택 없음("Select…") | AC46 · AC47 · AC33. 이전 Issuer 글자는 돌아오지 않는다. 선택 없음이면 Issuer 칸은 활성이고 필수 표시는 External일 때만 있다 | [답변 Q17] |
+| Issuer type을 External이나 DAP-issued에서 다시 "Select…"로 바꿈 | AC50. 고를 수 있다. External에서 바꾸면 Issuer 글자가 남아 External로 돌아와도 그대로다. DAP-issued에서 바꾸면 빈 칸이 활성으로 돌아온다 | [답변 Q20] |
+| 입력 검사에 걸려 토스트가 보임 | AC53. 포커스는 누른 Submit for approval 버튼에 남는다 | [답변 Q23] |
+| Remove 모달이 열린 사이 그 담보가 Removed가 되거나 그 담보의 `collat_remove`가 검토 중이 됨 | AC52. 제출을 막지 않고 요청을 만든다. 승인 때 APR-002 대상 확인이 거른다. 이 화면에서는 역할 변경 · 주소 변경 · 새로 고침이 모달을 닫아 실제로는 생기지 않는다 | [답변 Q22] |
 | 승인 담보에 이름이 같은 원소가 여럿(AC37로 생김) | AC48 · AC49. 완료된 LST-001 · APR-002 구현대로 한다. Removal pending 표시는 그 이름의 모든 행(Removed 행 포함)에 보인다. 제거 승인은 그 이름의 첫 원소만 Removed로 바꾸고 Active 마켓을 막는다. 첫 원소가 이미 Removed이면 승인 처리가 APR-002 AC46대로 아무것도 바꾸지 않아(토스트 "Changed by another action. Try again.") 뒤쪽의 같은 이름 원소는 이 기능으로 제거할 수 없다. 이 스펙은 두 스펙의 동작을 바꾸지 않는다 | [답변 Q19] · [코드] web/lib/settings.ts `removalPending` · web/lib/review.ts `targetStale` · `applyRequest` |
 | 이미 승인 담보에 있는 이름, 검토 중인 `collat_add`와 같은 이름, Removed 담보의 이름으로 추가 | AC37. 막지 않고 요청을 만든다. 승인자가 확인한다 | [답변 Q5] |
 | 같은 담보에 검토 중인 `collat_remove`가 있음 | AC27. [Remove]가 없어 두 번째 제거 요청을 만들 수 없다 | [기획] LST-001 기획 문서 `vSettings` |
@@ -237,7 +251,7 @@ Ops가 Lending Settings 화면에서 승인 담보를 추가하거나 제거하�
 | 제거 승인 뒤 그 담보 마켓의 New Borrow Blocked OFF(`toggle_on`) 요청, 반영 시점에 그 마켓에 검토 중인 `toggle_on`, Removed 담보의 마켓 등록(`mkt_register`) | 이 기능은 막지 않는다. 모두 그대로 허용하고 승인자가 확인한다. 각 요청의 생성 · 승인 동작은 해당 스펙(MKT-002 · MKT-003 · APR-002)의 규칙을 따른다 | [답변 Q12] |
 | 아주 긴 Collateral · Issuer · Oracle · Reason | AC38. 입력 칸 `maxlength` 500으로 더 입력하지 못한다. 모달 제목의 긴 글자는 AC39대로 말줄임과 `title` 속성, 배너는 AC44대로 말줄임 없이 여러 줄로 감싼다 | [답변 Q13] · [답변 Q19] |
 | 전각 공백 · 줄바꿈만 있는 Reason, 줄바꿈이 든 Reason | AC16. JS `trim()` 기준이라 공백뿐으로 보고 거절한다. 줄바꿈이 든 Reason은 AC18대로 줄바꿈을 공백 하나로 바꾸고 앞뒤 공백을 지워 저장한다 | [답변 Q13] · [답변 Q16] |
-| 입력 칸에서 Enter 키, Esc 키, 모달 바깥 누름 | AC40 · AC42 · AC45. Add 모달 입력 칸의 Enter(IME 조합 중 포함)는 아무 동작이 없다. Reason의 Enter는 줄바꿈을 넣고 제출하지 않는다. Esc는 Cancel과 같이 닫는다. 바깥 누름으로는 닫히지 않는다 | [답변 Q14] · [답변 Q19] |
+| 입력 칸에서 Enter 키, Esc 키, 모달 바깥 누름 | AC40 · AC42 · AC45. Add 모달 입력 칸의 Enter(IME 조합 중 포함)는 아무 동작이 없다. Reason의 Enter는 줄바꿈을 넣고 제출하지 않는다. Reason의 IME 조합 확정 Enter는 막지 않고 브라우저 기본 동작에 맡긴다(AC51). Esc는 Cancel과 같이 닫는다. 바깥 누름으로는 닫히지 않는다 | [답변 Q14] · [답변 Q19] · [답변 Q21] |
 | Remove 제출 뒤 연 버튼([Remove])이 사라짐 | AC41. 포커스는 [+ Add collateral]에 둔다 | [답변 Q18] |
 | `seq.req`가 10000 이상 | AC7. 자르지 않고 "REQ-L-10000"처럼 붙인다 | [기획] 공통 문서 8장 `newReq` `padStart(4,"0")` |
 | 새로 고침 뒤 만든 요청 · 감사 기록 · `seq.req`, 모달이 열린 채 새로 고침 · 화면 주소 변경 | AC43. 메모리에만 두므로 예시 데이터 초기값으로 돌아간다. 열린 모달은 닫힌다 | [답변 Q15] |
@@ -268,8 +282,8 @@ Ops가 Lending Settings 화면에서 승인 담보를 추가하거나 제거하�
 | Q17 | (Q2 · Q3 반영 중 생김) Issuer type이 선택 없이 열릴 때(AC32)와 Issuer 칸에 대해 정해 주세요. (1) 선택 없음 상태를 선택 상자에서 어떻게 보이는지(빈 칸 / "Select…" 같은 안내 선택지) (2) 선택 없음일 때 Issuer 칸이 활성인지 (3) External일 때 Issuer 칸에 필수 표시를 하는지(AC2는 Issuer에 필수 표시가 없다고 적음) (4) External에서 Issuer를 입력한 뒤 DAP-issued로 바꾸면 칸의 글자를 지우는지, 다시 External로 바꾸면 이전 글자가 돌아오는지  | (1) 선택 상자 첫 선택지로 값이 빈 "Select…"를 두고 열 때 이것이 선택되어 있다. (2) 선택 없음일 때 Issuer 칸은 활성이다. (3) External이면 Issuer 라벨에 다른 필수 칸과 같은 필수 표시를 하고, DAP-issued나 선택 없음이면 표시하지 않는다(AC2를 이에 맞춘다). (4) DAP-issued로 바꾸면 Issuer 글자를 지우고 disabled로 두며, External로 되돌려도 이전 글자를 되살리지 않는다. D6대로 비활성 Issuer 칸 옆에 짧은 글자 "DAP-issued"를 함께 보인다. (테스트 판단: Claude) (반영: R11, AC2, AC3, AC28, AC32, AC33, AC46, AC47, 6장, EX19, EX32, EX34) |
 | Q18 | (Q14 반영 중 생김) Remove 모달을 제출해 닫힌 뒤 포커스를 어디에 두는지 정해 주세요. D5는 "닫으면 연 버튼으로 포커스를 돌린다"지만, 제출 뒤 그 행은 Removal pending이 되어 [Remove]가 그려지지 않습니다(AC27)  | Remove 제출로 모달이 닫히면 [Remove]가 사라지므로 [+ Add collateral] 버튼에 포커스를 둔다. 역할 변경이나 화면 주소 변경으로 닫힐 때는 FND-001 공통 모달 동작을 따른다. (테스트 판단: Claude) (반영: R12, AC41, 6장, EX35) |
 | Q19 | (검토 spec-review.md 5-1 · 4-4 · 4-5, spec-review-2.md 5-1 · 4-4 · 4-6에서 생김) (1) AC39 한 줄 말줄임을 따르면 AC14 배너가 예시 데이터(EX7)에서도 1280px에서 잘린다(B10과 충돌). 배너도 말줄임하는가? (2) Remove의 Reason(textarea)에서 Enter는 줄바꿈을 넣는가(AC42 · D5의 "Enter는 아무 동작 없음"과 AC18의 줄바꿈 처리)? (3) AC37로 이름이 같은 담보가 여럿일 때 제거 반영 · Removal pending · 배너 n은 어느 원소 기준인가? | (1) 배너는 말줄임하지 않고 여러 줄로 감싸 문장 전체를 보인다. 긴 담보 이름은 단어 중간에서도 줄을 바꾼다. 한 줄 말줄임과 `title` 속성은 모달 제목에만 쓴다. (2) Reason(textarea)에서 Enter는 줄바꿈을 넣는다. "Enter는 아무 동작 없음"은 한 줄 입력 칸에만 적용한다. 제출은 Submit 버튼으로만 한다. (3) 이미 완료된 LST-001 · APR-002 구현대로 둔다. Removal pending은 이름이 같은 행 모두에 보이고, 제거 반영은 이름이 같은 첫 원소(상태와 상관없이)를 Removed로 바꾸고 그 담보의 Active 마켓을 막는다. 이 스펙에서 두 스펙의 코드를 바꾸지 않는다. (테스트 판단: Claude) (반영: R12, R13, R14, AC27, AC39, AC42, AC44, AC45, AC48, AC49, 6장, EX36~EX38) [답 변경] (반영: R14, AC27, AC48, AC49, EX38, EX39, 6장, 0절) |
-| Q20 | (verify-report 스펙 질문 1, conformance-report 스펙 질문 1에서 생김) DAP-issued나 External을 고른 뒤 Issuer type을 다시 "Select…"(선택 없음)로 고를 수 있는지, 고를 수 있다면 Issuer 칸의 글자를 어떻게 하는지 정해 주세요. AC33 · AC46은 DAP-issued로 바꿀 때만 글자를 지운다고 정하고, External → Select… → External에서 이전 글자가 남는지는 정하지 않았습니다 (현재 구현: "Select…"를 다시 고를 수 있다. External → Select…에서는 Issuer 글자를 그대로 두어 External로 돌아오면 글자가 남아 있다. DAP-issued → Select…에서는 이미 지운 빈 칸이 활성으로 돌아온다)  | 현재 구현대로 (테스트 판단: Claude) |
-| Q21 | (verify-report 스펙 질문 2, conformance-report 스펙 질문 2에서 생김) Remove 모달의 Reason(textarea)에서 글자 조합(IME) 확정 Enter가 줄바꿈을 넣는지 정해 주세요. AC45는 일반 Enter만, AC42의 IME 조합 중 Enter 무시는 Add 모달 입력 칸만 정합니다 (현재 구현: Reason의 Enter는 막지 않고 브라우저 기본 동작에 맡긴다. IME 조합 확정 Enter도 따로 처리하지 않는다)  | 현재 구현대로 (테스트 판단: Claude) |
-| Q22 | (dev-notes "구현에서 정한 사항"에서 생김) Remove 모달이 열린 사이 그 담보의 상태가 바뀐 경우(예: 다른 경로로 Removed가 되거나 그 담보의 `collat_remove`가 검토 중이 됨) 제출을 막는지 정해 주세요. 지금 이 화면에서는 역할 변경 · 주소 변경 · 새로 고침이 모달을 닫아 실제로는 생기지 않습니다 (현재 구현: 막지 않고 AC17 규칙대로 `collat_remove` 요청을 만든다. 승인 때 APR-002 대상 확인이 걸러 낸다)  | 현재 구현대로 (테스트 판단: Claude) |
-| Q23 | (dev-notes "구현에서 정한 사항"에서 생김) Add collateral · Remove 제출이 입력 검사(AC4 · AC16 · AC28 · AC29)에 걸려 토스트를 보일 때 포커스를 어디에 두는지 정해 주세요(누른 버튼에 둠 / 처음 걸린 입력 칸으로 옮김) (현재 구현: 포커스를 옮기지 않아 누른 Submit for approval 버튼에 남는다)  | 현재 구현대로 (테스트 판단: Claude) |
-| Q24 | (dev-notes "구현에서 정한 사항"에서 생김) DAP-issued일 때 Issuer 칸 옆에 보이는 짧은 글자 "DAP-issued"(AC33)의 표시 모양을 다른 화면의 비활성 사유 글자와 같게 두는지 정해 주세요 (현재 구현: 공통 비활성 사유 글자 스타일 `.why`로 보인다. 라이트 · 다크 대비 4.5:1 이상)  | 현재 구현대로 (테스트 판단: Claude) |
+| Q20 | (verify-report 스펙 질문 1, conformance-report 스펙 질문 1에서 생김) DAP-issued나 External을 고른 뒤 Issuer type을 다시 "Select…"(선택 없음)로 고를 수 있는지, 고를 수 있다면 Issuer 칸의 글자를 어떻게 하는지 정해 주세요. AC33 · AC46은 DAP-issued로 바꿀 때만 글자를 지운다고 정하고, External → Select… → External에서 이전 글자가 남는지는 정하지 않았습니다 (현재 구현: "Select…"를 다시 고를 수 있다. External → Select…에서는 Issuer 글자를 그대로 두어 External로 돌아오면 글자가 남아 있다. DAP-issued → Select…에서는 이미 지운 빈 칸이 활성으로 돌아온다)  | 현재 구현대로 (테스트 판단: Claude) (반영: R11, AC50, 6장, EX40) |
+| Q21 | (verify-report 스펙 질문 2, conformance-report 스펙 질문 2에서 생김) Remove 모달의 Reason(textarea)에서 글자 조합(IME) 확정 Enter가 줄바꿈을 넣는지 정해 주세요. AC45는 일반 Enter만, AC42의 IME 조합 중 Enter 무시는 Add 모달 입력 칸만 정합니다 (현재 구현: Reason의 Enter는 막지 않고 브라우저 기본 동작에 맡긴다. IME 조합 확정 Enter도 따로 처리하지 않는다)  | 현재 구현대로 (테스트 판단: Claude) (반영: R12, AC51, 6장) |
+| Q22 | (dev-notes "구현에서 정한 사항"에서 생김) Remove 모달이 열린 사이 그 담보의 상태가 바뀐 경우(예: 다른 경로로 Removed가 되거나 그 담보의 `collat_remove`가 검토 중이 됨) 제출을 막는지 정해 주세요. 지금 이 화면에서는 역할 변경 · 주소 변경 · 새로 고침이 모달을 닫아 실제로는 생기지 않습니다 (현재 구현: 막지 않고 AC17 규칙대로 `collat_remove` 요청을 만든다. 승인 때 APR-002 대상 확인이 걸러 낸다)  | 현재 구현대로 (테스트 판단: Claude) (반영: AC52, 6장) |
+| Q23 | (dev-notes "구현에서 정한 사항"에서 생김) Add collateral · Remove 제출이 입력 검사(AC4 · AC16 · AC28 · AC29)에 걸려 토스트를 보일 때 포커스를 어디에 두는지 정해 주세요(누른 버튼에 둠 / 처음 걸린 입력 칸으로 옮김) (현재 구현: 포커스를 옮기지 않아 누른 Submit for approval 버튼에 남는다)  | 현재 구현대로 (테스트 판단: Claude) (반영: R11, AC53, 6장, EX41) |
+| Q24 | (dev-notes "구현에서 정한 사항"에서 생김) DAP-issued일 때 Issuer 칸 옆에 보이는 짧은 글자 "DAP-issued"(AC33)의 표시 모양을 다른 화면의 비활성 사유 글자와 같게 두는지 정해 주세요 (현재 구현: 공통 비활성 사유 글자 스타일 `.why`로 보인다. 라이트 · 다크 대비 4.5:1 이상)  | 현재 구현대로 (테스트 판단: Claude) (반영: AC54) |
