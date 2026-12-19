@@ -3,159 +3,137 @@
 # LST-003 스펙 검토 (변경 검토)
 
 - 기획 문서: docs/planning/lst-collateral-add-remove.md (공통 문서 docs/planning/00-common.md 포함)
-- 스펙: specs/LST-003/spec.md (요구사항 13개, AC 43개, 미결 질문 16개, 그중 답 없는 질문 3개 Q16 · Q17 · Q18)
-- 검토 범위: `git diff 29c8f40 HEAD -- specs/LST-003/spec.md`로 바뀐 부분. 0절, 2절 포함 목록, R9~R13, AC3, AC4, AC6~AC9, AC14, AC16, AC18, AC20~AC43, EX7, EX13~EX32, 5장(표 `target` · `summary` · `payload` 행, 고정 id, 메모리 보관, 반영 값), 5.1, 6장 바뀐 행, 7장 Q1~Q8 · Q11~Q18 답변
-- 지적: 상 1건, 중 5건, 하 4건 (1~5절 합계)
-- 사람 답변 점검: 5건 (기획 문서와 다른 답변 5건, 새로 정한 답변은 한 줄로 따로 적음)
+- 스펙: specs/LST-003/spec.md (요구사항 14개, AC 49개, 미결 질문 17개)
+- 지적: 상 0건, 중 2건, 하 2건 (1~5절 합계)
+- 사람 답변 점검: 5건
+- 변경 검토: `git diff c0460d1 HEAD -- specs/LST-003/spec.md` 기준
+  - 검토한 범위: 0절(답변 반영 기록 · 크기 · 분할 제안), 3절 R11 · R12 · R13 · R14, 4절 AC2 · AC3 · AC18 · AC27 · AC28 · AC32 · AC33 · AC39 · AC41 · AC42 · AC44~AC49, 4.1절 EX12 · EX19 · EX32 · EX33~EX39, 5절 `summary` 행, 6절 바뀐 행 · 새 행(Issuer type 전환, 같은 이름 원소, 긴 값, Reason 줄바꿈, Enter/Esc, Remove 제출 뒤 포커스), 7절 Q16~Q19 답변
+  - 함께 본 기존 항목: AC14, AC16, AC22, AC25, AC30, AC38, EX1, EX7, EX25, FND-001 R14 · R16 · AC80, APR-002 AC46 · AC48, 코드 web/lib/settings.ts `removalPending`, web/views/settings.ts `collatRow`, web/lib/review.ts `targetStale` · `applyRequest` · `approveRequest` · `rejectRequest`, web/views/components.ts `select` · `field`, web/app.ts Enter 처리(638행)
 
 ## 사람이 먼저 볼 것
-1. 6-4. Q8 답변이 마켓 범위를 저장 상태 Active로 정했다. 기획 문서는 "셋이 서로 다르면 기획서 본문(화면 설명)을 우선"이라고 하고, 화면 설명 §7.2는 "그 담보 마켓"이라고 쓴다.
-2. 6-1 · 6-2 · 6-3 · 6-5. Q1(필수 · 범위 검사 추가), Q2(빈 칸으로 열기), Q3(External이면 Issuer 필수, DAP-issued면 비활성), Q13(Reason 줄바꿈을 공백으로 바꿈) 답변이 프로토타입 `addCollat` · `rmCollat`의 동작과 다르다.
-3. 5-1. (상) AC39의 한 줄 말줄임을 쓰면 AC14 배너는 보통 길이의 담보 이름에서도 늘 잘린다. "On approval, 4 market(s) using ACRED switch to New Borrow Blocked. Existing positions stay."는 1280px 화면의 모달에서 너비가 575px인데, 배너의 글자 영역은 약 462px다. 뒷부분 "Existing positions stay."가 보이지 않는다.
-4. 4-4. (중) AC37이 같은 이름의 추가를 허용하므로 같은 이름의 `collat` 원소가 둘 이상 생길 수 있다. 이때 제거 승인(`col(p.a)`는 첫 원소만 찾음)과 Removal pending 표시, 배너의 n이 어느 원소를 가리키는지 정해지지 않았다. 예를 들어 Removed 담보를 다시 추가하면 그 행은 영영 Removed가 되지 않는다.
-5. 4-1. (중) Q16에 답이 없다. Reason을 저장할 때 앞뒤 공백을 지우는지 정해지지 않았다(AC18, EX12).
-6. 4-2. (중) Q17에 답이 없다. Issuer type이 선택 없음일 때 어떻게 보이는지, Issuer 칸이 활성인지, 필수 표시를 하는지(AC2와 AC28이 어긋남), 유형을 바꿀 때 Issuer 글자를 어떻게 하는지 정해지지 않았다.
-7. 4-3. (중) Q18에 답이 없다. Remove 제출 뒤 포커스를 어디에 두는지 정해지지 않았다.
-8. 4-5. (중) Reason 여러 줄 칸에서 Enter로 줄바꿈을 넣을 수 있는지 정해지지 않았다. AC42와 D5는 "입력 칸 Enter는 아무 동작 없음"이고, AC18 · EX27은 줄바꿈이 든 Reason을 전제한다.
+
+1. 6-5 Q19(3) 답변 글("첫 원소(상태와 상관없이)를 Removed로 바꾸고 Active 마켓을 막는다")과 본문 AC49 · EX39(첫 원소가 이미 Removed이면 APR-002 AC46대로 아무것도 바꾸지 않음)가 다르다. 0절은 "사람이 다시 볼 질문: Q19"라고 적었지만 7절에는 열린 질문이 없다. 이대로면 뒤쪽의 같은 이름 Approved 원소는 제거할 수 없다
+2. 6-3 Q19(1)이 Q13 답(D28: 모달 제목 · 배너 말줄임과 `title`)을 배너에 대해 뒤집었다(AC39, AC44)
+3. 6-4 Q19(2)가 Q14 답(D5: 입력 칸 Enter는 아무 동작 없음)과 FND-001 R16을 Reason에서 뒤집었다(AC42, AC45)
+4. 6-1 Q16 답은 프로토타입 `rmCollat`의 `'Remove ${a} · '+$('#cr').value`(입력 그대로)와 달리 Reason 앞뒤 공백을 지운다(AC18, EX12, EX33)
+5. 6-2 Q17 답은 프로토타입 `addCollat`과 달리 Issuer type에 "Select…" 선택지를 더하고, External일 때 Issuer에 필수 표시를 한다(AC2, AC3, AC47)
+6. 4-1 "Select…"를 다른 선택지를 고른 뒤에도 다시 고를 수 있는지, 다시 고르면 Issuer 글자를 지우는지 정해지지 않았다(AC3, AC46, AC47) (중)
+7. 4-3 Reason(`cr`)에서 글자 조합(IME) 확정 Enter가 줄바꿈을 넣는지 정해지지 않았다. 이전 AC42는 IME Enter를 다뤘는데 바뀐 AC42는 `cr`을 빼고 AC45는 IME를 말하지 않는다 (중)
 
 ## 1. 근거 없는 항목
-없음 (바뀐 R · AC · 예시 · 6장 행의 출처 표시를 답변 Q1~Q8 · Q11~Q15, 공통 결정 D5 · D8 · D9 · D10 · D11 · D20 · D22 · D24 · D28 · D42, APR-002 기획 문서 `applyReq` · `approveReq`, LST-001 기획 문서 `vSettings`와 대조했다)
+
+없음
+
+바뀐 항목의 출처 표시를 하나씩 대 봤다. AC2 · AC3 · AC28 · AC32 · AC33 · AC46 · AC47은 Q17 답, AC18 · EX12 · EX33은 Q16 답, AC41 · EX35는 Q18 답, AC39 · AC42 · AC44 · AC45 · EX36 · EX37은 Q19(1)(2) 답, AC27 · AC48 · AC49 · R14 · EX38 · EX39는 Q19(3) 답과 코드(web/lib/settings.ts `removalPending`, web/views/settings.ts `collatRow`, web/lib/review.ts `targetStale` · `applyRequest` · `approveRequest`)로 확인했다. AC27의 "그 행의 `status`와 상관없이"는 LST-001 기획 문서 `vSettings`의 `rp?"Removal pending":c.status`와도 맞는다.
 
 ## 2. 기획 문서에 있는데 빠진 항목
+
 없음
 
 ## 3. 기획 문서와 다른 항목
-없음 (답변 때문에 프로토타입과 달라진 곳은 6절에 적었다)
+
+없음 (바뀐 부분 중 기획 문서와 다른 것은 모두 답변에서 왔으므로 6절에 적었다)
 
 ## 4. 정해지지 않은 동작
+
 | 번호 | 관점 | 질문 | 선택지와 차이 | 심각도 |
 |---|---|---|---|---|
-| 4-1 | 입력값 저장 | 스펙 Q16(답 없음). Reason을 `summary`에 넣을 때 앞뒤 공백을 지우는가 (AC18, 5장 `summary` 행, EX12) | 아래 참고 | 중 |
-| 4-2 | 화면 · 입력 | 스펙 Q17(답 없음). Issuer type 선택 없음 상태의 표시, 그때 Issuer 칸의 활성 여부, External일 때 Issuer 필수 표시, 유형을 바꿀 때 Issuer 글자 처리, 비활성 Issuer 옆의 이유 글자(D6) (AC2, AC3, AC32, AC33) | 아래 참고 | 중 |
-| 4-3 | 포커스 | 스펙 Q18(답 없음). Remove 제출로 모달이 닫힌 뒤 포커스 위치 (AC41) | 아래 참고 | 중 |
-| 4-4 | 같은 이름 | 같은 이름의 `collat` 원소가 둘 이상일 때(AC37 · AC21로 생김), 제거 요청 · 승인 반영 · Removal pending 표시 · 배너 n이 어느 원소를 가리키는가 (AC14, AC22, AC25, AC27, AC37) | 아래 참고 | 중 |
-| 4-5 | 키보드 | Reason(`cr`, 여러 줄 입력)에서 Enter가 줄바꿈을 넣는가, 아무 일도 하지 않는가 (AC42, AC18, EX27) | 아래 참고 | 중 |
-| 4-6 | 화면 | AC39의 한 줄 말줄임을 FND-001 공통 모달 제목 부품에 넣는가, 이 모달에만 넣는가. 지금 공통 모달 제목은 `overflow-wrap:anywhere`로 줄을 바꾼다(web/styles.css `.modal .mh h2`) | 아래 참고 | 하 |
+| 4-1 | 입력(`ct`) 반복 · 조건 분기 | 다른 선택지를 고른 뒤 "Select…"를 다시 고를 수 있는가, 고를 수 있다면 External → "Select…"에서 Issuer 글자를 지우는가 | 아래 | 중 |
+| 4-2 | 화면 부품 | 값이 빈 "Select…" 선택지를 어떻게 그리는가 | 아래 | 하 |
+| 4-3 | 화면 · IME | Reason(`cr`)에서 IME 조합을 확정하는 Enter가 줄바꿈을 넣는가 | 아래 | 중 |
 
-4-1 선택지
-- (가) 지우지 않는다(지금 AC18, 프로토타입). EX12의 `summary`는 "Remove BUIDL ·  x "이고 감사 기록의 `reason`도 같다.
-- (나) JS `trim()`으로 지운다(D11을 Reason 저장에도 적용, Add 칸과 같은 방식). EX12는 "Remove BUIDL · x"가 된다. 앞뒤에 줄바꿈이 있으면 줄바꿈을 공백으로 바꾸기 전에 지우는지, 바꾼 뒤에 지우는지도 함께 정해야 한다(바꾼 뒤에 지우면 결과가 같다).
+4-1 (AC3, AC46, AC47, R11, 부록 A-1, B-1)
+- AC3은 열 때 "Select…"가 선택된다고만 하고, AC47은 "DAP-issued이거나 'Select…'(선택 없음)이면 필수 표시가 없다"고 한다. 다른 선택지를 고른 뒤 "Select…"를 다시 고를 수 있는지는 적지 않았다. R11 · AC46은 DAP-issued로 바꿀 때만 Issuer 글자를 지운다.
+- (가) "Select…"는 처음에만 보이고 다시 고를 수 없다(`disabled` 선택지 또는 고른 뒤 목록에서 뺌): 선택 없음 상태로 돌아갈 수 없고, AC47의 "Select…일 때" 경우는 모달을 연 직후에만 생긴다.
+- (나) 다시 고를 수 있고 Issuer 글자는 그대로 둔다: External → Select… → External에서 이전 글자가 남아, AC46(이전 글자는 돌아오지 않는다)과 결과가 다른 경로가 생긴다.
+- (다) 다시 고를 수 있고 Issuer 글자를 지운다: External에서 벗어날 때마다 글자가 지워진다.
 
-4-2 선택지
-- (1) 선택 없음 표시: 빈 선택지 / "Select…" 같은 안내 선택지(고를 수 없게 둘지 포함). AC3의 "고를 수 있는 선택지는 두 개"와 E2E 판정이 달라진다.
-- (2) 선택 없음일 때 Issuer 칸: 활성 / 비활성. 활성이면 입력한 뒤 DAP-issued를 골랐을 때 글자 처리(아래 (4))가 생긴다.
-- (3) External일 때 Issuer 필수 표시: 붙인다(AC2 수정) / 붙이지 않는다(AC28이 거절하는데 표시가 없음).
-- (4) External → DAP-issued 전환 시 Issuer 글자: 지운다 / 남기되 저장하지 않는다(AC33) / 다시 External로 바꾸면 되살린다(D36 "다시 그릴 때 입력값 유지"를 이 모달에 적용하는지).
-- (5) 비활성 Issuer 옆에 이유 글자(D6 "비활성 이유가 있으면 옆에 짧은 글자")를 보이는가와 그 문구.
+4-2 (AC3, 부록 C 화면)
+- FND-001 선택 상자 부품 web/views/components.ts `select(id, options, value, ...)`는 선택지 글자를 그대로 `value`로 쓴다(`<option value="${esc(o)}">${esc(o)}</option>`). 그래서 "글자는 'Select…', 값은 빈 문자열"인 선택지를 이 부품으로 만들 수 없다.
+- (가) FND-001 부품을 넓혀 값과 글자를 따로 받게 한다: 공통 부품을 바꾸므로 다른 스펙의 기존 동작(B3)을 함께 확인해야 한다.
+- (나) 이 모달만 선택 상자를 따로 그린다: FND-001 R14의 "모달 안 선택 상자는 모달을 다시 그리지 않는다" 동작을 이 스펙이 따로 맞춰야 한다.
+- 사용자가 보는 결과는 같으므로 하.
 
-4-3 선택지
-- (가) 그 행 자리(Removal pending 배지가 있는 행)나 표 제목으로 둔다.
-- (나) [+ Add collateral]이나 다음 행의 [Remove]로 둔다.
-- (다) 정하지 않고 `body`로 둔다(키보드 사용자는 처음부터 다시 이동).
-  지금 FND-001 구현은 연 버튼이 사라지면 같은 종류의 요소를 순서로 다시 찾는다(web/app.ts `findAgain`). 그대로 두면 다른 담보의 [Remove]로 갈 수 있다.
-
-4-4 선택지
-- (가) 이름 기준 그대로(프로토타입). `col(p.a)`가 첫 원소만 찾으므로, 예를 들어 BUIDL을 제거 승인한 뒤 BUIDL을 다시 추가 승인하면 새 BUIDL 행(Approved)의 [Remove]로 만든 요청은 이미 Removed인 첫 원소만 다시 Removed로 만든다. 새 행은 계속 Approved로 남고 Removal pending도 두 행에 함께 붙는다.
-- (나) 제거 요청이 원소를 구분하도록 `payload`를 바꾼다(예: 원소 위치나 별도 id). 5장 `payload` `{a}`와 APR-002 `applyReq`를 함께 고쳐야 한다.
-- (다) Q5를 다시 정해, Approved나 Removal pending 상태인 같은 이름의 추가를 막는다. Removed 이름을 다시 추가하면 새 원소 대신 기존 원소를 Approved로 되돌린다.
-
-4-5 선택지
-- (가) Reason에서는 Enter가 줄바꿈을 넣는다(제출은 안 함). AC42의 "아무 동작 없음"은 한 줄 입력 칸에만 해당한다.
-- (나) 모든 입력 칸에서 Enter를 막는다(D5 문구 그대로). 줄바꿈은 붙여넣기로만 들어오고, AC18 · EX27은 붙여넣은 경우만 다룬다.
-
-4-6 선택지
-- (가) 공통 모달 제목 부품을 말줄임 + `title`로 바꾼다. 다른 스펙 모달의 제목 표시도 바뀌므로 공통 기준 B3와 닿는다.
-- (나) 이 기능의 Remove 모달 제목에만 말줄임 class를 붙인다.
+4-3 (AC42, AC45, R12, 부록 A-5, B-4, C 화면)
+- 바뀌기 전 AC42는 "Add · Remove 모달의 입력 칸 ... Enter(글자 조합(IME) 중의 Enter 포함)"를 다뤘다. 바뀐 AC42는 Reason을 빼고 AC45로 넘겼는데, AC45는 "커서 위치에 줄바꿈이 하나 들어간다"고만 하고 IME 조합 중 Enter를 말하지 않는다.
+- (가) 조합 확정 Enter는 조합만 확정하고 줄바꿈을 넣지 않는다(브라우저 기본 동작): 한글로 "사유" 입력 뒤 Enter 한 번이면 줄바꿈이 없다. 줄바꿈을 넣으려면 Enter를 한 번 더 누른다.
+- (나) 조합 확정 Enter도 줄바꿈을 넣는다: keydown에서 따로 처리해야 하고, `summary`의 공백 수(AC18)가 달라질 수 있다.
+- E2E 기대값이 이 선택에 따라 달라진다.
 
 ## 5. 스펙 자체의 결함
+
 | 번호 | 스펙 위치 | 내용 | 심각도 |
 |---|---|---|---|
-| 5-1 | AC39, AC14, EX7~EX9, R13 | AC39는 배너 글자가 한 줄에 들어가지 않으면 줄바꿈 없이 말줄임한다. 그런데 AC14의 배너 문구는 기본 길이부터 한 줄에 들어가지 않는다. web/styles.css로 Chrome에서 재 보았다. EX7 문구 "On approval, 4 market(s) using ACRED switch to New Borrow Blocked. Existing positions stay."의 한 줄 너비는 575px이다. 모달 배너의 너비는 1280px 화면에서 486px(좌우 패딩 12px을 빼면 글자 영역 462px), 400px 화면에서 334px이다. 이대로 구현하면 모든 Remove 모달에서 경고 문구 뒤쪽("Existing positions stay." 포함)이 잘린다. 기획 문서는 문구 전체를 보이는 경고 배너를 그린다. 말줄임은 D28이 "긴 값"에 쓰라고 정한 방법인데, AC39는 그것을 배너 전체 글자에 걸었다 | 상 |
-| 5-2 | AC29, AC28, 6장 "LTV가 … 숫자가 아님" 행 | AC29는 "숫자가 아님"을 범위 토스트로 보낸다. 하지만 LTV 칸은 숫자 입력 칸(AC2, `type="number"`)이라 브라우저에서 숫자가 아닌 글자(예: "e", "1e")를 넣으면 칸 값이 빈 문자열이 되고, AC28("Fill in all required fields")에 걸린다. 단위 테스트(문자열을 바로 넣음)와 E2E(브라우저 입력)의 기대 토스트가 달라 판정 기준이 둘이 된다 | 하 |
-| 5-3 | 5장 요청 표 `id` 행 | "\"REQ-L-\" + `seq.req` 네 자리"는 AC7(네 자리 이상이면 자르지 않고 그대로, 예: "REQ-L-10000")과 표현이 다르다 | 하 |
-| 5-4 | AC36, EX30 | 모달이 열려 있으면 FND-001 구현이 `#shell`을 `inert`로 만든다(web/app.ts `setInert`). 역할 선택 상자 `#role`은 `#shell` 안에 있으므로(web/index.html) 사용자는 모달이 열린 채 역할을 바꿀 수 없다. AC36과 EX30의 "역할을 바꾼다"를 어떤 조작으로 재현하는지(테스트가 상태를 직접 바꾸는지) 적혀 있지 않아 E2E로 판정할 방법이 없다 | 하 |
+| 5-1 | AC39, AC44 | AC39의 조건은 아직 "제목 ... 또는 경고 배너 글자가 한 줄에 들어가지 않는다"이고, 결과에서 배너는 "말줄임하지 않는다(AC44)"로 넘긴다. 배너 표시는 AC44가 따로 정하므로 AC39의 배너 조건은 AC44와 겹친다. 배너에 `title` 속성을 두는지도 AC39 · AC44 어느 쪽에도 적혀 있지 않다(Q19(1) 답은 "`title` 속성은 모달 제목에만 쓴다") | 하 |
 
-예시값 대조: EX1~EX32를 모두 대조했다. web/data/sample.ts의 `collat`, `markets`(ACRED는 Active 4개와 Unregistered 2개, BUIDL은 MKT-0309B `blocked` true, tAAPL은 MKT-T1231), `ROLES`(Ops Lee/Ops · requester, Sara Kim/Approver, Dana Park), `seq.req` 13, `requests` 1건, `setHist` 3건, `audit` 0건, POS-0077 → MKT-0309B와 공통 문서 `RT` 표시 이름, APR-002 `applyReq` · `approveReq`, LST-001 `vSettings`(Markets 칸 0이면 "0")를 썼다. trim, padStart, `+"35.5"`, `"9">"10"`, `+"1e309"`, 줄바꿈 치환은 Node로 계산했다. 어긋난 값은 없다.
+예시값 대조(바뀌거나 추가된 기대값 전부)
+- EX12 · EX33 · EX37 · EX27의 `summary`: AC18 규칙(줄바꿈 → 공백 하나 → JS `trim()`)을 node로 계산했다. " x " → "Remove BUIDL · x", "  Issuer terms ended \n" → "Remove BUIDL · Issuer terms ended", "a\nb" → "Remove BUIDL · a b". 모두 맞다. EX28 "\u3000\n"의 `trim()`은 빈 문자열이라 AC16에 걸린다. 맞다.
+- EX38: 예시 데이터에 web/lib/review.ts `applyRequest`로 EX25의 `collat_add`를 반영하고 `collat_remove`(ACRED)를 반영해 계산했다. `targetStale`은 false, 결과 `collat`은 ACRED:Removed, BUIDL, tAAPL, ACRED:Approved이고 `blocked`가 true인 마켓은 MKT-1031 · MKT-1120 · MKT-1209 · MKT-0309A(와 원래 true인 MKT-0309B)다. 배너 n = 4(ACRED Active 마켓 4개), 요청 번호 REQ-L-0014. 맞다.
+- EX39: 이어서 같은 이름의 `collat_remove`에 `targetStale`이 true, `removalPending`이 true다. web/lib/review.ts `approveRequest`가 `stale`을 돌려주고 web/app.ts가 `STALE_TOAST`("Changed by another action. Try again.")를 보인다. 요청 번호 REQ-L-0015. 맞다.
+- EX19 · EX32 · EX34 · EX35 · EX36은 계산 값이 아닌 화면 상태라 규칙과 문장만 대조했다. 어긋난 곳 없음.
+- 0절 크기: R 14개, AC 49개, EX 39행, Q 17개를 직접 셌다. 맞다. 분할 제안 네 묶음의 AC는 21 + 10 + 11 + 7 = 49개로 AC1~AC49를 빠짐없이 한 번씩 담는다.
 
 ## 6. 사람 답변 점검
+
 | 번호 | 질문 번호 | 기획 문서와 다른 점, 또는 다른 답변과 겹치는 점 |
 |---|---|---|
-| 6-1 | Q1 | 프로토타입 `addCollat`은 LTV 순서만 검사한다. 필수 표시가 있는 칸이 비어도 요청을 만들고, 빈 LTV는 `+""` = 0이 된다. 답변은 필수 칸 검사(토스트 "Fill in all required fields")와 범위 검사(0 초과 100 미만, 토스트 "LTV steps must be above 0% and below 100%")를 더하고, 검사 차례를 필수 → 범위 → 순서로 정했다 |
-| 6-2 | Q2 | 프로토타입 `addCollat`은 Collateral "APLD", Issuer type "External", Issuer "Ondo", Oracle "Chainlink · 0x88a1…", 35/40/45를 넣은 채 모달을 연다. 답변(D22)은 모든 칸을 비우고 Issuer type도 선택 없이 연다 |
-| 6-3 | Q3 | 프로토타입 `addCollat`은 Issuer 칸에만 필수 표시(`{req:1}`)가 없고 비활성 처리도 없다. 답변은 External이면 Issuer를 필수로 보고, DAP-issued면 칸을 `disabled`로 두고 `issuer`를 빈 문자열로 저장한다 |
-| 6-4 | Q8 | 기획 문서는 "셋이 서로 다르면 기획서 본문(화면 설명)을 우선"이라고 하고, 화면 설명 §7.2는 "제외 시 그 담보 마켓 New Borrow Blocked ON"이다. 답변은 범위 목록 · 프로토타입 `rmCollat` · APR-002 `applyReq` 쪽인 저장 상태 Active 마켓만으로 정했다. ACRED의 Unregistered 마켓 MKT-0909, MKT-0612는 막히지 않는다 |
-| 6-5 | Q13 | 프로토타입 `rmCollat`은 `'Remove ${a} · '+$('#cr').value`로 Reason을 줄바꿈까지 그대로 붙인다. 답변(D9)은 줄바꿈을 공백 하나로 바꿔 저장한다 |
+| 6-1 | Q16 | 기획 문서 프로토타입 `rmCollat`은 `'Remove ${a} · '+$('#cr').value`로 Reason을 입력 그대로 붙인다. 답은 앞뒤 공백을 지운다(AC18, 5절 `summary`, EX12 "Remove BUIDL · x", EX33) |
+| 6-2 | Q17 | 프로토타입 `addCollat`의 `sel("ct",["DAP-issued","External"],...)`은 선택지가 두 개이고 `fld("Issuer",...)`에는 필수 표시(`{req:1}`)가 없다. 답 (1)은 값이 빈 "Select…" 선택지를 더하고(AC3), (3)은 External일 때 Issuer에 필수 표시를 한다(AC2, AC47) |
+| 6-3 | Q19(1) ↔ Q13 | Q13 답(D28)은 "모달 제목·배너는 말줄임과 title 속성"이다. Q19(1) 답은 배너를 말줄임하지 않고 여러 줄로 감싼다. 본문은 Q19를 따랐다(R13, AC39, AC44, 6절 긴 값 행) |
+| 6-4 | Q19(2) ↔ Q14 | Q14 답(D5)과 FND-001 R16은 "입력 칸 Enter는 아무 동작 없음"이다. Q19(2) 답은 Reason(textarea)의 Enter가 줄바꿈을 넣는다. 본문은 Q19를 따랐다(R12, AC42, AC45). 프로토타입의 `<textarea id="cr">` 기본 동작과는 맞는다. 구현(web/app.ts 638행)은 `HTMLInputElement`에서만 Enter를 막는다 |
+| 6-5 | Q19(3) ↔ APR-002 AC46 | Q19(3) 답 글은 "이름이 같은 첫 원소(상태와 상관없이)를 Removed로 바꾸고 그 담보의 Active 마켓을 막는다"이다. APR-002 기획 문서 `applyReq`(`col(p.a).status="Removed"`)도 같은 동작이다. 본문 AC49 · EX39와 6절은 APR-002 AC46(APR-002 답변 Q1 · Q10)과 구현 `targetStale`을 따라, 첫 원소가 이미 Removed이면 승인을 막고 아무것도 바꾸지 않는다. 그래서 뒤쪽의 같은 이름 Approved 원소는 제거할 수 없다. 그 제거 요청은 반려될 때까지 그 이름의 모든 행을 Removal pending으로 둔다(AC48). 0절은 "사람이 다시 볼 질문: Q19"라고 적었지만 7절의 Q19에는 답이 있고 0절은 "답이 없는 질문은 없다"라고 적어, 다시 물을 질문이 열려 있지 않다 |
 
-기획 문서에 없는 내용을 새로 정한 답변: Q7(2), Q12, Q13(500자 상한 · 말줄임), Q14
+기획 문서에 없는 내용을 새로 정한 답변: Q17(2) · (4) 및 "DAP-issued" 옆 글자, Q18
 
 ## 7. 크기와 분할 제안
-요구사항 13개, AC 43개로 40개를 넘는다. 스펙 0절의 분할안 (3) "두 모달의 공통 동작"은 모달 없이 따로 개발 · 검증할 수 없다. 그래서 아래처럼 모달 단위로 나누고, 공통 동작 AC는 양쪽에 같은 내용으로 둘 것을 제안한다.
 
-- LST-003a Add collateral: R1~R4, R11, R12 · R13의 Add 부분, R9의 추가 반영. AC1~AC12, AC20, AC21, AC26(추가), AC28~AC33, AC35~AC38, AC40~AC43(Add 모달). 29개
-- LST-003b Remove: R5~R8, R10, R12 · R13의 Remove 부분, R9의 제거 반영. AC13~AC20, AC22~AC27, AC34~AC36, AC38~AC43(Remove 모달). 26개
-
-두 스펙 모두 요청 생성(공통 문서 `newReq`)과 APR-002 반영 동작에 기대므로 서로 의존하지 않고 순서 없이 개발할 수 있다. 4-4(같은 이름)는 둘 모두에 걸리므로 나누기 전에 정한다.
+요구사항 14개, AC 49개로 AC가 40개를 넘는다. 0절의 분할 제안을 대 봤다. 네 묶음(Add 모달 21개, Remove 모달 10개, 공통 동작 11개, 승인 반영 뒤 7개)은 각각 40개 이하이고 AC1~AC49를 빠짐없이 나눈다. 그대로 쓸 수 있다. 다만 R14는 (2) "표시"와 (4) "반영"으로 갈려 두 묶음에 걸친다. (4)는 APR-002 반영 동작에 기대므로 (1) · (2) 뒤에 검증한다는 순서도 0절에 적혀 있다.
 
 ## 확인하지 못한 것
-- Chrome의 `textarea` `maxlength`가 줄바꿈을 1자로 세는지 2자로 세는지 실행해 보지 않았다(AC38 "500자(JS `length`)"와 어긋날 수 있다).
-- LST-001 · APR-002 구현 코드가 AC21~AC27에 인용한 기획 문서 동작(`vSettings`, `applyReq`, `approveReq`)과 같은지 코드로 대조하지 않았다. 기획 문서만 대조했다.
-- FND-001 공통 모달 부품이 입력 칸 Enter와 IME 조합 Enter를 이미 막는지(AC42) 코드 전체를 확인하지 않았다.
+
+- AC44 · EX36: 배너가 1280px · 400px에서 실제로 여러 줄로 감싸지고 넘치지 않는지는 브라우저로 확인하지 않았다(styles.css의 배너 규칙을 대조하지 않았다).
+- AC42의 `ct`(선택 상자)에서 Enter를 누를 때 Chrome이 선택 목록을 여는지는 확인하지 않았다. AC42는 "제출되지 않고 모달도 닫히지 않는다"만 요구하므로 결과에는 영향이 없을 것으로 보지만 실행으로 확인하지 않았다.
 
 ## 부록 A. 입력 목록
+
+바뀐 부분이 다루는 입력만 적었다. 화면 데이터는 5.1 입력 계약("앞단에서 검증한다")에 따른다.
+
 | 입력 | 0이나 빈 값 | 음수나 형식이 틀린 값 | 없음(누락, null) | 매우 큰 값이나 긴 값 | 가리키는 대상이 없음 | 같은 값의 반복 |
 |---|---|---|---|---|---|---|
-| Collateral `ca` | AC28 (trim 뒤 빈 값이면 거절) | 해당 없음 (자유 글자. 앞뒤 공백 AC31, 특수 문자 AC20) | AC28 | AC38 (500자), 제목 표시는 AC39 | 해당 없음 (새 이름이라 대조 대상 없음) | 이미 있는 이름 · 검토 중 이름 · Removed 이름 허용 AC37. 허용 뒤 같은 이름 원소가 둘일 때 미정(4-4) |
-| Issuer type `ct` | 선택 없음은 AC28로 거절. 선택 없음의 표시 미정(4-2) | 해당 없음 (선택지 2개 고정, AC3) | AC28 | 해당 없음 (선택 상자) | 해당 없음 (선택 상자) | 유형을 바꿀 때 Issuer 글자 처리 미정(4-2) |
-| Issuer `ci` | External이면 AC28, DAP-issued면 검사 제외 AC28 · AC33. 선택 없음일 때 칸 활성 여부 미정(4-2) | 해당 없음 (자유 글자, AC31) | External이면 AC28, DAP-issued면 `issuer` "" (AC9 · AC33) | AC38 | 해당 없음 (발행사 대조는 승인 확인 항목, 공통 문서 `RT` collat_add) | 해당 없음 (값 하나) |
-| Oracle `co` | AC28 | 해당 없음 (자유 글자, AC31) | AC28 | AC38 | 해당 없음 (오라클 확인은 승인 확인 항목 "Oracle checked") | 해당 없음 (값 하나) |
-| Max Borrow LTV % `cm` | 빈 값은 AC28, 0은 AC29 | 음수 AC29. 숫자 아님은 AC29지만 브라우저 숫자 칸에서는 AC28로 간다(5-2) | AC28 | 100 이상 · Infinity AC29. 아주 작은 소수의 표기는 AC8(숫자 그대로, 예: 1e-7) | 해당 없음 (숫자 값) | Alert 1과 같은 값은 AC4로 거절 |
-| Alert 1 LTV % `c1` | 빈 값은 AC28, 0은 AC29 | 음수 AC29. 숫자 아님은 5-2 | AC28 | AC29, AC8 | 해당 없음 (숫자 값) | Max · Alert 2와 같은 값은 AC4 |
-| Alert 2 LTV % `c2` | 빈 값은 AC28, 0은 AC29 | 음수 AC29. 숫자 아님은 5-2 | AC28 | 100 · 1e309는 AC29(EX21) | 해당 없음 (숫자 값) | Alert 1과 같은 값은 AC4 |
-| Reason `cr` | AC16 | 공백 · 전각 공백 · 줄바꿈만이면 AC16. 줄바꿈은 AC18. 앞뒤 공백 저장 미정(4-1). Enter로 줄바꿈 입력 미정(4-5) | AC16 | AC38 | 해당 없음 (자유 글자) | 같은 담보로 두 번째 제출은 AC27(Removal pending이라 [Remove] 없음) |
-| 행 [Remove]의 대상 담보(`collat` 원소의 `a`) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 긴 이름은 AC39(제목 · 배너) | 해당 없음 (입력 계약) | 검토 중 `collat_remove`는 AC27, 검토 중 LTV `settings`는 AC34. 같은 이름 원소 둘은 미정(4-4) |
-| 현재 역할 | 해당 없음 (선택 상자, FND-001) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (선택 상자) | `lp` 역할의 화면 접근은 해당 없음 (FND-001 메뉴 규칙) | 모달이 열린 채 바뀌면 AC36. 사용자 조작으로 재현할 수 없는 문제는 5-4 |
-| 마켓 데이터(`col`, `status`, `blocked`, 만기) | 그 담보의 마켓 0개면 n = 0 (6장, 5.1) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | n은 수로만 보인다 AC14. 문구 넘침은 5-1 | 그 담보의 마켓이 없으면 n = 0 (6장) | 이미 `blocked` true면 AC22 · EX8 |
-| 요청 목록(`requests`의 `type` · `status` · `payload.a`) | 0건이면 AC27 조건 없음, 해당 없음 (표시 조건은 LST-001) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (이 기능은 맨 앞에 더하기만 함, AC6) | `payload.a`가 `collat`에 없는 경우는 해당 없음 (입력 계약) | 같은 `target`의 `collat_add`는 AC37 |
-| `seq.req` | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 10000 이상은 AC7 | 해당 없음 (값 하나) | 요청마다 1씩 오름 AC7. 새로 고침 뒤 13부터 다시 시작 AC43 |
-| 키 입력(Enter, Esc, Tab, 모달 바깥 누름) | 해당 없음 (키) | IME 조합 중 Enter는 AC42 | 해당 없음 (키) | 해당 없음 (키) | 해당 없음 (키) | Tab 반복 AC41, Submit 연타는 6장. Reason에서 Enter 반복 미정(4-5) |
-| [+ Add collateral] 누름 | 해당 없음 (버튼) | 해당 없음 (버튼) | 해당 없음 (버튼) | 해당 없음 (버튼) | 해당 없음 (버튼) | 다시 열면 빈 칸 AC32 · EX32 |
-| 새로 고침 · 화면 주소 변경 | 해당 없음 (조작) | 해당 없음 (조작) | 해당 없음 (조작) | 해당 없음 (조작) | 해당 없음 (조작) | AC43 (모달 닫힘, 데이터 초기값) |
+| A-1 Issuer type `ct` | "Select…"(값 "")는 AC28에 걸림. 그때 Issuer 활성 · 필수 표시 없음은 AC32 · AC47 | 해당 없음 (선택 상자는 세 선택지 밖의 값을 받지 않는다) | 해당 없음 (선택 상자는 늘 값이 있고 열 때 "Select…", AC3) | 해당 없음 (고정 선택지) | 해당 없음 (대상을 가리키지 않는다) | 같은 값 다시 고름은 바뀜이 없어 해당 없음. External → DAP-issued → External은 AC46. 다른 선택지 뒤 "Select…" 다시 고름은 미정(4-1) |
+| A-2 Issuer `ci`(Issuer type 전환 중) | External에서 빈칸은 AC28. DAP-issued에서는 비우고 `disabled`, `payload.issuer` ""는 AC33 | 해당 없음 (자유 글자. 특수 문자는 AC20) | DAP-issued일 때 `disabled` 칸의 값은 ""(AC33) | AC38(500자) | 해당 없음 (대상을 가리키지 않는다) | 지운 글자는 External로 돌아와도 돌아오지 않는다(AC46). Select… → External에서는 지우지 않는다(R11: DAP-issued일 때만 지움) |
+| A-3 Reason `cr`(`summary` 만들기) | 빈칸 · 공백뿐은 AC16 | 줄바꿈 · 전각 공백 · 앞뒤 공백은 AC16 · AC18. `\r`은 해당 없음 (textarea 값의 줄바꿈은 `\n`으로 온다) | 해당 없음 (칸은 늘 있다) | AC38(500자) | 해당 없음 (대상을 가리키지 않는다) | 연속 줄바꿈 "a\n\nb"는 AC18(하나마다 공백 하나 → "a  b") |
+| A-4 Add 모달 입력 칸의 Enter(`ca` `ct` `ci` `co` `cm` `c1` `c2`) | 해당 없음 (키 입력) | IME 조합 중 Enter도 AC42 | 해당 없음 (키 입력) | 해당 없음 (키 입력) | 해당 없음 (키 입력) | 여러 번 눌러도 AC42(아무 동작 없음) |
+| A-5 Reason `cr`의 Enter | 빈 칸에서 Enter는 AC45(줄바꿈 하나, 제출 안 함) | IME 조합 확정 Enter는 미정(4-3) | 해당 없음 (키 입력) | 500자가 찬 칸에서 Enter는 AC38(더 들어가지 않음) | 해당 없음 (키 입력) | 여러 번 누르면 하나마다 줄바꿈(AC45), 저장 때 AC18 |
+| A-6 `collat[].a`(같은 이름) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 긴 이름: 제목은 AC39, 배너는 AC44 | 해당 없음 (입력 계약) | 같은 이름 원소 여럿: 표시는 AC48, 제거 승인은 AC49 |
+| A-7 같은 이름 첫 원소의 `collat[].status` | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (값 목록) | 해당 없음 (입력 계약) | Approved면 그 원소만 Removed, Removed면 승인 막음(AC49) |
+| A-8 검토 중 `collat_remove`의 `payload.a` | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (입력 계약) | 해당 없음 (이름 길이는 A-6) | `collat`에 없는 이름은 해당 없음 (입력 계약) | 같은 이름의 검토 중 제거 요청 둘은 해당 없음 (AC27 · AC48로 [Remove]가 없어 만들 수 없다) |
+| A-9 화면 폭(배너) | 해당 없음 (폭 0은 없다) | 해당 없음 | 해당 없음 | 1280px은 AC44 · EX36, 400px은 AC44 · B11 | 해당 없음 | 해당 없음 |
 
 ## 부록 B. 연산 목록
+
 | 연산 | 스펙 위치 | 종류 | 대 볼 것마다의 값 |
 |---|---|---|---|
-| 필수 칸 판정 | AC28 | 조건 분기 | 여러 칸이 함께 비어도 토스트 하나 AC28. External/DAP-issued 분기는 AC28. 선택 없음일 때 Issuer 칸 상태 미정(4-2) |
-| LTV 범위 판정 | AC29 | 임계값 비교 | 0과 100은 거절, 그 사이 소수는 통과 AC29. 계산 오차: "99.99999999999999999"처럼 숫자로 바꾸면 100이 되는 값은 "숫자로 바꾼 값" 기준이라 거절 AC29. -0은 0 초과가 아니라 거절 AC29 |
-| LTV 순서 판정 | AC4, AC5 | 임계값 비교 | 같은 값은 거절 AC4. 숫자로 비교 AC5 |
-| 검사 차례 | AC30, Q7 답변(D10) | 오류 판정 | 필수 → 범위 → 순서, 첫 사유만 AC30. 권한은 모든 역할 허용이라 거절 없음 AC35. 목록 밖 실패는 예외를 내지 않음 5.1 |
-| 공백 지움 | AC31, AC16 | 조건 분기 | JS `trim()` 기준 AC31 · AC16. Reason 저장 때 지우는지 미정(4-1) |
-| 줄바꿈 치환 | AC18 | 표시 형식 | `\n` 하나마다 공백 하나 AC18. 연속 줄바꿈은 같은 규칙(하나마다) AC18 |
-| LTV 숫자의 `summary` 표기 | AC8 | 반올림과 표시 형식 | 반올림 없이 숫자 그대로 AC8. 정확히 절반은 해당 없음 (반올림 없음). 음수와 음수 0은 AC29에서 거절되므로 해당 없음 |
-| 영향 마켓 수 n | AC14 | 합계와 집계 | 0건은 6장 n = 0. 부동소수 · 자릿수는 해당 없음 (개수) |
-| [Remove] 표시 · Removal pending | AC25, AC27, AC34 | 조건 분기 | Removed와 검토 중 제거가 겹치면 둘 다 [Remove] 없음 AC25 · AC27. LTV 대기와 겹쳐도 [Remove] 있음 AC34. 같은 이름 원소 둘은 미정(4-4) |
-| 요청 생성 | AC6, AC17, R3, R7 | 상태 변경 | 허용되지 않는 전이는 해당 없음 (새로 만들기만 함). 같은 요청 반복은 6장(제출 뒤 모달 닫힘). 동시 요청은 해당 없음 (단일 화면, 모달 하나). 도중 실패는 해당 없음 (외부 호출 없음, 6장) |
-| 요청 id 채번 | AC7 | 식별자와 기록 | 형식 AC7. 유일성: 새로 고침 뒤 같은 id가 다시 나옴은 AC43(Q15 답변). 보존 기간: 메모리만 AC43 |
-| 감사 기록 | AC10 | 식별자와 기록 | 형식 AC10. 보존 기간 메모리만 AC43. 유일성은 해당 없음 (id 없음) |
-| 추가 승인 반영 | AC21 | 상태 변경 | 같은 이름 원소 중복은 미정(4-4). 반복 승인 · 반려는 APR-002 범위 AC24 |
-| 제거 승인 반영 | AC22, AC23, AC25 | 상태 변경 | 대상 마켓은 반영 때 다시 고름 AC22. 이미 blocked면 그대로 AC22. 포지션 불변 AC23. 같은 이름 원소 중 어느 것이 Removed가 되는지 미정(4-4) |
-| 변경 이력 기록 | AC26 | 식별자와 기록 | 형식 AC26. 기록 동작은 APR-002 AC26 |
-| 모달 닫기와 포커스 복귀 | AC36, AC40, AC41, AC43 | 상태 변경 | Esc · Cancel · ✕ · Add 제출은 AC41. Remove 제출 뒤 포커스 미정(4-3). 역할 변경 · 주소 변경은 AC36 · AC43 |
-| 긴 글자 말줄임 판정 | AC39 | 조건 분기 | 기본 문구도 넘침 5-1. 공통 부품에 넣을지 미정(4-6) |
-| 글자 수 상한 | AC38 | 임계값 비교 | 500자 정확히는 허용, 그 이상 입력 막음 AC38 |
-| Issuer 칸 비활성 전환 | AC33 | 조건 분기 | DAP-issued → disabled, External → 활성 AC33. 선택 없음일 때 미정(4-2) |
+| B-1 Issuer type 바뀜 처리(Issuer 지움 · 비활성 · 옆 글자 · 필수 표시) | R11, AC33, AC46, AC47 | 조건 분기 · 상태 변경 | DAP-issued / External / Select… 세 경우는 AC33 · AC47. 조건이 겹치지 않는다. 같은 값 반복은 해당 없음 (바뀜 없음). "Select…"로 다시 바꾸는 전이는 미정(4-1) |
+| B-2 필수 칸 판정(값이 빈 "Select…" 포함) | AC28, AC30 | 오류 판정 | 겹칠 때 필수 → 범위 → 순서(AC30). 목록에 없는 실패는 해당 없음 (메모리 안 동기 처리, 5.1 "예외를 내지 않는다") |
+| B-3 Reason → `summary`(줄바꿈 → 공백, `trim()`) | AC18, 5절 `summary` | 표시 형식 | 순서는 바꾼 뒤 지움(AC18). 가운데 공백 유지(AC18). 공백뿐은 AC16에서 먼저 거절 |
+| B-4 Enter 분기(Add 입력 칸 / Reason) | R12, AC42, AC45 | 조건 분기 | Add 입력 칸은 AC42, Reason은 AC45. Reason의 IME 조합 확정 Enter는 미정(4-3) |
+| B-5 닫은 뒤 포커스 | R12, AC41 | 조건 분기 | Cancel · ✕ · Esc는 연 버튼, Add 제출과 Remove 제출은 [+ Add collateral], 역할 · 주소 변경은 FND-001(R16: 돌리지 않음). 경우가 겹치지 않는다(AC41) |
+| B-6 Removal pending 판정 | R14, AC27, AC48 | 조건 분기 | 이름만 비교, 행 `status`와 상관없이 표시(AC27). 같은 이름 여럿이면 모든 행(AC48). 요청이 승인 · 반려되면 자기 `status`(AC48) |
+| B-7 제거 승인 대상 고르기와 반영 | R14, AC49, AC22 | 상태 변경 | 첫 원소(배열 순서)를 고름(AC49). 첫 원소가 Removed면 막음(AC49, APR-002 AC46). 같은 요청 반복 · 동시 요청은 APR-002 AC48. 도중 실패는 해당 없음 (메모리 안 동기 처리) |
+| B-8 제목 말줄임 · 배너 감싸기 | R13, AC39, AC44 | 표시 형식 | 제목은 한 줄 말줄임과 `title`(AC39), 배너는 감싸기(AC44). 공백 없는 긴 이름은 단어 중간에서 줄바꿈(AC44) |
 
 ## 부록 C. 그 밖의 관점
+
 | 관점 | 대 볼 것 | 값 |
 |---|---|---|
-| 상태 유지 | 화면 이동, 새로 고침, 재시작 뒤 | 새로 고침하면 예시 데이터 초기값, 모달은 닫힘 AC43. 다시 열면 빈 칸 AC32 |
-| 화면 | 넘칠 때 | AC39. 기본 배너 문구도 잘림 5-1 |
-| 화면 | 폭이 좁을 때 | 400px에서 배너가 잘림 5-1. 나머지는 공통 기준 B11 |
-| 화면 | 포커스와 키보드 | AC40 · AC41 · AC42. Remove 제출 뒤 포커스 미정(4-3), Reason Enter 미정(4-5) |
-| 화면 | IME | AC42 |
-| 화면 | 표현(색, 강조, 선택 상태) | 필수 표시 AC2 · AC15, External일 때 Issuer 필수 표시와 선택 없음 표시는 미정(4-2) |
-| 양 | 0건 | 마켓 0개면 n = 0 (6장) |
-| 양 | 매우 많을 때 | 해당 없음 (배너에 수만 보임 AC14) |
-| 권한 | 권한 없는 호출 | ops · appr · co 모두 허용 AC35. lp는 FND-001 메뉴 규칙 |
-| 권한 | 권한 확인과 다른 검사의 순서 | 권한 → 입력 검사(Q7 답변 D10). 모든 Admin 역할 허용이라 권한 거절은 생기지 않음 AC35 |
-| 검토 관점 파일: 비활성 컨트롤 | 비활성 컨트롤의 속성과 키보드 포커스 | Issuer는 `disabled` 속성(Tab 제외) AC33. [Remove] · [+ Add collateral]은 비활성으로 두지 않음 AC34 · AC35. 비활성 이유 글자(D6) 미정(4-2) |
-| 검토 관점 파일: 응답 본문의 시점 | 다시 보냈을 때 돌려주는 값의 시점 | 해당 없음 (API 없음). 배너 n은 연 시점, 막는 마켓은 반영 시점 AC14 · AC22 |
+| 상태 유지 | 다시 열 때 Issuer type · Issuer 상태 | AC32("Select…", Issuer 활성, 빈칸). 새로 고침은 AC43 |
+| 화면 | 넘침, 좁은 폭 | 배너는 AC44, 제목은 AC39, 400px은 B11 |
+| 화면 | 포커스와 키보드 | Remove 제출 뒤 AC41, Enter는 AC42 · AC45 |
+| 화면 | 글자 조합 입력(IME) | Add 입력 칸은 AC42. Reason은 미정(4-3) |
+| 화면 | 표현(비활성, 필수 표시) | Issuer `disabled`와 옆 글자 "DAP-issued"는 AC33, 필수 표시는 AC47 |
+| 화면 | 부품 | 값이 빈 "Select…" 선택지를 FND-001 `select` 부품으로 그릴 수 없음: 미정(4-2) |
+| 양 | 같은 이름 원소가 매우 많을 때 | 모든 행 Removal pending(AC48), 승인은 첫 원소만(AC49) |
+| 권한 | 권한 없는 호출 | 바뀐 부분 없음. 해당 없음 (AC35 · AC36은 바뀌지 않았다) |
+| 검토 관점 파일: 비활성 컨트롤 | 비활성 컨트롤의 속성과 키보드 포커스 | Issuer는 `disabled` 속성(AC33), FND-001 AC80으로 Tab 포커스가 가지 않는다 |
+| 검토 관점 파일: 응답 본문의 시점 | 같은 요청을 다시 보냈을 때의 값 | 해당 없음 (응답을 돌려주는 API가 없다. 승인 반복은 APR-002 AC48) |
