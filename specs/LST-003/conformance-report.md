@@ -1,14 +1,16 @@
 판정: PASS
 회차: 1
-차수: 0
+차수: 1
 
 # LST-003 정합 체크 리포트
 
-대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (9개 파일: web/app.ts, web/lib/collateral.ts, web/views/collateral.ts, web/styles.css, test/lst-003.test.ts, test/lst-003-verify.test.ts, e2e/lst-003.test.ts, e2e/lst-003-verify.test.ts, e2e/lst-001.test.ts)
+대조 범위: `git diff main...HEAD -- . ':(exclude)specs'` (13개 파일: web/app.ts, web/lib/collateral.ts, web/views/collateral.ts, web/styles.css, test/lst-003.test.ts, test/lst-003-verify.test.ts, test/lst-003-change.test.ts, test/lst-003-verify-2.test.ts, e2e/lst-003.test.ts, e2e/lst-003-verify.test.ts, e2e/lst-003-change.test.ts, e2e/lst-003-verify-2.test.ts, e2e/lst-001.test.ts)
 
-직접 실행: `npm test` 1579/1579 통과, `npm run typecheck` 통과, `npm run e2e` 885/885 통과.
+보강 차수 1: 스펙 변경(Q20~Q24 답변, R11 · R12 문구, AC50~AC54, EX40 · EX41, 6장 행 3개와 Enter 키 행)은 모두 "현재 구현대로"였다. 이전 차수 정합 체크 커밋(b48acc3) 뒤 제품 코드(web/)는 바뀌지 않았고(`git log main..HEAD -- web/`의 마지막 커밋이 63d3400), 테스트 파일 4개만 더해졌다. 새 스펙 전체를 기준으로 다시 대조했다. 제품 코드가 같아 AC1~AC49 판정의 구현 위치와 근거는 이전과 같고, 새 항목은 코드와 새 테스트를 직접 읽어 판정했다.
 
-표기: lib = web/lib/collateral.ts, view = web/views/collateral.ts, app = web/app.ts, U = test/lst-003.test.ts, UV = test/lst-003-verify.test.ts, E = e2e/lst-003.test.ts, EV = e2e/lst-003-verify.test.ts
+직접 실행: `npm test` 1587/1587 통과, `npm run typecheck` 통과, `npm run e2e` 896/896 통과.
+
+표기: lib = web/lib/collateral.ts, view = web/views/collateral.ts, app = web/app.ts, U = test/lst-003.test.ts, UV = test/lst-003-verify.test.ts, UC = test/lst-003-change.test.ts, UV2 = test/lst-003-verify-2.test.ts, E = e2e/lst-003.test.ts, EV = e2e/lst-003-verify.test.ts, EC = e2e/lst-003-change.test.ts, EV2 = e2e/lst-003-verify-2.test.ts
 
 ## 대조표
 
@@ -65,6 +67,11 @@
 | AC47 | 충족 | lib `issuerRequired` | U "AC33 AC46 AC47", E EX34 | External만 필수 표시, Select…에서 없음 |
 | AC48 | 충족 | LST-001(변경 없음) | U "AC48 AC49…", UV "AC48 AC24", EV EX38 | |
 | AC49 | 충족 | APR-002 `targetStale` · `applyRequest`(변경 없음) | U "AC48 AC49…", UV "AC49 R14", EV EX38 · EX39 | |
+| AC50 | 충족 | app `onCaType`(지금 칸의 글자 `caValue(ci)`로 `issuerFieldHtml`을 다시 그림), view `issuerFieldHtml`(DAP-issued일 때만 value를 비우고 disabled · `.why`, 필수 표시는 External만) | UC "AC50", UC "AC50 EX40", UV2 3개, EC "AC50 EX40", EC "AC50: DAP-issued → Select…", EV2 "AC50 EX40", EV2 "AC50 AC33" | 브라우저에서 External → Select…(값 "") 때 글자 유지 · 활성 · 필수 표시와 "DAP-issued" 없음, External로 되돌리면 글자 그대로, DAP-issued → Select…는 빈 칸 · 활성을 확인. 키보드 화살표로 Select…를 고를 수 있음(EV2) |
+| AC51 | 충족 | app은 Reason keydown을 다루지 않고, FND-001 공통 keydown은 textarea Enter를 막지 않음 | EC "AC51"(isComposing Enter의 defaultPrevented 거짓), EV2 "AC51"(CDP 실제 IME 조합 확정 Enter) | Enter keydown이 막히지 않고, 모달 · 포커스 유지, 요청 목록 · 감사 기록 · seq 그대로, 확정 글자가 칸에 들어감 |
+| AC52 | 충족 | lib `submitRemove`(담보 상태 · 기존 요청을 보지 않음), app `rmSubmit`(crm 이름만 확인) | UC "AC52" 2개(Removed 담보, 이미 검토 중인 collat_remove; 승인 시 stale · collat · markets 그대로 · In Review 유지), EC "AC52" | 모달이 열린 사이 상태를 바꾸고 제출해 요청(type · target · summary · payload)이 만들어짐을 브라우저에서 확인 |
+| AC53 | 충족 | app `addSubmit` · `rmSubmit`의 invalid 분기가 toast만 하고 포커스를 옮기지 않음 | EC "AC53 EX41"(클릭), EV2 "AC53 EX41"(키보드 Enter) | 순서 · 필수 칸 · 범위 · 빈 Reason 네 검사 모두 activeElement가 누른 Submit 버튼 |
+| AC54 | 충족 | view `issuerFieldHtml` `<span class="why">`, styles 기존 `.why` 규칙(LST-003은 `.ca-issuer-in .why`에 배치만 더함) | UC "AC54", UV2 불변식, EC "AC54"(light · dark) | 계산된 color · font-size가 기준 `.why` 요소와 같고 대비 4.5:1 이상을 두 테마에서 측정 |
 
 ### 4.1 예시
 
@@ -98,6 +105,8 @@
 | EX36 | 충족 | E "AC44 EX36" |
 | EX37 | 충족 | E "AC45 EX37" |
 | EX38 · EX39 | 충족 | U "AC48 AC49…", EV |
+| EX40 | 충족 | UC "AC50 EX40", UV2 "AC50 EX40", EC "AC50 EX40", EV2 "AC50 EX40" |
+| EX41 | 충족 | EC "AC53 EX41", EV2 "AC53 EX41" |
 
 ### 6장 엣지 케이스
 
@@ -110,6 +119,9 @@
 | 검사 겹침 | 충족 | AC30 |
 | DAP-issued | 충족 | AC33 |
 | External → DAP → External, 선택 없음 | 충족 | AC46 · AC47 |
+| Issuer type을 External · DAP-issued에서 다시 Select…로 | 충족 | AC50 |
+| 입력 검사 토스트 때 포커스 | 충족 | AC53 |
+| Remove 모달이 열린 사이 담보 상태 변경 | 충족 | AC52 |
 | 같은 이름 원소 여럿 | 충족 | AC48 · AC49, LST-001 · APR-002 코드 변경 없음(diff 확인) |
 | 중복 이름 추가 | 충족 | AC37 |
 | 검토 중 collat_remove | 충족 | AC27 |
@@ -120,7 +132,7 @@
 | toggle_on · mkt_register 허용(Q12) | 충족 | 이 diff는 그 요청들을 막는 코드를 더하지 않았다(diff 확인) |
 | 긴 값 | 충족 | AC38 · AC39 · AC44 |
 | 전각 공백 · 줄바꿈 Reason | 충족 | AC16 · AC18 |
-| Enter · Esc · 바깥 누름 | 충족 | AC40 · AC42 · AC45 |
+| Enter · Esc · 바깥 누름 | 충족 | AC40 · AC42 · AC45 · AC51 |
 | Remove 제출 뒤 포커스 | 충족 | AC41, E EX35 |
 | seq.req 10000 이상 | 충족 | U "AC7" |
 | 새로 고침 · 주소 변경 | 충족 | AC43 |
@@ -151,19 +163,24 @@
 | Q17 | 충족 | AC2 · AC3 · AC32 · AC33 · AC46 · AC47 |
 | Q18 | 충족 | AC41, EX35 |
 | Q19 | 충족 | AC39 · AC44 · AC45 · AC48 · AC49 |
+| Q20 | 충족 | AC50, EX40 |
+| Q21 | 충족 | AC51 |
+| Q22 | 충족 | AC52 |
+| Q23 | 충족 | AC53, EX41 |
+| Q24 | 충족 | AC54 |
 
 ### 공통 기준(_baseline.md)
 
 | 항목 | 판정 | 근거 |
 |---|---|---|
-| B1 | 충족 | npm test 1579, npm run e2e 885 모두 통과(직접 실행) |
+| B1 | 충족 | npm test 1587, npm run e2e 896 모두 통과(직접 실행) |
 | B2 | 충족 | npm run typecheck 통과(lint는 타입체크와 같다) |
 | B3 | 충족 | 아래 "기존 코드 수정" 참고. 바뀐 기존 동작은 스펙이 요구한 버튼 연결뿐이다 |
 | B10 | 충족 | E "B10 B11"(1280), E "AC44 EX36" |
 | B11 | 충족 | E "B10 B11"(400), E "AC39 AC44 AC20"(400, doc 가로 스크롤 없음) |
 | B12 | 충족 | E · EV 여러 테스트가 `errors`가 빈 배열인지 확인 |
-| B13 | 충족 | EV "B13 …" 3개(키보드만으로 열기 · 입력 · 제출) |
-| B14 | 충족 | EV "B14 AC33 AC14"(라이트 · 다크 4.5:1) |
+| B13 | 충족 | EV "B13 …" 3개(키보드만으로 열기 · 입력 · 제출), EV2(키보드로 Select… 선택, Enter 제출) |
+| B14 | 충족 | EV "B14 AC33 AC14", EC "AC54"(라이트 · 다크 4.5:1) |
 | B20~B22 | 해당 없음 | API 없음, 금액 계산 없음 |
 
 ## 인터페이스 불일치
@@ -188,10 +205,7 @@
 
 ## 스펙 질문
 
-| 번호 | 내용 |
-|---|---|
-| 1 | Issuer type을 External에서 "Select…"로 되돌릴 때 Issuer 글자를 지우는지 스펙이 정하지 않았다. R11 · AC33은 DAP-issued일 때만 지운다고 하고, 구현은 External → Select…에서 글자를 남긴다. 그대로 두는 것이 맞는지 정해 주세요 |
-| 2 | Reason(textarea)에서 IME 조합 확정 Enter가 줄바꿈을 넣는지 스펙이 정하지 않았다(AC45는 일반 Enter만). 구현은 브라우저 기본 동작에 맡긴다 |
+없음. 이전 차수의 스펙 질문 1 · 2는 Q20 · Q21 답변(AC50 · AC51)으로 정해졌다.
 
 ## 사람 확인 요청
 
@@ -199,7 +213,7 @@
 
 ## 변이 분류 이의
 
-없음. verify-report.md의 "다" 29건을 코드에서 확인했다. `caOpen` · `crmOpen` · `onCaType` 가드, `?.` 제거, 제출 버튼 `disabled`, `closeModalInternal(true)` 변이는 그 코드에 닿는 모든 경로(버튼 · `ct`가 해당 모달 안에만 있고 `ct` · `ca-submit` · `cr-submit` · `ca-issuer` id가 다른 화면에 없음, 제출 직후 모달 DOM 제거)에서 결과가 같다. views 71:54의 첫 인자 변이도 `issuerDisabled` · `issuerRequired`가 두 값에서만 참이라 같은 HTML을 낸다.
+없음. verify-report.md(보강 차수 1)의 "다" 29건은 이전 차수와 같은 목록이고 제품 코드도 같다. 코드에서 다시 확인했다. `caOpen` · `crmOpen` · `onCaType` 가드, `?.` 제거, 제출 버튼 `disabled`, `closeModalInternal(true)` 변이는 그 코드에 닿는 모든 경로(버튼 · `ct`가 해당 모달 안에만 있고 `ct` · `ca-submit` · `cr-submit` · `ca-issuer` id가 다른 화면에 없음, 제출 직후 모달 DOM 제거)에서 결과가 같다. views 71:54의 첫 인자 변이도 `issuerDisabled` · `issuerRequired`가 두 값에서만 참이라 같은 HTML을 낸다.
 
 ## 검증 agent에게 요청할 사항
 
