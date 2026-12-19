@@ -6,13 +6,14 @@
 
 ## 0. 검토 요약
 
-- 크기: 요구사항 14개, AC 54개, 예시 33행, 미결 질문 30개(답이 없는 것 1개: Q30)
+- 크기: 요구사항 14개, AC 56개, 예시 39행, 미결 질문 31개(답이 없는 것 없음)
 - 추정 항목: 없음(AC29와 5.3 표의 id는 Q29 답변으로 확정)
 - 검토 반영(spec-review.md, spec-review-2.md): AC7 호출 형식, AC12(AC11과 겹침 해소, 반영 시점은 Q12), AC16(대기 요청 여러 건), AC23 근거, AC27 조건, 6절 출처 표시를 고쳤고 AC30(정규화 값 다시 채움)과 Q11~Q17을 더했다
 - 답변 반영(Q1~Q17): 입력 계약은 앞단 보장(Q1, 5.1). 빈 숫자 칸은 "Enter a value" 실패(Q2, AC31), USDC 소수 6자리 제한(Q2, AC32), LTV %·요율 %는 자릿수 제한 없이 표시만 반올림(Q2, AC33). 모든 Admin 역할 허용(Q3, AC36). Lender Fee 유지(Q4, R5). 1인 한도 검사 없음(Q5, EX17). Fee recipient 전체 주소 일치(Q6, AC9, EX13, EX14, EX21). 도움말 없음(Q7, AC37). 요약 형식 확정(Q8). 기본 담보와 승인 담보 없음(Q9, AC34, AC35). Active 마켓 없음은 lowest LLTV 100(Q10, AC39). 제출 순간 재확인과 토스트(Q11, AC23). 입력마다 반영·IME·Enter(Q12, AC12, AC43, AC45). LTV 단계 범위 검사(Q13, AC38). 선택된 탭 다시 누름 무시(Q14, AC40). Fee recipient 500자(Q15, AC41). 모달 포커스·닫기(Q16, AC42). 메모리 보관(Q17, AC44). 답만으로 정할 수 없는 3가지를 Q18~Q20으로 올렸다
 - 답변 반영(Q18~Q20): LTV 범위 실패 배너는 실패한 원소 문구만 " · "로 이음(Q18, AC7, AC38, EX24, EX27). USDC 소수 6자리 초과는 "Save check fails · Up to 6 decimal places", 입력 글자로 자릿수를 세고 빈 칸이 먼저(Q19, AC32, EX26, EX28, EX29). 입력 중에는 입력 칸을 다시 그리지 않아 포커스·커서 유지, Fee recipient 정규화 값은 칸을 벗어날 때 채움(Q20, AC30, AC46)
 - 답변 반영(Q21~Q29): 승인 담보 없음일 때 검사 배너 없음(Q21, AC47). "-0"은 0(Q22, AC48, EX30). 숫자로 읽을 수 없는 입력은 빈 칸과 같음(Q23, AC49). USDC 지수 표기는 풀어 쓴 값으로 자릿수를 셈(Q24, AC50, EX31, EX32). 탭 전환·담보 변경 뒤 포커스(Q25, AC42, AC51). 모달 탭은 role="tab" 버튼(Q26, AC52). 열린 뒤 사라진 담보를 고르면 빈 상태(Q27, AC53). 빈 Fee recipient는 등록 지갑 불일치 실패(Q28, AC54, EX33). id 확정(Q29, AC29, 5.3). 답만으로 정할 수 없는 지수 표기의 가수 끝 0과 대문자 E를 Q30으로 올렸다
-- 분할 제안(AC 54개): ① Collateral LTV steps 탭(R2~R4, AC3~AC7, AC14, AC34, AC35, AC38, AC39, AC47, AC53) ② Fees · Minimums 탭(R5~R7, AC8~AC11, AC15, AC30~AC33, AC37, AC41, AC48~AC50, AC54) ③ 잠금과 제출(R8~R10, R14, AC13, AC16~AC24, AC36, AC44) ④ 모달 틀과 조작(R1, R11~R13, AC1, AC2, AC12, AC25~AC29, AC40, AC42, AC43, AC45, AC46, AC51, AC52). ①·②는 ④의 모달 틀 위에서, ③은 ①·②의 값 판정 위에서 개발·검증한다
+- 답변 반영(Q30, Q31): 지수 표기는 숫자 값으로 읽은 뒤 그 값의 소수 자릿수로 세고(가수 끝 0 제외), 대문자 "E"도 지수 표기, 값이 0이 되면 0(Q30, AC50, EX34, EX35). 판정 순서 빈 칸 → 자릿수 → settingsCheck를 세 탭 모두에 적용(Q31 (1), AC56, AC54, EX36). 유한하지 않은 값은 "Enter a value"(Q31 (2), AC49, EX37). 값이 음수 0인 입력은 모두 0(Q31 (3), AC48, EX38). 승인 담보 없음 · 승인 아닌 담보를 고른 상태의 선택 상자 · 포커스 · 배너는 현재 구현대로(Q31 (4), AC55, AC42, AC51, EX39)
+- 분할 제안(AC 56개): ① Collateral LTV steps 탭(R2~R4, AC3~AC7, AC14, AC34, AC35, AC38, AC39, AC47, AC53, AC55) ② Fees · Minimums 탭(R5~R7, AC8~AC11, AC15, AC30~AC33, AC37, AC41, AC48~AC50, AC54, AC56) ③ 잠금과 제출(R8~R10, R14, AC13, AC16~AC24, AC36, AC44) ④ 모달 틀과 조작(R1, R11~R13, AC1, AC2, AC12, AC25~AC29, AC40, AC42, AC43, AC45, AC46, AC51, AC52). ①·②는 ④의 모달 틀 위에서, ③은 ①·②의 값 판정 위에서 개발·검증한다
 - 기획 문서 안에서 서로 다른 곳
   - 화면 설명 C(§7.3)는 Fee recipient를 "등록된 DAP 수수료 지갑만 허용"이라고만 적고, 프로토타입은 앞 6글자 일치(`AMATCH`)로 등록 지갑을 찾는다. Q6 답변으로 전체 주소 일치(대소문자 무시)로 정했다. LST-001 settingsCheck(AC17, AC25)와 같은 규칙이다
   - 화면 설명 A의 탭 설명은 "수수료(Borrower Fee · 수령 주소)"인데 프로토타입 Fees 탭에는 Lender Fee 입력도 있다. 화면 설명 C는 Lender Fee 변경을 "요청 → 승인"으로 정한다. Q4 답변으로 넣는 것으로 정했다(R5).
@@ -114,19 +115,21 @@
 | AC39 | R4 | Collateral LTV steps 탭 | 배너의 lowest LLTV를 본다 | settingsCheck가 정한 값을 그대로 보인다. 선택 담보에 저장된 `status`가 "Active"인 마켓이 없으면 100이고, 만기가 지났어도 `status`가 "Active"인 마켓은 계산에 들어간다(LST-001 AC23). 모달은 이에 대해 따로 막지 않는다 | [답변 Q10] |
 | AC40 | R12 | 한 탭에서 값을 바꿨다(Collateral LTV steps 탭이면 기본이 아닌 담보를 골랐다) | 지금 선택된 탭 버튼을 다시 누른다 | 아무 일도 일어나지 않는다. 입력 값, 고른 담보, 배너, Submit for approval 상태가 그대로다 | [답변 Q14] |
 | AC41 | R5 | Fees 탭 | Fee recipient address 칸에 500자를 넘게 넣거나, 줄바꿈이 든 값을 붙여 넣는다 | 칸에는 500자(JS `length`)까지만 들어간다(`maxlength` 500). 줄바꿈은 공백 하나로 바꾼 값을 AC9의 입력으로 삼는다 | [답변 Q15] |
-| AC42 | R11 | [Request change] 버튼으로 모달을 열었다 | 열린 직후 포커스를 보고, Tab · Shift+Tab을 모달 안 요소 수보다 많이 누르고, Esc를 누르고, 다시 열어 모달 바깥을 누른다 | 열면 첫 폼 컨트롤에 포커스가 있다(FND-001 공통 모달. 승인 담보가 있으면 Collateral 선택 상자 `rca`). 탭 전환과 담보 변경 뒤 포커스는 AC51을 따른다. Tab 포커스는 모달 밖으로 가지 않는다. Esc는 Cancel과 같은 결과(AC25)로 닫고 포커스가 [Request change] 버튼으로 돌아온다. 바깥을 눌러도 닫히지 않는다(FND-001 공통 모달 부품) | [답변 Q16], [답변 Q25] |
+| AC42 | R11 | [Request change] 버튼으로 모달을 열었다 | 열린 직후 포커스를 보고, Tab · Shift+Tab을 모달 안 요소 수보다 많이 누르고, Esc를 누르고, 다시 열어 모달 바깥을 누른다 | 열면 첫 폼 컨트롤에 포커스가 있다(FND-001 공통 모달. 승인 담보가 있으면 Collateral 선택 상자 `rca`, 없으면 활성 입력 칸이 없어 첫 버튼인 ✕ `rc-close`, AC55). 탭 전환과 담보 변경 뒤 포커스는 AC51을 따른다. Tab 포커스는 모달 밖으로 가지 않는다. Esc는 Cancel과 같은 결과(AC25)로 닫고 포커스가 [Request change] 버튼으로 돌아온다. 바깥을 눌러도 닫히지 않는다(FND-001 공통 모달 부품) | [답변 Q16], [답변 Q25] |
 | AC43 | R8 | 입력 칸에 포커스가 있고 Submit for approval이 활성이다 | Enter를 누르고, IME 조합 중에 Enter를 누른다 | 두 경우 모두 아무 일도 일어나지 않는다. 요청이 생기지 않고 모달이 열린 채다 | [답변 Q12], [답변 Q16] |
 | AC44 | R10 | 요청을 제출했다 | 새로 고침한다. 또 모달을 연 채 새로 고침하거나 화면 주소를 바꾼다 | 새로 고침하면 `requests`는 예시 데이터 초기값으로 돌아가 제출한 요청과 그 잠금이 사라진다. 열린 모달은 새로 고침과 화면 주소 변경 때 닫힌다 | [답변 Q17] |
 | AC45 | R7 | Fee recipient address 칸 | IME로 글자를 조합하는 중이다 | 조합이 끝나기(`compositionend`) 전에는 검사 배너, 변경 판정, Submit for approval 상태를 다시 정하지 않고, 조합이 끝난 뒤 AC12대로 다시 정한다 | [답변 Q12] |
 | AC46 | R12 | 세 탭 중 어느 탭 | 입력 칸에 글자를 입력하거나 지운다(커서를 칸 중간에 두고 입력하는 경우 포함) | 입력할 때마다 다시 그려지는 것은 검사 배너와 Submit for approval 상태뿐이고 입력 칸은 다시 그려지지 않는다. 입력 중인 칸의 포커스와 커서 위치가 그대로 유지된다(Fee recipient 칸의 정규화 값 다시 채우기는 AC30대로 칸을 벗어날 때) | [답변 Q20] |
 | AC47 | R4 | `collat`에 `status`가 "Approved"인 담보가 없다 | 모달을 열고 Collateral LTV steps 탭을 본다 | 검사 배너(통과 · 실패 모두)가 없다. 탭에는 AC35의 "No approved collateral"이 보인다 | [답변 Q21] |
-| AC48 | R8 | 세 탭 중 어느 탭 | 숫자 입력 칸에 "-0"을 넣는다 | "-0"을 0으로 읽는다. 검사, 변경 판정, payload, 요약 모두 0을 쓰고 payload에는 `-0`이 아니라 `0`이 담긴다 | [답변 Q22] |
-| AC49 | R8 | 세 탭 중 어느 탭 | 숫자 입력 칸에 숫자로 읽을 수 없는 글자(예: "1.2.3", "abc")가 들어간다 | 숫자 입력 칸은 `type="number" step="any"`이고, 숫자로 읽을 수 없는 입력은 빈 칸과 같이 다룬다(AC31). 검사 배너는 실패 종류로 "Save check fails · Enter a value"이고 Submit for approval은 비활성이다 | [답변 Q23] |
-| AC50 | R6 | Minimums 탭 | Min Borrow Amount 또는 Min Lend Amount에 지수 표기 값(예: "1e-7", "1.5e-5")을 넣는다 | 입력은 받는다. 소수 자릿수는 지수를 풀어 쓴 값의 소수점 뒤 숫자 개수로 세고, 6자리를 넘으면 AC32와 같이 "Save check fails · Up to 6 decimal places"로 거절하고 Submit for approval은 비활성이다. 6자리 이하면 자릿수 검사를 통과한다. 지수 표기가 없는 입력은 AC32대로 입력 글자에서 센다. 가수 끝의 0과 대문자 "E"의 처리는 Q30에서 정한다 | [답변 Q24] |
-| AC51 | R1 | 모달이 열려 있다 | 다른 탭을 누르고, Collateral LTV steps 탭에서 Collateral 선택 상자로 담보를 바꾼다 | 탭을 바꾸면 새로 선택된 탭 버튼에, 담보를 바꾸면 Collateral 선택 상자(`rca`)에 포커스가 있다 | [답변 Q25] |
+| AC48 | R8 | 세 탭 중 어느 탭 | 숫자 입력 칸에 "-0" 또는 값이 음수 0인 입력(예: "-0.0", "-0e0")을 넣는다 | 모두 0으로 읽는다. 검사, 변경 판정, payload, 요약 모두 0을 쓰고 payload에는 `-0`이 아니라 `0`이 담긴다 | [답변 Q22], [답변 Q31] |
+| AC49 | R8 | 세 탭 중 어느 탭 | 숫자 입력 칸에 숫자로 읽을 수 없는 글자(예: "1.2.3", "abc")나 숫자 값이 유한한 수가 아닌 입력(예: "1e400")이 들어간다 | 숫자 입력 칸은 `type="number" step="any"`이고, 숫자로 읽을 수 없는 입력과 유한한 수가 아닌 입력은 빈 칸과 같이 다룬다(AC31). 검사 배너는 실패 종류로 "Save check fails · Enter a value"이고 Submit for approval은 비활성이다 | [답변 Q23], [답변 Q31] |
+| AC50 | R6 | Minimums 탭 | Min Borrow Amount 또는 Min Lend Amount에 지수 표기 값(예: "1e-7", "1.5e-5", "1.50e-5", "1E-7")을 넣는다 | 입력은 받는다. 소문자 "e"와 대문자 "E" 모두 지수 표기다. 지수 표기 입력은 숫자 값으로 읽은 뒤 그 값을 풀어 쓴 소수점 뒤 숫자 개수로 센다. 가수 끝의 0은 세지 않는다("1.50e-5"는 값 0.000015라 6자리). 6자리를 넘으면 AC32와 같이 "Save check fails · Up to 6 decimal places"로 거절하고 Submit for approval은 비활성이다. 6자리 이하면 자릿수 검사를 통과한다. 값이 0이 되는 입력(예: "1e-400")은 0으로 보아 자릿수 검사를 통과하고 settingsCheck 결과("Minimums are positive" 실패)를 보인다. 지수 표기가 없는 입력은 AC32대로 입력 글자에서 센다 | [답변 Q24], [답변 Q30] |
+| AC51 | R1 | 모달이 열려 있다 | 다른 탭을 누르고, Collateral LTV steps 탭에서 Collateral 선택 상자로 담보를 바꾼다 | 탭을 바꾸면 새로 선택된 탭 버튼에, 담보를 바꾸면 Collateral 선택 상자(`rca`)에 포커스가 있다. 고른 담보가 승인 담보가 아니면 AC55를 따른다 | [답변 Q25], [답변 Q31] |
 | AC52 | R1 | 모달이 열려 있다 | 탭 버튼을 보고, Tab 키로 탭 버튼 사이를 옮긴 뒤 Enter 또는 Space를 누른다 | 탭 버튼은 `role="tab"`과 `aria-selected`를 가진 버튼이고 선택된 탭이 `aria-selected="true"`다. Tab 키로 탭 버튼 사이를 옮길 수 있고, Enter와 Space 모두 포커스가 있는 탭을 누른 것과 같다(AC26, AC40). 모달 탭을 눌러도 화면 본문의 탭은 바뀌지 않는다(FND-001 `tabs` 부품의 화면 본문 탭 전환을 쓰지 않는다) | [답변 Q26] |
 | AC53 | R3 | 모달을 연 뒤 데이터가 바뀌어 선택 상자에 있는 담보가 `collat`에서 빠졌거나 `status`가 "Approved"가 아니게 되었다 | Collateral 선택 상자에서 담보를 고른다 | 고른 담보가 승인 담보면 AC6대로 그 담보의 현재 값으로 다시 채운다. 고른 담보가 승인 담보가 아니면(`collat`에서 빠진 경우 포함) AC35와 같은 빈 상태("No approved collateral", 입력 칸과 Submit for approval 비활성)로 그린다 | [답변 Q27] |
-| AC54 | R5 | Fees 탭 | Fee recipient address 칸을 비우거나 앞뒤 공백만 넣는다 | Fee recipient 값은 빈 문자열이고 등록 지갑과 일치하지 않는다. 검사 배너는 실패 종류로 "Save check fails · Fee recipient is not a registered DAP fee wallet"이고(다른 항목이 함께 실패하면 AC11 규칙대로 이어 보인다) "Enter a value"는 보이지 않는다. Submit for approval은 비활성이다 | [답변 Q28] |
+| AC54 | R5 | Fees 탭 | Fee recipient address 칸을 비우거나 앞뒤 공백만 넣는다 | Fee recipient 값은 빈 문자열이고 등록 지갑과 일치하지 않는다. 검사 배너는 실패 종류로 "Save check fails · Fee recipient is not a registered DAP fee wallet"이고(다른 항목이 함께 실패하면 AC11 규칙대로 이어 보인다) 빈 Fee recipient 때문에 "Enter a value"가 나오지는 않는다. 다만 숫자 칸이 함께 비었으면 AC56대로 "Save check fails · Enter a value"만 보인다. Submit for approval은 비활성이다 | [답변 Q28], [답변 Q31] |
+| AC55 | R2 | (가) `collat`에 `status`가 "Approved"인 담보가 없는 상태에서 모달을 열었다, 또는 (나) AC53대로 Collateral 선택 상자에서 승인 담보가 아닌 담보를 골랐다 | Collateral LTV steps 탭과 포커스를 본다 | "Collateral" 라벨 자리에 선택 상자(`rca`) 대신 글자 "No approved collateral"이 보이고 선택 상자는 없다(이 탭 안에서 다른 담보를 다시 고를 수 없다). 입력 칸 3개는 빈 값이고 비활성이다. 잠금 배너와 검사 배너는 없다(고른 담보를 대상으로 검토 중인 `settings` 요청이 있어도 잠금 배너가 없다). Submit for approval은 비활성이다. 포커스는 (가) 열린 직후 ✕(`rc-close`)에 있고, (나) 고른 직후 모달 안 어느 요소에도 없다(선택 상자가 사라졌다). (나)에서 이어서 Tab을 누르면 ✕로, Shift+Tab을 누르면 Cancel로 간다. 탭 버튼으로 Fees · Minimums 탭으로 옮길 수 있다 | [답변 Q31] |
+| AC56 | R7 | 세 탭 중 어느 탭 | 여러 판정이 함께 실패하는 값을 넣는다 | 판정 순서는 세 탭 모두 빈 칸(숫자로 읽을 수 없거나 유한하지 않은 입력 포함, AC31, AC49) → 소수 자릿수(Minimums만, AC32, AC50) → settingsCheck다. 앞 단계가 실패하면 그 단계 문구만 "Save check fails · " 뒤에 보이고 뒤 단계 문구는 보이지 않는다. Fees 탭에서 숫자 칸이 하나라도 비었으면 Fee recipient가 비었거나 등록 지갑이 아니어도 "Save check fails · Enter a value"만 보이고, AC54의 Fee recipient 실패 문구는 빈 숫자 칸이 없을 때만 보인다 | [답변 Q31] |
 
 ### 4.1 예시
 
@@ -167,6 +170,12 @@
 | EX31 | Minimums 탭에서 Min Borrow에 "1e-7"을 넣는다. 이어서 "1.5e-6"을 넣는다 | 둘 다 풀어 쓰면 소수 7자리라 거절. 배너 "Save check fails · Up to 6 decimal places". Submit 비활성 | AC50 |
 | EX32 | Minimums 탭에서 Min Borrow에 "1.5e-5"를 넣는다. 이어서 "1e2"로 바꾸고 제출 | "1.5e-5"는 6자리라 받아 배너 "Save check passes · Minimums are positive", Submit 활성. "1e2"는 0자리라 받아 같은 배너, Submit 활성. 제출하면 `summary` "Min Borrow Amount 1,000 USDC → 100 USDC", `payload` `{kind:"mins", g:{minBorrow:100}}` | AC21, AC50 |
 | EX33 | Fees 탭에서 Fee recipient 칸에 공백 "   "만 넣는다 | Fee recipient 값 "". 배너 "Save check fails · Fee recipient is not a registered DAP fee wallet". Submit 비활성 | AC54 |
+| EX34 | Minimums 탭에서 Min Borrow에 "1.50e-5"를 넣는다. 이어서 "1E-7"로 바꾼다 | "1.50e-5"는 값 0.000015라 6자리로 받아 배너 "Save check passes · Minimums are positive", Submit 활성. "1E-7"은 값 0.0000001이라 7자리로 거절해 배너 "Save check fails · Up to 6 decimal places", Submit 비활성 | AC50 |
+| EX35 | Minimums 탭에서 Min Borrow에 "1e-400"을 넣는다 | 값 0으로 보아 자릿수 검사는 통과. 배너 "Save check fails · Minimums are positive". Submit 비활성 | AC50 |
+| EX36 | Fees 탭에서 Borrower Fee Rate 칸을 비우고 Fee recipient 칸에 공백 "   "만 넣는다 | 빈 숫자 칸이 먼저라 배너 "Save check fails · Enter a value"(Fee recipient 문구 없음). Submit 비활성 | AC54, AC56 |
+| EX37 | Minimums 탭에서 Min Lend에 "1e400"을 넣는다 | 유한한 수가 아니라 빈 칸과 같다. 배너 "Save check fails · Enter a value". Submit 비활성 | AC49, AC56 |
+| EX38 | Fees 탭에서 Borrower Fee Rate에 "-0.0"을 넣고 제출한다. 초기 상태에서 따로 "-0e0"으로 같은 일을 한다 | 두 경우 모두 EX30과 같다. 배너 "Save check passes · Fee rates are between 0% and 5% · Fee recipient is a registered DAP fee wallet (DAP Fee Wallet 1 · BitGo)", `summary` "Borrower Fee Rate 0.50% → 0.00%", `payload` `{kind:"fees", g:{fee:0}}` | AC48 |
+| EX39 | EX1에서 데이터를 직접 바꿔 ACRED의 `status`를 "Approved"가 아닌 값으로 둔 뒤 Collateral 선택 상자에서 ACRED를 고른다 | Collateral 자리에 "No approved collateral", 선택 상자 없음. 입력 칸 3개 빈 값 · 비활성. REQ-L-0012가 있어도 잠금 배너 없음, 검사 배너 없음. Submit 비활성. 포커스는 모달 안 어느 요소에도 없고, Tab을 누르면 ✕에 간다 | AC53, AC55 |
 
 ## 5. 인터페이스·데이터 변경
 
@@ -179,13 +188,14 @@ API, DB 스키마, 컨트랙트 변경은 없다. 예시 데이터에 새 필드
   - 사용자 입력: 숫자 입력 칸 7개와 Fee recipient 글자 입력 칸 1개. 이 기능이 처리한다
 - 사용자 입력과 데이터 값에서 실제로 생길 수 있는 경우
   - 숫자 입력 칸을 비운 경우: 0으로 읽지 않고 "Enter a value" 실패(AC31)
-  - 숫자로 읽을 수 없는 입력: 빈 칸과 같이 "Enter a value" 실패(AC49)
-  - "-0" 입력: 0으로 읽는다(AC48)
-  - 소수 자릿수가 긴 숫자 입력: USDC 금액은 소수 6자리까지(입력 글자의 소수점 뒤 숫자 개수로 센다. 지수 표기는 풀어 쓴 값으로 센다), 넘으면 "Up to 6 decimal places" 실패. LTV % · 요율 %는 제한 없음(AC32, AC33, AC50)
+  - 숫자로 읽을 수 없는 입력, 유한한 수가 아닌 입력("1e400"): 빈 칸과 같이 "Enter a value" 실패(AC49)
+  - "-0" 등 값이 음수 0인 입력: 0으로 읽는다(AC48)
+  - 판정 순서: 세 탭 모두 빈 칸 → 자릿수 → settingsCheck(AC56)
+  - 소수 자릿수가 긴 숫자 입력: USDC 금액은 소수 6자리까지(입력 글자의 소수점 뒤 숫자 개수로 센다. 지수 표기("e", "E")는 숫자 값으로 읽어 풀어 쓴 값으로 센다), 넘으면 "Up to 6 decimal places" 실패. LTV % · 요율 %는 제한 없음(AC32, AC33, AC50)
   - Fee recipient를 비우거나 공백만 넣은 경우: 등록 지갑 불일치로 검사 실패(AC54)
   - LTV 0 이하 · 100 이상: 검사 실패(AC38). Min Borrow · Min Lend는 0 초과만 보고 상한은 없다(LST-001 AC26)
   - 매우 긴 Fee recipient 입력: 500자 상한(AC41)
-  - 승인 담보가 모두 잠겼거나 승인 담보가 없는 경우(AC34, AC35)
+  - 승인 담보가 모두 잠겼거나 승인 담보가 없는 경우(AC34, AC35, AC55)
   - 담보에 Active 마켓이 없는 경우: lowest LLTV 100(AC39)
   - `requests`가 빈 목록인 경우: 잠금 없음으로 본다
 
@@ -236,12 +246,13 @@ E2E 테스트가 쓰는 고정 id다. 이름은 [답변 Q29]로 확정했다. �
 | 숫자 입력 칸을 비움 | 0으로 읽지 않고 "Save check fails · Enter a value", Submit 비활성(AC31, EX22) [답변 Q2] |
 | USDC 금액에 소수 6자리 초과 | 입력은 받고 "Save check fails · Up to 6 decimal places", Submit 비활성. 빈 칸이 함께 있으면 "Enter a value"가 먼저(AC32, EX26, EX28, EX29) [답변 Q2], [답변 Q19] |
 | 승인 담보가 모두 잠김 | 첫 승인 담보를 고르고 잠금 배너, Submit 비활성(AC34, EX25) [답변 Q9] |
-| 승인 담보 없음 | "No approved collateral", 입력 칸과 Submit 비활성, 검사 배너 없음(AC35, AC47) [답변 Q9], [답변 Q21] |
-| 모달을 연 뒤 선택 상자의 담보가 빠지거나 승인이 아니게 된 상태에서 그 담보를 고름 | 승인 담보가 아니면 "No approved collateral" 빈 상태로 그린다(AC53) [답변 Q27] |
-| 숫자 칸에 "-0" | 0으로 읽어 검사 · 변경 판정 · payload · 요약에 0을 쓴다(AC48, EX30) [답변 Q22] |
-| 숫자 칸에 숫자로 읽을 수 없는 글자 | 빈 칸과 같이 "Save check fails · Enter a value", Submit 비활성(AC49) [답변 Q23] |
-| USDC 금액에 지수 표기 | 입력은 받고 풀어 쓴 값의 소수 자릿수로 센다. 6자리 초과면 "Up to 6 decimal places"(AC50, EX31, EX32) [답변 Q24] |
+| 승인 담보 없음 | "No approved collateral"(선택 상자 없음), 입력 칸과 Submit 비활성, 잠금 · 검사 배너 없음, 열면 ✕에 포커스(AC35, AC47, AC55) [답변 Q9], [답변 Q21], [답변 Q31] |
+| 모달을 연 뒤 선택 상자의 담보가 빠지거나 승인이 아니게 된 상태에서 그 담보를 고름 | 승인 담보가 아니면 "No approved collateral" 빈 상태로 그린다. 선택 상자 · 잠금 배너 · 검사 배너가 없고 포커스는 모달 안에 없다(Tab으로 ✕)(AC53, AC55, EX39) [답변 Q27], [답변 Q31] |
+| 숫자 칸에 "-0", "-0.0", "-0e0" 등 음수 0 | 0으로 읽어 검사 · 변경 판정 · payload · 요약에 0을 쓴다(AC48, EX30, EX38) [답변 Q22], [답변 Q31] |
+| 숫자 칸에 숫자로 읽을 수 없는 글자, 유한하지 않은 값("1e400") | 빈 칸과 같이 "Save check fails · Enter a value", Submit 비활성(AC49, EX37) [답변 Q23], [답변 Q31] |
+| USDC 금액에 지수 표기(소문자 "e", 대문자 "E") | 입력은 받고 숫자 값으로 읽어 그 값의 소수 자릿수로 센다(가수 끝 0은 세지 않음). 6자리 초과면 "Up to 6 decimal places". 값이 0이 되면 "Minimums are positive" 실패(AC50, EX31, EX32, EX34, EX35) [답변 Q24], [답변 Q30] |
 | Fee recipient를 비우거나 공백만 넣음 | "Save check fails · Fee recipient is not a registered DAP fee wallet", Submit 비활성(AC54, EX33) [답변 Q28] |
+| 숫자 칸 빈 값과 다른 실패가 함께 있음 | 세 탭 모두 빈 칸 → 자릿수 → settingsCheck 순서로 앞 단계 문구만 보인다. Fees 탭에서 숫자 칸이 비었으면 Fee recipient 실패와 함께여도 "Enter a value"만(AC56, EX29, EX36) [답변 Q31] |
 | 담보에 Active 마켓이 없음 | lowest LLTV 100으로 표시 · 검사(AC39) [답변 Q10] |
 | `ops`가 아닌 역할이 모달을 엶 | `appr`, `co`도 열고 제출할 수 있다(AC36) [답변 Q3] |
 | LTV 0 이하 · 100 이상 | 검사 실패, 배너는 실패한 원소 문구만 " · "로 이음, Submit 비활성(AC38, EX24, EX27) [답변 Q13], [답변 Q18] |
@@ -288,5 +299,5 @@ E2E 테스트가 쓰는 고정 id다. 이름은 [답변 Q29]로 확정했다. �
 | Q27 | 모달을 연 뒤 고른 담보가 데이터에서 사라졌거나 승인 상태가 아니게 된 상태에서 Collateral 선택 상자로 담보를 고르면 어떻게 보이는가? AC23은 제출 순간만 정한다. (현재 구현: 고른 담보의 현재 값으로 다시 채운다. 고른 담보도 승인 담보가 아니면 AC35와 같은 빈 상태("No approved collateral", 입력 칸과 Submit 비활성)로 그린다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC53, 6절) |
 | Q28 | Fee recipient address 칸을 비우면(앞뒤 공백만 있는 경우 포함) 어떻게 보이는가? AC31의 "Enter a value"는 숫자 칸만 다룬다. (현재 구현: 빈 값을 등록 지갑과 비교해 "Save check fails · Fee recipient is not a registered DAP fee wallet", Submit 비활성) | 현재 구현대로 (테스트 판단: Claude) (반영: AC54, EX33, 5.1, 6절) |
 | Q29 | 다음 `[추정]` 항목을 현재 구현대로 확정하는가? (1) AC29 입력 컨트롤과 버튼의 고정 id, (2) 5.3 표의 id 값(`rca`, `rc-max`, `rc-a1`, `rc-a2`, `rc-fee`, `rc-lenderFee`, `rc-feeTo`, `rc-minBorrow`, `rc-minLend`, `rc-tab-collat`, `rc-tab-fees`, `rc-tab-mins`, `rc-close`, `rc-cancel`, `rc-submit`). (현재 구현: 5.3 표의 id를 그대로 쓴다) | 현재 구현대로 (테스트 판단: Claude) (반영: AC29, 5.3) |
-| Q30 | Min Borrow · Min Lend 지수 표기 입력(Q24, AC50)에서 (1) 가수 끝의 0을 자릿수에 넣는가? 예: "1.50e-5"를 풀어 쓴 "0.0000150"으로 보아 7자리로 거절하는가, 값 0.000015로 보아 6자리로 받는가(지수 표기가 없는 "10000.1200000"은 입력 글자로 세어 7자리, EX28). (2) 대문자 "E"(예: "1E-7")도 같은 지수 표기로 보는가? Q24 답은 소문자 예시만 들고 이 두 경우를 정하지 않는다  | (1) 넣지 않는다. 지수 표기는 입력을 숫자 값으로 읽은 뒤 그 값의 소수 자릿수로 센다. "1.50e-5"는 값 0.000015라 6자리로 받는다. 그래서 "1e-400"처럼 값이 0이 되는 입력은 0으로 보고 settingsCheck의 "Minimums are positive" 실패로 보인다. (2) 대문자 "E"도 같은 지수 표기로 본다. (테스트 판단: Claude) |
-| Q31 | 검토(spec-review.md 4-2·4-3·4-4·5-1, spec-review-2.md 4-2·4-3·4-4·5-1)에서 나온 정해지지 않은 동작: (1) Fees 탭에서 숫자 칸과 Fee recipient를 함께 비우면 어느 배너를 보이는가(AC31과 AC54), (2) "1e400"처럼 숫자 값이 Infinity가 되는 입력, (3) "-0.0", "-0e0"처럼 "-0" 말고 값이 음수 0인 입력, (4) 승인 담보가 없거나(AC35, AC47) 고른 담보가 승인이 아닐 때(AC53)의 Collateral 선택 상자 표시, 포커스, 검사 · 잠금 배너 | (1) 세 탭 모두 빈 칸 → 자릿수 → settingsCheck 순서를 따른다. 숫자 칸이 하나라도 비었으면 "Save check fails · Enter a value"를 먼저 보이고, AC54의 Fee recipient 실패는 빈 숫자 칸이 없을 때만 보인다. (2) 유한한 수가 아니면 AC49처럼 숫자로 읽을 수 없는 입력으로 보아 "Enter a value" 실패, Submit 비활성. (3) 값이 음수 0인 입력은 모두 AC48의 "-0"과 같이 0으로 읽는다. (4) 현재 구현대로. (테스트 판단: Claude) |
+| Q30 | Min Borrow · Min Lend 지수 표기 입력(Q24, AC50)에서 (1) 가수 끝의 0을 자릿수에 넣는가? 예: "1.50e-5"를 풀어 쓴 "0.0000150"으로 보아 7자리로 거절하는가, 값 0.000015로 보아 6자리로 받는가(지수 표기가 없는 "10000.1200000"은 입력 글자로 세어 7자리, EX28). (2) 대문자 "E"(예: "1E-7")도 같은 지수 표기로 보는가? Q24 답은 소문자 예시만 들고 이 두 경우를 정하지 않는다  | (1) 넣지 않는다. 지수 표기는 입력을 숫자 값으로 읽은 뒤 그 값의 소수 자릿수로 센다. "1.50e-5"는 값 0.000015라 6자리로 받는다. 그래서 "1e-400"처럼 값이 0이 되는 입력은 0으로 보고 settingsCheck의 "Minimums are positive" 실패로 보인다. (2) 대문자 "E"도 같은 지수 표기로 본다. (테스트 판단: Claude) (반영: AC50, EX34, EX35, 5.1, 6절, 0절) |
+| Q31 | 검토(spec-review.md 4-2·4-3·4-4·5-1, spec-review-2.md 4-2·4-3·4-4·5-1)에서 나온 정해지지 않은 동작: (1) Fees 탭에서 숫자 칸과 Fee recipient를 함께 비우면 어느 배너를 보이는가(AC31과 AC54), (2) "1e400"처럼 숫자 값이 Infinity가 되는 입력, (3) "-0.0", "-0e0"처럼 "-0" 말고 값이 음수 0인 입력, (4) 승인 담보가 없거나(AC35, AC47) 고른 담보가 승인이 아닐 때(AC53)의 Collateral 선택 상자 표시, 포커스, 검사 · 잠금 배너 | (1) 세 탭 모두 빈 칸 → 자릿수 → settingsCheck 순서를 따른다. 숫자 칸이 하나라도 비었으면 "Save check fails · Enter a value"를 먼저 보이고, AC54의 Fee recipient 실패는 빈 숫자 칸이 없을 때만 보인다. (2) 유한한 수가 아니면 AC49처럼 숫자로 읽을 수 없는 입력으로 보아 "Enter a value" 실패, Submit 비활성. (3) 값이 음수 0인 입력은 모두 AC48의 "-0"과 같이 0으로 읽는다. (4) 현재 구현대로. (테스트 판단: Claude) (반영: (1) AC56, AC54, EX36 (2) AC49, EX37 (3) AC48, EX38 (4) AC55, AC42, AC51, EX39, 그리고 5.1, 6절, 0절) |
