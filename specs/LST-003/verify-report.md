@@ -1,28 +1,35 @@
 판정: PASS
 회차: 1
-차수: 0
+차수: 1
 
-# LST-003 검증 리포트
+# LST-003 검증 리포트 (보강 차수 1)
+
+이전 차수(차수 0) 검증 1회차: PASS, 결함 0건, 품질 지적 하 2건. 이번 차수의 스펙 변경은 Q20~Q24 답변(모두 "현재 구현대로")으로 더해진 R11 · R12 문구, AC50~AC54, EX40 · EX41, 6장 행 3개와 Enter 키 행이다. `git diff --stat 265ed33 HEAD -- . ':(exclude)specs'`(265ed33 = 이전 차수 리포트 커밋)로 확인한 결과 그 뒤 바뀐 파일은 `test/lst-003-change.test.ts`, `e2e/lst-003-change.test.ts` 두 개뿐이고 제품 코드는 바뀌지 않았다(개발 담당 보고와 같다).
 
 ## 실행한 명령과 결과
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | 통과(1579개. 개발 담당 1568개 + 검증 추가 `test/lst-003-verify.test.ts` 11개) |
+| `npm test` | 통과(1587개. 개발 담당 1573개(변경분 `test/lst-003-change.test.ts` 5개 포함) + 검증 이전 차수 11개 + 이번 `test/lst-003-verify-2.test.ts` 3개) |
 | `npm run lint` | 통과 |
 | `npm run typecheck` | 통과 |
-| `npm run e2e` (빌드 포함) | 통과(885개. 개발 담당 874개 + 검증 추가 `e2e/lst-003-verify.test.ts` 11개) |
-| `npx stryker run --mutate "web/app.ts:50-50,web/app.ts:65-67,web/app.ts:540-543,web/app.ts:1322-1323,web/app.ts:1552-1654,web/lib/collateral.ts,web/views/collateral.ts"` | 실행 완료(31분). 아래 점수 |
-
-변이 테스트 대상은 `changed-ranges.sh main`의 출력 그대로다(이 스펙이 바꾼 줄만). 첫 실행은 백그라운드 30분 제한에 걸려 결과 없이 멈췄고, 검증 테스트를 더한 뒤 다시 돌린 한 번이 결과다(실행 2회).
+| `npm run e2e` (빌드 포함) | 통과(896개. 개발 담당 변경분 `e2e/lst-003-change.test.ts` 7개, 이번 `e2e/lst-003-verify-2.test.ts` 4개 포함). 그 뒤 `e2e/lst-003-verify-2.test.ts`의 타입 표기만 고쳐 그 파일을 다시 돌려 4개 통과 |
+| `npx stryker run --mutate "web/app.ts:540-540,web/app.ts:1322-1322,web/app.ts:1323-1323,web/app.ts:1558-1558,web/app.ts:1559-1559,web/app.ts:1562-1562,web/app.ts:1563-1563,web/app.ts:1567-1567,web/app.ts:1569-1569,web/app.ts:1576-1576,web/app.ts:1578-1578,web/app.ts:1582-1582,web/app.ts:1583-1583,web/app.ts:1594-1594,web/app.ts:1597-1597,web/app.ts:1601-1601,web/app.ts:1603-1603,web/app.ts:1607-1607,web/app.ts:1609-1609,web/app.ts:1613-1613,web/app.ts:1615-1615,web/app.ts:1616-1616,web/app.ts:1618-1618,web/app.ts:1622-1622,web/app.ts:1623-1623,web/app.ts:1625-1625,web/app.ts:1631-1631,web/app.ts:1632-1632,web/app.ts:1635-1635,web/app.ts:1638-1638,web/app.ts:1640-1640,web/app.ts:1642-1642,web/app.ts:1646-1646,web/app.ts:1648-1648,web/app.ts:1652-1652,web/views/collateral.ts:71-71"` | 2회 실행. 아래 설명 |
 
 ## 변이 테스트
+
+보강 차수 1의 1회차이고 이전 차수 리포트 커밋(265ed33) 뒤 제품 코드가 바뀌지 않았으므로 전체를 다시 돌리지 않았다. 이전 차수의 살아남은 변이 93개가 있는 줄(위 대상 목록)만 돌려 새 테스트가 잡는지 확인했다.
+
+- 1번째 실행: 전체 E2E(`npm run e2e`)와 동시에 돌려 CPU가 모자라 48개가 시간 초과(20초)로 나왔다. 이전 차수에서 "다"로 둔 변이(예: app.ts 1559:28 `true`, 1603:7 `false`)까지 시간 초과로 나와 잡힌 것이 아니라고 보고 결과로 쓰지 않았다.
+- 2번째 실행(다른 작업 없이, `test/lst-003-verify-2.test.ts` 포함): 대상 80개 중 잡음 2, 살아남음 78. 잡힌 2개는 views/collateral.ts 71줄의 이전부터 잡히던 변이(71:5 템플릿 `""`, 71:58 두 번째 인자)다. app.ts 77개는 모두 살아남았고, views/collateral.ts 71:54(이전 "다")도 살아남았다. 이전에 살아남은 변이 중 새로 잡힌 것은 0개다.
+- 줄 범위로 자르면 여러 줄에 걸친 변이(함수 본문 `{}` 등 app.ts 15개)는 대상에 들지 않는다. 이번 차수에 더해진 단위 테스트(`test/lst-003-change.test.ts`, `test/lst-003-verify-2.test.ts`)는 `web/app.ts`를 import하지도 읽지도 않으므로 그 15개도 잡을 수 없다. 이전 분류를 그대로 둔다.
+- 새로 잡힌 변이가 0개라 점수는 이전 차수의 전체 실행 결과와 같다.
 
 변이 점수: 65.04% (전체 266, 잡음 173, 살아남음 93)
 살아남은 변이 분류: 가 0건, 나 0건, 다 29건, E2E로 확인 64건, 범위 밖 0건
 
-- 기준 90에 못 미친다. 살아남은 93개 중 92개가 `web/app.ts`(DOM 연결 코드)에 있고, stryker는 단위 테스트(`test/*.test.ts`)만 돌려 app.ts 변이는 하나도 잡지 못한다(app.ts 0/92). `web/lib/collateral.ts`는 122/122, `web/views/collateral.ts`는 51/52다. "가"가 0건이라 판정에는 넣지 않는다.
-- app.ts의 살아남은 92개는 변이마다 임시 사본(`web/app.mut.ts`, 확인 뒤 지움)으로 묶어 `e2e/lst-003.test.ts`와 `e2e/lst-003-verify.test.ts`를 돌려 하나씩 확인했다. 그 결과로 아래처럼 나눴다.
+- 기준 90에 못 미친다. 살아남은 93개 중 92개가 `web/app.ts`(DOM 연결 코드)에 있고 stryker는 단위 테스트만 돌린다. "가"가 0건이라 판정에는 넣지 않는다.
+- 아래 목록은 이전 차수의 분류를 그대로 옮긴 것이다(제품 코드가 바뀌지 않아 위치와 이유가 같다).
 
 ### E2E로 확인 (64건)
 
@@ -76,23 +83,21 @@
 
 ## E2E 테스트
 
-추가한 흐름(e2e/lst-003-verify.test.ts, 11개)
-- B13 · AC1 · AC6 · AC11 · AC41 · EX1: 키보드만으로 [+ Add collateral] 열기 → 칸 순서대로 Tab · 입력 → 화살표로 Issuer type 선택 → Cancel 다음 Submit에서 Enter → 요청 생성, 포커스 복귀
-- B13 · AC33: 키보드로 DAP-issued를 고르면 비활성 Issuer 칸을 Tab이 건너뜀
-- B13 · AC13 · AC17 · AC41 · EX11 · EX35: 키보드만으로 BUIDL [Remove] → Reason → Submit
-- AC14 · EX8 · EX9: BUIDL · tAAPL 배너 "1 market(s)", 마켓 이름 없음
-- AC21 · AC26 · EX13: Add 제출 → co로 승인 화면에서 확인 항목 체크 · Approve → Lending Settings 마지막 행 · Change history
-- AC22 · AC25 · EX14: BUIDL 제거 제출 → co 승인 → BUIDL 행 Removed · [Remove] 없음, MKT-0309B 막힘
-- AC27 · AC48 · AC49 · EX25 · EX38 · EX39: 같은 이름 ACRED 추가 · 승인, 넷째 행 제거 · 승인, 다시 제거 · 승인 시 토스트 "Changed by another action. Try again."와 데이터 그대로
-- 6장 연달아 누름: Add collateral 제출 두 번 → 요청 1건
-- AC38 · AC45: 500자가 찬 Reason에서 Enter → 글자 수 그대로, 제출 안 됨
-- B14 · AC33 · AC14: 라이트 · 다크에서 두 모달 제목 · 라벨 · 필수 표시 · "DAP-issued" 글자 · 배너 · 버튼 대비 4.5:1 이상
+이번 차수에 추가한 흐름(e2e/lst-003-verify-2.test.ts, 4개)
+- AC50 · EX40: 키보드 화살표로 Issuer type을 "Select…"까지 다시 고를 수 있음. External에서 특수 문자 · 앞뒤 공백이 든 Issuer 글자를 넣고 "Select…"로 바꾸면 글자가 그대로 · 활성 · 필수 표시와 "DAP-issued" 없음, Tab이 Issuer 칸으로 감, External로 되돌리면 글자 그대로 · 필수 표시 있음
+- AC50 · AC33: External(글자) → Select… → DAP-issued → Select… → External에서 DAP-issued를 거친 뒤에는 빈 칸 · 활성
+- AC53 · EX41: 키보드 Enter로 Submit for approval을 눌러 순서(EX3) · 범위(키보드로 친 1e309, EX21) · 필수 칸(Oracle 공백뿐, EX17) 검사와 Remove의 공백 · 줄바꿈뿐 Reason에 걸릴 때 포커스가 누른 버튼에 남고 모달 · 입력값 유지
+- AC51: Chrome DevTools 프로토콜(`Input.imeSetComposition`)로 실제 글자 조합을 만들고 조합 중 Enter(keyCode 229)로 확정. Reason에 닿은 Enter keydown은 `isComposing` 참이고 막히지 않았으며, 모달 · 포커스 유지, 요청 · 감사 기록 · 번호 그대로, 확정 글자 "사유"가 칸에 들어가 제출하면 summary "Remove BUIDL · 사유"
+
+이전 차수에 추가한 흐름(e2e/lst-003-verify.test.ts, 11개)은 새 스펙과 어긋나지 않아 그대로 쓴다.
 
 ## 결함 목록
 
 없음
 
 ## 품질 지적
+
+이전 차수 지적을 그대로 둔다(제품 코드 변경 없음).
 
 | 번호 | 심각도 | 위치 | 내용 |
 |---|---|---|---|
@@ -105,21 +110,22 @@
 
 ## 추가하거나 고친 테스트 파일
 
-- test/lst-003-verify.test.ts (새 파일, 11개)
-  - `checkAdd` 불변식: 고정 씨앗 임의 입력 3000개에서 판정(필수 → 범위 → 순서), `target` · `summary` · `payload`, 거절이면 요청 · 감사 기록 · 번호 · 담보 · 마켓이 그대로, 통과면 각각 1씩 늘어남. 실패하면 입력을 메시지로 낸다
-  - Reason 불변식: 임의 Reason 3000개에서 공백뿐 판정(JS `trim()`)과 summary 규칙(줄바꿈 → 공백 하나 → 앞뒤 trim)
-  - 경계값 고정 입력(0.0001, 99.99, -1e309, "NaN", 필수 + 범위 + 순서 겹침), AC7 번호 1 · 999 · 9999 · 123456, `at` 형식
-  - AC22 · AC23: ACRED 승인 때 바뀐 마켓은 Active 4개의 `blocked`뿐, Unregistered MKT-0909 · MKT-0612 · 다른 담보 마켓 · 포지션 그대로. 승인 전 마켓 상태가 바뀌면 반영 때 다시 고름
-  - AC26 제거 승인 이력 행, AC48 같은 이름 원소의 제거 요청 반려 뒤 표시, AC49 같은 이름 셋 중 첫 원소만 Removed, AC27 Removed 행의 Removal pending
-- e2e/lst-003-verify.test.ts (새 파일, 11개, 위 E2E 목록)
+- test/lst-003-verify-2.test.ts (새 파일, 3개)
+  - AC50 · AC33 · AC47 · AC54 불변식: 고정 씨앗(20261220) 임의 Issuer 글자 2000개(특수 문자, 전각 공백, 한글 포함) × Issuer type 3개에서 `issuerFieldHtml`의 칸 글자 · `disabled` · 필수 표시 · `.why` "DAP-issued"가 스펙 규칙과 같고 같은 입력은 같은 결과. 실패하면 입력을 메시지로 낸다
+  - AC50 · EX40: External → Select… → External 연쇄로 글자가 이어지고, Select… 제출은 필수 칸 토스트 · 상태 그대로, External 제출은 EX1 요청
+  - AC50: DAP-issued를 거친 뒤 Select… → External이면 빈 Issuer라 필수 칸 토스트
+- e2e/lst-003-verify-2.test.ts (새 파일, 4개, 위 E2E 목록)
+- 이전 차수 파일(test/lst-003-verify.test.ts, e2e/lst-003-verify.test.ts)은 새 스펙과 어긋나거나 느슨한 곳이 없어 고치지 않았다
 
 ## 스펙 질문
 
+이전 리포트 스펙 질문의 처리
+- 1(Select… 다시 고름): Q20 답변(AC50, EX40)으로 정해져 옮기지 않는다. 테스트를 더했다
+- 2(Reason IME 확정 Enter): Q21 답변(AC51)으로 정해져 옮기지 않는다. 테스트를 더했다
+- 3(Remove 모달이 열린 사이 담보 상태 변경): Q22 답변(AC52)으로 정해져 옮기지 않는다
+- 5(검사 토스트 때 포커스): Q23 답변(AC53, EX41)으로 정해져 옮기지 않는다. 테스트를 더했다
+- 6(".why" 스타일): Q24 답변(AC54)으로 정해져 옮기지 않는다
+
 | 번호 | 내용 |
 |---|---|
-| 1 | (spec-review.md 4-1, 부록 A-1 · B-1 "미정") 다른 Issuer type을 고른 뒤 "Select…"를 다시 고를 수 있는지. 구현은 다시 고를 수 있고, External → Select…에서는 Issuer 글자를 그대로 두며(External로 돌아오면 글자가 남아 있음), DAP-issued → Select…에서는 이미 지운 빈 칸이 활성으로 돌아온다. 테스트하지 않았다 |
-| 2 | (spec-review.md 4-3, 부록 A-5 · B-4 "미정") Reason에서 IME 조합 확정 Enter가 줄바꿈을 넣는지. 구현은 브라우저 기본 동작에 맡긴다. 테스트하지 않았다 |
-| 3 | (dev-notes "구현에서 정한 사항") Remove 모달이 열린 사이 그 담보 상태가 바뀌어도 제출을 막지 않고 AC17대로 요청을 만든다. 이 화면에서는 역할 · 주소 변경 · 새로 고침이 모달을 닫아 실제로는 생기지 않는다 |
-| 4 | (dev-notes "구현에서 정한 사항") 첫 제출에서 버튼을 `disabled`로 두고 바로 모달을 닫는다(품질 지적 2) |
-| 5 | (dev-notes "구현에서 정한 사항") 입력 검사 토스트 때 포커스는 누른 Submit for approval에 남는다 |
-| 6 | (dev-notes "구현에서 정한 사항") Issuer 칸 옆 "DAP-issued"는 공통 비활성 사유 글자 스타일(`.why`)로 보인다. 라이트 · 다크 대비 4.5:1 이상은 확인했다 |
+| 1 | (이전 리포트 스펙 질문 4, dev-notes "구현에서 정한 사항") 첫 제출에서 버튼을 `disabled`로 두고 바로 모달을 닫는다(품질 지적 2). 6장 "연달아 누름"의 결과(요청 1건)는 스펙대로이고, 버튼 `disabled` 자체는 스펙이 정하지 않았다 |
