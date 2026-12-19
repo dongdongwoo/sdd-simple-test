@@ -1,9 +1,7 @@
 // LST-001 Lending Settings E2E 테스트. 버튼 연결, 배너 색조, 칸 강조, 폭과 테마를 실제 브라우저로 본다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { Page } from 'playwright-core';
 import { openApp, type App, type OpenOptions } from './helpers.ts';
-import { LST_IDS, lstRemoveId } from '../web/views/settings.ts';
 
 async function withApp(opts: OpenOptions, fn: (app: App) => Promise<void>): Promise<void> {
   const app = await openApp(opts);
@@ -14,26 +12,8 @@ async function withApp(opts: OpenOptions, fn: (app: App) => Promise<void>): Prom
   }
 }
 
-const viewHtml = (page: Page): Promise<string> => page.locator('#view').innerHTML();
-
-test('AC1 AC2 AC7 AC13: 세 버튼은 키보드로 누를 수 있고 대상 스펙 구현 전에는 아무 동작이 없다', async () => {
-  await withApp({ hash: '/settings' }, async ({ page, errors }) => {
-    assert.equal(await page.locator('#view h1').innerText(), 'Lending Settings');
-    const before = await viewHtml(page);
-    const hash = await page.evaluate(() => location.hash);
-    // [Request change]는 LST-002가 모달을 열게 했으므로 빼고 e2e/lst-002.test.ts에서 본다.
-    for (const sel of [LST_IDS.addCollat, lstRemoveId(1), lstRemoveId(2), lstRemoveId(3)].map((id) => `#${id}`)) {
-      await page.locator(sel).click();
-      await page.locator(sel).focus();
-      await page.keyboard.press('Enter');
-      await page.keyboard.press('Space');
-    }
-    assert.equal(await page.locator('.modal').count(), 0);
-    assert.equal(await viewHtml(page), before);
-    assert.equal(await page.evaluate(() => location.hash), hash);
-    assert.deepEqual(errors, []);
-  });
-});
+// "AC1 AC2 AC7 AC13: 세 버튼은 키보드로 누를 수 있고 대상 스펙 구현 전에는 아무 동작이 없다" 테스트는 지웠다.
+// [Request change]는 LST-002가, [+ Add collateral] · [Remove]는 LST-003이 모달을 열게 했으므로 e2e/lst-002.test.ts, e2e/lst-003.test.ts에서 본다.
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`AC30 AC31: 배너 info 색조, 굵게와 고정폭(${colorScheme})`, async () => {

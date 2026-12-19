@@ -47,7 +47,7 @@ import { GATE_ACTIONS, GATE_IDS, gateSelectId } from './views/gates.ts';
 import type { RemoveTarget } from './lib/gateActions.ts';
 import { GATE_ACT_TEXT, canRemoveLiq, liqGate, removeLiqTitle, retrySync, submitAddLiq, submitRemoveLiq } from './lib/gateActions.ts';
 import { GATE_ACT_ACTIONS, GATE_ACT_IDS, GATE_MODAL_TEXT, addLiqBody, removeLiqBody } from './views/gateActions.ts';
-import { LST_ACTIONS, settingsHtml } from './views/settings.ts';
+import { LST_ACTIONS, LST_IDS, settingsHtml } from './views/settings.ts';
 import type { GateKind, GateRead } from './lib/registerGate.ts';
 import { RG_TEXT, canRegisterGate, defaultGateName, isGateKind, nameAfterKind, readGate, submitBlock, submitGate } from './lib/registerGate.ts';
 import { RG_ACTIONS, RG_IDS, rgBody, rgFootHtml, rgVaultHtml } from './views/registerGate.ts';
@@ -62,6 +62,9 @@ import { RL_ACTIONS, RL_IDS, rlBody, rlFootHtml } from './views/registerLp.ts';
 import type { RcForm, RcKind } from './lib/requestChange.ts';
 import { RC_TEXT, feeToValue, initialForm, isRcKind, rcEval, submitRc } from './lib/requestChange.ts';
 import { RC_ACTIONS, RC_IDS, rcBody, rcCheckHtml, rcPaneHtml, rcTabId } from './views/requestChange.ts';
+import type { CaForm } from './lib/collateral.ts';
+import { CA_TEXT, affectedCount, removeTitle, submitAdd, submitRemove } from './lib/collateral.ts';
+import { CA_ACTIONS, CA_IDS, addBody, issuerFieldHtml, removeBody } from './views/collateral.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -532,6 +535,10 @@ function onChange(e: Event): void {
   if (!(t instanceof HTMLSelectElement)) return;
   if (t.id === RC_IDS.collat && t.closest('#modal-root')) {
     onRcCollat(t.value);
+    return;
+  }
+  if (t.id === CA_IDS.type && t.closest('#modal-root')) {
+    onCaType(t.value);
     return;
   }
   if (t.id === RG_IDS.kind && t.closest('#modal-root')) {
@@ -1312,8 +1319,8 @@ registerView('markets', {
 // LST-001: Lending Settings 조회. [Request change], [+ Add collateral], [Remove]는 모달을 여는 연결만 두고 동작은 비워 둔다(AC2, AC7, AC13).
 // LST-002가 LST_ACTIONS.request, LST-003이 LST_ACTIONS.addCollat · LST_ACTIONS.remove를 registerAction으로 다시 등록해 모달을 연다.
 registerAction(LST_ACTIONS.request, (_value, target) => onRequestChange(target));
-registerAction(LST_ACTIONS.addCollat, () => undefined);
-registerAction(LST_ACTIONS.remove, () => undefined);
+registerAction(LST_ACTIONS.addCollat, () => onAddCollat());
+registerAction(LST_ACTIONS.remove, (a, target) => onRemoveCollat(a, target));
 registerView('settings', { render: (c) => settingsHtml(c.data) });
 
 // LPS-001: Liquidity Providers › LP List. [Revoke] → Revoke 모달 → `lp_revoke` 요청(R6~R8). 결과는 메모리에만 둔다(AC38).
@@ -1540,6 +1547,109 @@ registerAction(RC_ACTIONS.submit, (_value, target) => {
   render();
   closeModalInternal(true);
   toast(r.kind === 'created' ? requestCreatedToast(r.id) : RC_TEXT.stale);
+});
+
+// LST-003: [+ Add collateral] → Add collateral 모달 → `collat_add` 요청, 행의 [Remove] → Remove 모달 → `collat_remove` 요청.
+// 입력 값은 칸에서 읽는다. 모달은 열 때마다 빈 칸으로 새로 그린다(AC32). 역할 변경 · 주소 변경 · 새로 고침 때는
+// FND-001 공통 처리가 모달을 닫고, Esc · 포커스 가두기 · 입력 칸 Enter 막기도 공통 처리가 한다(R12). Reason(textarea)의 Enter는 막지 않는다(AC45).
+/** Remove 모달이 열린 담보 이름. */
+let crm: { a: string } | null = null;
+
+function caOpen(): boolean {
+  return modal !== null && document.querySelector(`#modal-root #${CA_IDS.addSubmit}`) !== null;
+}
+
+function crmOpen(): { a: string } | null {
+  if (crm && (!modal || !document.querySelector(`#modal-root #${CA_IDS.rmSubmit}`))) crm = null;
+  return crm;
+}
+
+function caValue(id: string): string {
+  const x = document.getElementById(id);
+  return x instanceof HTMLInputElement || x instanceof HTMLSelectElement || x instanceof HTMLTextAreaElement ? x.value : '';
+}
+
+/**
+ * 숫자 칸 값. 브라우저는 숫자로 읽을 수 없는 입력(예: "1e309", "e")을 빈 값으로 돌려주므로, 그때는 `validity.badInput`을 보고
+ * "NaN"을 넘겨 빈 칸이 아니라 범위 검사에서 걸리게 한다(AC29 "Infinity, 숫자가 아님 포함", EX21).
+ */
+function caNumValue(id: string): string {
+  const x = document.getElementById(id);
+  if (x instanceof HTMLInputElement && x.validity.badInput) return 'NaN';
+  return caValue(id);
+}
+
+function caForm(): CaForm {
+  return {
+    a: caValue(CA_IDS.a),
+    type: caValue(CA_IDS.type),
+    issuer: caValue(CA_IDS.issuer),
+    oracle: caValue(CA_IDS.oracle),
+    max: caNumValue(CA_IDS.max),
+    a1: caNumValue(CA_IDS.a1),
+    a2: caNumValue(CA_IDS.a2),
+  };
+}
+
+function onAddCollat(): void {
+  crm = null;
+  openModal(CA_TEXT.addTitle, addBody());
+  modalEl()?.querySelector<HTMLElement>('.mh [data-modal="close"]')?.setAttribute('id', CA_IDS.addClose);
+}
+
+/** Issuer type을 바꾸면 Issuer 칸을 다시 그린다(AC33, AC46, AC47). DAP-issued면 글자를 지우고, 되돌려도 되살리지 않는다. */
+function onCaType(type: string): void {
+  const box = document.getElementById(CA_IDS.issuerBox);
+  if (!caOpen() || !box) return;
+  box.innerHTML = issuerFieldHtml(type, caValue(CA_IDS.issuer));
+}
+
+function onRemoveCollat(a: string, target: HTMLElement): void {
+  target.focus();
+  crm = { a };
+  const title = removeTitle(a);
+  openModal(title, removeBody(a, affectedCount(state.data.markets, a)));
+  const m = modalEl();
+  m?.querySelector<HTMLElement>('.mh [data-modal="close"]')?.setAttribute('id', CA_IDS.rmClose);
+  // 모달 제목은 한 줄 말줄임과 전체 값의 title(AC39).
+  const h = m?.querySelector<HTMLElement>('#modal-title');
+  if (h) {
+    h.title = title;
+    h.classList.add('clip-1');
+  }
+}
+
+registerAction(CA_ACTIONS.addSubmit, (_value, target) => {
+  if (!caOpen()) return;
+  const r = submitAdd(state, caForm(), Date.now());
+  if (r.kind === 'invalid') {
+    // 입력값을 유지한 채 모달을 열어 둔다(AC4, AC28, AC29).
+    toast(r.message);
+    return;
+  }
+  // 첫 누름에서 버튼을 비활성으로 두고 모달을 닫는다(6장 연달아 누름).
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  closeModalInternal(false);
+  toast(requestCreatedToast(r.id));
+  render();
+  document.getElementById(LST_IDS.addCollat)?.focus();
+});
+
+registerAction(CA_ACTIONS.rmSubmit, (_value, target) => {
+  const c = crmOpen();
+  if (!c) return;
+  const r = submitRemove(state, c.a, caValue(CA_IDS.reason), Date.now());
+  if (r.kind === 'invalid') {
+    toast(r.message);
+    return;
+  }
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  crm = null;
+  closeModalInternal(false);
+  toast(requestCreatedToast(r.id));
+  render();
+  // 그 행의 [Remove]는 사라지므로 [+ Add collateral]에 포커스를 둔다(AC41, Q18).
+  document.getElementById(LST_IDS.addCollat)?.focus();
 });
 
 init();
