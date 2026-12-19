@@ -1113,7 +1113,8 @@ export const SAMPLE = {
       "name": "DAP Enter Gate 01",
       "addr": "0xe61a…07c1",
       "st": "Registered",
-      "since": "2026-09-20"
+      "since": "2026-09-20",
+      "base": 211
     },
     {
       "id": "LG-01",
@@ -1493,3 +1494,5 @@ export const LIM = {
 export const DEF_EG = "0xe61a…07c1";
 export const DEF_LG = "0x1d0c…a4e2";
 export const DEF_VG = "0x5a7e…c310";
+/** 유동성 경고선(퍼센트). 가용 유동성 × 100 이 TVL × 이 값보다 작으면 경고다(EARN-001 Q3 답). 1단계에는 바꾸는 화면이 없다. */
+export const LIQ_WARN_PCT = 10;
