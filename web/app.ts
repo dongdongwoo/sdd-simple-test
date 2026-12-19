@@ -59,6 +59,9 @@ import { LPS_ACTIONS, LPS_IDS, lpsHtml, revokeBody } from './views/lps.ts';
 import type { LpCand } from './lib/registerLp.ts';
 import { RL_TEXT, candByLabel, rlBlock, submitLp } from './lib/registerLp.ts';
 import { RL_ACTIONS, RL_IDS, rlBody, rlFootHtml } from './views/registerLp.ts';
+import type { RcForm, RcKind } from './lib/requestChange.ts';
+import { RC_TEXT, feeToValue, initialForm, isRcKind, rcEval, submitRc } from './lib/requestChange.ts';
+import { RC_ACTIONS, RC_IDS, rcBody, rcCheckHtml, rcPaneHtml, rcTabId } from './views/requestChange.ts';
 
 export type { Data, RoleKey, AuditEntry };
 // 공통 부품(5.2)을 화면 묶음에서도 쓸 수 있게 내보낸다.
@@ -522,7 +525,15 @@ function onChange(e: Event): void {
     refreshResults();
     return;
   }
+  if (t instanceof HTMLInputElement && t.id === RC_IDS.feeTo && t.closest('#modal-root')) {
+    onRcFeeToChange(t);
+    return;
+  }
   if (!(t instanceof HTMLSelectElement)) return;
+  if (t.id === RC_IDS.collat && t.closest('#modal-root')) {
+    onRcCollat(t.value);
+    return;
+  }
   if (t.id === RG_IDS.kind && t.closest('#modal-root')) {
     onRgKind(t.value);
     return;
@@ -571,6 +582,11 @@ function onInput(e: Event): void {
     if (!((e instanceof InputEvent && e.isComposing) || composing.has(t))) renderRlFoot();
     return;
   }
+  if (t instanceof HTMLInputElement && RC_INPUTS.has(t.id) && t.closest('#modal-root')) {
+    // 입력할 때마다 검사 배너와 Submit 상태만 다시 정한다. IME 조합 중에는 조합이 끝난 뒤 정한다(LST-002 AC12, AC45, AC46).
+    if (!((e instanceof InputEvent && e.isComposing) || composing.has(t))) renderRcCheck();
+    return;
+  }
   if (!(t instanceof HTMLInputElement) || t.type === 'checkbox' || !t.closest('[data-filters]')) return;
   if ((e instanceof InputEvent && e.isComposing) || composing.has(t)) return;
   deliverText(t);
@@ -597,6 +613,10 @@ function onCompositionEnd(e: Event): void {
   }
   if (t instanceof HTMLInputElement && t.id === RL_IDS.show && t.closest('#modal-root')) {
     renderRlFoot();
+    return;
+  }
+  if (t instanceof HTMLInputElement && RC_INPUTS.has(t.id) && t.closest('#modal-root')) {
+    renderRcCheck();
     return;
   }
   if (t instanceof HTMLInputElement && t.closest('[data-filters]')) deliverText(t);
@@ -1291,7 +1311,7 @@ registerView('markets', {
 
 // LST-001: Lending Settings 조회. [Request change], [+ Add collateral], [Remove]는 모달을 여는 연결만 두고 동작은 비워 둔다(AC2, AC7, AC13).
 // LST-002가 LST_ACTIONS.request, LST-003이 LST_ACTIONS.addCollat · LST_ACTIONS.remove를 registerAction으로 다시 등록해 모달을 연다.
-registerAction(LST_ACTIONS.request, () => undefined);
+registerAction(LST_ACTIONS.request, (_value, target) => onRequestChange(target));
 registerAction(LST_ACTIONS.addCollat, () => undefined);
 registerAction(LST_ACTIONS.remove, () => undefined);
 registerView('settings', { render: (c) => settingsHtml(c.data) });
@@ -1427,6 +1447,99 @@ registerAction(RL_ACTIONS.submit, (_value, target) => {
   toast(requestCreatedToast(r.id));
   render();
   closeModalInternal(true);
+});
+
+// LST-002: [Request change] → Request change 모달 → `settings` 승인 요청. 탭 종류만 메모리에 두고 입력 값은 칸에서 읽는다.
+// 탭을 바꾸면 본문을, 담보를 바꾸면 탭 내용을 다시 그린다. 입력할 때는 검사 배너와 Submit 상태만 바꾸어 포커스와 커서를 지킨다(AC46).
+// 누르는 순간 한 번 더 판정한다(AC23). 역할 변경 · 주소 변경 · 새로 고침 때는 FND-001 공통 처리가 모달을 닫는다(AC44).
+let rc: { kind: RcKind } | null = null;
+const RC_INPUTS = new Set<string>([RC_IDS.max, RC_IDS.a1, RC_IDS.a2, RC_IDS.fee, RC_IDS.lenderFee, RC_IDS.feeTo, RC_IDS.minBorrow, RC_IDS.minLend]);
+
+/** Request change 모달이 지금 열려 있는지. 다른 모달로 바뀌었거나 닫혔으면 rc를 비운다. */
+function rcOpen(): { kind: RcKind } | null {
+  if (rc && (!modal || !document.querySelector(`#modal-root #${RC_IDS.foot}`))) rc = null;
+  return rc;
+}
+
+function rcValue(id: string): string {
+  const x = document.getElementById(id);
+  return x instanceof HTMLInputElement ? x.value : '';
+}
+
+/** 지금 칸의 입력 값. */
+function rcForm(kind: RcKind): RcForm {
+  if (kind === 'fees') return { kind, fee: rcValue(RC_IDS.fee), lenderFee: rcValue(RC_IDS.lenderFee), feeTo: rcValue(RC_IDS.feeTo) };
+  if (kind === 'mins') return { kind, minBorrow: rcValue(RC_IDS.minBorrow), minLend: rcValue(RC_IDS.minLend) };
+  const sel = document.getElementById(RC_IDS.collat);
+  return { kind, a: sel instanceof HTMLSelectElement ? sel.value : undefined, max: rcValue(RC_IDS.max), a1: rcValue(RC_IDS.a1), a2: rcValue(RC_IDS.a2) };
+}
+
+/** 검사 배너와 Submit 상태를 지금 값으로 다시 정한다(AC12). 입력 칸은 다시 그리지 않는다(AC46). */
+function renderRcCheck(): void {
+  const s = rcOpen();
+  const box = document.getElementById(RC_IDS.check);
+  const submit = document.getElementById(RC_IDS.submit);
+  if (!s || !box || !(submit instanceof HTMLButtonElement)) return;
+  const e = rcEval(rcForm(s.kind), state.data);
+  box.innerHTML = rcCheckHtml(e.check);
+  submit.disabled = e.request === null;
+}
+
+/** 탭 내용을 `form` 값으로 다시 그린다. */
+function renderRcPane(form: RcForm): void {
+  const pane = document.getElementById(RC_IDS.pane);
+  const submit = document.getElementById(RC_IDS.submit);
+  if (!pane || !(submit instanceof HTMLButtonElement)) return;
+  const e = rcEval(form, state.data);
+  pane.innerHTML = rcPaneHtml(form, state.data, e);
+  submit.disabled = e.request === null;
+}
+
+/** 모달을 연다(R2, AC4, AC34, AC35, AC42). */
+function onRequestChange(target: HTMLElement): void {
+  target.focus();
+  const form = initialForm('collat', state.data);
+  rc = { kind: 'collat' };
+  openModal(RC_TEXT.title, rcBody(form, state.data, rcEval(form, state.data)));
+  modalEl()?.querySelector<HTMLElement>('.mh [data-modal="close"]')?.setAttribute('id', RC_IDS.close);
+}
+
+/** 탭 전환(R12, AC26, AC40). 선택된 탭을 다시 누르면 아무 일도 하지 않는다. */
+registerAction(RC_ACTIONS.tab, (value) => {
+  const s = rcOpen();
+  const body = modalEl()?.querySelector<HTMLElement>('.mb');
+  if (!s || !body || !isRcKind(value) || value === s.kind) return;
+  s.kind = value;
+  const form = initialForm(value, state.data);
+  body.innerHTML = rcBody(form, state.data, rcEval(form, state.data));
+  document.getElementById(rcTabId(value))?.focus();
+});
+
+/** 담보 변경(R3, AC6): 새 담보의 현재 값으로 탭 내용을 다시 그린다. */
+function onRcCollat(a: string): void {
+  if (rcOpen()?.kind !== 'collat') return;
+  renderRcPane(initialForm('collat', state.data, a));
+  document.getElementById(RC_IDS.collat)?.focus();
+}
+
+/** Fee recipient 칸을 벗어나면 정한 값으로 다시 채운다(AC30). */
+function onRcFeeToChange(box: HTMLInputElement): void {
+  if (rcOpen()?.kind !== 'fees') return;
+  const v = feeToValue(state.data.treasury, box.value);
+  if (v !== box.value) box.value = v;
+  renderRcCheck();
+}
+
+registerAction(RC_ACTIONS.submit, (_value, target) => {
+  const s = rcOpen();
+  if (!s) return;
+  // 누르는 순간의 입력 값과 데이터로 다시 판정한다(AC23). 첫 누름에서 버튼을 비활성으로 두고 모달을 닫는다(AC22).
+  const r = submitRc(state, rcForm(s.kind), Date.now());
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  rc = null;
+  render();
+  closeModalInternal(true);
+  toast(r.kind === 'created' ? requestCreatedToast(r.id) : RC_TEXT.stale);
 });
 
 init();

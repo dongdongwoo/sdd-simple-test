@@ -320,3 +320,11 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .rl-fields input,.rl-fields select{width:100%;box-sizing:border-box}
 .rl-notice,.rl-empty{overflow-wrap:anywhere}
 #rl-foot{flex-wrap:wrap}
+
+/* LST-002: Request change 모달 */
+.rc-pane{display:flex;flex-direction:column;gap:12px}
+.rc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;align-items:end}
+.rc-fields .f{min-width:0}
+.rc-fields input,.rc-pane select{width:100%;box-sizing:border-box}
+.rc-banner,.rc-empty{overflow-wrap:anywhere}
+#rc-foot{flex-wrap:wrap}
