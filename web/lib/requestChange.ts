@@ -118,13 +118,30 @@ export function feeToValue(treasury: readonly LstWallet[], raw: string): string 
   return w ? w.addr : v.trim();
 }
 
-/** 입력 글자의 소수점 뒤 숫자 개수(AC32). */
+/**
+ * 소수 자릿수(AC32, AC50). 지수 표기("e", "E")가 없으면 입력 글자의 소수점 뒤 숫자 개수다.
+ * 지수 표기면 숫자 값으로 읽은 뒤 그 값을 풀어 쓴 소수점 뒤 숫자 개수다(가수 끝 0은 세지 않고, 값이 0이면 0자리).
+ */
 export function decimalCount(raw: string): number {
+  if (/[eE]/.test(raw)) return valueDecimals(Number(raw));
   const m = /\.(\d*)/.exec(raw);
   return m ? (m[1] as string).length : 0;
 }
 
-/** 숫자 칸 값. -0은 0으로 읽는다(구현에서 정한 사항). 빈 칸은 호출 전에 걸러낸다(AC31). */
+/** 숫자 값을 풀어 쓴 소수점 뒤 숫자 개수(AC50). JS가 값을 가장 짧게 적은 글자(가수와 지수)로 센다. 0은 "0"이라 0자리다. */
+function valueDecimals(v: number): number {
+  const [mant, exp] = String(v).split('e') as [string, string | undefined];
+  const dot = mant.indexOf('.');
+  const frac = dot < 0 ? 0 : mant.length - dot - 1;
+  return Math.max(0, frac - Number(exp ?? 0));
+}
+
+/** 숫자 칸이 빈 칸과 같은지(AC31, AC49): 비었거나, 숫자로 읽을 수 없거나, 유한한 수가 아니다. */
+export function isBlankNum(raw: string): boolean {
+  return raw.trim() === '' || !Number.isFinite(Number(raw));
+}
+
+/** 숫자 칸 값. 값이 음수 0인 입력("-0", "-0.0", "-0e0")은 0으로 읽는다(AC48). 빈 칸은 호출 전에 걸러낸다(AC31, AC49). */
 function num(raw: string): number {
   const v = Number(raw);
   return v === 0 ? 0 : v;
@@ -171,7 +188,7 @@ function evalCollat(f: Extract<RcForm, { kind: 'collat' }>, data: RcData): RcEva
   const target = rcTarget('collat', f.a);
   const lock = c ? rcLock(data.requests, target) : undefined;
   if (!c) return { check: null, lock, changed: false, request: null };
-  if ([f.max, f.a1, f.a2].some((v) => v === '')) return { check: failed(RC_TEXT.enterValue), lock, changed: false, request: null };
+  if ([f.max, f.a1, f.a2].some(isBlankNum)) return { check: failed(RC_TEXT.enterValue), lock, changed: false, request: null };
   const max = num(f.max);
   const a1 = num(f.a1);
   const a2 = num(f.a2);
@@ -189,7 +206,7 @@ function evalGlobals(f: Exclude<RcForm, { kind: 'collat' }>, data: RcData): RcEv
   const lock = rcLock(data.requests, target);
   const raw: Readonly<Record<string, string>> = f;
   const nums = RC_NUM_KEYS[kind];
-  if (nums.some((k) => raw[k] === '')) return { check: failed(RC_TEXT.enterValue), lock, changed: false, request: null };
+  if (nums.some((k) => isBlankNum(raw[k] as string))) return { check: failed(RC_TEXT.enterValue), lock, changed: false, request: null };
   if (kind === 'mins' && nums.some((k) => decimalCount(raw[k] as string) > RC_USDC_DECIMALS)) {
     return { check: failed(RC_TEXT.decimals), lock, changed: false, request: null };
   }
@@ -209,7 +226,7 @@ function evalGlobals(f: Exclude<RcForm, { kind: 'collat' }>, data: RcData): RcEv
   return { check, lock, changed, request };
 }
 
-/** 탭 판정(R4, R7, R8, R9, AC7, AC11~AC16, AC31~AC33, AC38). 판정 순서는 빈 칸 → 자릿수 → settingsCheck다. */
+/** 탭 판정(R4, R7, R8, R9, AC7, AC11~AC16, AC31~AC33, AC38, AC48~AC50, AC54, AC56). 판정 순서는 세 탭 모두 빈 칸 → 자릿수 → settingsCheck다. */
 export function rcEval(f: RcForm, data: RcData): RcEval {
   return f.kind === 'collat' ? evalCollat(f, data) : evalGlobals(f, data);
 }
