@@ -21,7 +21,8 @@ test('AC1 AC2 AC7 AC13: 세 버튼은 키보드로 누를 수 있고 대상 스�
     assert.equal(await page.locator('#view h1').innerText(), 'Lending Settings');
     const before = await viewHtml(page);
     const hash = await page.evaluate(() => location.hash);
-    for (const sel of [LST_IDS.request, LST_IDS.addCollat, lstRemoveId(1), lstRemoveId(2), lstRemoveId(3)].map((id) => `#${id}`)) {
+    // [Request change]는 LST-002가 모달을 열게 했으므로 빼고 e2e/lst-002.test.ts에서 본다.
+    for (const sel of [LST_IDS.addCollat, lstRemoveId(1), lstRemoveId(2), lstRemoveId(3)].map((id) => `#${id}`)) {
       await page.locator(sel).click();
       await page.locator(sel).focus();
       await page.keyboard.press('Enter');
