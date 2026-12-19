@@ -313,3 +313,10 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .modal .mh h2.clip-1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 .lps-card th,.lps-card td{padding:8px 6px}
 .lps-card th{letter-spacing:0;white-space:normal}
+
+/* LPS-002: Register LP 모달 */
+.rl-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:start}
+.rl-fields .f{min-width:0}
+.rl-fields input,.rl-fields select{width:100%;box-sizing:border-box}
+.rl-notice,.rl-empty{overflow-wrap:anywhere}
+#rl-foot{flex-wrap:wrap}
