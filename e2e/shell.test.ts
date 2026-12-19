@@ -5,7 +5,7 @@ import { openApp } from './helpers.ts';
 test('페이지를 열면 메뉴와 본문이 보이고 콘솔 오류가 없다', async () => {
   const app = await openApp();
   try {
-    assert.equal(await app.page.locator('#nav a').count(), 3);
+    assert.equal(await app.page.locator('#nav a').count(), 7); // FND-001 R1: Admin Portal 메뉴 7개
     assert.ok((await app.page.locator('#view').innerText()).trim().length > 0);
     assert.deepEqual(app.errors, []);
   } finally {
