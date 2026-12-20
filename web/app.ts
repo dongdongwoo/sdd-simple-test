@@ -65,6 +65,9 @@ import { RC_ACTIONS, RC_IDS, rcBody, rcCheckHtml, rcPaneHtml, rcTabId } from './
 import type { CaForm } from './lib/collateral.ts';
 import { CA_TEXT, affectedCount, removeTitle, submitAdd, submitRemove } from './lib/collateral.ts';
 import { lpHome } from './views/lp-home.ts';
+import { lpOpen } from './lib/lp.ts';
+import { LPO_TEXT, cancelOffer, findMyOffer, offerViewFromUi } from './lib/lpOffers.ts';
+import { LPO_ACTIONS, LPO_IDS, cancelBody, cancelId, cancelTitle, lpOffers } from './views/lp-offers.ts';
 import { CA_ACTIONS, CA_IDS, addBody, issuerFieldHtml, removeBody } from './views/collateral.ts';
 
 export type { Data, RoleKey, AuditEntry };
@@ -1655,5 +1658,59 @@ registerAction(CA_ACTIONS.rmSubmit, (_value, target) => {
 
 // LPC-001: LP Console › Home. 버튼은 data-nav, "Deposit / Withdraw"는 주소 링크로 이동한다(AC6, AC15, AC18).
 registerView('lp_home', { render: (c) => lpHome(c.data, LPA) });
+
+// LPC-002: LP Console › Offers. 보기 선택은 화면 조작 상태(ui)에 두어 메뉴로 들어오거나 새로 고침하면 Open only다(AC7).
+// [Cancel] → 확인 모달 → [Sign and cancel]. 결과는 메모리에만 둔다(AC42). 주소 변경·역할 변경 때는 FND-001 공통 처리가 모달을 닫는다.
+// [Post offer]는 LPC-003이 LPO_ACTIONS.post를 registerAction으로 다시 등록해 Post offer 모달(A안)을 연다(AC37).
+const LPO_UI = 'lpo';
+
+/** 취소 확인 모달이 열린 오퍼 ID. 다른 모달로 바뀌었거나 닫혔으면 비운다. */
+let lpoCancel: { id: string } | null = null;
+
+function lpoCancelOpen(): { id: string } | null {
+  if (lpoCancel && (!modal || !document.getElementById(LPO_IDS.sign))) lpoCancel = null;
+  return lpoCancel;
+}
+
+/** 현재 선택된 보기 버튼(AC30). */
+function lpoViewButton(): HTMLElement | null {
+  return document.getElementById(offerViewFromUi(ui[LPO_UI]) === 'All' ? LPO_IDS.viewAll : LPO_IDS.viewOpen);
+}
+
+registerAction(LPO_ACTIONS.view, (value) => {
+  // 이미 선택된 버튼을 다시 눌러도 선택을 유지한다(AC9).
+  ui[LPO_UI] = offerViewFromUi(value);
+  renderView();
+  lpoViewButton()?.focus();
+});
+registerAction(LPO_ACTIONS.cancel, (id, target) => {
+  const found = findMyOffer(state.data, LPA, id);
+  // 화면을 그린 뒤 데이터가 바뀌어 열린 오퍼가 아니면 모달을 열지 않고 다시 그린다.
+  if (!found || !lpOpen(found.order)) {
+    renderView();
+    lpoViewButton()?.focus();
+    return;
+  }
+  target.focus();
+  lpoCancel = { id };
+  showModal(cancelTitle(id), cancelBody(found.order), { fallback: lpoViewButton });
+  modalEl()?.querySelector<HTMLElement>('.mh [data-modal="close"]')?.setAttribute('id', LPO_IDS.close);
+});
+registerAction(LPO_ACTIONS.sign, (_value, target) => {
+  const c = lpoCancelOpen();
+  if (!c) return;
+  // 첫 누름에서 버튼을 비활성으로 두고 모달을 닫아 한 번만 반영한다(AC40).
+  if (target instanceof HTMLButtonElement) target.disabled = true;
+  lpoCancel = null;
+  // 실행 순간 로그인 기관의 열린 오퍼인지 다시 확인한다(AC39, AC41).
+  const r = cancelOffer(state, LPA, c.id, Date.now());
+  closeModalInternal(false);
+  toast(r.kind === 'cancelled' ? LPO_TEXT.cancelledToast : LPO_TEXT.staleToast);
+  render();
+  // 연 [Cancel]이 남아 있으면 그 버튼, 없으면 현재 선택된 보기 버튼(AC30).
+  (document.getElementById(cancelId(c.id)) ?? lpoViewButton())?.focus();
+});
+registerAction(LPO_ACTIONS.post, () => undefined);
+registerView('lp_offers', { render: (c) => lpOffers(c.data, LPA, offerViewFromUi(c.ui[LPO_UI])) });
 
 init();

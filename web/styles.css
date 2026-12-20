@@ -346,3 +346,15 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .lp-sc .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .lp-sc .muted{overflow-wrap:anywhere}
 .lp-stats .x{overflow-wrap:anywhere}
+/* LPC-002: LP Console › Offers. 카드 머리, 보기 선택 버튼(선택 상태는 aria-pressed와 굵은 테두리·밑줄로 함께 보인다), 긴 글자 줄바꿈. */
+.lpo-card .ch{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}
+.lpo-card .ch h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.lpo-card .ch .acts{display:flex;gap:8px;flex-wrap:wrap}
+.lpo-desc,.lpo-note,.lpo-banner{overflow-wrap:anywhere}
+.lpo-note{margin-top:12px}
+.lpo-post .ch{flex-direction:column;align-items:flex-start;gap:4px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.lpo-card td.c-st .badge,.lpo-card td.c-oracle .badge,.lpo-card td.c-slot .badge{white-space:nowrap}
+.lpo-card td.c-st .muted{white-space:normal;min-width:180px;max-width:240px;overflow-wrap:anywhere}
+.lpo-card th,.lpo-card td{padding:8px 6px}
+.lpo-offers th{white-space:normal}
