@@ -195,3 +195,25 @@ export function gauge(o: GaugeOptions): string {
     '</div>'
   );
 }
+
+export interface StatOptions {
+  /** 값을 경고 색조(`--warn`)로 강조한다(LPC-001 AC12). */
+  warn?: boolean;
+}
+
+/**
+ * 요약 칸(LPC-001 IF5). `label`, `value`는 글자 인자로 esc()를 거친다.
+ * `sub`는 보조 줄 HTML이고 그대로 넣는다. 그 안의 데이터 글자는 부르는 쪽이 esc()를 거쳐 넣는다(AC27).
+ */
+export function stat(label: string, value: string, sub: string, o: StatOptions = {}): string {
+  const v = o.warn ? 'v t-warn' : 'v';
+  return `<div class="stat"><div class="l">${esc(label)}</div><div class="${v}">${esc(value)}</div><div class="x">${sub}</div></div>`;
+}
+
+/**
+ * 버튼이 든 배너(LPC-001 IF5). `text`는 글자 인자로 esc()를 거치고, `actionHtml`은 버튼 HTML로 그대로 넣는다.
+ * `tone`은 banner()와 같은 범위다(AC28).
+ */
+export function bannerWithAction(text: string, tone: Exclude<Tone, 'info'>, actionHtml: string): string {
+  return `<div class="banner ${tone} banner-act"><span class="banner-text">${esc(text)}</span> ${actionHtml}</div>`;
+}
