@@ -26,7 +26,7 @@
 | AC18 | `web/views/lp-home.ts`(`data-nav`) | "AC17 AC18 IF4", e2e "AC6 AC15 AC18" |
 | AC19 | `web/views/lp-home.ts` `lpHome` | "AC19", e2e "AC3 AC19" |
 | AC20 | `web/views/lp-home.ts`(`lpStats` 결과를 그대로 이음) | "AC20" |
-| AC21 | `web/lib/lp.ts` `fmtMicro` | "AC21 EX12", "AC21: fmtMicro…", "EX14", "EX15" |
+| AC21 | `web/lib/lp.ts` `fmtMicro`, 건수·마켓 수는 `web/views/lp-stats.ts` `int`(`fmt(n, 0)`), `web/views/lp-home.ts` `claimBannerText` | "AC21 EX12", "AC21: fmtMicro…", "EX14", "EX15", test/lpc-001-change.test.ts "AC21 EX18", "AC21: 배너 문구…" |
 | AC22 | `web/lib/lp.ts` `toMicroNum`, `sumMicro`, `unfMicro` | "AC22: toMicroNum…", "EX14", "EX15", "EX16", "AC25 EX17" |
 | AC23 | `web/views/lp-stats.ts`(`LP_STATS_TEXT.ready`) | "EX4", "EX7", "EX13", "EX6" |
 | AC24 | `web/views/components.ts`, `web/styles.css`에 추가만 함 | "AC24" |
@@ -34,6 +34,13 @@
 | AC26 | `web/views/lp-stats.ts`(보조 줄 글자에 별도 요소·class 없음) | "AC26", e2e "AC12 AC26" |
 | AC27 | `web/views/components.ts` `stat`, `web/views/lp-stats.ts`(`esc(lpa.wallet)`) | "AC27", "6장: LPA.name, LPA.wallet…" |
 | AC28 | `web/views/components.ts` `bannerWithAction(text, tone: Exclude<Tone, 'info'>, actionHtml)` | "AC28" |
+| AC29 | `web/views/lp-stats.ts`(링크 `href="#/lp_wallet"`), `web/views/lp-home.ts` `navButton`(`type="button"`, `data-nav`), `web/app.ts`의 기존 hashchange·`data-nav` 처리 | test/lpc-001-change.test.ts "AC29", e2e/lpc-001.test.ts "AC6 AC15 AC18" |
+| AC30 | `web/styles.css` `.banner-act .btn:not(.p)`, `.lp-stats .x a` | test/lpc-001-change.test.ts "AC30 IF5", e2e/lpc-001-change.test.ts "AC30"(라이트·다크) |
+| AC31 | `web/views/components.ts` `bannerWithAction` | test/lpc-001-change.test.ts "AC31" |
+| AC32 | `web/views/components.ts` `stat`(`o: StatOptions = {}`, `sub: string` 필수) | test/lpc-001-change.test.ts "AC32"(2개, 하나는 `@ts-expect-error`) |
+| AC33 | `web/views/components.ts` `bannerWithAction` | test/lpc-001-change.test.ts "AC33"(2개, 하나는 `@ts-expect-error`) |
+
+IF1~IF5의 이름, 위치, id, 선택자는 test/lpc-001-change.test.ts "IF1 IF2 IF3 IF4", "AC30 IF5"가 본다.
 
 화면 연결: `web/app.ts`에 `registerView('lp_home', { render: (c) => lpHome(c.data, LPA) })`를 더했다(IF3).
 
@@ -46,6 +53,29 @@
 - `npm run e2e`: 908개 모두 통과(이 스펙 12개 포함)
 - `node --import tsx --test --test-concurrency=1 e2e/lpc-001.test.ts`: 12개 모두 통과
 
+### 스펙 변경(Q13~Q18 반영) 후
+
+- `npm run typecheck`: 통과
+- `npm run lint`: 통과
+- `npm test`: 1639개 모두 통과(test/lpc-001-change.test.ts 10개 추가)
+- `npm run build`: 통과
+- `node --import tsx --test --test-concurrency=1 e2e/lpc-001-change.test.ts`: 2개 모두 통과
+- `npm run e2e`: 923개 모두 통과(e2e/lpc-001-change.test.ts 2개 포함)
+
+## 스펙 변경 조치 내역
+
+변경 확인: `git diff 2004684 HEAD -- specs/LPC-001/spec.md`. 모든 답이 "현재 구현대로"라 코드는 고치지 않았다.
+
+| 스펙 항목 | 조치 |
+|---|---|
+| R11, AC21, EX18(Q13: 건수·마켓 수의 천 단위 쉼표) | 테스트만 추가("AC21 EX18", "AC21: 배너 문구…") |
+| AC29, 5.2(Q14: 컨트롤별 이동 방식) | 테스트만 추가("AC29") |
+| AC30, IF5(Q15: 더한 CSS 규칙, 배너 안 버튼 글자색 `--ink`) | 테스트만 추가("AC30 IF5", e2e "AC30" 라이트·다크) |
+| AC31, IF5(Q16: `bannerWithAction` HTML 구조) | 테스트만 추가("AC31") |
+| AC32, AC33, 6장(Q17: 인자 생략·빈 값) | 테스트만 추가("AC32" 2개, "AC33" 2개) |
+| IF1~IF5 [추정] 해제(Q18: 이름·위치·id·선택자) | 테스트만 추가("IF1 IF2 IF3 IF4") |
+| 0장 검토 요약 | 변경 없음(문서 요약) |
+
 ## 테스트 이의
 
 없음
@@ -57,9 +87,6 @@
 ## 구현에서 정한 사항
 
 - 소수 6자리를 넘는 금액(입력 계약 밖, 5.1)이 들어오면 `toMicroNum`이 예외를 던진다. 기존 `web/lib/lps.ts` `toMicro`와 같은 처리다. 계약 밖이라 표시를 정하지 않았으므로 조용히 잘라 다른 값을 보이는 것보다 보수적이라고 봤다. 이 동작을 고정하는 화면 테스트는 두지 않았다(`toMicroNum` 단위 테스트 한 줄만 있다).
-- "Deposit / Withdraw"는 `href="#/lp_wallet"` 링크로 두고 이동은 브라우저 주소 변경(기존 hashchange 처리)에 맡겼다. 버튼([Go to Positions], Shortcuts)은 기존 `data-nav` 속성으로 이동한다. 둘 다 FND-001이 제공하는 이동 방법이다.
-- 버튼이 든 배너 안 버튼의 여백, 링크 밑줄, 보조 줄 줄바꿈, Shortcuts 버튼 줄 배치는 새 CSS 규칙(`.banner-act`, `.lp-stats .x`, `.lp-sc`)으로 더했다. 기존 규칙은 바꾸지 않았다.
-- `bannerWithAction`은 `banner ${tone}` 뒤에 `banner-act` class를 더하고 글자는 `<span class="banner-text">`로 감싼다.
 
 ## 스펙과 다르게 구현한 부분
 
