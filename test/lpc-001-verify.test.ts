@@ -90,6 +90,9 @@ function disp(m: bigint): string {
   return new Intl.NumberFormat('en-US').format(rem * 2n >= 1000000n ? q + 1n : q);
 }
 
+/** 건수와 마켓 수의 en-US 천 단위 표시(AC21, Q13). */
+const cnt = (n: number): string => new Intl.NumberFormat('en-US').format(n);
+
 function statOf(html: string, label: string): { v: string; cls: string; x: string } {
   const re = /<div class="stat"><div class="l">([^<]*)<\/div><div class="([^"]*)">([^<]*)<\/div><div class="x">([\s\S]*?)<\/div><\/div>/g;
   const m = [...html.matchAll(re)].find((x) => x[1] === label);
@@ -135,15 +138,15 @@ test('AC7 AC10 AC11 AC21 AC22 AC25 불변식: 임의 입력의 4칸 값은 정�
     assert.equal(lpUnf(g.data, LPA), Number(g.exp.openMicro) / 1e6, msg);
     const h = lpHome(g.data, LPA);
     assert.equal(statOf(h, 'Open offers').v, disp(g.exp.openMicro), msg);
-    assert.equal(statOf(h, 'Open offers').x, `USDC not yet taken · ${g.exp.openCount} open offer(s)`, msg);
+    assert.equal(statOf(h, 'Open offers').x, `USDC not yet taken · ${cnt(g.exp.openCount)} open offer(s)`, msg);
     assert.equal(statOf(h, 'Positions (active)').v, disp(g.exp.actSup), msg);
     assert.equal(statOf(h, 'Positions (active)').x, `USDC lent · ${disp(g.exp.actRecv)} due at maturity`, msg);
     assert.equal(statOf(h, 'Claimable').v, disp(g.exp.claim), msg);
     const ready = g.exp.claimRows > 0;
-    assert.equal(statOf(h, 'Claimable').x, `USDC · ${g.exp.claimMarkets} market(s)${ready ? ' · ready to claim' : ''}`, msg);
+    assert.equal(statOf(h, 'Claimable').x, `USDC · ${cnt(g.exp.claimMarkets)} market(s)${ready ? ' · ready to claim' : ''}`, msg);
     assert.equal(statOf(h, 'Claimable').cls, ready ? 'v t-warn' : 'v', msg);
     // AC13, AC14: 배너는 합계 > 0일 때만, N은 AC11과 같다.
-    const banner = `Repayment is ready to claim in ${g.exp.claimMarkets} market(s). It is not paid out automatically.`;
+    const banner = `Repayment is ready to claim in ${cnt(g.exp.claimMarkets)} market(s). It is not paid out automatically.`;
     assert.equal(h.includes(banner), g.exp.claim > 0n, msg);
     assert.equal(h.includes('id="lp-home-go-positions"'), g.exp.claim > 0n, msg);
     assert.equal(h.includes('Repayment is ready'), g.exp.claim > 0n, msg);
