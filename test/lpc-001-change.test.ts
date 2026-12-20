@@ -139,6 +139,7 @@ test('IF1 IF2 IF3 IF4: 확정된 모듈, 함수, id가 있다', () => {
     scPositions: 'lp-home-sc-positions',
     scWallet: 'lp-home-sc-wallet',
   });
-  const app = readFileSync(new URL('../web/app.ts', import.meta.url), 'utf8');
-  assert.ok(/registerView\('lp_home',/.test(app));
+  // IF3: 화면 함수가 있다. lp_home 연결은 소스 글자가 아니라 동작으로 본다
+  // (e2e/lpc-001.test.ts "AC3 AC19"가 lp 역할의 #/lp_home에서 Home이 그려지는 것을 확인한다).
+  assert.equal(typeof lpHome, 'function');
 });

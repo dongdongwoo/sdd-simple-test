@@ -40,7 +40,7 @@
 | AC32 | `web/views/components.ts` `stat`(`o: StatOptions = {}`, `sub: string` 필수) | test/lpc-001-change.test.ts "AC32"(2개, 하나는 `@ts-expect-error`) |
 | AC33 | `web/views/components.ts` `bannerWithAction` | test/lpc-001-change.test.ts "AC33"(2개, 하나는 `@ts-expect-error`) |
 
-IF1~IF5의 이름, 위치, id, 선택자는 test/lpc-001-change.test.ts "IF1 IF2 IF3 IF4", "AC30 IF5"가 본다.
+IF1~IF5의 이름, 위치, id, 선택자는 test/lpc-001-change.test.ts "IF1 IF2 IF3 IF4", "AC30 IF5"가 본다. IF3의 `lp_home` 연결은 e2e/lpc-001.test.ts "AC3 AC19"가 동작으로 본다(재작업 1회차 품질 지적 1).
 
 화면 연결: `web/app.ts`에 `registerView('lp_home', { render: (c) => lpHome(c.data, LPA) })`를 더했다(IF3).
 
@@ -62,6 +62,14 @@ IF1~IF5의 이름, 위치, id, 선택자는 test/lpc-001-change.test.ts "IF1 IF2
 - `node --import tsx --test --test-concurrency=1 e2e/lpc-001-change.test.ts`: 2개 모두 통과
 - `npm run e2e`: 923개 모두 통과(e2e/lpc-001-change.test.ts 2개 포함)
 
+### 재작업 1회차 후
+
+- `npm run typecheck`: 통과
+- `npm run lint`: 통과
+- `npm test`: 1644개 모두 통과
+- `npx stryker run --mutate "web/app.ts:1657-1657"`: 초기 실행 통과, 변이 3개 모두 살아남음(단위 테스트로 잡지 않는 화면 연결 변이, E2E로 확인)
+- `npm run e2e`(빌드 포함): 924개 모두 통과
+
 ## 스펙 변경 조치 내역
 
 변경 확인: `git diff 2004684 HEAD -- specs/LPC-001/spec.md`. 모든 답이 "현재 구현대로"라 코드는 고치지 않았다.
@@ -75,6 +83,15 @@ IF1~IF5의 이름, 위치, id, 선택자는 test/lpc-001-change.test.ts "IF1 IF2
 | AC32, AC33, 6장(Q17: 인자 생략·빈 값) | 테스트만 추가("AC32" 2개, "AC33" 2개) |
 | IF1~IF5 [추정] 해제(Q18: 이름·위치·id·선택자) | 테스트만 추가("IF1 IF2 IF3 IF4") |
 | 0장 검토 요약 | 변경 없음(문서 요약) |
+
+## 재작업 조치 내역
+
+### 1회차 (verify-report.md 회차 1, 차수 1)
+
+| 번호 | 조치 내용 |
+|---|---|
+| 1 (중) | test/lpc-001-change.test.ts "IF1 IF2 IF3 IF4"에서 `web/app.ts` 소스 글자를 읽어 `/registerView\('lp_home',/`로 맞춰 보던 두 줄을 지웠다. Stryker 계측 뒤에도 깨지지 않도록 IF3은 `typeof lpHome === 'function'`으로 함수 존재만 보고, `lp_home` 연결은 e2e/lpc-001.test.ts "AC3 AC19"(lp 역할에서 `#/lp_home`과 Home 제목·구성 확인)가 동작으로 본다. 제품 코드는 바꾸지 않았다. `npx stryker run --mutate "web/app.ts:1657-1657"`이 초기 실행을 통과해 끝까지 도는 것을 확인했다(3건 살아남음, 리포트의 "E2E로 확인" 분류와 같다) |
+| 2~4 (하) | 지시대로 고치지 않았다 |
 
 ## 테스트 이의
 
