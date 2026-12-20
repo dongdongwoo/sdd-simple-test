@@ -28,7 +28,7 @@ import { depositorFilterFromUi, pendingFor, plainNumber, submitVaultEdit } from 
 import { RV_TEXT, buildRegister, readChain } from './lib/registerVault.ts';
 import type { RvFields, RvRead } from './views/registerVault.ts';
 import { RV_ACTIONS, RV_IDS, rvBody, rvFootHtml, rvResultHtml } from './views/registerVault.ts';
-import { CHAIN, GATE_CAND, LIQ_INST, LP_CAND } from './data/sample.ts';
+import { CHAIN, GATE_CAND, LIQ_INST, LPA, LP_CAND } from './data/sample.ts';
 import { newReq as createRequestRecord, requestCreatedAction, requestCreatedToast } from './lib/requests.ts';
 import type { RvRequest } from './lib/review.ts';
 import { AUTO_FAIL_TOAST, SHORT_REASON_TOAST, STALE_TOAST, approveRequest, approvedToast, checksOf, rejectRequest, rejectedToast } from './lib/review.ts';
@@ -64,6 +64,7 @@ import { RC_TEXT, feeToValue, initialForm, isRcKind, rcEval, submitRc } from './
 import { RC_ACTIONS, RC_IDS, rcBody, rcCheckHtml, rcPaneHtml, rcTabId } from './views/requestChange.ts';
 import type { CaForm } from './lib/collateral.ts';
 import { CA_TEXT, affectedCount, removeTitle, submitAdd, submitRemove } from './lib/collateral.ts';
+import { lpHome } from './views/lp-home.ts';
 import { CA_ACTIONS, CA_IDS, addBody, issuerFieldHtml, removeBody } from './views/collateral.ts';
 
 export type { Data, RoleKey, AuditEntry };
@@ -1651,5 +1652,8 @@ registerAction(CA_ACTIONS.rmSubmit, (_value, target) => {
   // 그 행의 [Remove]는 사라지므로 [+ Add collateral]에 포커스를 둔다(AC41, Q18).
   document.getElementById(LST_IDS.addCollat)?.focus();
 });
+
+// LPC-001: LP Console › Home. 버튼은 data-nav, "Deposit / Withdraw"는 주소 링크로 이동한다(AC6, AC15, AC18).
+registerView('lp_home', { render: (c) => lpHome(c.data, LPA) });
 
 init();

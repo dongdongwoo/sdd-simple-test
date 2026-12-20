@@ -337,3 +337,12 @@ textarea{font:inherit;color:inherit;padding:6px 8px;border:1px solid var(--line)
 .ca-issuer-in input{flex:1 1 auto}
 .ca-issuer-in .why{flex:none;margin-left:0}
 .cr-banner{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+/* LPC-001: 요약 값 경고 강조, 버튼이 든 배너 */
+.stat .v.t-warn{color:var(--warn)}
+.banner-act{overflow-wrap:anywhere}
+.banner-act .btn{margin-left:8px;vertical-align:middle}
+.banner-act .btn:not(.p){color:var(--ink)}
+.lp-stats .x a{color:inherit;text-decoration:underline}
+.lp-sc .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.lp-sc .muted{overflow-wrap:anywhere}
+.lp-stats .x{overflow-wrap:anywhere}
